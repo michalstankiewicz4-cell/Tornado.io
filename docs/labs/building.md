@@ -41,13 +41,21 @@
 - Zestawienie (okno Opis): cegły w sztukach (w przeliczeniu na całe), masa, zaprawa (l, kg, worki), deski (m³, kg),
   posadzki (m², kg), tynk (m², kg, mokre m²), farba (m² kryte, l).
 
+## Wzory wiązania (podpowiedź)
+
+Katalog Cegły → Wzór wiązania: wozówkowe (½ cegły, przesunięcie o ½), pospolite (warstwy główkowe i wozówkowe na
+przemian, w wozówkowej docinka ¾), kowadłowe (główka i dwie wozówki), polskie (główka i wozówka na przemian) — mur
+grubości 1 cegły. „Wskaż początek ściany” i klik na płycie albo na wierzchu cegły ustawia początek; długość, warstwy
+i kierunek (oś x / z) w katalogu. Złote obrysy — bieżąca warstwa, blade — następna, czerwone — gniazdo zajęte inną
+cegłą. Klik w obrys stawia cegłę dokładnie w gnieździe z formatem i obrotem z wzoru (`js/labs/building/bonds.js`).
+
 ## API
 
 `BuildingApi`: `mode('build' | 'finish')`, `select({ cat, type, fmt, species, bt, bw, bL, floor })`, `rot(n)`, `edge(v)`,
 `at(x, y, z, nx, ny, nz)` (trafienie jak kursorem), `place(x, y, z, nx, ny, nz)`, `brick(i, j, k, { type, fmt, rot })`,
 `example()`, `clear()`, `tool(nazwa, { thick, color })`, `stroke(punkty, nx, ny, nz, dt)`, `wait(sekundy)`,
-`sample(x, y, z)`, `state()`, `view(target, dist, yaw, pitch)`.
+`sample(x, y, z)`, `state()`, `list()`, `bond(nazwa, { wallN, wallK, wallDir, anchor: [i, j, k] })`, `hint()`, `fillHint()`, `view(target, dist, yaw, pitch)`.
 
 ## Do zrobienia (propozycje)
 
-- Zapis tynku i farby; grunt pod farbę; narożniki i wiązania (pospolite, kowadłowe, polskie) jako podpowiedź układu.
+- Zapis tynku i farby; grunt pod farbę; narożniki we wzorach wiązania.

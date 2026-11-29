@@ -12,14 +12,15 @@ import { groundDisc } from '../../world/ground.js';
 import * as BK from '../../models/building/index.js';
 import { GYPSUM, PAINT } from '../../behaviors/building/curing.js';
 import { createBuilder } from './place.js';
+import { BONDS, slots as bondSlots } from './bonds.js';
 import { loadState } from '../shared/saved.js';
 import { T, num, translateDom } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'tornado.building.v1';
-const S = loadState(KEY, { mode: 'build', speed: 600, weather: 'fair', sunEl: 38, sunAz: 215, cat: 'brick', type: 'full', fmt: 1, species: 'pine', bt: 0.025, bw: 0.15, bL: 2, floor: 'gres60', tool: 'apply', thick: 0.01, color: '#efe9dc' },
-  { mode: ['build', 'finish'], speed: [1, 60, 600, 3600, 86400], weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, cat: ['brick', 'board', 'floor'], type: Object.keys(BK.BRICKS), fmt: [1, 0.75, 0.5, 0.25], species: Object.keys(BK.WOODS), bt: BK.BOARD.t, bw: BK.BOARD.w, bL: BK.BOARD.L, floor: Object.keys(BK.FLOORS), tool: ['apply', 'smooth', 'sand', 'paint'], thick: (v) => v >= 0.003 && v <= 0.02, color: (v) => /^#[0-9a-f]{6}$/i.test(v) });
+const S = loadState(KEY, { mode: 'build', speed: 600, weather: 'fair', sunEl: 38, sunAz: 215, cat: 'brick', type: 'full', fmt: 1, species: 'pine', bt: 0.025, bw: 0.15, bL: 2, floor: 'gres60', tool: 'apply', thick: 0.01, color: '#efe9dc', bond: 'none', wallN: 20, wallK: 10, wallDir: 0, anchor: null },
+  { mode: ['build', 'finish'], speed: [1, 60, 600, 3600, 86400], weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, cat: ['brick', 'board', 'floor'], type: Object.keys(BK.BRICKS), fmt: [1, 0.75, 0.5, 0.25], species: Object.keys(BK.WOODS), bt: BK.BOARD.t, bw: BK.BOARD.w, bL: BK.BOARD.L, floor: Object.keys(BK.FLOORS), tool: ['apply', 'smooth', 'sand', 'paint'], thick: (v) => v >= 0.003 && v <= 0.02, color: (v) => /^#[0-9a-f]{6}$/i.test(v), bond: Object.keys(BONDS), wallN: (v) => Number.isInteger(v) && v >= 4 && v <= 80, wallK: (v) => Number.isInteger(v) && v >= 1 && v <= 30, wallDir: [0, 1], anchor: (v) => v === null || (Array.isArray(v) && v.length === 3 && v.every(Number.isInteger)) });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const status = (t) => { $('status').textContent = t || ''; };
 translateDom();
@@ -47,9 +48,45 @@ function showGhost(c) {
   if (!ghost) return;
   if (!c || !c.box) { ghost.visible = false; return; }
   ghost.visible = true; ghostMat.color.set(c.ok ? 0x55dd77 : 0xdd5544); ghostMat.emissive.set(c.ok ? 0x113311 : 0x331111);
-  if (c.kind === 'brick') { ghost.position.copy(c.box.getCenter(new THREE.Vector3())); ghost.rotation.set(0, c.rot % 2 ? Math.PI / 2 : 0, 0); }
+  if (c.kind === 'brick') { const g = BK.brickGeometry(c.type, c.fmt); if (ghost.geometry !== g) ghost.geometry = g; ghost.position.copy(c.box.getCenter(new THREE.Vector3())); ghost.rotation.set(0, c.rot % 2 ? Math.PI / 2 : 0, 0); }   // podpowiedź może zmienić format
   else if (c.kind === 'board') { ghost.rotation.order = 'YXZ'; ghost.rotation.set(c.edge ? Math.PI / 2 : 0, c.rot % 2 ? Math.PI / 2 : 0, 0); ghost.position.copy(c.pos); }
   else { ghost.position.copy(c.pos); ghost.rotation.set(0, c.rot % 2 ? Math.PI / 2 : 0, 0); }
+}
+
+/* ---------------- podpowiedź: wzór wiązania ---------------- */
+// gniazda wzoru w polach świata (kierunek ściany x albo z, początek S.anchor = [i, j, k]); stan: puste, zajęte zgodnie, zajęte inaczej
+const hintG = new THREE.Group(); world.add(hintG);
+const hintMat = [new THREE.LineBasicMaterial({ color: 0xffc04a, transparent: true, opacity: 0.95, depthTest: true }), new THREE.LineBasicMaterial({ color: 0xffc04a, transparent: true, opacity: 0.3 }), new THREE.LineBasicMaterial({ color: 0xff5040, transparent: true, opacity: 0.9 })];
+const hintOn = () => S.mode === 'build' && S.cat === 'brick' && S.bond !== 'none' && S.anchor;
+function hintSlots() {
+  if (!hintOn()) return [];
+  const [ai, aj, ak] = S.anchor;
+  return bondSlots(S.bond, S.wallN, S.wallK).map((q) => {
+    const x = S.wallDir ? { i: ai + q.b, j: aj + q.a, nx: q.wid, nz: q.len, rot: q.head ? 0 : 1 } : { i: ai + q.a, j: aj + q.b, nx: q.len, nz: q.wid, rot: q.head ? 1 : 0 };
+    const c = { kind: 'brick', type: S.type, fmt: q.fmt, k: ak + q.k, ...x };
+    const e = B.cells.get(`${c.i},${c.j},${c.k}`), st = !e ? 0 : e.i === c.i && e.j === c.j && e.nx === c.nx && e.nz === c.nz ? 1 : 2;
+    return { ...c, st };
+  });
+}
+function drawHint() {
+  hintG.clear();
+  const L = hintSlots(); if (!L.length) return;
+  const open = L.filter((q) => q.st !== 1), k0 = open.length ? Math.min(...open.map((q) => q.k)) : -1;
+  const pos = [[], [], []];
+  for (const q of L) {
+    if (q.st === 1 || q.k > k0 + 1) continue;
+    const b = B.brickBox(q), m = q.st === 2 ? 2 : q.k === k0 ? 0 : 1, P = pos[m], x0 = b.min.x, x1 = b.max.x, y0 = b.min.y, y1 = b.max.y, z0 = b.min.z, z1 = b.max.z;
+    for (const [a, c] of [[[x0, y0, z0], [x1, y0, z0]], [[x1, y0, z0], [x1, y0, z1]], [[x1, y0, z1], [x0, y0, z1]], [[x0, y0, z1], [x0, y0, z0]], [[x0, y1, z0], [x1, y1, z0]], [[x1, y1, z0], [x1, y1, z1]], [[x1, y1, z1], [x0, y1, z1]], [[x0, y1, z1], [x0, y1, z0]], [[x0, y0, z0], [x0, y1, z0]], [[x1, y0, z0], [x1, y1, z0]], [[x1, y0, z1], [x1, y1, z1]], [[x0, y0, z1], [x0, y1, z1]]]) P.push(...a, ...c);
+  }
+  pos.forEach((P, m) => { if (!P.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); const l = new THREE.LineSegments(g, hintMat[m]); l.raycast = () => {}; hintG.add(l); });
+}
+// kandydat z podpowiedzią: jeśli punkt (środek zwykłego kandydata) wpada w puste gniazdo tej warstwy — gniazdo (format i obrót z wzoru)
+function hinted(c) {
+  if (!c || c.kind !== 'brick' || !c.box || !hintOn()) return c;
+  const P = c.box.getCenter(new THREE.Vector3()), M = BK.MODULE;
+  const q = hintSlots().find((s) => s.st === 0 && s.k === c.k && P.x >= s.i * M && P.x <= (s.i + s.nx) * M && P.z >= s.j * M && P.z <= (s.j + s.nz) * M);
+  if (!q) return c;
+  const v = B.validate({ ...q }); v.hint = true; return v;
 }
 
 /* ---------------- wskazywanie ---------------- */
@@ -110,6 +147,16 @@ function toolAt(h, dt) {
 }
 const WHY_EN = { 'gips już związał — wygładzi go tylko papier ścierny': 'the plaster has set — only sandpaper will smooth it now', 'tynk jeszcze mokry — papier się zatyka': 'the plaster is still wet — the sandpaper clogs', 'tynk jeszcze mokry — farba nie zwiąże, poczekaj aż wyschnie': 'the plaster is still wet — the paint will not bond, wait until it dries' };
 
+/* ---------------- początek ściany wzoru ---------------- */
+let anchoring = false;
+function setAnchor(h) {
+  anchoring = false;
+  if (!h) { status(''); return; }
+  const M = BK.MODULE, k = h.el && h.el.kind === 'brick' && h.normal.y > 0.5 ? h.el.k + 1 : 0;
+  if (h.el && !(h.el.kind === 'brick' && h.normal.y > 0.5)) { status(T('Początek ściany wskazuje się na płycie albo na wierzchu cegły.', 'The start of the wall is picked on the slab or on top of a brick.')); return; }
+  S.anchor = [Math.round(h.point.x / M), Math.round(h.point.z / M), k]; save(); drawHint(); catUI(); status(T('Podpowiedź ustawiona — kliknij w złote obrysy, cegła sama dobierze format i obrót.', 'Hint set — click into the gold outlines, the brick picks its size and rotation itself.'));
+}
+
 /* ---------------- mysz i klawisze ---------------- */
 let drag = null;
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -128,7 +175,7 @@ cv.addEventListener('pointermove', (e) => {
     if (drag.moved) { orbit.yaw -= dx * 0.005; orbit.pitch = Math.max(0.02, Math.min(1.52, orbit.pitch + dy * 0.004)); }
     return;
   }
-  if (S.mode === 'build') { hover = pick(); cand = placing && hover ? B.candidate(hover, sel()) : null; showGhost(cand); if (cand && !cand.ok) status(T(cand.why, WHYB_EN[cand.why] || cand.why)); else status(''); }
+  if (S.mode === 'build') { hover = pick(); cand = placing && hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); if (cand && !cand.ok) status(T(cand.why, WHYB_EN[cand.why] || cand.why)); else status(''); }
 });
 cv.addEventListener('pointerup', (e) => {
   const d = drag; drag = null; stroke = null; if (!d || d.tool) { if (d && d.tool) { save(); qty(); } return; }
@@ -136,8 +183,9 @@ cv.addEventListener('pointerup', (e) => {
   pointer(e);
   if (S.mode !== 'build') return;
   const h = pick();
-  if (e.button === 2) { if (h && h.el) { B.remove(h.el); qty(); persist(); } return; }
-  if (e.button === 0 && placing) { const c = h ? B.candidate(h, sel()) : null; if (c && c.ok) { B.place(c); qty(); persist(); hover = pick(); cand = hover ? B.candidate(hover, sel()) : null; showGhost(cand); } else if (c) status(T(c.why, WHYB_EN[c.why] || c.why)); }
+  if (e.button === 2) { if (h && h.el) { B.remove(h.el); qty(); persist(); drawHint(); } return; }
+  if (e.button === 0 && anchoring) { setAnchor(h); return; }
+  if (e.button === 0 && placing) { const c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); hover = pick(); cand = hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); } else if (c) status(T(c.why, WHYB_EN[c.why] || c.why)); }
 });
 const WHYB_EN = { 'Cegły układa się na płycie fundamentowej albo na cegłach.': 'Bricks are laid on the foundation slab or on bricks.', 'Pod płytą nie da się murować.': 'You cannot lay bricks below the slab.', 'Tu już leży cegła.': 'There is a brick here already.', 'Cegła nie ma podparcia — pod nią musi być cegła niższej warstwy.': 'The brick has no support — a brick of the course below must be under it.', 'Koliduje z innym elementem.': 'Collides with another element.', 'Deskę kładzie się na poziomej powierzchni (wierzch płyty, cegły, deski).': 'A board is laid on a horizontal surface (the top of the slab, a brick, a board).', 'Posadzkę układa się na płycie.': 'Floors are laid on the slab.', 'Koliduje z innym elementem (z fugą).': 'Collides with another element (with the joint).' };
 const held = new Set();
@@ -152,7 +200,7 @@ addEventListener('keydown', (e) => {
   if ((e.code === 'Delete' || e.code === 'Backspace') && hover && hover.el) { B.remove(hover.el); qty(); persist(); hover = null; refreshCand(); }
   if (e.code === 'KeyH') document.querySelectorAll('[data-window]').forEach((p) => p.classList.toggle('hidden-panel'));
 });
-function refreshCand() { cand = placing && hover ? B.candidate(hover, sel()) : null; showGhost(cand); }
+function refreshCand() { cand = placing && hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); }
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(40, Math.max(0.4, orbit.dist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
 
 /* ---------------- kamera ---------------- */
@@ -175,11 +223,27 @@ function catUI() {
   const kids = [];
   if (S.mode === 'build') {
     const cats = [['brick', T('Cegły', 'Bricks')], ['board', T('Deski', 'Boards')], ['floor', T('Posadzki', 'Floors')]];
-    kids.push(el('div', { className: 'grid' }, ...cats.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, className: S.cat === k ? 'on' : '' }); b.onclick = () => { S.cat = k; save(); catUI(); makeGhost(); }; return b; })));
+    kids.push(el('div', { className: 'grid' }, ...cats.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, className: S.cat === k ? 'on' : '' }); b.onclick = () => { S.cat = k; save(); catUI(); makeGhost(); drawHint(); }; return b; })));
     if (S.cat === 'brick') {
       kids.push(el('div', { className: 'grid' }, ...Object.entries(BK.BRICKS).map(([k, b]) => { const x = el('button', { type: 'button', textContent: T(b.name, b.nameEn), className: S.type === k ? 'on' : '' }); x.onclick = () => { S.type = k; save(); catUI(); makeGhost(); }; return x; })));
       const f = el('select', {}); f.append(...Object.entries(BK.FORMATS).sort((a, b) => b[0] - a[0]).map(([k, v]) => opt(k, `${T(v.name, v.nameEn)} — ${Math.round(v.L * 1000)} mm`))); f.value = String(S.fmt); f.onchange = () => { S.fmt = +f.value; save(); makeGhost(); refreshCand(); };
       kids.push(row(T('Format', 'Size'), f));
+      // wzór wiązania — podpowiedź
+      const bd = el('select', {}); bd.append(...Object.entries(BONDS).map(([k, v]) => opt(k, T(v.name, v.nameEn)))); bd.value = S.bond; bd.onchange = () => { S.bond = bd.value; save(); drawHint(); catUI(); };
+      kids.push(row(T('Wzór wiązania', 'Bond pattern'), bd));
+      if (S.bond !== 'none') {
+        const ln = el('input', { type: 'range', min: 4, max: 80, step: 1, value: S.wallN }), lo = el('output', { textContent: `${num(S.wallN * BK.MODULE - BK.JOINT, 2)} m` });
+        ln.oninput = () => { S.wallN = +ln.value; lo.textContent = `${num(S.wallN * BK.MODULE - BK.JOINT, 2)} m`; save(); drawHint(); };
+        const hk = el('input', { type: 'range', min: 1, max: 30, step: 1, value: S.wallK }), ho = el('output', { textContent: `${S.wallK} (${num(S.wallK * BK.COURSE, 2)} m)` });
+        hk.oninput = () => { S.wallK = +hk.value; ho.textContent = `${S.wallK} (${num(S.wallK * BK.COURSE, 2)} m)`; save(); drawHint(); };
+        const dr = el('select', {}); dr.append(opt(0, T('wzdłuż osi x', 'along the x axis')), opt(1, T('wzdłuż osi z', 'along the z axis'))); dr.value = String(S.wallDir); dr.onchange = () => { S.wallDir = +dr.value; save(); drawHint(); };
+        kids.push(row(T('Długość ściany', 'Wall length'), ln, lo), row(T('Warstwy', 'Courses'), hk, ho), row(T('Kierunek', 'Direction'), dr));
+        const ab = el('button', { type: 'button', textContent: S.anchor ? T('Przestaw początek ściany', 'Move the wall start') : T('Wskaż początek ściany', 'Pick the wall start') }); ab.onclick = () => { anchoring = true; status(T('Kliknij na płycie (albo na wierzchu cegły), gdzie ma się zaczynać ściana.', 'Click on the slab (or on top of a brick) where the wall should start.')); };
+        const cb = el('button', { type: 'button', textContent: T('Usuń podpowiedź', 'Remove the hint') }); cb.onclick = () => { S.anchor = null; save(); drawHint(); catUI(); };
+        kids.push(el('div', { className: 'btns' }, ab, ...(S.anchor ? [cb] : [])));
+        const B0 = BONDS[S.bond];
+        kids.push(el('p', { className: 'note', textContent: T(`Grubość muru: ${B0.thick === 2 ? '½ cegły (12 cm)' : '1 cegła (25 cm)'}. Złote obrysy — bieżąca warstwa, blade — następna, czerwone — gniazdo zajęte inną cegłą. W obrysie cegła sama dobiera format (cała, ¾, ½, ¼) i obrót (główka / wozówka).`, `Wall thickness: ${B0.thick === 2 ? '½ brick (12 cm)' : '1 brick (25 cm)'}. Gold outlines — the current course, faint — the next one, red — a slot taken by another brick. Inside an outline the brick picks its size (whole, ¾, ½, ¼) and rotation (header / stretcher) itself.`) }));
+      }
       const b = BK.BRICKS[S.type], L = BK.FORMATS[S.fmt].L, m = b.rho * L * 0.12 * 0.065;
       kids.push(el('div', { className: 'stats' }, ...[[T('Wymiary', 'Size'), `${Math.round(L * 1000)} × 120 × 65 mm (NF)`], [T('Masa', 'Mass'), `${num(m, 2)} kg`], [T('Gęstość', 'Density'), `${b.rho} kg/m³`], [T('Wytrzymałość na ściskanie', 'Compressive strength'), `${b.fb} MPa`], [T('Przewodność cieplna λ', 'Thermal conductivity λ'), `${num(b.lam, 2)} W/(m·K)`], [T('Nasiąkliwość', 'Water absorption'), `${b.abs} %`], [T('Zaprawa', 'Mortar'), T(BK.MORTAR.name, BK.MORTAR.nameEn) + T(', spoiny 10 mm', ', 10 mm joints')]].flatMap(([a, v]) => [el('span', { textContent: a }), el('b', { textContent: v })])));
     } else if (S.cat === 'board') {
@@ -208,11 +272,11 @@ function catUI() {
 function setMode(m) {
   S.mode = m; save();
   for (const b of document.querySelectorAll('#modes button')) b.classList.toggle('on', b.dataset.mode === m);
-  cv.classList.toggle('tool', m === 'finish'); placing = true; makeGhost(); catUI(); if (window.LabWindows) window.LabWindows.show('catalog', true);
+  cv.classList.toggle('tool', m === 'finish'); placing = true; makeGhost(); catUI(); drawHint(); if (window.LabWindows) window.LabWindows.show('catalog', true);
 }
 for (const b of document.querySelectorAll('#modes button')) b.onclick = () => setMode(b.dataset.mode);
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
-$('clear').onclick = () => { B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear(); qty(); persist(); };
+$('clear').onclick = () => { B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear(); qty(); persist(); drawHint(); };
 $('example').onclick = () => example();
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
 $('weather').value = S.weather; $('weather').onchange = () => { S.weather = $('weather').value; sky(); save(); };
@@ -228,7 +292,7 @@ function example() {
     const odd = k % 2, list = odd ? [[0.5, 0], ...Array.from({ length: n - 1 }, (_, q) => [1, 2 + q * 4]), [0.5, 2 + (n - 1) * 4]] : Array.from({ length: n }, (_, q) => [1, q * 4]);
     for (const [fmt, i] of list) { const [nx, nz] = B.footprint(fmt, 0), c = { kind: 'brick', type: 'full', fmt, rot: 0, i: i - 10, j: -1, k, nx, nz, ok: true }; c.box = B.brickBox(c); B.place(c); }
   }
-  qty(); persist(); setCam(CAMS[Object.keys(CAMS)[1]]);
+  qty(); persist(); drawHint(); setCam(CAMS[Object.keys(CAMS)[1]]);
 }
 function persist() { try { localStorage.setItem(KEY + '.els', JSON.stringify(B.els.map((e) => (e.kind === 'brick' ? { k: 'b', type: e.type, fmt: e.fmt, rot: e.rot, i: e.i, j: e.j, c: e.k } : e.kind === 'board' ? { k: 'd', species: e.species, t: e.t, w: e.w, L: e.L, rot: e.rot, edge: e.edge, p: e.pos.toArray() } : { k: 'f', type: e.type, rot: e.rot, p: e.pos.toArray() })))); } catch { /* bez zapisu */ } }
 function restore() {
@@ -281,9 +345,13 @@ const api = window.BuildingApi = {
   rot(n = 1) { rot = (rot + n) % 4; return rot; },
   edge(v = true) { edge = v; makeGhost(); return edge; },
   at(x, y, z, nx = 0, ny = 1, nz = 0) { const o = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(nx, ny, nz), 0.3); ray.set(o, new THREE.Vector3(-nx, -ny, -nz)); const h = pick(true); return h; },
-  place(x, y, z, nx, ny, nz) { const h = this.at(x, y, z, nx, ny, nz), c = h ? B.candidate(h, sel()) : null; if (c && c.ok) { B.place(c); qty(); persist(); return { ok: true }; } return { ok: false, why: c ? c.why : 'brak trafienia' }; },
+  place(x, y, z, nx, ny, nz) { const h = this.at(x, y, z, nx, ny, nz), c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); return { ok: true, hint: !!c.hint, fmt: c.fmt, rot: c.rot }; } return { ok: false, why: c ? c.why : 'brak trafienia' }; },
   brick(i, j, k, o = {}) { const fmt = o.fmt || 1, r = o.rot || 0, [nx, nz] = B.footprint(fmt, r), c = { kind: 'brick', type: o.type || 'full', fmt, rot: r, i, j, k, nx, nz, ok: true }; c.box = B.brickBox(c); B.place(c); qty(); return B.els.length; },
   example: () => { example(); return B.els.length; },
+  bond(name, o = {}) { S.bond = name; Object.assign(S, o); save(); catUI(); drawHint(); return hintSlots().length; },
+  list: () => B.els.filter((e) => e.kind === 'brick').map((e) => ({ i: e.i, j: e.j, k: e.k, nx: e.nx, nz: e.nz, fmt: e.fmt })),
+  hint: () => { const L = hintSlots(); return { slots: L.length, open: L.filter((q) => q.st === 0).length, done: L.filter((q) => q.st === 1).length, wrong: L.filter((q) => q.st === 2).length }; },
+  fillHint() { let n = 0; for (const q of hintSlots().sort((a, b) => a.k - b.k)) { if (q.st) continue; const v = B.validate({ ...q }); if (v.ok) { B.place(v); n++; } } qty(); persist(); drawHint(); return n; },
   clear: () => { $('clear').onclick(); return 0; },
   tool(name, o = {}) { S.tool = name; Object.assign(S, o); catUI(); return S.tool; },
   stroke(pts, nx, ny, nz, dt = 0.05) { stroke = null; let out = null; for (const p of pts) { const h = this.at(p[0], p[1], p[2], nx, ny, nz); toolAt(h, dt); out = h && (h.fin || h.el) ? true : out; } stroke = null; qty(); return { msg: $('status').textContent, hit: !!out }; },
@@ -294,5 +362,5 @@ const api = window.BuildingApi = {
 };
 void api;
 
-sky(); restore(); qty(); setMode(S.mode); setCam(Object.values(CAMS)[0]);
+sky(); restore(); qty(); setMode(S.mode); drawHint(); setCam(Object.values(CAMS)[0]);
 requestAnimationFrame(loop);

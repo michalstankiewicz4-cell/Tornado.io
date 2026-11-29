@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.44.0 — 2026-11-29
+- Laboratorium materiałów budowlanych 0.2.0 — **wzory wiązania cegieł jako podpowiedź** (`js/labs/building/bonds.js`):
+  wozówkowe (½ cegły), pospolite (główkowo-wozówkowe), kowadłowe i polskie (gotyckie) (1 cegła). Początek ściany
+  wskazuje się kliknięciem na płycie lub na wierzchu cegły; długość, liczba warstw i kierunek w katalogu. Złote obrysy
+  pokazują bieżącą warstwę, blade — następną, czerwone — gniazdo zajęte inną cegłą; cegła postawiona w obrysie sama
+  dobiera format (cała, ¾, ½, ¼) i obrót (główka / wozówka).
+
 ## 0.43.0 — 2026-11-28
 - Nowe **laboratorium materiałów budowlanych** 0.1.0 (`labs/building.html`, BuildKit `js/models/building/`): cegła po
   cegle na zaprawie — sześć rodzajów cegieł w czterech formatach (dziurawka i kratówka z prawdziwymi otworami),

@@ -47,7 +47,11 @@ export function createBuilder({ group }) {
       }
     } else if (!hit.el) { i0 = center(P.x, nx); j0 = center(P.z, nz); }
     else return { ok: false, why: 'Cegły układa się na płycie fundamentowej albo na cegłach.' };
-    const c = { kind: 'brick', type: sel.type, fmt: sel.fmt, rot: sel.rot, i: i0, j: j0, k, nx, nz };
+    return validate({ kind: 'brick', type: sel.type, fmt: sel.fmt, rot: sel.rot, i: i0, j: j0, k, nx, nz });
+  }
+  // sprawdzenie cegły w polach (i, j, k): wolne pola, podparcie, kolizje — także dla podpowiedzi wzoru wiązania
+  function validate(c) {
+    const { i: i0, j: j0, k, nx, nz } = c;
     c.box = brickBox(c);
     if (k < 0) return { ...c, ok: false, why: 'Pod płytą nie da się murować.' };
     for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) if (cells.has(key(i0 + a, j0 + b, k))) return { ...c, ok: false, why: 'Tu już leży cegła.' };
@@ -138,5 +142,5 @@ export function createBuilder({ group }) {
     q.mortarKg = mortarL * BK.MORTAR.dryKgPerL; q.mortarMass = mortarL / 1000 * BK.MORTAR.rho;
     return q;
   }
-  return { candidate, place, remove, clear, quantities, rebuildMortar, els, cells, mortarMesh, brickBox, footprint };
+  return { candidate, validate, place, remove, clear, quantities, rebuildMortar, els, cells, mortarMesh, brickBox, footprint };
 }
