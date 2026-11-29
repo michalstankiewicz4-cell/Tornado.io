@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Building materials lab — bricks with mortar, boards, floors, plastering and painting | Tornado.io">Laboratorium materiałów budowlanych — cegły na zaprawie, deski, posadzki, tynkowanie i malowanie | Tornado.io</title>
+<meta name="description" content="Tornado.io: laboratorium materiałów budowlanych — murowanie cegła po cegle na zaprawie (przyciąganie do siatki murarskiej, obracanie), deski, posadzki, tynk gipsowy nakładany pacą, wygładzany i szlifowany, malowanie wałkiem; schnięcie w czasie i zużycie materiałów.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/building.css">
+</head>
+<!-- Laboratorium materiałów budowlanych (js/labs/building/): BuildKit (js/models/building/), schnięcie (js/behaviors/building/curing.js). -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <div class="seg" id="modes"><button type="button" data-mode="build" title="Układanie cegieł, desek i posadzek" data-title-en="Laying bricks, boards and floors" data-en="Build">Budowanie</button><button type="button" data-mode="finish" title="Tynkowanie i malowanie ścian narzędziami" data-title-en="Plastering and painting walls with tools" data-en="Finishing">Wykończenie</button></div>
+  <label class="ctl" title="Upływ czasu: jak szybko schnie tynk i farba" data-title-en="Time flow: how fast plaster and paint dry"><span data-en="Time">Czas</span> <select id="speed" aria-label="Upływ czasu" data-aria-en="Time flow"><option value="1">× 1</option><option value="60">× 60 (1 s = 1 min)</option><option value="600">× 600 (1 s = 10 min)</option><option value="3600">× 3600 (1 s = 1 h)</option><option value="86400" data-en="× 86 400 (1 s = 1 day)">× 86 400 (1 s = 1 doba)</option></select><output id="clock"></output></label>
+  <button type="button" id="example" title="Ściana z cegły pełnej w wiązaniu wozówkowym" data-title-en="A solid brick wall in stretcher bond" data-en="Example wall">Przykładowa ściana</button>
+  <button type="button" id="clear" title="Usuwa wszystko ze stołu" data-title-en="Removes everything" data-en="Clear">Wyczyść</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Building materials">Materiały budowlane</h2>
+  <p class="stdText" data-en="Lay bricks one by one on mortar — they snap to the masonry grid (65 mm in plan, 75 mm courses); boards and floors too. Then plaster the wall with a trowel, smooth it while the plaster is workable, sand it when dry and paint it with a roller.">Układaj cegły jedna po drugiej na zaprawie — przyciągają się do siatki murarskiej (65 mm w planie, warstwy co 75 mm); tak samo deski i posadzki. Potem otynkuj ścianę pacą, wygładź, póki gips jest plastyczny, przeszlifuj suchy i pomaluj wałkiem.</p>
+  <div class="stats" id="qty"></div>
+</aside>
+<aside class="panel" data-window="catalog" data-title="Catalogue" data-title-pl="Katalog" data-side="left"><div id="cat"></div></aside>
+<aside class="panel" data-std="camera">
+  <div class="btns" id="cams"></div>
+  <p class="note" data-en="Drag — orbit (in Finishing: drag on a wall works with the tool, right-drag orbits), wheel — distance, W A S D — move. R — rotate, F — board on edge, right click / Del — remove, Esc — stop placing.">Przeciągnij — obrót (w Wykończeniu przeciąganie po ścianie pracuje narzędziem, prawym przyciskiem — obrót), kółko — odległość, W A S D — przesuwanie. R — obrót elementu, F — deska na sztorc, prawy klik / Del — usuń, Esc — przerwij układanie.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span data-en="Weather">Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span data-en="Sun">Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span data-en="Direction">Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/building/building.js"></script>
+</body>
+</html>

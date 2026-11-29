@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.43.0 — 2026-11-28
+- Nowe **laboratorium materiałów budowlanych** 0.1.0 (`labs/building.html`, BuildKit `js/models/building/`): cegła po
+  cegle na zaprawie — sześć rodzajów cegieł w czterech formatach (dziurawka i kratówka z prawdziwymi otworami),
+  przyciąganie do siatki murarskiej 65 mm / warstwy 75 mm, obracanie, spoiny wsporne i czołowe z zaprawy; deski z
+  czterech gatunków (płasko i na sztorc); posadzki (gres, terakota, deski dębowe, panele, parkiet). Wykończenie
+  narzędziami: paca (tynk gipsowy do zadanej grubości), wygładzanie w czasie obróbki, papier ścierny na suchym, wałek
+  z farbą (nie na mokry tynk); wiązanie i schnięcie w czasie (`behaviors/building/curing.js`), zestawienie materiałów.
+- MatKit: drewno może być bez łączeń czołowych (`butt: 0`) — pojedyncze deski bez szwów.
+
 ## 0.42.0 — 2026-11-28
 - Laboratorium mechaniki 0.28.0 — **śruba z nakrętką** (Przedmioty, nowa kategoria Połączenia): gwint metryczny ISO,
   śruba z łbem sześciokątnym, nakrętka, podkładki (M6–M24, klasy 4.6–12.9 i A2-70); dokręcanie nakrętki przeciąganiem —

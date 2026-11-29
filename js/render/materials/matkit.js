@@ -136,7 +136,7 @@ export function generate(def0, res = 512) {
       }
       case 'wood': {    // deski: słoje wzdłuż u, przesunięte łączenia
         const P = d.planks, row = Math.floor(v * P), pv = (v * P) % 1, off = ((row * 0.37) % 1), pu = (u + off) % 1;
-        const joint = Math.min(pv, 1 - pv) < 0.025 || (Math.min(pu % 0.5, 0.5 - (pu % 0.5)) < 0.004) ? 1 : 0;
+        const joint = Math.min(pv, 1 - pv) < 0.025 || (d.butt !== 0 && Math.min(pu % 0.5, 0.5 - (pu % 0.5)) < 0.004) ? 1 : 0;   // butt: 0 — bez łączeń czołowych (pojedyncze deski)
         const ring = 0.5 + 0.5 * Math.sin((v * P * 9 + fbm(u * 0.25 + row * 0.13, v, 3) * 6 + row * 3.1) * Math.PI * 2 * d.grain);
         const plank = 0.85 + ((row * 0.618) % 1) * 0.3;
         put(i, joint ? shade(c2, 0.6) : shade(mix(c1, c2, ring * 0.45 * d.grain + (1 - plank) * 0.5), plank), joint ? 0.15 : 0.55 + ring * 0.05 + (f - 0.5) * 0.05, d.roughness * (joint ? 1.1 : 0.95 + ring * 0.1), d.metalness);
