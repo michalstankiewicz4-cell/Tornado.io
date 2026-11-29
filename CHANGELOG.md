@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.47.0 — 2026-11-29
+- Laboratorium chemiczne 0.3.0:
+  - **kolba okrągłodenna 250 ml** (szlif NS 29) z podstawką korkową i **chłodnica Liebiga** (`js/models/chem/distill.js`):
+    destylacja (nasadka, chłodnica z płaszczem wodnym i wężami, przedłużacz nad odbieralnik — skropliny skapują,
+    sole i barwniki zostają w kolbie; bez wody chłodzącej para uchodzi) albo chłodnica zwrotna (skropliny wracają);
+  - **lejek Ø 100 mm z sączkiem**: w pierścieniu statywu albo w szyjce naczynia; osad zostaje na bibule jako placek,
+    przesącz kapie do naczynia pod nóżką, wydatek maleje, gdy placek rośnie (galaretowate osady zatykają mocniej);
+    przelewanie czeka, aż w lejku zrobi się miejsce;
+  - **łuczywko**: zapalane w płomieniu palnika, zdmuchnięte tli się; skład gazu nad cieczą w każdym naczyniu
+    (wydzielany gaz wypiera powietrze, otwarte naczynie miesza się z powietrzem) — tlące rozbłyska w tlenie,
+    płonące „pyka” w wodorze (powyżej 4 %), gaśnie w CO₂;
+  - nowe pokazy: destylacja barwnego roztworu, sączenie osadu, łuczywko — tlen, wodór, CO₂.
+
 ## 0.46.0 — 2026-11-29
 - Laboratorium chemiczne 0.2.0:
   - **statywy i uchwyty** do własnych układów (`js/models/chem/stand.js`, `js/labs/chemistry/rigs.js`): statyw

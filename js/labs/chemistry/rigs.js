@@ -38,13 +38,15 @@ export function createRigs(ctx) {
     a.grip = v ? 2 * v.g.outerR(gripY(v)) : 0.03;
     a.obj = attachment(a.kind, { grip: a.grip }); a.obj.group.traverse((o) => { if (o.isMesh) o.userData.standId = st.id; });
     st.group.add(a.obj.group);
+    // lejek w pierścieniu: bez siatki
+    if (v && v.g.def.kind === 'funnel') a.obj.group.traverse((o) => { if (o.isMesh && (o === a.obj.group.userData.ceramic || o.userData.doctorOk === 'seethrough')) o.visible = false; });
   }
   function removeAtt(st, a) { if (a.holds) release(byId(a.holds)); st.group.remove(a.obj.group); st.atts.splice(st.atts.indexOf(a), 1); }
   function removeStand(st) { for (const a of [...st.atts]) removeAtt(st, a); root.remove(st.group); stands.splice(stands.indexOf(st), 1); }
   // wysokość chwytu na naczyniu (lokalnie, od podstawy)
   function gripY(v) {
     const k = v.g.def.kind, r = v.g.rim.y;
-    return k === 'flask' ? r - 0.014 : k === 'tube' ? r - 0.03 : k === 'burette' ? 0.3 : k === 'cylinder' ? r * 0.78 : r * 0.7;
+    return k === 'flask' || k === 'round' ? r - 0.014 : k === 'funnel' ? r - 0.003 : k === 'tube' ? r - 0.03 : k === 'burette' ? 0.3 : k === 'cylinder' ? r * 0.78 : r * 0.7;
   }
   // położenie uchwytu w świecie: oś pręta, wysokość, kierunek ramienia
   function attFrame(st, a) {
@@ -64,7 +66,7 @@ export function createRigs(ctx) {
   function heldPose(v) {
     const H = v.heldBy; if (!H) return null; const st = stands.find((s) => s.id === H.s), a = st && st.atts.find((x) => x.id === H.a); if (!a) return null;
     const f = attFrame(st, a);
-    if (a.kind === 'ring') return f.grip.clone().add(new THREE.Vector3(0, 0.0047, 0));
+    if (a.kind === 'ring') return v.g.def.kind === 'funnel' ? f.grip.clone().add(new THREE.Vector3(0, 0.0047 - (v.g.rim.y - 0.003), 0)) : f.grip.clone().add(new THREE.Vector3(0, 0.0047, 0));
     return f.grip.clone().add(new THREE.Vector3(0, -gripY(v), 0));
   }
   function hold(st, a, v) {
@@ -72,11 +74,13 @@ export function createRigs(ctx) {
     if (a.kind === 'burette' && v.g.def.kind !== 'burette') { status(T('Łapa do biuret trzyma tylko biuretę.', 'The burette clamp holds only a burette.')); return false; }
     if (a.kind !== 'burette' && v.g.def.kind === 'burette') { status(T('Biuretę trzyma łapa do biuret.', 'A burette goes into a burette clamp.')); return false; }
     if (a.kind === 'ring' && v.g.def.D > 0.12) return false;
+    if (a.kind !== 'ring' && v.g.def.kind === 'funnel') { status(T('Lejek wstawia się w pierścień.', 'A funnel goes into a ring.')); return false; }
     if (v.heldBy) release(v);
     if (a.holds) release(byId(a.holds));
     a.holds = v.id; v.heldBy = { s: st.id, a: a.id }; v.onBurner = false; rebuild(st, a);
     // naczynie nie może wejść w blat: łącznik idzie w górę
     const p = heldPose(v); if (p && p.y < TOP + 0.001) { a.h += TOP + 0.001 - p.y; place(st); }
+    const q = heldPose(v); if (q) { v.pos.copy(q); v.quat.identity(); v.home.copy(q); }
     return true;
   }
   function release(v) {

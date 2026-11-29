@@ -15,6 +15,8 @@ export const GLASS = {
   flask250: { kind: 'flask', cap: 250, name: 'Kolba stożkowa 250 ml', nameEn: 'Erlenmeyer flask 250 ml', D: 0.085, H: 0.145, neck: 0.034, neckH: 0.032, t: 0.0014, grad: [50, 250, 25] },
   flask500: { kind: 'flask', cap: 500, name: 'Kolba stożkowa 500 ml', nameEn: 'Erlenmeyer flask 500 ml', D: 0.105, H: 0.180, neck: 0.042, neckH: 0.036, t: 0.0016, grad: [100, 500, 50] },
   cylinder100: { kind: 'cylinder', cap: 100, name: 'Cylinder miarowy (menzurka) 100 ml', nameEn: 'Measuring cylinder 100 ml', D: 0.0298, H: 0.215, t: 0.0012, grad: [1, 100, 1], fine: true },
+  rbf250: { kind: 'round', cap: 250, name: 'Kolba okrągłodenna 250 ml (szlif NS 29)', nameEn: 'Round-bottom flask 250 ml (NS 29 joint)', D: 0.085, H: 0.125, neck: 0.032, neckH: 0.04, t: 0.0016, grad: null },
+  funnel: { kind: 'funnel', cap: 150, name: 'Lejek Ø 100 mm z sączkiem', nameEn: 'Funnel Ø 100 mm with filter paper', D: 0.1, H: 0.157, t: 0.0015, grad: null },
   burette: { kind: 'burette', cap: 50, name: 'Biureta 50 ml', nameEn: 'Burette 50 ml', D: 0.0145, H: 0.62, t: 0.0015, grad: [1, 50, 0.1] },
   tube: { kind: 'tube', cap: 20, name: 'Probówka 16 × 160 mm', nameEn: 'Test tube 16 × 160 mm', D: 0.016, H: 0.16, t: 0.0008, grad: null },
   bottle: { kind: 'bottle', cap: 250, name: 'Butelka na odczynniki 250 ml', nameEn: 'Reagent bottle 250 ml', D: 0.068, H: 0.135, neck: 0.026, neckH: 0.022, t: 0.002, grad: null },
@@ -73,7 +75,13 @@ function rounded(pts, steps = 6) {
 function innerOf(d) {
   const R = d.D / 2 - d.t, H = d.H - d.t;
   if (d.kind === 'beaker' || d.kind === 'cylinder') return rounded([[0, 0], [R, 0, 0.004], [R, H]]);
-  if (d.kind === 'burette') return [[0, 0], [0.0007, 0], [R, 0.025], [R, H]];   // stożek do kurka i rura kalibrowana
+  if (d.kind === 'burette') return [[0, 0], [0.0007, 0], [R, 0.025], [R, H]];
+  if (d.kind === 'round') {   // kula i szyjka
+    const rn = d.neck / 2 - d.t, Rs = d.D / 2 - d.t, pn = Math.acos(rn / Rs), out = [];
+    for (let k = 0; k <= 18; k++) { const a = -Math.PI / 2 + (Math.PI / 2 + pn) * k / 18; out.push([Rs * Math.cos(a), Rs + Rs * Math.sin(a)]); }
+    const yn = out[out.length - 1][1]; out.push([rn, yn + d.neckH]); return out;
+  }
+  if (d.kind === 'funnel') { const rs = 0.0025, ys = 0.075; return [[0, 0], [rs, 0], [rs, ys], [R, ys + (R - rs) * Math.sqrt(3)]]; }   // nóżka i stożek 60°   // stożek do kurka i rura kalibrowana
   if (d.kind === 'tube') { const out = []; for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI / 2; out.push([R * Math.sin(a), R - R * Math.cos(a)]); } out.push([R, H]); return out; }
   const rn = d.neck / 2 - d.t, hn = H - d.neckH;
   if (d.kind === 'flask') return rounded([[0, 0], [R, 0, 0.008], [R * 0.97, 0.012, 0.01], [rn, hn, 0.012], [rn, H]]);
@@ -189,6 +197,7 @@ export function glassware(id, { amber = false } = {}) {
   const volAt = (y) => { if (y <= 0) return 0; for (let i = 1; i < tab.ys.length; i++) if (tab.ys[i] >= y) { const f = (y - tab.ys[i - 1]) / (tab.ys[i] - tab.ys[i - 1]); return tab.vs[i - 1] + (tab.vs[i] - tab.vs[i - 1]) * f; } return tab.vs[tab.vs.length - 1]; };
   const yAt = (V) => { if (V <= 0) return 0; for (let i = 1; i < tab.vs.length; i++) if (tab.vs[i] >= V) { const f = (V - tab.vs[i - 1]) / (tab.vs[i] - tab.vs[i - 1]); return tab.ys[i - 1] + (tab.ys[i] - tab.ys[i - 1]) * f; } return H; };
   const rimR = rr + t / 2, spout = new THREE.Vector3((d.kind === 'beaker' ? rimR * 1.1 : d.kind === 'cylinder' ? rimR * 1.25 : rimR), yr + t * 0.3, 0);
+  if (d.kind === 'funnel') group.userData.stemTip = new THREE.Vector3(0, 0, 0);
   const out = { group, id, def: d, tab, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
   group.userData.glass = out;
   return out;

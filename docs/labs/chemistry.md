@@ -21,12 +21,18 @@ a obraz — z jego stanu.
 | --- | --- | --- |
 | Statyw i uchwyty | `js/models/chem/stand.js` | podstawa, pręt, łącznik krzyżowy, łapa uniwersalna, łapa do biuret, pierścień z siatką |
 | Przyrządy | `js/models/chem/instruments.js` | termometr (słupek z odczytu), kurek i wylot biurety, korki gumowe, rurka odprowadzająca, szpatułka, mieszadło magnetyczne z grzaniem i mieszadełko |
+| Destylacja i drobny sprzęt | `js/models/chem/distill.js` | podstawka korkowa, nasadka i chłodnica Liebiga (destylacja, chłodnica zwrotna), sączek, łuczywko |
 | Układy | `js/labs/chemistry/rigs.js` | trzymanie naczyń w uchwytach, termometry w naczyniach, ciśnienie pod korkiem i wystrzał, gaz przez rurkę do drugiego naczynia, wypływ z biurety (krople/struga), odczyty |
 
 Własny układ: Sprzęt → statyw (sam pręt, z łapą, z pierścieniem, z biuretą); w oknie Statyw dodaje się uchwyty,
 ustawia ich wysokość na pręcie i obrót, wybiera, co trzymają. Naczynie przeciągnięte nad wolny uchwyt zostaje
 chwycone, przeciągnięte z uchwytu — odstawione na stół. Grzanie wynika z położenia dna nad płomieniem (trójnóg,
 pierścień albo naczynie w łapie).
+
+Kolba okrągłodenna stoi na podstawce korkowej albo w łapie statywu (np. na siatce nad palnikiem). W oknie Naczynie
+wybiera się chłodnicę: destylacja do wybranego odbieralnika („Podstaw odbieralnik pod chłodnicę”) albo zwrotna;
+woda chłodząca odkręcana osobno. Lejek z sączkiem wstawia się w pierścień statywu albo przeciąga nad naczynie
+(wolny leży na boku). Łuczywko — okno Palnik: zapal, zdmuchnij, włóż do naczynia; wynik zależy od gazu nad cieczą.
 
 Mieszadło magnetyczne z grzaniem: naczynie przeciągnięte na płytę stoi na niej; obroty mieszają roztwór (lej na
 powierzchni), płyta grzeje do zadanej temperatury (ciepło przez dno z różnicy temperatur). Szpatułka nabiera proszki
@@ -65,7 +71,7 @@ i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” za
 Pasta do zębów dla słonia (scena startowa), wulkan z sody i octu, złoty deszcz, wodorotlenek i tlenek miedzi,
 krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie solnym, chlorek srebra,
 tęcza wskaźnika uniwersalnego, drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
-miareczkowanie z biuretą.
+miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
 ## API
 
@@ -73,9 +79,10 @@ miareczkowanie z biuretą.
 `fill(id, klucz, ml)` (bez animacji), `pour(z, do, ml)`, `heat(id, on)`, `burner({ on, gas, air })`,
 `flameTest(sól)`, `stir(id)`, `speed(x)`, `busy()`, `wait(sekundy)`, `state(id)`, `view(target, dist, yaw, pitch)`,
 `stand(x, z, [{ kind, h, yaw }])`, `burette(x, z)`, `hold(stand, i, id)`, `att(stand, i, { h, yaw })`, `thermo(id)`,
-`reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`.
+`reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
+`funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`.
 
 ## Do zrobienia (propozycje)
 
-- Kolba okrągłodenna, chłodnica, lejek i sączek (sączenie osadów).
-- Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem, łuczywko w tlenie.
+- Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem.
+- Rozdzielacz (ekstrakcja dwóch cieczy), etanol i destylacja frakcyjna.

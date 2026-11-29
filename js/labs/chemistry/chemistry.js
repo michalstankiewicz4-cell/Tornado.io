@@ -24,6 +24,7 @@ import { loadState } from '../shared/saved.js';
 import { createRigs } from './rigs.js';
 import { spatula as makeSpatula, stirrer as makeStirrer, stirBar, STIRRER } from '../../models/chem/instruments.js';
 import { ATTACH } from '../../models/chem/stand.js';
+import { corkRing, buildDistill, filterPaper, splint as makeSplint } from '../../models/chem/distill.js';
 import { T, num, translateDom } from '../building/lang.js';
 
 const $ = (id) => document.getElementById(id);
@@ -81,6 +82,8 @@ function makeVessel(gid, { pos, reagent = null, name = null } = {}) {
     refill(v);
   }
   if (gkind === 'burette') rigs.makeBurette(v);
+  if (gkind === 'rbf250') { v.cork = corkRing(); g.group.add(v.cork); }
+  if (gkind === 'funnel') { const pf = filterPaper(0.0455, 0.0755); pf.position.y = g.y0 + 0.077; g.group.add(pf); v.cake = {}; v.cakeMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })); v.cakeMesh.position.y = g.y0 + 0.0775; v.cakeMesh.visible = false; g.group.add(v.cakeMesh); v.cakeH = -1; }
   if (!R && gkind !== 'burette' && gkind !== 'tube' && gkind !== 'cylinder') { v.bar = stirBar(); v.bar.visible = false; v.bar.position.y = g.y0 + 0.0032; g.group.add(v.bar); v.barA = 0; }
   v.group.traverse((o) => { if (o.isMesh) o.userData.vid = v.id; });
   v.group.position.copy(pos); world.add(v.group); vessels.push(v);
@@ -93,7 +96,7 @@ function refill(v) {
 }
 const glassOf = () => vessels.filter((v) => !v.reagent);
 const byId = (id) => vessels.find((v) => v.id === id);
-function removeVessel(v) { rigs.release(v); for (const th of rigs.thermos) if (th.in === v.id) rigs.lay(th); rigs.setStopper(v, null); for (const o of vessels) if (o.stopper && o.stopper.to === v.id) o.stopper.to = null; world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); if (selected === v) select(null); vesselUI(); }
+function removeVessel(v) { rigs.release(v); setCondenser(v, null); for (const o of vessels) { if (o.onV === v.id) o.onV = null; if (o.cond && o.cond.to === v.id) o.cond.to = null; } for (const th of rigs.thermos) if (th.in === v.id) rigs.lay(th); rigs.setStopper(v, null); for (const o of vessels) if (o.stopper && o.stopper.to === v.id) o.stopper.to = null; world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); if (selected === v) select(null); vesselUI(); }
 
 // półki: butelki (dolna), wkraplacze i słoiki (górna)
 const shelfV = [];
@@ -126,7 +129,7 @@ function flight(v, to, toQuat, dur = 1.1, then) {
     if (f >= 1) { v.anim = null; if (then) then(); }
   } };
 }
-const busy = () => vessels.some((v) => v.anim) || !!spatAnim;
+const busy = () => vessels.some((v) => v.anim) || !!spatAnim || !!splAnim;
 
 // przelewanie: źródło nad celem, obrót wokół dzióbka; ml — ile przelać (Infinity — wszystko)
 const jets = [createJet({ d: 0.006 }), createJet({ d: 0.006 })]; for (const j of jets) scene.add(j.group);
@@ -136,6 +139,9 @@ function pour(src, dst, ml, done) {
   if (src.mix.V <= 1e-6) return status(T('W naczyniu nic nie ma.', 'The vessel is empty.'));
   if (src.stopper || dst.stopper) return status(T('Najpierw zdejmij korek.', 'Take the stopper off first.'));
   if (src.burette) return status(T('Z biurety ciecz wypływa kurkiem.', 'Liquid leaves a burette through the stopcock.'));
+  if (src.cond || dst.cond) return status(T('Najpierw zdejmij chłodnicę.', 'Take the condenser off first.'));
+  if (dst.lying) return status(T('Wstaw lejek w pierścień statywu albo w naczynie.', 'Put the funnel into a stand ring or into a vessel.'));
+  if (src.g.def.kind === 'funnel') return status(T('Z lejka ciecz przecieka przez sączek.', 'Liquid leaves a funnel through the filter.'));
   const jet = jets.find((j) => !j.busy) || jets[0]; jet.busy = true;
   const want = Math.min(ml / 1000, src.mix.V), dstC = dst.pos.clone().setY(dst.pos.y + dst.g.rim.y);
   const u = new THREE.Vector3(src.pos.x - dst.pos.x, 0, src.pos.z - dst.pos.z); if (u.lengthSq() < 1e-6) u.set(-1, 0, 0); u.normalize();
@@ -153,11 +159,13 @@ function pour(src, dst, ml, done) {
       const surf = src.surfW !== undefined ? src.surfW : -1, sp = src.g.spout.clone().applyQuaternion(src.quat).add(src.pos), h = surf - sp.y;
       let Q = h > 0 ? 0.6 * (2 / 3) * (b + 1.5 * h) * Math.sqrt(2 * 9.81) * h ** 1.5 : 0;
       Q = Math.min(Q, src.mix.V / 1000 / Math.max(dt, 1e-3), (want - poured) / 1000 / Math.max(dt, 1e-3));
+      // w celu musi być miejsce (lejek: czekamy, aż ciecz przecieknie przez sączek)
+      const room = dst.g.volMax - dst.mix.V / 1000, full = room < 4e-6; if (full) Q = 0;
       if (phase === 'tilt') {
         const target = 2.5e-5 * Math.max(0.3, Math.min(1.6, src.mix.V * 1000 / 100));   // m³/s — ok. 25 ml/s
-        th += (Q < target ? 0.75 : -0.25) * dt * (Q > target * 2 ? 3 : 1); th = Math.min(1.53, Math.max(0.3, th));
+        th += (full ? -0.4 : Q < target ? 0.75 : -0.25) * dt * (Q > target * 2 ? 3 : 1); th = Math.min(1.53, Math.max(0.3, th));
         if (poured >= want - 1e-7 || src.mix.V < 1e-7) phase = 'back';
-        if (th >= 1.52 && Q < 2e-7) { still += dt; if (still > 0.6) phase = 'back'; }
+        if (th >= 1.52 && Q < 2e-7 && !full) { still += dt; if (still > 0.6) phase = 'back'; }
       } else { th -= dt * 1.6; if (th <= 0.3) { src.anim = null; jet.update(dt, { origin: sp, dir: new THREE.Vector3(1, 0, 0), v: 0, on: false }); jet.busy = false; flight(src, home, homeQ, 1.0, () => { if (src.reagent) refill(src); if (done) done(poured); }); return; } }
       const pose = poseAt(th); src.pos.copy(pose.p); src.quat.copy(pose.q);
       const dV = Q * dt * 1000;   // L
@@ -194,6 +202,7 @@ function solid(src, dst, grams, done) {
 // dolanie odczynnika z półki: butelka (ml), wkraplacz (krople), słoik (g)
 function addReagent(dst, key, amount, done) {
   const src = shelfV.find((v) => v.reagent === key); if (!src || !dst) return;
+  if (dst.lying) return status(T('Wstaw lejek w pierścień statywu albo w naczynie.', 'Put the funnel into a stand ring or into a vessel.'));
   if (dst.stopper) return status(T('Najpierw zdejmij korek.', 'Take the stopper off first.'));
   const R = REAGENTS[key];
   if (R.solid) solid(src, dst, amount, done); else if (R.drops) drops(src, dst, Math.max(1, Math.round(amount)), done); else pour(src, dst, amount, done);
@@ -260,12 +269,13 @@ cv.addEventListener('pointermove', (e) => {
   }
   if (drag.v && !drag.v.reagent && !drag.v.anim && !drag.v.burette) {
     if (drag.v.heldBy) { rigs.release(drag.v); vesselUI(); }
+    drag.v.onV = null;
     const p = benchPoint(); if (!p) return; const [W, D] = bench.size;
     p.x = Math.max(-W / 2 + 0.08, Math.min(W / 2 - 0.08, p.x)); p.z = Math.max(-D / 2 + 0.25, Math.min(D / 2 - 0.06, p.z));
     const nearB = Math.hypot(p.x - TRIPOD.x, p.z - TRIPOD.z) < 0.09, ms = stirrers.find((m) => Math.hypot(p.x - m.pos.x, p.z - m.pos.z) < 0.07);
     const q = nearB ? TRIPOD.clone() : ms ? ms.pos.clone().setY(ms.pos.y + STIRRER.top) : p.setY(TOP); if (!nearB && q.distanceTo(BURNER_POS) < 0.13) return;
     if (!ms && stirrers.some((m) => Math.hypot(q.x - m.pos.x, q.z - m.pos.z) < 0.14 + radiusOf(drag.v))) return;
-    if (vessels.some((o) => o !== drag.v && !o.reagent && !o.heldBy && !o.burette && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < radiusOf(o) + radiusOf(drag.v) + 0.005)) return;
+    if (drag.v.g.def.kind !== 'funnel' && vessels.some((o) => o !== drag.v && !o.reagent && !o.heldBy && !o.burette && !o.onV && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < radiusOf(o) + radiusOf(drag.v) + 0.005)) return;
     if (nearB && vessels.some((o) => o !== drag.v && o.onBurner)) return;
     drag.v.pos.copy(q); drag.v.onBurner = nearB; drag.v.home.copy(q);
     return;
@@ -275,6 +285,7 @@ cv.addEventListener('pointermove', (e) => {
 cv.addEventListener('pointerup', () => {
   // naczynie upuszczone przy wolnym uchwycie statywu — chwyta je
   const d = drag; drag = null;
+  if (d && d.v && d.moved && d.v.g.def.kind === 'funnel') { const o = glassOf().find((x) => x !== d.v && !x.burette && x.g.def.kind !== 'funnel' && Math.hypot(x.pos.x - d.v.pos.x, x.pos.z - d.v.pos.z) < x.g.rim.r + 0.02); if (o) { rigs.release(d.v); d.v.onV = o.id; vesselUI(); return; } }
   if (d && d.v && d.moved && !d.v.reagent) { const n = rigs.nearAtt(d.v.pos, d.v); if (n && rigs.hold(n.st, n.a, d.v)) { status(T(`${d.v.name} w uchwycie: ${T(ATTACH[n.a.kind].name, ATTACH[n.a.kind].nameEn).toLowerCase()}.`, `${d.v.name} in the ${ATTACH[n.a.kind].nameEn.toLowerCase()}.`)); vesselUI(); standUI(); } }
 });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(6, Math.max(0.12, orbit.dist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
@@ -299,7 +310,7 @@ function moveKeys(dt) { const f = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS')
 const opt = (v, t) => el('option', { value: String(v), textContent: t });
 const statRows = (rows) => el('div', { className: 'stats' }, ...rows.flatMap(([a, b]) => [el('span', { textContent: a }), typeof b === 'string' ? el('b', { textContent: b }) : b]));
 function glassUI() {
-  const ids = ['beaker100', 'beaker250', 'beaker600', 'flask250', 'flask500', 'cylinder100', 'tube'];
+  const ids = ['beaker100', 'beaker250', 'beaker600', 'flask250', 'flask500', 'rbf250', 'cylinder100', 'funnel', 'tube'];
   const btn = (t, fn) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = fn; return b; };
   $('glassCat').replaceChildren(
     el('h3', { className: 'chemH', textContent: T('Szkło', 'Glassware') }),
@@ -355,6 +366,36 @@ function vesselUI(full = true) {
   const kids = [el('h3', { className: 'chemH', textContent: v.name })];
   const ph = rep.pH;
   kids.push(statRows([[T('Objętość', 'Volume'), `${num(ml, ml < 10 ? 1 : 0)} ml${v.g.cap ? ` / ${v.g.cap} ml` : ''}`], [T('Temperatura', 'Temperature'), `${num(rep.T, 1)} °C`], [T('pH', 'pH'), ph === null ? '—' : num(ph, 2)], [T('Barwa', 'Colour'), el('b', {}, swatch(look.turb > 0.2 ? look.tcol : look.T), document.createTextNode(look.turb > 0.3 ? T('mętny', 'cloudy') : look.T.every((x) => x > 0.9) ? T('bezbarwny', 'colourless') : T('klarowny', 'clear')))], ...(heatFor(v) > 0 ? [[T('Grzanie z palnika', 'Burner heating'), `${num(heatFor(v), 0)} W`]] : []), ...(onStirrer(v) ? [[T('Na mieszadle', 'On the stirrer'), `${Math.round(onStirrer(v).speed * STIRRER.rpmMax)} ${T('obr./min', 'rpm')} · ${T('płyta', 'plate')} ${num(onStirrer(v).T, 0)} °C`]] : []), ...(rigs.thermoIn(v) ? [[T('Termometr', 'Thermometer'), `${num(rigs.thermoIn(v).T, 1)} °C`]] : []), ...(v.stopper ? [[T('Ciśnienie nad cieczą', 'Pressure above the liquid'), `${num(v.stopper.P / 1e5, 3)} bar`]] : [])]));
+  // gaz nad cieczą (gdy inny niż powietrze)
+  if (v.head && (v.head.O2 > 0.3 || v.head.H2 > 0.02 || v.head.CO2 > 0.05)) kids.push(statRows([[T('Gaz nad cieczą', 'Gas above the liquid'), `O₂ ${Math.round(v.head.O2 * 100)} % · H₂ ${Math.round(v.head.H2 * 100)} % · CO₂ ${Math.round(v.head.CO2 * 100)} %`]]));
+  // lejek: sączenie
+  if (v.cake) {
+    const cg = Object.entries(v.cake).reduce((a, [k, n]) => a + n * SOLIDS[k].M, 0);
+    kids.push(el('h3', { className: 'chemH', textContent: T('Sączenie', 'Filtration') }));
+    kids.push(statRows([[T('Na sączku', 'On the filter'), cg > 1e-4 ? Object.entries(v.cake).filter(([, n]) => n > 1e-7).map(([k, n]) => `${SOLIDS[k].f} ${num(n * SOLIDS[k].M, 3)} g`).join(', ') : T('czysty', 'clean')], [T('Przesącz', 'Filtrate'), v.filterQ ? `${num(v.filterQ * 1e6, 2)} ml/s → ${v.filterTo ? `${byId(v.filterTo).name} #${v.filterTo}` : T('zlew', 'waste')}` : T('nie kapie', 'not dripping')]]));
+    if (full) {
+      const os = el('select', {}); os.append(opt('', T('— nie stoi w naczyniu —', '— not in a vessel —')), ...glassOf().filter((o) => o !== v && !o.burette && o.g.def.kind !== 'funnel').map((o) => opt(o.id, `${o.name} #${o.id}`))); os.value = v.onV ? String(v.onV) : '';
+      os.onchange = () => { rigs.release(v); v.onV = os.value ? +os.value : null; if (!v.onV) flight(v, freeSpot(radiusOf(v)), null, 0.8); vesselUI(); };
+      const nc = el('button', { type: 'button', textContent: T('Nowy sączek', 'New filter paper') }); nc.onclick = () => { v.cake = {}; v.cakeH = -1; vesselUI(); };
+      kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: T('Lejek w', 'Funnel in') }), os), el('div', { className: 'btns' }, nc));
+    }
+  }
+  // chłodnica (kolby)
+  if (full && (v.g.def.kind === 'round' || v.g.def.kind === 'flask')) {
+    kids.push(el('h3', { className: 'chemH', textContent: T('Chłodnica', 'Condenser') }));
+    const cm = el('select', {}); cm.append(opt('', T('bez chłodnicy', 'no condenser')), opt('distill', T('destylacja (nasadka + chłodnica Liebiga)', 'distillation (still head + Liebig condenser)')), opt('reflux', T('chłodnica zwrotna (pionowo)', 'reflux condenser (upright)'))); cm.value = v.cond ? v.cond.mode : '';
+    const ct = el('select', {}); ct.append(opt('', T('— odbieralnik —', '— receiver —')), ...glassOf().filter((o) => o !== v && !o.burette && o.g.def.kind !== 'funnel').map((o) => opt(o.id, `${o.name} #${o.id}`))); ct.value = v.cond && v.cond.to ? String(v.cond.to) : '';
+    cm.onchange = () => { setCondenser(v, cm.value || null, ct.value ? +ct.value : null); vesselUI(); };
+    ct.onchange = () => { if (v.cond) { v.cond.to = ct.value ? +ct.value : null; v.cond.key = ''; } };
+    kids.push(el('div', { className: 'chemRow' }, cm));
+    if (v.cond) {
+      const wb = el('button', { type: 'button', textContent: v.cond.water ? T('Zakręć wodę chłodzącą', 'Turn the cooling water off') : T('Odkręć wodę chłodzącą', 'Turn the cooling water on') }); wb.onclick = () => { v.cond.water = !v.cond.water; v.cond.key = ''; vesselUI(); };
+      const rb2 = el('button', { type: 'button', textContent: T('Podstaw odbieralnik pod chłodnicę', 'Put the receiver under the condenser') }); rb2.onclick = () => receiverUnder(v);
+      if (v.cond.mode === 'distill') kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: T('Do', 'Into') }), ct));
+      kids.push(el('div', { className: 'btns' }, wb, ...(v.cond.mode === 'distill' ? [rb2] : [])));
+      kids.push(statRows([[T('Skraplanie', 'Condensing'), v.cond.rate ? `${num(v.cond.rate * 3.6e6 / 60, 2)} ml/min` : T('brak par', 'no vapour')], [T('Destylat', 'Distillate'), `${num((v.cond.dist || 0) * 1000, 1)} ml`], ...(v.cond.lost ? [[T('Uciekło (para / obok)', 'Lost (vapour / missed)'), `${num(v.cond.lost * 1000, 1)} ml`]] : [])]));
+    }
+  }
   // biureta: kurek, odczyt, wypływ
   if (v.burette) {
     const b = v.burette, rd = rigs.buretteReading(v);
@@ -408,7 +449,8 @@ function vesselUI(full = true) {
     kids.push(el('h3', { className: 'chemH', textContent: T('Termometr, korek, statyw', 'Thermometer, stopper, stand') }));
     const th = rigs.thermoIn(v), tb = el('button', { type: 'button', textContent: th ? T('Wyjmij termometr', 'Take the thermometer out') : T('Włóż termometr', 'Put a thermometer in') });
     tb.onclick = () => { if (th) rigs.lay(th); else { const free = rigs.thermos.find((o) => !o.in) || rigs.addThermo(freeSpot(0.03)); rigs.insert(free, v); } vesselUI(); };
-    const sk = el('select', {}); sk.append(opt('', T('bez korka', 'no stopper')), opt('plug', T('korek gumowy (szczelny)', 'rubber stopper (sealed)')), opt('tube', T('korek z rurką odprowadzającą', 'stopper with a delivery tube'))); sk.value = v.stopper ? v.stopper.kind : '';
+    const noStop = v.cond || v.g.def.kind === 'funnel';
+    const sk = el('select', {}); sk.disabled = !!noStop; sk.append(opt('', T('bez korka', 'no stopper')), opt('plug', T('korek gumowy (szczelny)', 'rubber stopper (sealed)')), opt('tube', T('korek z rurką odprowadzającą', 'stopper with a delivery tube'))); sk.value = v.stopper ? v.stopper.kind : '';
     const tt = el('select', {}); tt.append(opt('', T('rurka do powietrza', 'tube to the air')), ...glassOf().filter((o) => o !== v && !o.burette).map((o) => opt(o.id, `→ ${o.name} #${o.id}`))); tt.value = v.stopper && v.stopper.to ? String(v.stopper.to) : '';
     sk.onchange = () => { if (!v.anim) rigs.setStopper(v, sk.value || null, tt.value ? +tt.value : null); vesselUI(); };
     tt.onchange = () => { if (v.stopper) { v.stopper.to = tt.value ? +tt.value : null; v.stopper.key = ''; } };
@@ -460,7 +502,8 @@ function burnerUI() {
   const ft = el('button', { type: 'button', textContent: T('Wprowadź do płomienia', 'Put into the flame') }); ft.onclick = () => doFlameTest(ss.value);
   kids.push(el('div', { className: 'chemRow' }, ss), el('div', { className: 'btns' }, ft));
   kids.push(el('p', { className: 'note', textContent: T('Druciki z niklochromu zwilżone kwasem solnym i zanurzone w soli: w płomieniu elektrony atomów metalu przechodzą na wyższe poziomy i wracając, świecą barwą charakterystyczną dla pierwiastka.', 'A nichrome wire loop moistened with hydrochloric acid and dipped in the salt: in the flame the metal atoms’ electrons jump to higher levels and, falling back, glow in the colour of the element.') }));
-  $('burnerBox').replaceChildren(...kids);
+  kids.push(el('h3', { className: 'chemH', textContent: T('Łuczywko', 'Wooden splint') }), el('div', { id: 'splintBox' }));
+  $('burnerBox').replaceChildren(...kids); splintUI();
 }
 // drucik z oczkiem wprowadzany w płomień
 const loop = (() => { const g = new THREE.Group(), wire = new THREE.MeshStandardMaterial({ color: 0x9a9a98, metalness: 1, roughness: 0.4 }); const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0005, 0.0005, 0.12, 6).rotateZ(Math.PI / 2), wire); rod.position.x = -0.06; const eye = new THREE.Mesh(new THREE.TorusGeometry(0.002, 0.0005, 6, 16), wire); const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.08, 12).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.7 })); hd.position.x = -0.16; g.add(rod, eye, hd); g.visible = false; g.traverse((o) => { if (o.isMesh) o.userData.doctorOk = 'clash'; }); scene.add(g); return g; })();
@@ -518,6 +561,24 @@ const DEMOS = {
   burette: { name: 'Miareczkowanie z biuretą', nameEn: 'Titration with a burette', text: ['Biureta 50 ml na statywie, pod nią kolba z 20 ml NaOH 1 mol/dm³, fenoloftaleiną i termometrem. Kwas solny kapie z biurety; przy ok. 20 ml (punkt równoważnikowy) roztwór się odbarwia — odczyt na biurecie od zera. Zobojętnianie grzeje roztwór.', 'A 50 ml burette on a stand, below it a flask with 20 ml of 1 mol/dm³ NaOH, phenolphthalein and a thermometer. Hydrochloric acid drips from the burette; at about 20 ml (the equivalence point) the solution turns colourless — read the burette from zero. Neutralisation warms the solution.'],
     setup() { const { st, b } = newBuretteStand(new THREE.Vector3(-0.05, TOP, 0.12)); b.mix.add('HCl', rigs.fillToZero(b) / 1000); const f = rigs.attFrame(st, st.atts[0]).grip, fl = addGlass('flask250', new THREE.Vector3(f.x, TOP, f.z)); fl.mix.add('NaOH', 0.02); fl.mix.add('water', 0.03); fl.mix.add('php', 0.0001); rigs.insert(rigs.addThermo(freeSpot(0.03)), fl); select(b); return { b, fl }; },
     steps: [[T('Otwórz kurek — struga do 15 ml', 'Open the stopcock — stream up to 15 ml'), (o) => { o.b.burette.open = 1; o.b.until = 15; }], [T('Kroplami do odbarwienia', 'Drop by drop until colourless'), (o) => { o.b.burette.open = 0.3; o.b.until = 21; }], [T('Zamknij kurek', 'Close the stopcock'), (o) => { o.b.burette.open = 0; o.b.until = null; }]] },
+  distill: { name: 'Destylacja barwnego roztworu', nameEn: 'Distilling a coloured solution', text: ['Kolba okrągłodenna z niebieskim roztworem siarczanu miedzi stoi na siatce nad palnikiem, przytrzymana łapą statywu; na szyjce nasadka i chłodnica Liebiga z wodą chłodzącą. Wrząca woda odparowuje, para skrapla się w chłodnicy i skapuje do odbieralnika — destylat jest bezbarwny, sól zostaje w kolbie. Ustaw czas × 20.', 'A round-bottom flask with blue copper sulfate solution sits on the gauze over the burner, held by a stand clamp; on the neck a still head and a Liebig condenser with cooling water. The boiling water evaporates, the vapour condenses in the condenser and drips into the receiver — the distillate is colourless, the salt stays in the flask. Set time × 20.'],
+    setup() {
+      const st = newStand([['clamp', 0.3]], new THREE.Vector3(BURNER_POS.x - 0.15, TOP, BURNER_POS.z + 0.095)), f = addGlass('rbf250', new THREE.Vector3(0.3, TOP, 0.25));
+      f.mix.add('water', 0.12); f.mix.add('CuSO4', 0.015); st.atts[0].h = TRIPOD.y - TOP + rigs.gripY(f); rigs.hold(st, st.atts[0], f);
+      const r = addGlass('flask250', new THREE.Vector3(1.05, TOP, 0.25)); setCondenser(f, 'distill', r.id); receiverUnder(f); select(f); standUI(); return { f, r };
+    },
+    steps: [[T('Zapal palnik (pełny płomień)', 'Light the burner (full flame)'), () => { burnerOn = true; S.gas = 1; S.air = 0.9; burnerUI(); }], [T('Czas × 20', 'Time × 20'), () => { S.speed = 20; $('speed').value = '20'; }]] },
+  filter: { name: 'Sączenie osadu', nameEn: 'Filtering a precipitate', text: ['Zawiesina niebieskiego wodorotlenku miedzi(II) (CuSO₄ + 2 NaOH → Cu(OH)₂↓ + Na₂SO₄) przelana na lejek z sączkiem: osad zostaje na bibule, a do kolby kapie bezbarwny przesącz z siarczanem sodu. Galaretowaty osad z czasem coraz bardziej zatyka sączek.', 'A suspension of blue copper(II) hydroxide (CuSO₄ + 2 NaOH → Cu(OH)₂↓ + Na₂SO₄) poured onto a funnel with filter paper: the precipitate stays on the paper and a colourless filtrate with sodium sulfate drips into the flask. The gelatinous precipitate clogs the filter more and more.'],
+    setup() {
+      const r = addGlass('flask250', new THREE.Vector3(-0.1, TOP, 0.12)), st = newStand([['ring', 0.26]], new THREE.Vector3(-0.22, TOP, 0.215)), fu = addGlass('funnel', new THREE.Vector3(0.2, TOP, 0.3));
+      st.atts[0].h = r.g.rim.y - 0.035 + fu.g.rim.y - 0.0077; rigs.hold(st, st.atts[0], fu);
+      const b = addGlass('beaker250', new THREE.Vector3(0.15, TOP, 0.12)); b.mix.add('CuSO4', 0.03); b.mix.add('water', 0.04); b.mix.add('NaOH', 0.03); select(b); standUI(); return { r, fu, b };
+    },
+    steps: [[T('Wymieszaj zawiesinę', 'Stir the suspension'), (o) => stir(o.b, 2)], [T('Przelej zawiesinę na lejek', 'Pour the suspension onto the funnel'), (o) => pour(o.b, o.fu, Infinity)]] },
+  splint: { name: 'Łuczywko: tlen, wodór, CO₂', nameEn: 'Splint test: oxygen, hydrogen, CO₂', text: ['Trzy kolby: woda utleniona z MnO₂ daje tlen, magnez w kwasie solnym — wodór, soda w occie — dwutlenek węgla. Tlące się łuczywko rozbłyska w tlenie, płonące daje „pyknięcie” w wodorze zmieszanym z powietrzem i gaśnie w CO₂. Gaz nad cieczą stopniowo miesza się z powietrzem, więc lepiej sprawdzać od razu.', 'Three flasks: hydrogen peroxide with MnO₂ gives oxygen, magnesium in hydrochloric acid — hydrogen, soda in vinegar — carbon dioxide. A glowing splint bursts into flame in oxygen, a burning one gives a “pop” in hydrogen mixed with air and goes out in CO₂. The gas above the liquid slowly mixes with air, so test right away.'],
+    setup() { const a = addGlass('flask250', new THREE.Vector3(-0.3, TOP, 0.1)), b = addGlass('flask250', new THREE.Vector3(-0.08, TOP, 0.1)), c = addGlass('flask250', new THREE.Vector3(0.14, TOP, 0.1)); a.mix.add('H2O2l', 0.06); b.mix.add('HCl', 0.05); c.mix.add('vinegar', 0.06); burnerOn = true; burnerUI(); select(a); return { a, b, c }; },
+    steps: [[T('MnO₂ do wody utlenionej', 'MnO₂ into the peroxide'), (o) => addReagent(o.a, 'MnO2', 1)], [T('Magnez do kwasu', 'Magnesium into the acid'), (o) => addReagent(o.b, 'Mg', 0.15)], [T('Soda do octu', 'Soda into the vinegar'), (o) => addReagent(o.c, 'soda', 3)],
+      [T('Tlące się łuczywko → tlen', 'Glowing splint → oxygen'), (o) => splintLight(() => { splintBlow(); splintTest(o.a); })], [T('Płonące łuczywko → wodór', 'Burning splint → hydrogen'), (o) => splintLight(() => splintTest(o.b))], [T('Płonące łuczywko → CO₂', 'Burning splint → CO₂'), (o) => splintLight(() => splintTest(o.c))]] },
   rainbow: { name: 'Tęcza wskaźnika uniwersalnego', nameEn: 'Universal indicator rainbow', text: ['Trzy zlewki: kwas solny, woda, wodorotlenek sodu. Wskaźnik uniwersalny przybiera barwę zależną od pH — czerwoną w kwasie, zieloną w obojętnym, fioletową w zasadzie. Potem możesz je ze sobą mieszać.', 'Three beakers: hydrochloric acid, water, sodium hydroxide. The universal indicator takes a colour that depends on the pH — red in acid, green when neutral, violet in base. Then you can mix them.'],
     setup() { const a = addGlass('beaker100', new THREE.Vector3(-0.3, TOP, 0.1)), w = addGlass('beaker100', new THREE.Vector3(-0.15, TOP, 0.1)), n = addGlass('beaker100', new THREE.Vector3(0.0, TOP, 0.1)); a.mix.add('HCl', 0.05); w.mix.add('water', 0.05); n.mix.add('NaOH', 0.05); select(w); return { a, w, n }; },
     steps: [[T('Wkrop wskaźnik do kwasu', 'Drop indicator into the acid'), (o) => addReagent(o.a, 'univ', 5)], [T('… do wody', '… into the water'), (o) => addReagent(o.w, 'univ', 5)], [T('… do zasady', '… into the base'), (o) => addReagent(o.n, 'univ', 5)]] },
@@ -532,7 +593,7 @@ function snapshot() {
   const G = glassOf(), ix = (v) => G.indexOf(v);
   return {
     v: G.map((v) => ({ gid: v.gid, pos: v.pos.toArray().map((x) => +x.toFixed(4)), onBurner: v.onBurner, T: +v.mix.T.toFixed(2), zones: v.mix.zones.map((z) => ({ V: z.V, n: z.n, s: z.s, sed: z.sed })), total: v.mix.total, mgN0: v.mix.mgN0, foamV: v.foamV,
-      stopper: v.stopper ? { kind: v.stopper.kind, to: v.stopper.to ? ix(byId(v.stopper.to)) : -1, n: v.stopper.nHead } : null, open: v.burette ? v.burette.open : 0 })),
+      stopper: v.stopper ? { kind: v.stopper.kind, to: v.stopper.to ? ix(byId(v.stopper.to)) : -1, n: v.stopper.nHead } : null, open: v.burette ? v.burette.open : 0, cake: v.cake || null, onV: v.onV ? ix(byId(v.onV)) : -1, cond: v.cond ? { mode: v.cond.mode, to: v.cond.to ? ix(byId(v.cond.to)) : -1, water: v.cond.water } : null, head: v.head || null })),
     st: rigs.stands.map((st) => ({ pos: st.pos.toArray(), yaw: st.yaw, atts: st.atts.map((a) => ({ kind: a.kind, h: a.h, yaw: a.yaw, holds: a.holds ? ix(byId(a.holds)) : -1 })) })),
     th: rigs.thermos.map((th) => ({ in: th.in ? ix(byId(th.in)) : -1, pos: th.pos.toArray(), T: th.T })),
     burner: burnerOn, demo: S.demo, stir: stirrers.map((m) => ({ pos: m.pos.toArray(), speed: m.speed, heat: m.heat })),
@@ -551,6 +612,7 @@ function restore() {
     Object.assign(v.mix.total, q.total || {}); v.mix.mgN0 = q.mgN0 || 0; v.foamV = q.foamV || 0; v.onBurner = !!q.onBurner;
     if (v.burette) v.burette.open = +q.open || 0;
   }
+  D.v.forEach((q, i) => { const v = V[i]; if (!v) return; if (q.cake && v.cake) v.cake = { ...q.cake }; if (q.onV >= 0 && V[q.onV]) v.onV = V[q.onV].id; if (q.cond) { setCondenser(v, q.cond.mode, q.cond.to >= 0 && V[q.cond.to] ? V[q.cond.to].id : null); v.cond.water = q.cond.water !== false; } if (q.head) v.head = { ...q.head }; });
   D.v.forEach((q, i) => { const v = V[i]; if (v && q.stopper) { rigs.setStopper(v, q.stopper.kind, q.stopper.to >= 0 && V[q.stopper.to] ? V[q.stopper.to].id : null); if (q.stopper.n) v.stopper.nHead = q.stopper.n; } });
   for (const s0 of D.st || []) { const st = rigs.addStand(new THREE.Vector3(...s0.pos), s0.yaw || 0); for (const a0 of s0.atts || []) { const a = rigs.addAtt(st, a0.kind, { h: a0.h, yaw: a0.yaw }); if (a0.holds >= 0 && V[a0.holds]) rigs.hold(st, a, V[a0.holds]); } }
   for (const t0 of D.th || []) { const th = rigs.addThermo(new THREE.Vector3(...t0.pos)); th.T = t0.T || 20; if (t0.in >= 0 && V[t0.in]) rigs.insert(th, V[t0.in]); }
@@ -559,7 +621,7 @@ function restore() {
   demoObj = null; demoUI(); select(V.find(Boolean) || null);
   return true;
 }
-function clearBench() { for (const v of glassOf()) { rigs.setStopper(v, null); world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); } rigs.clear(); for (const m of [...stirrers]) removeStirrer(m); selStand = null; standUI(); select(null); foam.clear(); steam.clear(); burnerOn = false; burnerUI(); }
+function clearBench() { for (const v of glassOf()) { rigs.setStopper(v, null); setCondenser(v, null); world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); } rigs.clear(); for (const m of [...stirrers]) removeStirrer(m); selStand = null; standUI(); select(null); foam.clear(); steam.clear(); burnerOn = false; burnerUI(); }
 function prepDemo(id) { if (busy()) return; clearBench(); const D = DEMOS[id]; if (!D) return; S.demo = id; $('demo').value = id; save(); demoObj = D.setup(); demoDone = new Set(); S.speed = 1; $('speed').value = '1'; demoUI(); setCam(CAMS[Object.keys(CAMS)[0]]); }
 function demoUI() {
   const D = DEMOS[S.demo]; if (!D) { $('demoBox').replaceChildren(); return; }
@@ -576,6 +638,111 @@ $('clear').onclick = () => { if (!busy()) { clearBench(); demoObj = null; demoUI
 
 function select(v) {
   selected = v; ring.visible = !!v && !v.reagent && !v.heldBy && !v.burette; vesselUI();
+}
+
+/* ---------------- lejek z sączkiem ---------------- */
+// cząstki stałe zostają na bibule (placek), ciecz przecieka: wydatek rośnie z wysokością cieczy w lejku i maleje z grubością
+// placka (galaretowate osady zatykają sączek mocniej)
+function underTip(tip, self) { return vessels.find((o) => o !== self && !o.reagent && !o.burette && o.g.def.kind !== 'funnel' && Math.hypot(o.pos.x - tip.x, o.pos.z - tip.z) < o.g.rim.r * 0.95 && tip.y > o.pos.y && tip.y < o.pos.y + o.g.rim.y + 0.06); }
+function stepFunnel(v, dt, cdt) {
+  // lejek wstawiony w naczynie podąża za nim
+  if (v.onV && !v.anim && !v.heldBy) { const o = byId(v.onV); if (o && !o.anim) { v.pos.copy(o.pos).add(new THREE.Vector3(0, o.g.rim.y - 0.04, 0)); v.quat.identity(); v.home.copy(v.pos); } else if (!o) v.onV = null; }
+  // wolny lejek leży na blacie na boku
+  v.lying = !v.onV && !v.heldBy && !v.anim; if (v.lying) { v.pos.y = TOP + 0.05; v.quat.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2 - 0.52); v.mix.empty(); }
+  for (const z of v.mix.zones) for (const o of [z.s, z.sed]) for (const k in o) { if (k === 'Mg') continue; v.cake[k] = (v.cake[k] || 0) + o[k]; delete o[k]; }
+  let res = 0, cv = 0; const col = [0, 0, 0];
+  for (const k in v.cake) { const S = SOLIDS[k], vol = v.cake[k] * S.M / 1000 / S.rho / 0.35 * (S.gel ? 4 : 1); cv += vol; res += vol * 1e6 * (S.gel ? 0.9 : 0.25); for (let i = 0; i < 3; i++) col[i] += S.col[i] * vol; }
+  const V = v.mix.V / 1000, Q = V > 1e-8 ? 6e-6 * Math.min(1.5, V / 60e-6 + 0.1) / (1 + res) : 0;
+  const tip = new THREE.Vector3(0, 0, 0).applyQuaternion(v.quat).add(v.pos), dst = underTip(tip, v);
+  if (Q > 0 && !v.anim) {
+    const parcel = v.mix.take(Math.min(V, Q * cdt) * 1000); if (dst && parcel) { dst.mix.pourIn(parcel); dst.stir = Math.max(dst.stir, 0.1); }
+    v.dripAcc = (v.dripAcc || 0) + Q * dt / 5e-8; const lk = v.mix.look(v.mix.main);
+    while (v.dripAcc > 1) { v.dripAcc -= 1; if (Math.random() < 0.6) falling.add(tip.clone().add(new THREE.Vector3(0, -0.002, 0)), 0.0018, lk.T.map((x) => 0.5 + 0.5 * x), dst ? (dst.surfW ?? dst.pos.y + dst.g.y0) : TOP); }
+  }
+  v.filterQ = Q; v.filterTo = dst ? dst.id : null;
+  // placek: stożek na dnie sączka, h = ∛(9V/π) dla stożka o połowie kąta 30°
+  const h = cv > 1e-9 ? Math.min(0.07, Math.cbrt(9 * cv / Math.PI)) : 0;
+  if (Math.abs(h - v.cakeH) > 0.0004) { v.cakeH = h; v.cakeMesh.visible = h > 0.0006; if (v.cakeMesh.visible) { const r = h * Math.tan(Math.PI / 6) * 0.96, pts = [new THREE.Vector2(1e-4, 0), new THREE.Vector2(r, h), new THREE.Vector2(r * 0.9, h + 0.0008), new THREE.Vector2(1e-4, h + 0.0012)]; v.cakeMesh.geometry.dispose(); v.cakeMesh.geometry = new THREE.LatheGeometry(pts, 40); } }
+  if (cv > 0) v.cakeMesh.material.color.setRGB(...col.map((c) => c / cv));
+}
+
+/* ---------------- kolba z chłodnicą ---------------- */
+// destylacja: para z wrzącej cieczy skrapla się w chłodnicy i skapuje do odbieralnika (czysta woda — sole i barwniki
+// zostają w kolbie); chłodnica zwrotna: skropliny wracają do kolby; bez wody chłodzącej para uchodzi
+function setCondenser(v, mode, to = null) {
+  if (v.cond) { scene.remove(v.cond.obj.group); v.cond = null; }
+  if (!mode) return;
+  if (v.stopper) rigs.setStopper(v, null);
+  v.cond = { mode, to, water: true, obj: null, key: '' };
+}
+function condFrame(v) {
+  const neck = new THREE.Vector3(0, v.g.rim.y, 0).applyQuaternion(v.quat).add(v.pos), dst = v.cond.to ? byId(v.cond.to) : null;
+  const dir = dst ? new THREE.Vector3(dst.pos.x - neck.x, 0, dst.pos.z - neck.z) : new THREE.Vector3(1, 0, 0.3); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0);
+  return { neck, dir: dir.normalize() };
+}
+function stepCondenser(v, dt, cdt) {
+  const c = v.cond, f = condFrame(v), key = `${f.neck.toArray().map((x) => x.toFixed(3))}|${f.dir.x.toFixed(2)},${f.dir.z.toFixed(2)}|${c.mode}|${c.water}`;
+  if (key !== c.key) { c.key = key; if (c.obj) scene.remove(c.obj.group); c.obj = buildDistill({ neck: f.neck, dir: f.dir, mode: c.mode, water: c.water }); scene.add(c.obj.group); }
+  const vap = (v.ev && v.ev.vapor) || 0; c.rate = vap;   // kg/s
+  if (vap <= 0) return;
+  const kg = vap * cdt;
+  if (!c.water) { steam.emit(c.obj.end, 0.004, 30 + vap * 3e5, dt); c.lost = (c.lost || 0) + kg; return; }
+  if (c.mode === 'reflux') { v.mix.pourIn({ V: kg, n: {}, s: {}, sed: {}, T: 70 }); return; }
+  const dst = c.to ? byId(c.to) : null, E = c.obj.end, hit = dst && Math.hypot(dst.pos.x - E.x, dst.pos.z - E.z) < dst.g.rim.r && E.y > dst.pos.y + dst.g.y0;
+  if (hit) dst.mix.pourIn({ V: kg, n: {}, s: {}, sed: {}, T: 28 }); else c.lost = (c.lost || 0) + kg;
+  c.dist = (c.dist || 0) + (hit ? kg : 0);
+  c.acc = (c.acc || 0) + kg / 5e-5; while (c.acc > 1) { c.acc -= 1; falling.add(E.clone(), 0.0019, [0.85, 0.92, 1], hit ? (dst.surfW ?? dst.pos.y + dst.g.y0) : TOP); }
+}
+// ustawia odbieralnik pod wylotem chłodnicy
+function receiverUnder(v) { const c = v.cond, dst = c && c.to && byId(c.to); if (!dst || dst.anim || dst.heldBy) return; const f = condFrame(v); c.key = ''; stepCondenser(v, 0, 0); const E = c.obj.end; flight(dst, new THREE.Vector3(E.x, TOP, E.z), null, 1.0); }
+
+/* ---------------- gaz nad cieczą i łuczywko ---------------- */
+// skład gazu w naczyniu (ułamki objętości): wydzielany gaz wypiera powietrze, otwarte naczynie wymienia się z powietrzem
+// (τ ≈ 20 s, w wąskiej szyjce dłużej), zamknięte — nie
+function stepHead(v, cdt) {
+  const H = v.head || (v.head = { O2: 0.21, H2: 0, CO2: 0.0004 }), Vh = Math.max(2e-6, v.g.volMax - v.mix.V / 1000 - v.foamV * 0.5), ev = v.ev;
+  if (ev && ev.gasMol) { let dVt = 0; const dV = {}; for (const k of ['O2', 'H2', 'CO2']) { dV[k] = gasVolume((ev.gasMol[k] || 0) * cdt, v.mix.T); dVt += dV[k]; }
+    if (dVt > 0) { const f = dVt / (Vh + dVt); for (const k of ['O2', 'H2', 'CO2']) H[k] = H[k] * (1 - f) + (dV[k] / dVt) * f; } }
+  if (!v.stopper && !v.cond) { const tau = 20 * Math.max(1, (0.02 / Math.max(0.005, v.g.rim.r)) ** 2 * 0.5), k = Math.min(1, cdt / tau); H.O2 += (0.21 - H.O2) * k; H.H2 += (0 - H.H2) * k; H.CO2 += (0.0004 - H.CO2) * k; }
+}
+const splint = makeSplint(), SPL_REST = new THREE.Vector3(0.78, TOP + 0.0018, 0.28);
+splint.group.position.copy(SPL_REST); splint.group.rotation.set(0, 0.3, Math.PI / 2); scene.add(splint.group);
+let splState = 'cold', splAnim = null, splBoost = 1;
+function splintPath(points, then) {
+  let i = 0, t = 0, from = splint.group.position.clone(), fq = splint.group.quaternion.clone();
+  splAnim = (dt) => { const [to, q, dur] = points[i]; t += dt; const f = Math.min(1, t / dur), e = ease(f); splint.group.position.lerpVectors(from, to, e); splint.group.quaternion.slerpQuaternions(fq, q, e); if (f >= 1) { from = to.clone(); fq = q.clone(); i++; t = 0; if (i >= points.length) { splAnim = null; if (then) then(); } } };
+}
+const qHold = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 2.6)), qRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.3, Math.PI / 2));
+function splintLight(then) {
+  if (splAnim) return; if (!burnerOn) return status(T('Zapal najpierw palnik.', 'Light the burner first.'));
+  const f = BURNER_POS.clone().add(new THREE.Vector3(-0.005, 0.19, 0));
+  splintPath([[f.clone().add(new THREE.Vector3(-0.04, 0.12, 0)), qHold, 0.8], [f, qHold, 0.5]], () => { splState = 'burning'; splintPath([[f.clone().add(new THREE.Vector3(-0.08, 0.1, 0.05)), qHold, 0.6]], () => { splintUI(); if (then) then(); }); });
+}
+function splintBlow() { if (splState === 'burning') { splState = 'glowing'; status(T('Łuczywko się tli.', 'The splint is glowing.')); splintUI(); } }
+function splintTest(v) {
+  if (splAnim || !v) return; if (splState === 'cold') return status(T('Łuczywko trzeba zapalić (albo zapalić i zdmuchnąć, żeby się tliło).', 'Light the splint first (or light it and blow it out so it glows).'));
+  if (v.stopper || v.cond) return status(T('Naczynie jest zamknięte.', 'The vessel is closed.'));
+  const mouth = new THREE.Vector3(0, v.g.rim.y, 0).add(v.pos), above = mouth.clone().add(new THREE.Vector3(-0.02, 0.1, 0)), inside = mouth.clone().add(new THREE.Vector3(-0.006, -0.012, 0));
+  splintPath([[above, qHold, 0.9], [inside, qHold, 0.5]], () => {
+    const H = v.head || { O2: 0.21, H2: 0, CO2: 0 }; let msg;
+    if (H.H2 > 0.04 && splState === 'burning') { splint.pop(); H.H2 = 0; msg = T('Pyk! Wodór spala się z tlenem z powietrza (2 H₂ + O₂ → 2 H₂O).', 'Pop! Hydrogen burns with oxygen from the air (2 H₂ + O₂ → 2 H₂O).'); }
+    else if (H.CO2 > 0.25) { splState = 'cold'; msg = T('Łuczywko zgasło — dwutlenek węgla nie podtrzymuje spalania.', 'The splint went out — carbon dioxide does not support burning.'); }
+    else if (H.O2 > 0.4) { splState = 'burning'; splBoost = 1.8; msg = T(`Tlące się łuczywko rozbłysło — tlen (${Math.round(H.O2 * 100)} % w naczyniu)!`, `The glowing splint burst into flame — oxygen (${Math.round(H.O2 * 100)} % in the vessel)!`); }
+    else msg = T(`Bez zmian — w naczyniu jest powietrze (O₂ ${Math.round(H.O2 * 100)} %, CO₂ ${Math.round(H.CO2 * 100)} %, H₂ ${Math.round(H.H2 * 100)} %).`, `No change — the vessel holds air (O₂ ${Math.round(H.O2 * 100)} %, CO₂ ${Math.round(H.CO2 * 100)} %, H₂ ${Math.round(H.H2 * 100)} %).`);
+    status(msg); splintUI();
+    splintPath([[inside, qHold, 1.4], [above, qHold, 0.5], [SPL_REST.clone().add(new THREE.Vector3(0, 0.12, 0)), qHold, 0.8]], () => { splBoost = 1; splintUI(); });
+  });
+}
+function splintUI() {
+  const box = $('splintBox'); if (!box) return;
+  const st = { cold: T('zgaszone', 'out'), burning: T('płonie', 'burning'), glowing: T('tli się', 'glowing') }[splState];
+  const l = el('button', { type: 'button', textContent: T('Zapal w płomieniu palnika', 'Light it in the burner flame') });
+  const b = el('button', { type: 'button', textContent: T('Zdmuchnij — niech się tli', 'Blow it out — let it glow') }); b.onclick = splintBlow;
+  const vs = el('select', {}); vs.append(...glassOf().filter((o) => !o.burette && o.g.def.kind !== 'funnel').map((o) => opt(o.id, `${o.name} #${o.id}`))); if (selected && !selected.reagent) vs.value = String(selected.id);
+  const go = el('button', { type: 'button', textContent: T('Włóż do naczynia', 'Put into the vessel') }); go.onclick = () => splintTest(byId(+vs.value));
+  l.onclick = () => splintLight();
+  box.replaceChildren(statRows([[T('Łuczywko', 'Splint'), st]]), el('div', { className: 'btns' }, l, b), el('div', { className: 'chemRow' }, vs, go),
+    el('p', { className: 'note', textContent: T('Tlące się łuczywko zapala się w tlenie. Płonące daje „pyknięcie” w wodorze zmieszanym z powietrzem, a gaśnie w dwutlenku węgla.', 'A glowing splint relights in oxygen. A burning one gives a “pop” in hydrogen mixed with air and goes out in carbon dioxide.') }));
 }
 
 /* ---------------- symulacja ---------------- */
@@ -599,6 +766,10 @@ function simStep(dt) {
     if (!v.reagent || v.mix.V > 0) v.ev = v.mix.step(cdt, { heatW: hw, stir: v.stir });
     if (v.stopper && v.ev) rigs.stopperGas(v, v.ev, cdt, dt);
     if (v.burette) { rigs.stepBurette(v, dt, buretteJet); if (v.until && rigs.buretteReading(v) >= v.until) { v.burette.open = 0; v.until = null; } }
+    if (v.cake) stepFunnel(v, dt, cdt);
+    if (v.cond) stepCondenser(v, dt, cdt);
+    if (v.cork) v.cork.visible = !v.heldBy && !v.anim && Math.abs(v.pos.y - TOP) < 0.002;
+    if (!v.reagent) stepHead(v, cdt);
     // gaz → piana albo bąble
     const ev = v.ev || { gasMol: {}, gas: 0, vapor: 0 }, T0 = v.mix.T, gasV = gasVolume(ev.gas || 0, T0), vapV = (ev.vapor || 0) / 18.015e-3 * gasVolume(1, 100) * 0.02;
     const n = v.mix.totals().n, surf = V > 0 ? (n.surf || 0) / V : 0, foamy = surf > 3e-4;
@@ -619,7 +790,7 @@ function simStep(dt) {
     // wysokość lustra w świecie (do przelewania i strug)
     if (V > 0) { const p = upL.clone().multiplyScalar(vr.d).add(new THREE.Vector3(0, v.g.y0, 0)).applyQuaternion(v.quat).add(v.pos); v.surfW = p.y; } else v.surfW = undefined;
     // para nad gorącą cieczą
-    if (V > 0 && T0 > 60 && !v.reagent) steam.emit(mouth, v.g.rim.r * 0.7, (T0 - 60) / 40 * 18 + (ev.boil ? 50 : 0) + (ev.vapor || 0) * 2e5, dt);
+    if (V > 0 && T0 > 60 && !v.reagent && !v.cond && !v.stopper) steam.emit(mouth, v.g.rim.r * 0.7, (T0 - 60) / 40 * 18 + (ev.boil ? 50 : 0) + (ev.vapor || 0) * 2e5, dt);
     // bagietka
     if (v.useSpat && v.stirT > 0) { const a = simT * 4, r = v.g.rAt(0.01) * 0.45; spat.position.set(v.pos.x + Math.sin(a) * r, v.pos.y + v.g.y0 + 0.004, v.pos.z + Math.cos(a) * r); spat.rotation.set(Math.cos(a) * 0.15, a, -Math.sin(a) * 0.15); if (v.stirT - dt <= 0) { v.useSpat = false; spat.position.copy(SPAT_REST); spat.rotation.set(0, 0.4, Math.PI / 2); } }
     if (v.rod) { v.rod.visible = v.stirT > 0 && !v.useSpat; if (v.rod.visible) { const a = simT * 5, r = v.g.rAt(0.01) * 0.5; v.rod.position.set(Math.sin(a) * r, v.g.y0 + 0.125 - 0.002, Math.cos(a) * r); v.rod.rotation.set(Math.cos(a) * 0.12, 0, -Math.sin(a) * 0.12); } }
@@ -629,6 +800,8 @@ function simStep(dt) {
   rigs.step(dt);
   for (const m of stirrers) m.T = m.obj.set(cdt, m.speed, m.heat);
   if (spatAnim) spatAnim(dt);
+  if (splAnim) splAnim(dt);
+  splint.group.updateMatrixWorld(true); splint.upright(); splint.update(dt, splState, splBoost);
   // pierścień nad palnikiem żarzy się jak siatka trójnogu
   for (const st of rigs.stands) for (const a of st.atts) if (a.obj.group.userData.ceramic) { const f = rigs.attFrame(st, a); a.obj.group.userData.ceramic.material.emissiveIntensity = Math.hypot(f.grip.x - BURNER_POS.x, f.grip.z - BURNER_POS.z) < 0.05 && f.grip.y - FLAME_Y < 0.12 ? burner.glow() ** 2 * 1.4 : 0; }
   // palnik i próba płomieniowa
@@ -693,6 +866,12 @@ const api = window.ChemApi = {
   tap: (vid, open) => { byId(vid).burette.open = open; return open; },
   save: () => { persist(true); return localStorage.getItem(SAVE).length; },
   clear: () => { clearBench(); return true; },
+  condenser: (vid, mode, to = null) => { setCondenser(byId(vid), mode, to); return true; },
+  receiver: (vid) => { receiverUnder(byId(vid)); return true; },
+  funnelIn: (fid, vid) => { const f = byId(fid); rigs.release(f); f.onV = vid; return true; },
+  splint: (act, vid) => { if (act === 'light') splintLight(); else if (act === 'blow') splintBlow(); else splintTest(byId(vid)); return splState; },
+  head: (vid) => byId(vid).head,
+  info: (vid) => { const v = byId(vid); return { cake: v.cake, filterQ: v.filterQ, cond: v.cond ? { rate: v.cond.rate, dist: v.cond.dist, lost: v.cond.lost } : null }; },
   stirrer: (x, z, speed = 0, heat = 0) => { const m = addStirrer(new THREE.Vector3(x, TOP, z)); m.speed = speed; m.heat = heat; stirUI(); return m.id; },
   setStirrer: (id, o) => { const m = stirrers.find((x) => x.id === id); Object.assign(m, o); stirUI(); return { T: m.T }; },
   place: (vid, x, y, z) => { const v = byId(vid); v.pos.set(x, y, z); v.home.copy(v.pos); return true; },
