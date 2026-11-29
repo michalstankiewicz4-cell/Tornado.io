@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Chemistry lab — glassware, Bunsen burner, reactions: foam, precipitates, gases, colours | Tornado.io">Laboratorium chemiczne — szkło, palnik Bunsena, reakcje: piana, osady, gazy, barwy | Tornado.io</title>
+<meta name="description" content="Tornado.io: laboratorium chemiczne — zlewki, kolby, menzurka, palnik Bunsena z trójnogiem; przelewanie po prawdziwym torze strugi, mieszanie roztworów, pH z bilansu ładunków, strącanie osadów, gazy w cieczy, piana, wrzenie, próba płomieniowa; pasta do zębów dla słonia, wulkan, złoty deszcz.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/chemistry.css">
+</head>
+<!-- Laboratorium chemiczne (js/labs/chemistry/): ChemKit (js/models/chem/), chemia roztworów (js/behaviors/chem/chem.js), ciecz i efekty (js/render/chem/). -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <label class="ctl" title="Pokaz: przygotowuje stół do ciekawej reakcji" data-title-en="Demonstration: sets the bench up for an interesting reaction"><span data-en="Demo">Pokaz</span> <select id="demo" aria-label="Pokaz" data-aria-en="Demo"></select></label>
+  <button type="button" id="prep" title="Ustawia naczynia i odczynniki pokazu" data-title-en="Sets out the glassware and reagents of the demo" data-en="Prepare">Przygotuj</button>
+  <label class="ctl" title="Upływ czasu chemii (ogrzewanie, stygnięcie, osadzanie)" data-title-en="Time flow of the chemistry (heating, cooling, settling)"><span data-en="Time">Czas</span> <select id="speed" aria-label="Upływ czasu" data-aria-en="Time flow"><option value="1">× 1</option><option value="5">× 5</option><option value="20">× 20</option><option value="60" data-en="× 60 (1 s = 1 min)">× 60 (1 s = 1 min)</option></select><output id="clock"></output></label>
+  <button type="button" id="clear" title="Zabiera wszystkie naczynia ze stołu" data-title-en="Takes all the glassware off the bench" data-en="Clear bench">Wyczyść stół</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Chemistry">Chemia</h2>
+  <p class="stdText" data-en="Glassware on a lab bench, reagents on the shelves, a Bunsen burner. Pour, mix, heat: the pH follows from the charge balance, precipitates form from the solubility products, gases bubble out, detergent makes foam. Colour from light absorption (Beer–Lambert law).">Szkło na stole laboratoryjnym, odczynniki na półkach, palnik Bunsena. Przelewaj, mieszaj, ogrzewaj: pH wynika z bilansu ładunków, osady strącają się z iloczynów rozpuszczalności, gazy uchodzą bąblami, detergent robi pianę. Barwa z pochłaniania światła (prawo Lamberta–Beera).</p>
+  <div id="demoBox"></div>
+</aside>
+<aside class="panel" data-window="glass" data-title="Glassware" data-title-pl="Szkło" data-side="left"><div id="glassCat"></div></aside>
+<aside class="panel" data-window="vessel" data-title="Vessel" data-title-pl="Naczynie" data-side="left"><div id="vessel"></div></aside>
+<aside class="panel" data-window="burner" data-title="Bunsen burner" data-title-pl="Palnik Bunsena" data-side="right"><div id="burnerBox"></div></aside>
+<aside class="panel" data-std="camera">
+  <div class="btns" id="cams"></div>
+  <p class="note" data-en="Drag — orbit, wheel — distance, W A S D — move. Click a vessel — select it; drag a vessel — move it on the bench (onto the tripod — over the burner). Del — take away.">Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie. Klik w naczynie — wybór; przeciągnięcie naczynia — przestawienie na stole (na trójnóg — nad palnik). Del — zabierz.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/chemistry/chemistry.js"></script>
+</body>
+</html>

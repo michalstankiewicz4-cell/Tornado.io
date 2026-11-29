@@ -71,6 +71,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#3a2f2a", "#16120f"], "svg": "<path d=\"M40 40H96V56H40ZM100 40H156V56H100ZM70 60H126V76H70ZM40 60H66V76H40ZM130 60H156V76H130ZM40 80H96V96H40ZM100 80H156V96H100Z\" fill=\"#9b4a33\"/><path d=\"M156 40H170V96H156Z\" fill=\"#e9e6de\"/>" }
     },
     {
+      "file": "labs/chemistry.html",
+      "cat": "matter",
+      "name": "Chemistry lab",
+      "namePl": "Laboratorium chemiczne",
+      "doc": "docs/labs/chemistry.md",
+      "desc": "Glassware on a lab bench (beakers, Erlenmeyer flasks, a measuring cylinder), reagents on the shelves, a Bunsen burner with a tripod and gauze. Pour along a real stream, mix, heat: pH from the charge balance, precipitates from solubility products, gas bubbles, foam, boiling, flame tests; elephant toothpaste, a volcano, golden rain.",
+      "descPl": "Szkło na stole laboratoryjnym (zlewki, kolby stożkowe, menzurka), odczynniki na półkach, palnik Bunsena z trójnogiem i siatką. Przelewanie po prawdziwym torze strugi, mieszanie, ogrzewanie: pH z bilansu ładunków, osady z iloczynów rozpuszczalności, bąble gazu, piana, wrzenie, próba płomieniowa; pasta do zębów dla słonia, wulkan, złoty deszcz.",
+      "kind": "lab",
+      "kit": "ChemKit",
+      "phrases": ["chemia", "reakcje", "zlewki", "palnik", "piana", "osady"],
+      "saved": ["tornado.chemistry."],
+      "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#d0402c\"/><circle cx=\"96\" cy=\"78\" r=\"3\" fill=\"#f0d0c0\"/><circle cx=\"106\" cy=\"70\" r=\"2\" fill=\"#f0d0c0\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",
@@ -86,5 +100,5 @@ window.GameLabCatalog =
     }
   ],
   "tools": [],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors" }
+  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "palnik": "burner", "piana": "foam", "osady": "precipitates" }
 }/*END*/;

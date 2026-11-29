@@ -1,0 +1,19 @@
+/* Laboratorium chemiczne: pasek (pokaz, czas), okna szkła, naczynia, palnika */
+.bar .ctl { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+.bar .ctl output { font-family: var(--mono); min-inline-size: 70px; color: var(--text); }
+.chemGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-block: 4px 8px; }
+.chemGrid button { text-align: start; white-space: normal; line-height: 1.25; }
+.chemGrid button.on { border-color: var(--accent); color: var(--accent); }
+.chemH { margin-block: 10px 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.chemEq { font-family: var(--mono); font-size: 12px; color: var(--text); margin-block: 2px; }
+.chemEq small { display: block; font-family: inherit; color: var(--dim); font-size: 11px; }
+.chemSteps { display: flex; flex-direction: column; gap: 4px; margin-block: 6px; }
+.chemSteps button { text-align: start; white-space: normal; line-height: 1.3; }
+.chemSteps button.done { opacity: 0.55; }
+.chemChart { inline-size: 100%; block-size: 120px; display: block; margin-block: 6px; border: 1px solid var(--line); border-radius: var(--r); }
+.chemSwatch { display: inline-block; inline-size: 12px; block-size: 12px; border-radius: 3px; border: 1px solid var(--line); margin-inline-end: 6px; vertical-align: -2px; }
+.chemRow { display: flex; gap: 6px; align-items: center; margin-block: 4px; }
+.chemRow select { flex: 1; min-inline-size: 0; }
+.chemRow input[type="range"] { flex: 1; }
+.chemRow output { font-family: var(--mono); min-inline-size: 56px; text-align: end; }
+#vessel p.note, #burnerBox p.note, #demoBox p.note { margin-block: 6px 0; }

@@ -1,5 +1,19 @@
 # Zmiany
 
+## 0.45.0 — 2026-11-29
+- Nowe **laboratorium chemiczne** 0.1.0 (`labs/chemistry.html`, ChemKit `js/models/chem/`): stół laboratoryjny,
+  szkło borokrzemowe (zlewki, kolby stożkowe, menzurka, probówka) z podziałką z emalii, odczynniki na półkach
+  (butelki z etykietami, wkraplacze, słoiki), palnik Bunsena z trójnogiem i siatką (płomień niebieski albo świecący,
+  próba płomieniowa siedmiu metali).
+- Chemia roztworów (`js/behaviors/chem/chem.js`): pH z bilansu ładunków, osady z iloczynów rozpuszczalności
+  (PbI₂ zależny od temperatury), rozkład H₂O₂ z jodkiem, magnez w kwasie, CO₂ z sody, Cu(OH)₂ → CuO, kompleks
+  FeSCN²⁺, ciepło zobojętniania i reakcji, wrzenie; barwa z prawa Lamberta–Beera, wskaźniki.
+- Obraz (`js/render/chem/`): ciecz z załamaniem i pochłanianiem, której lustro zostaje poziome przy przechyleniu,
+  menisk, smugi świeżo wlanego roztworu, bąble, zawiesina (płatki, kłaczki, złote płytki), osad, piana w naczyniu
+  i wypływająca z szyjki (dynamika łańcucha kulek), para, krople; przelewanie strugą z wydatkiem z przelewu.
+- Pokazy: pasta do zębów dla słonia (scena startowa), wulkan, złoty deszcz, miedź, krew z żelaza, miareczkowanie
+  z fenoloftaleiną, magnez w kwasie, chlorek srebra, tęcza wskaźnika uniwersalnego.
+
 ## 0.44.0 — 2026-11-29
 - Laboratorium materiałów budowlanych 0.2.0 — **wzory wiązania cegieł jako podpowiedź** (`js/labs/building/bonds.js`):
   wozówkowe (½ cegły), pospolite (główkowo-wozówkowe), kowadłowe i polskie (gotyckie) (1 cegła). Początek ściany
