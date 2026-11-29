@@ -1,5 +1,25 @@
 # Zmiany
 
+## 0.46.0 — 2026-11-29
+- Laboratorium chemiczne 0.2.0:
+  - **statywy i uchwyty** do własnych układów (`js/models/chem/stand.js`, `js/labs/chemistry/rigs.js`): statyw
+    z prętem, łącznik krzyżowy przesuwany i obracany, łapa uniwersalna (rozwarcie dopasowane do naczynia), łapa
+    do biuret, pierścień z siatką (nad palnikiem grzeje jak trójnóg); naczynie przeciągnięte nad wolny uchwyt
+    zostaje chwycone, okno Statyw (wysokość, obrót, co trzyma);
+  - **biureta 50 ml** z kurkiem (od kropli po 0,05 ml do strugi, wydatek z wysokości słupa), podziałka co 0,1 ml
+    od zera na górze, napełnianie do zera;
+  - **termometr** szklany −10…110 °C (słupek z odczytu, opóźnienie jak w prawdziwym termometrze);
+  - **korki**: gumowy szczelny (ciśnienie gazu nad cieczą, korek wystrzeliwuje przy ok. 1,4 bar) i z rurką
+    odprowadzającą do innego naczynia (gaz wychodzi bąblami, CO₂ rozpuszcza się w cieczy);
+  - **mieszadło magnetyczne z grzaniem** (płyta do 340 °C, do 1500 obr./min): mieszadełko z PTFE kręci się w naczyniu,
+    na powierzchni cieczy powstaje lej; **szpatułka** — ręczne mieszanie i nabieranie proszków ze słoika;
+  - piana wypływająca z naczynia jest gładkim wałkiem (wygładzone kulki wydłużone wzdłuż łańcucha);
+  - **katalizatory**: MnO₂ i drożdże (katalaza — optimum ok. 37 °C, denaturacja powyżej ok. 55 °C), woda utleniona
+    3 %, woda wapienna (CaCO₃ z CO₂);
+  - **zapis stołu** w przeglądarce: naczynia z zawartością, statywy, termometry, korki;
+  - nowe pokazy: drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej, miareczkowanie z biuretą;
+  - poprawka: kliknięcie w naczynie wybierało czasem słoik z półki (raycaster trafiał w niewidoczne siatki).
+
 ## 0.45.0 — 2026-11-29
 - Nowe **laboratorium chemiczne** 0.1.0 (`labs/chemistry.html`, ChemKit `js/models/chem/`): stół laboratoryjny,
   szkło borokrzemowe (zlewki, kolby stożkowe, menzurka, probówka) z podziałką z emalii, odczynniki na półkach

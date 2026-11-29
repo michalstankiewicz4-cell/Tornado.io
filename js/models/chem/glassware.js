@@ -15,6 +15,7 @@ export const GLASS = {
   flask250: { kind: 'flask', cap: 250, name: 'Kolba stożkowa 250 ml', nameEn: 'Erlenmeyer flask 250 ml', D: 0.085, H: 0.145, neck: 0.034, neckH: 0.032, t: 0.0014, grad: [50, 250, 25] },
   flask500: { kind: 'flask', cap: 500, name: 'Kolba stożkowa 500 ml', nameEn: 'Erlenmeyer flask 500 ml', D: 0.105, H: 0.180, neck: 0.042, neckH: 0.036, t: 0.0016, grad: [100, 500, 50] },
   cylinder100: { kind: 'cylinder', cap: 100, name: 'Cylinder miarowy (menzurka) 100 ml', nameEn: 'Measuring cylinder 100 ml', D: 0.0298, H: 0.215, t: 0.0012, grad: [1, 100, 1], fine: true },
+  burette: { kind: 'burette', cap: 50, name: 'Biureta 50 ml', nameEn: 'Burette 50 ml', D: 0.0145, H: 0.62, t: 0.0015, grad: [1, 50, 0.1] },
   tube: { kind: 'tube', cap: 20, name: 'Probówka 16 × 160 mm', nameEn: 'Test tube 16 × 160 mm', D: 0.016, H: 0.16, t: 0.0008, grad: null },
   bottle: { kind: 'bottle', cap: 250, name: 'Butelka na odczynniki 250 ml', nameEn: 'Reagent bottle 250 ml', D: 0.068, H: 0.135, neck: 0.026, neckH: 0.022, t: 0.002, grad: null },
   dropper: { kind: 'dropper', cap: 50, name: 'Butelka-wkraplacz 50 ml', nameEn: 'Dropper bottle 50 ml', D: 0.040, H: 0.078, neck: 0.018, neckH: 0.014, t: 0.0016, grad: null },
@@ -72,6 +73,7 @@ function rounded(pts, steps = 6) {
 function innerOf(d) {
   const R = d.D / 2 - d.t, H = d.H - d.t;
   if (d.kind === 'beaker' || d.kind === 'cylinder') return rounded([[0, 0], [R, 0, 0.004], [R, H]]);
+  if (d.kind === 'burette') return [[0, 0], [0.0007, 0], [R, 0.025], [R, H]];   // stożek do kurka i rura kalibrowana
   if (d.kind === 'tube') { const out = []; for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI / 2; out.push([R * Math.sin(a), R - R * Math.cos(a)]); } out.push([R, H]); return out; }
   const rn = d.neck / 2 - d.t, hn = H - d.neckH;
   if (d.kind === 'flask') return rounded([[0, 0], [R, 0, 0.008], [R * 0.97, 0.012, 0.01], [rn, hn, 0.012], [rn, H]]);
@@ -87,6 +89,7 @@ function volTable(inner, H, n = 400) { const ys = [], vs = []; let v = 0; for (l
 
 /* ---------------- podziałka i napisy (biała emalia na zewnątrz) ---------------- */
 function gradDecal(d, inner, y0, tab, outerR) {
+  if (d.kind === 'burette') return buretteDecal(d, y0, tab, outerR);
   const W = 512, Hc = 1024, c = document.createElement('canvas'); c.width = W; c.height = Hc; const g = c.getContext('2d');
   const yTop = d.H * 0.96, yBot = y0 + 0.002, toV = (y) => (y - yBot) / (yTop - yBot);
   const yOfV = (Vml) => { const V = Vml * 1e-6; for (let i = 1; i < tab.vs.length; i++) if (tab.vs[i] >= V) { const t = (V - tab.vs[i - 1]) / (tab.vs[i] - tab.vs[i - 1]); return y0 + tab.ys[i - 1] + (tab.ys[i] - tab.ys[i - 1]) * t; } return null; };
@@ -114,6 +117,29 @@ function gradDecal(d, inner, y0, tab, outerR) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: 0.45, transparent: true, alphaTest: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   m.alphaMap = tex; const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = 12; mesh.userData.doctorOk = ['clash', 'seethrough']; return mesh;
+}
+
+// biureta: 0 na górze, 50 ml na dole, kreski co 0,1 ml, liczby co 1 ml (odczyt od góry — ile wypłynęło)
+const yOfVol = (tab, y0, V) => { for (let i = 1; i < tab.vs.length; i++) if (tab.vs[i] >= V) { const t = (V - tab.vs[i - 1]) / (tab.vs[i] - tab.vs[i - 1]); return y0 + tab.ys[i - 1] + (tab.ys[i] - tab.ys[i - 1]) * t; } return null; };
+export function buretteZero(g) { const Vd = g.volAt(0.03); return { Vd, y50: yOfVol(g.tab, g.y0, Vd), y0: yOfVol(g.tab, g.y0, Vd + 50e-6) }; }
+function buretteDecal(d, y0, tab, outerR) {
+  const Vd = (() => { for (let i = 1; i < tab.ys.length; i++) if (tab.ys[i] >= 0.03) return tab.vs[i]; return 0; })();
+  const yA = yOfVol(tab, y0, Vd) - 0.006, yB = yOfVol(tab, y0, Vd + 50e-6) + 0.03, W = 256, Hc = 4096, c = document.createElement('canvas'); c.width = W; c.height = Hc; const g = c.getContext('2d');
+  const py = (y) => Hc * (1 - (y - yA) / (yB - yA)), mmPx = Hc / (yB - yA) / 1000;
+  g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.font = `600 ${Math.round(3.4 * mmPx)}px "Space Grotesk", sans-serif`; g.textBaseline = 'middle';
+  for (let i = 0; i <= 500; i++) {
+    const r = i / 10, y = yOfVol(tab, y0, Vd + (50 - r) * 1e-6), p = py(y), major = i % 10 === 0, half = i % 5 === 0;
+    g.lineWidth = Math.max(1.2, 0.25 * mmPx); g.beginPath(); g.moveTo(W * 0.3, p); g.lineTo(W * 0.3 + (major ? 7 : half ? 5 : 3) * mmPx, p); g.stroke();
+    if (major) g.fillText(String(r), W * 0.3 + 8.5 * mmPx, p);
+  }
+  g.font = `500 ${Math.round(2.6 * mmPx)}px "Space Grotesk", sans-serif`; g.fillText('50 ml : 0,1', W * 0.05, py(yB - 0.012)); g.fillText('Ex 20 °C  ± 0,05', W * 0.05, py(yB - 0.02));
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const nu = 12, nv = 96, pos = [], uv = [], idx = [], a0 = -0.9, a1 = 0.9;
+  for (let j = 0; j <= nv; j++) { const y = yA + (yB - yA) * j / nv, r = outerR(y) + 0.0001; for (let i = 0; i <= nu; i++) { const a = a0 + (a1 - a0) * i / nu; pos.push(r * Math.sin(a), y, r * Math.cos(a)); uv.push(i / nu, j / nv); } }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.MeshStandardMaterial({ map: tex, alphaMap: tex, roughness: 0.45, transparent: true, alphaTest: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = 12; mesh.userData.doctorOk = ['clash', 'seethrough']; return mesh;
 }
 
 /* ---------------- bryła ---------------- */
@@ -163,7 +189,7 @@ export function glassware(id, { amber = false } = {}) {
   const volAt = (y) => { if (y <= 0) return 0; for (let i = 1; i < tab.ys.length; i++) if (tab.ys[i] >= y) { const f = (y - tab.ys[i - 1]) / (tab.ys[i] - tab.ys[i - 1]); return tab.vs[i - 1] + (tab.vs[i] - tab.vs[i - 1]) * f; } return tab.vs[tab.vs.length - 1]; };
   const yAt = (V) => { if (V <= 0) return 0; for (let i = 1; i < tab.vs.length; i++) if (tab.vs[i] >= V) { const f = (V - tab.vs[i - 1]) / (tab.vs[i] - tab.vs[i - 1]); return tab.ys[i - 1] + (tab.ys[i] - tab.ys[i - 1]) * f; } return H; };
   const rimR = rr + t / 2, spout = new THREE.Vector3((d.kind === 'beaker' ? rimR * 1.1 : d.kind === 'cylinder' ? rimR * 1.25 : rimR), yr + t * 0.3, 0);
-  const out = { group, id, def: d, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
+  const out = { group, id, def: d, tab, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
   group.userData.glass = out;
   return out;
 }

@@ -25,6 +25,7 @@ export const SPECIES = {
   'Pb2+': { z: 2, M: 207.2, f: 'Pb²⁺', name: 'kation ołowiu(II)', nameEn: 'lead(II) ion' },
   'Cu2+': { z: 2, M: 63.55, f: 'Cu²⁺', name: 'kation miedzi(II)', nameEn: 'copper(II) ion', eps: [8, 2, 0.25] },
   'Fe3+': { z: 3, M: 55.85, f: 'Fe³⁺', name: 'kation żelaza(III)', nameEn: 'iron(III) ion', eps: [1, 15, 120] },
+  'Ca2+': { z: 2, M: 40.08, f: 'Ca²⁺', name: 'kation wapnia', nameEn: 'calcium ion' },
   'Mg2+': { z: 2, M: 24.31, f: 'Mg²⁺', name: 'kation magnezu', nameEn: 'magnesium ion' },
   'Cl-': { z: -1, M: 35.45, f: 'Cl⁻', name: 'anion chlorkowy', nameEn: 'chloride ion' },
   'I-': { z: -1, M: 126.9, f: 'I⁻', name: 'anion jodkowy', nameEn: 'iodide ion' },
@@ -55,6 +56,10 @@ export const SOLIDS = {
   'Fe(OH)3': { ions: { 'Fe3+': 1, 'OH-': 3 }, Ksp: 1e-37, M: 106.9, rho: 3400, col: [0.55, 0.26, 0.08], settle: 0.0015, gel: true, f: 'Fe(OH)₃', name: 'wodorotlenek żelaza(III) (rdzawy)', nameEn: 'iron(III) hydroxide (rust brown)' },
   'Pb(OH)2': { ions: { 'Pb2+': 1, 'OH-': 2 }, Ksp: 1.4e-20, M: 241.2, rho: 7590, col: [0.93, 0.93, 0.92], settle: 0.003, f: 'Pb(OH)₂', name: 'wodorotlenek ołowiu(II) (biały)', nameEn: 'lead(II) hydroxide (white)' },
   Ag2O: { ions: { 'Ag+': 1, 'OH-': 1 }, Ksp: 2e-8, M: 115.9, rho: 7140, col: [0.3, 0.2, 0.12], settle: 0.004, f: 'Ag₂O', name: 'tlenek srebra (brunatny)', nameEn: 'silver oxide (brown)' },
+  CaCO3: { ions: { 'Ca2+': 1, 'CO32-': 1 }, Ksp: 3.3e-9, M: 100.1, rho: 2710, col: [0.97, 0.97, 0.96], settle: 0.0025, f: 'CaCO₃', name: 'węglan wapnia (biały, mleczny)', nameEn: 'calcium carbonate (white, milky)' },
+  MnO2: { M: 86.94, rho: 5030, col: [0.05, 0.045, 0.04], settle: 0.008, f: 'MnO₂', name: 'tlenek manganu(IV) (katalizator)', nameEn: 'manganese(IV) oxide (catalyst)' },
+  yeast: { M: 1, rho: 1100, col: [0.82, 0.7, 0.5], settle: 0.0006, gel: true, f: 'drożdże', name: 'drożdże (katalaza)', nameEn: 'yeast (catalase)' },
+  yeastDead: { M: 1, rho: 1100, col: [0.72, 0.6, 0.42], settle: 0.0006, gel: true, f: 'drożdże', name: 'drożdże zdenaturowane (bez katalazy)', nameEn: 'denatured yeast (no catalase)' },
   CuO: { M: 79.55, rho: 6310, col: [0.06, 0.06, 0.06], settle: 0.006, f: 'CuO', name: 'tlenek miedzi(II) (czarny)', nameEn: 'copper(II) oxide (black)' },
   NaHCO3: { M: 84.01, rho: 2200, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'NaHCO₃', name: 'wodorowęglan sodu (soda oczyszczona)', nameEn: 'sodium bicarbonate (baking soda)' },
   Mg: { M: 24.31, rho: 1740, col: [0.78, 0.79, 0.8], settle: 0.05, metal: true, f: 'Mg', name: 'magnez (wstążka)', nameEn: 'magnesium (ribbon)' },
@@ -84,6 +89,10 @@ export const REAGENTS = {
   dyeG: { name: 'Barwnik spożywczy zielony', nameEn: 'Green food colouring', f: 'E143', comp: { dyeG: 0.002 }, rho: 1.0, drops: true },
   php: { name: 'Fenoloftaleina 1 % (w etanolu)', nameEn: 'Phenolphthalein 1 % (in ethanol)', f: 'C₂₀H₁₄O₄', comp: { php: 0.031 }, rho: 0.8, drops: true },
   univ: { name: 'Wskaźnik uniwersalny', nameEn: 'Universal indicator', f: '—', comp: { univ: 0.002 }, rho: 0.85, drops: true },
+  H2O2l: { name: 'Woda utleniona 3 %', nameEn: 'Hydrogen peroxide 3 %', f: 'H₂O₂', comp: { H2O2: 0.88 }, rho: 1.0, amber: true },
+  limewater: { name: 'Woda wapienna (nasycony Ca(OH)₂)', nameEn: 'Limewater (saturated Ca(OH)₂)', f: 'Ca(OH)₂', comp: { 'Ca2+': 0.02 }, rho: 1.0, hazard: 'corr' },
+  MnO2: { name: 'Tlenek manganu(IV) (braunsztyn)', nameEn: 'Manganese(IV) oxide', f: 'MnO₂', solid: 'MnO2' },
+  yeast: { name: 'Drożdże suszone', nameEn: 'Dried yeast', f: '—', solid: 'yeast' },
   soda: { name: 'Soda oczyszczona (NaHCO₃)', nameEn: 'Baking soda (NaHCO₃)', f: 'NaHCO₃', solid: 'NaHCO3' },
   Mg: { name: 'Magnez — wstążka', nameEn: 'Magnesium — ribbon', f: 'Mg', solid: 'Mg' },
 };
@@ -117,6 +126,7 @@ function solveH(z, T) {
   z.h = h; z.oh = Kw / h; z.pH = -Math.log10(h);
   z.a0 = h * h / (h * h + K1 * h + K1 * K2);   // udział CO₂(aq) w węglanach
   z.hac = Ac * h / (KA + h);                   // niezdysocjowany kwas octowy
+  z.a2 = K1 * K2 / (h * h + K1 * h + K1 * K2);   // udział CO₃²⁻
   return h;
 }
 // zapas protonów (wolnych i związanych przez słabe kwasy) i OH⁻ — z ich ubytku przy mieszaniu liczy się ciepło zobojętniania
@@ -132,7 +142,7 @@ function complexFe(z) {
 }
 
 /* ---------------- strefa (porcja roztworu) ---------------- */
-const zone = () => ({ V: 0, n: {}, s: {}, sed: {}, h: 1e-7, oh: 1e-7, pH: 7, a0: 0, hac: 0 });   // s — zawiesina, sed — osad na dnie (mol)
+const zone = () => ({ V: 0, n: {}, s: {}, sed: {}, h: 1e-7, oh: 1e-7, pH: 7, a0: 0, a2: 0, hac: 0 });   // s — zawiesina, sed — osad na dnie (mol)
 const addN = (o, k, v) => { o[k] = (o[k] || 0) + v; if (o[k] < 1e-15) delete o[k]; };
 function mergeInto(a, b, f = 1) {   // przenosi ułamek f strefy b do a
   a.V += b.V * f; for (const k in b.n) addN(a.n, k, b.n[k] * f); for (const k in b.s) addN(a.s, k, b.s[k] * f);
@@ -237,6 +247,18 @@ export class Mixture {
         // (H₂O₂ + 3 I⁻ + 2 H⁺ → I₃⁻ + 2 H₂O — ubywa jodku, roztwór lekko zasadowieje)
         const tgt = 0.004 * r / (r + 0.05) * V, dI = Math.min((z.n['I-'] || 0) / 3, Math.max(0, tgt - (z.n['I3-'] || 0)) * Math.min(1, h / 1.5)); if (dI > 0) { addN(z.n, 'I3-', dI); addN(z.n, 'I-', -3 * dI); }
       }
+      // inne katalizatory rozkładu H₂O₂: MnO₂ (na powierzchni ziaren, r = k·[H₂O₂]·m) i katalaza z drożdży
+      // (Michaelis–Menten, Km = 0,1 M, optimum ok. 37 °C, powyżej ~55 °C enzym ulega denaturacji)
+      if (z.n.H2O2) {
+        const mn = ((z.s.MnO2 || 0) + (z.sed.MnO2 || 0)) * SOLIDS.MnO2.M, ye = (z.s.yeast || 0) + (z.sed.yeast || 0);
+        let r = 0;
+        if (mn > 0) r += 0.01 * Math.exp(-50000 / RG * (1 / TK - 1 / 298.15)) * c('H2O2') * mn * (1 + 2 * (z.s.MnO2 || 0) / (mn / SOLIDS.MnO2.M));   // mol/s; zawieszone ziarna działają mocniej
+        if (ye > 0) { const S0 = c('H2O2'), act = Math.exp(-40000 / RG * (1 / TK - 1 / 310.15)) * (T > 45 ? Math.exp(-(T - 45) / 6) : 1); r += 0.002 * ye * S0 / (0.1 + S0) * act; }
+        const dn = Math.min(z.n.H2O2, r * h);
+        if (dn > 0) { addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * 98200; react('H2O2cat', dn); }
+      }
+      // denaturacja katalazy w gorącu (nieodwracalna)
+      if (T > 50) for (const o of [z.s, z.sed]) if (o.yeast) { const d = o.yeast * Math.min(1, 0.02 * Math.exp((T - 55) / 4) * h); addN(o, 'yeast', -d); addN(o, 'yeastDead', d); }
       // magnez: Mg + 2H⁺ → Mg²⁺ + H₂, ΔH = −467 kJ/mol; szybkość z powierzchni wstążki
       const mg = (z.sed.Mg || 0) + (z.s.Mg || 0);
       if (mg > 0) {
@@ -260,16 +282,16 @@ export class Mixture {
       // osady z iloczynu rozpuszczalności
       for (const k of PPT) {
         const S = SOLIDS[k]; let iap = 1, nu = 0, lim = Infinity;
-        for (const [ion, v] of Object.entries(S.ions)) { const ci = ion === 'OH-' ? z.oh : c(ion); iap *= ci ** v; nu += v; if (ion !== 'OH-') lim = Math.min(lim, (z.n[ion] || 0) / v); }
+        for (const [ion, v] of Object.entries(S.ions)) { const ci = ion === 'OH-' ? z.oh : ion === 'CO32-' ? c('C') * z.a2 : c(ion); iap *= ci ** v; nu += v; if (ion !== 'OH-') lim = Math.min(lim, (z.n[ion === 'CO32-' ? 'C' : ion] || 0) / v); }
         const Ksp = kspAt(S, T), sat = iap / Ksp, solid = (z.s[k] || 0) + (z.sed[k] || 0);
         if (sat > 1.0001 && lim > 1e-12) {
           // OH⁻ nie jest liczony w molach — wynika z bilansu ładunków, więc wodorotlenek strąca się małymi krokami (pH spada razem z nim)
           const d = lim * (1 - sat ** (-1 / nu)) * Math.min(1, h / 0.15) * (S.ions['OH-'] ? 0.25 : 1);
-          if (d > 0) { for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion, -d * v); addN(z.s, k, d); react(k, d); solveH(z, T); }
+          if (d > 0) { for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion === 'CO32-' ? 'C' : ion, -d * v); addN(z.s, k, d); react(k, d); solveH(z, T); }
         } else if (sat < 0.9999 && solid > 0) {
           const d = Math.min(solid, solid * (1 - sat ** (1 / nu)) * Math.min(1, h / 6) + 1e-9);
           const fs = (z.s[k] || 0) / solid; addN(z.s, k, -d * fs); addN(z.sed, k, -d * (1 - fs));
-          for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion, d * v);
+          for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion === 'CO32-' ? 'C' : ion, d * v);
           react(k, -d); solveH(z, T);
         }
       }
@@ -290,6 +312,11 @@ export class Mixture {
       if (this.V < 2e-6) ev.dried = true;
     }
     ev.gasRate = (ev.gas + ev.vapor * 30) > 0 ? 1 : 0;
+  }
+  // gaz wprowadzony rurką pod powierzchnię: CO₂ częściowo się rozpuszcza (w zasadzie prawie całkowicie)
+  absorb(kind, mol) {
+    if (kind !== 'CO2' || this.V < 1e-6 || mol <= 0) return 0;
+    const z = this.main; solveH(z, this.T); const f = z.pH > 9 ? 0.9 : z.pH > 7 ? 0.5 : 0.12, d = mol * f; addN(z.n, 'C', d); return d;
   }
   removeWater(kg) { const V = this.V; if (V <= 0) return; const f = Math.min(1, kg / V); for (const z of this.zones) z.V *= 1 - f; }
   // podsumowanie do panelu: skład (mmol, mol/L), osady (g), pH, T
@@ -316,6 +343,8 @@ function univEps(pH) {
 
 // równania do panelu „Reakcje” (klucz zdarzenia → zapis jonowy i cząsteczkowy)
 export const EQUATIONS = {
+  H2O2cat: { eq: '2 H₂O₂ → 2 H₂O + O₂↑', name: 'rozkład nadtlenku wodoru (MnO₂ albo katalaza z drożdży)', nameEn: 'decomposition of hydrogen peroxide (MnO₂ or yeast catalase)', dH: -98.2 },
+  CaCO3: { eq: 'Ca²⁺ + CO₃²⁻ ⇄ CaCO₃↓', name: 'mętnienie wody wapiennej (z nadmiarem CO₂ osad znika: Ca(HCO₃)₂)', nameEn: 'limewater turns milky (with excess CO₂ it clears: Ca(HCO₃)₂)' },
   H2O2: { eq: '2 H₂O₂ → 2 H₂O + O₂↑', cat: 'I⁻', name: 'rozkład nadtlenku wodoru (katalizator: jodek)', nameEn: 'decomposition of hydrogen peroxide (iodide catalyst)', dH: -98.2 },
   Mg: { eq: 'Mg + 2 H⁺ → Mg²⁺ + H₂↑', name: 'magnez wypiera wodór z kwasu', nameEn: 'magnesium displaces hydrogen from the acid', dH: -467 },
   CO2: { eq: 'HCO₃⁻ + H⁺ → H₂O + CO₂↑', name: 'wodorowęglan z kwasem — wydziela się dwutlenek węgla', nameEn: 'bicarbonate with acid — carbon dioxide is released', dH: 12 },

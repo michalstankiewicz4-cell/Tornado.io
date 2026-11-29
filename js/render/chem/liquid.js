@@ -96,7 +96,12 @@ export function createLiquidGeometry(inner) {
     for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (build(n, m, false) < V) lo = m; else hi = m; }
     return (lo + hi) / 2;
   }
-  return { geo, build, solve, update(V, n, men = 0.0015) { const d = solve(V, n); build(n, d, true, men); geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true; geo.attributes.uv.needsUpdate = true; geo.computeBoundingSphere(); return d; } };
+  // lej przy mieszaniu: środek powierzchni opada o depth, pierścień wewnętrzny o 26 % (kształt stożka wiru)
+  function vortex(depth) {
+    if (depth <= 0) return; pos[c0 * 3 + 1] -= depth; for (let j = 0; j <= J; j++) pos[(ri + j) * 3 + 1] -= depth * 0.26;
+    geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+  }
+  return { geo, build, solve, vortex, update(V, n, men = 0.0015) { const d = solve(V, n); build(n, d, true, men); geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true; geo.attributes.uv.needsUpdate = true; geo.computeBoundingSphere(); return d; } };
 }
 
 /* ---------------- materiał cieczy ze strefami ---------------- */
@@ -195,8 +200,8 @@ export function createVesselVisual(glass) {
     // ciecz
     const V = s.V || 0; liquid.visible = V > 2e-7;
     if (liquid.visible) {
-      const key = `${V.toPrecision(4)}|${nLoc.x.toFixed(3)}|${nLoc.y.toFixed(3)}|${nLoc.z.toFixed(3)}`;
-      if (key !== lastKey) { lastKey = key; d = L.update(V, nLoc, nLoc.y > 0.98 ? 0.0016 : 0.0006); }
+      const vx = nLoc.y > 0.98 ? Math.min(d * 0.45, s.vortex || 0) : 0, key = `${V.toPrecision(4)}|${nLoc.x.toFixed(3)}|${nLoc.y.toFixed(3)}|${nLoc.z.toFixed(3)}|${vx.toFixed(4)}`;
+      if (key !== lastKey) { lastKey = key; d = L.update(V, nLoc, nLoc.y > 0.98 ? 0.0016 : 0.0006); L.vortex(vx); }
       const A = s.look.A, Bz = s.look.B || A, D = Rmax * 2;
       for (const mm of [M.side, M.cap]) {
         mm.attenuationColor.setRGB(...A.T.map((v) => Math.max(1e-4, v))); mm.attenuationDistance = D; mm.thickness = D;
