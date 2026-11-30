@@ -57,13 +57,14 @@ export function attachment(kind, { grip = 0.03 } = {}) {
   const arm = (len, r = 0.005) => { const a = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16).rotateZ(Math.PI / 2), m.rod); a.position.x = 0.02 + len / 2; return shadow(a); };
   if (kind === 'clamp') {
     // ramię Ø 10 mm, potem trzy palce: dwa z jednej strony, jeden z drugiej, śruba ściskająca
-    const reach = A.reach, gr = Math.max(0.006, grip / 2); group.add(arm(reach - gr - 0.025));
+    const reach = A.reach, gr = Math.max(0.006, grip / 2); group.add(arm(reach - gr - 0.032));   // koniec ramienia w środku widełek
     const fork = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.022, 0.012), m.alu); fork.position.x = reach - gr - 0.012; group.add(shadow(fork));
     const finger = (side, dy) => {
       const pts = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i / 10 * Math.PI * 0.62; pts.push(new THREE.Vector3(reach + Math.sin(a) * (gr + 0.004) * 1 - 0.0 , dy, side * (gr + 0.004) * Math.cos(a) * 1)); }
       pts.unshift(new THREE.Vector3(reach - gr - 0.006, dy, side * 0.004));
       const c = new THREE.CatmullRomCurve3(pts), f = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.0022, 8), m.alu); group.add(shadow(f));
       const pad = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(3)), 16, 0.0032, 8), m.cork); group.add(shadow(pad));
+      for (const q of [pts[3], pts[pts.length - 1]]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 10, 6), m.cork); e.position.copy(q); group.add(shadow(e)); }   // zaokrąglone końce okładziny
     };
     finger(1, 0.007); finger(1, -0.007); finger(-1, 0);
     const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.03, 10), m.rod); screw.rotation.x = Math.PI / 2; screw.position.set(reach - gr - 0.012, 0, -0.018); group.add(screw);
@@ -71,8 +72,9 @@ export function attachment(kind, { grip = 0.03 } = {}) {
   } else if (kind === 'burette') {
     // podwójna: krótkie ramię, belka poprzeczna i dwie pary sprężynujących szczęk po bokach (biurety po obu stronach)
     group.add(arm(0.045));
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.016, 0.09), m.alu); bar.position.x = A.reach - 0.012; group.add(shadow(bar));
-    for (const s of [-1, 1]) for (const k of [-1, 1]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.014, 0.024), m.vinyl); j.position.set(A.reach + k * (grip / 2 + 0.002), 0, s * 0.032); group.add(shadow(j)); const sp = new THREE.Mesh(new THREE.TorusGeometry(0.004, 0.0008, 6, 12), m.rod); sp.position.set(A.reach - 0.01, 0.009, s * 0.032); group.add(sp); }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.016, 0.09), m.alu); bar.position.x = A.reach - grip / 2 - 0.014; group.add(shadow(bar));   // belka za wewnętrznymi szczękami (biureta przechodzi obok)
+    for (const s of [-1, 1]) for (const k of [-1, 1]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.014, 0.024), m.vinyl); j.position.set(A.reach + k * (grip / 2 + 0.002), 0, s * 0.032); group.add(shadow(j));
+      if (k > 0) { const x0 = A.reach - grip / 2 - 0.004, x1 = A.reach + grip / 2 + 0.004, side = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.014, 0.002), m.alu); side.position.set((x0 + x1) / 2, 0, s * 0.045); group.add(shadow(side)); }   /* bok szczęki: zewnętrzna szczęka na belce, z boku biurety */ const sp = new THREE.Mesh(new THREE.TorusGeometry(0.004, 0.0008, 6, 12), m.rod); sp.position.set(A.reach - 0.01, 0.009, s * 0.032); group.add(sp); }
   } else {
     // pierścień: drut Ø 5 mm, średnica 100 mm, ramię; siatka z ceramicznym środkiem
     group.add(arm(A.reach - 0.05 - 0.02));

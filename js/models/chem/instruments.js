@@ -43,8 +43,8 @@ export function stopcock() {
   add(new THREE.CylinderGeometry(0.003, 0.0012, 0.07, 14), -0.07);                       // wylot zwężony
   const ptfe = new THREE.MeshStandardMaterial({ color: 0x2c6cc0, roughness: 0.45 });
   const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0048, 0.034, 20).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf0f0ee, roughness: 0.4 })); plug.position.y = -0.03; group.add(plug);
-  const key = new THREE.Group(), handle = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.026, 0.009), ptfe); handle.position.x = -0.004; key.add(handle);
-  const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.006, 16).rotateZ(Math.PI / 2), ptfe); nut.position.x = 0.02; key.add(nut);
+  const key = new THREE.Group(), handle = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.026, 0.009), ptfe); handle.position.x = 0; key.add(handle);   // na końcu trzpienia (−17 mm)
+  const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.006, 16).rotateZ(Math.PI / 2), ptfe); nut.position.x = 0.039; key.add(nut);   // na drugim końcu trzpienia (+20 mm w kurku; kluczyk stoi na −19 mm)
   key.position.set(-0.019, -0.03, 0); group.add(key);
   group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   // open 0…1: kluczyk obraca się od poziomu (zamknięty) do pionu (otwarty)
@@ -84,7 +84,7 @@ export function spatula() {
   const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.13, 0.0012), steel); shaft.position.y = 0.105; g.add(shaft);
   const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.04, 16, 1, false).scale(1, 1, 0.12), steel); blade.position.y = 0.02; g.add(blade);
   const bt = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 16, 8).scale(1, 0.6, 0.12), steel); g.add(bt);
-  const spoon = new THREE.Mesh(new THREE.SphereGeometry(0.007, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.35, 1.4).rotateX(Math.PI / 2), steel); spoon.position.y = 0.176; g.add(spoon);
+  const spoon = new THREE.Mesh(new THREE.SphereGeometry(0.007, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.35, 1.4).rotateX(Math.PI / 2), steel); spoon.position.y = 0.176; spoon.material = steel.clone(); spoon.material.side = THREE.DoubleSide; g.add(spoon);   // łyżeczka z blachy: widać ją z obu stron
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.doctorOk = 'clash'; } });
   return g;
 }

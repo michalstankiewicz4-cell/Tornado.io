@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.47.2 — 2026-11-30
+- Laboratorium chemiczne 0.3.1: poprawki modeli ChemKit po przeglądzie doktorem modeli GameLaboratory — szkło
+  ze ściankami zwróconymi na zewnątrz (tylna warstwa rysuje dalsze ścianki), łapa do biuret (belka za szczękami, zewnętrzna
+  szczęka na boku), łapa uniwersalna (ramię w widełkach, zaokrąglone końce okładzin), kranik biurety (nakrętka na końcu
+  trzpienia, uchwyt przy trzpieniu), łyżeczka szpatułki i rura palnika widoczne z obu stron, łuczywko (bez wspólnej
+  ścianki, rozbłysk ukryty w spoczynku); trójnóg i ściana stołu oznaczone dla doktora. Opis: `docs/gamelaboratory-fixes.md`.
+
 ## 0.47.1 — 2026-11-30
 - Laboratorium materiałów budowlanych 0.2.1: zegar nie cofa się po otwarciu strony (pierwsza klatka miała ujemny krok
   czasu — przy przyspieszeniu × 86 400 zegar pokazywał „-1 d -1 h”); krok czasu nie jest mniejszy od zera.

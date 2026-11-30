@@ -1,0 +1,41 @@
+# Poprawki z GameLaboratory (dla Claude pracującego nad Tornado.io)
+
+Kod laboratoriów Tornado.io jest kopiowany do GameLaboratory (repozytorium `michalstankiewicz4-cell/GameLaboratory`).
+Tam przegląda go doktor modeli i czasem wychodzą błędy, które poprawiamy w obu miejscach. Ten plik mówi, co i dlaczego
+zmieniła sesja z GameLaboratory w kodzie Tornado.io — żeby nie cofnąć tych poprawek przy własnych zmianach i żeby
+wiedzieć, skąd się wzięły. Najnowsze na górze.
+
+## 2026-11-30 — Tornado.io 0.47.2: ChemKit (laboratorium chemiczne 0.3.1)
+
+Doktor modeli GameLaboratory (`tools/doctor/sources/chem.js` tam) sprawdził wszystkie modele ChemKit. Poprawione
+w `js/models/chem/` (pliki są u nas i tam takie same — po zmianie w jednym miejscu warto skopiować do drugiego):
+
+| Plik | Co było nie tak | Poprawka |
+|---|---|---|
+| `glassware.js` | Ścianki szkła odwrócone (przekrój `LatheGeometry` szedł wnętrzem w górę, a zewnętrzem w dół — normalne do środka szkła; objętość bryły ujemna). Przez to warstwa `BackSide` rysowała bliższe ścianki, a `FrontSide` dalsze: tylna ścianka szła na przednią, a słabsze odbicia (`k = 0,45`, przeznaczone dla dalszych ścianek) padały na bliższe. | `new THREE.LatheGeometry(prof.reverse(), 72)` — wszystkie naczynia z `GLASS` mają teraz dodatnią objętość. Szkło wygląda prawie tak samo, ale kolejność warstw jest właściwa. |
+| `stand.js` — łapa do biuret | Belka stała tam, gdzie biureta (biureta przechodziła przez nią); wewnętrzna szczęka każdej pary była schowana w belce, a zewnętrzna wisiała w powietrzu 2 cm od niej. | Belka za wewnętrznymi szczękami: `bar.position.x = A.reach - grip / 2 - 0.014`; zewnętrzna szczęka trzyma się belki bokiem (`side`, z boku biurety, `z = ±0,045`). |
+| `stand.js` — łapa uniwersalna | Koniec ramienia leżał dokładnie na ściance widełek (dwie ścianki w jednej płaszczyźnie migotały); okładziny z korka były rurkami z otwartymi końcami (dziurki). | Ramię krótsze o 7 mm — kończy się w środku widełek (`arm(reach - gr - 0.032)`); kulki korka na obu końcach każdej okładziny. |
+| `instruments.js` — kranik biurety | Nakrętka kluczyka wyszła w środku obudowy kurka (położenie liczone względem kluczyka, nie kurka); uchwyt kluczyka 4 mm od trzpienia. | `nut.position.x = 0.039` (w kurku +20 mm, na drugim końcu trzpienia), `handle.position.x = 0` (na końcu trzpienia, −17 mm… −21 mm). |
+| `instruments.js` — szpatułka | Łyżeczka to jednostronna półkula — z góry jej wnętrze było niewidoczne. | Materiał łyżeczki dwustronny (`side: DoubleSide`). |
+| `burner.js` — palnik | Rura palnika otwarta u góry, jednostronna — z góry widać było przez nią na wylot. | Materiał rury dwustronny (kopia mosiądzu z `side: DoubleSide`). |
+| `burner.js` — trójnóg | Doktor brał trójnóg za część, która wisi (nie dotyka palnika) — a to osobny przedmiot stojący obok. | Pierścień, nogi, siatka i krążek oznaczone `userData.doctorOk = 'floating'` (umowa doktora: drugie urządzenie stojące obok modelu). |
+| `distill.js` — łuczywko | Zwęglony koniec i drewienko miały wspólną dolną ściankę (migotanie); kula rozbłysku miała w spoczynku 2 m średnicy (krycie 0, ale rysowana co klatkę i powiększała obrys modelu). | Koniec 0,2 mm niżej (`tip.position.y = 0.0058`); rozbłysk ukryty i mały, dopóki nie „pyknie” (`flash.visible = pop > 0`, skala 0,005). |
+| `bench.js` — stół | Ściana pomieszczenia to jednostronna płaszczyzna (z tyłu niewidoczna). | Oznaczona `doctorOk = 'seethrough'` (tło pomieszczenia), jak szklane półki w tym pliku. |
+
+Liczby chemii się nie zmieniły (to tylko geometria i wygląd). W GameLaboratory zostały też dwie nowe reguły doktora
+(`tools/doctor/modeldoctor.js`, test `test/glass`) — doktor w Tornado.io jest starszy, więc ich tu nie ma; gdyby był
+przenoszony z GameLaboratory, przyjdą z nim:
+- **zfight**: para części, z których żadna nie zapisuje głębi (`depthWrite: false` — szkło rysowane w dwóch warstwach),
+  nie migocze — o tym, co jest na wierzchu, decyduje kolejność rysowania;
+- **hidden**: część wewnątrz przezroczystej bryły (szkło, przezroczysta osłona) nie jest schowana — widać ją przez nią.
+
+## 2026-11-30 — Tornado.io 0.47.1: laboratorium materiałów budowlanych 0.2.1
+
+`js/labs/building/building.js`: krok czasu pierwszej klatki bywał ujemny (znacznik `requestAnimationFrame` wcześniejszy
+niż `performance.now()` z ładowania strony) — przy przyspieszeniu × 86 400 zegar pokazywał „-1 d -1 h”. Teraz
+`Math.max(0, …)`. Ten sam zapis pierwszej klatki jest jeszcze w `chemistry.js`, `mechanics.js`, `deformation.js`
+i `destruction.js` — nie zmieniany (właściciel nie prosił); przy przyspieszeniu czasu (chemia × 60) może cofnąć zegar.
+
+W GameLaboratory to laboratorium nazywa się `labs/building-materials.html` (skrypty `js/labs/building-materials/`),
+żeby nie myliło się z laboratorium budynków `labs/buildings.html` (moduły bazy) — przy przenoszeniu zmian to ta sama
+strona.

@@ -47,7 +47,8 @@ export function createBurner() {
   const group = new THREE.Group(); group.name = 'Palnik Bunsena';
   // podstawa żeliwna (Ø 90 mm) i rura
   const base = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(1e-4, 0), new THREE.Vector2(0.045, 0), new THREE.Vector2(0.046, 0.004), new THREE.Vector2(0.04, 0.012), new THREE.Vector2(0.016, 0.02), new THREE.Vector2(0.01, 0.026), new THREE.Vector2(1e-4, 0.026)], 48), iron());
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.0058, 0.0058, 0.11, 32, 1, true), brass()); tube.position.y = 0.026 + 0.055;
+  const tubeM = brass().clone(); tubeM.side = THREE.DoubleSide;   // rura otwarta u góry: widać też jej wnętrze
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.0058, 0.0058, 0.11, 32, 1, true), tubeM); tube.position.y = 0.026 + 0.055;
   const lip = new THREE.Mesh(new THREE.TorusGeometry(0.0058, 0.0008, 8, 32), brass()); lip.rotation.x = Math.PI / 2; lip.position.y = 0.136;
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.016, 32), brass()); collar.position.y = 0.04;
   const holes = new THREE.Group(); for (let k = 0; k < 2; k++) { const hm = new THREE.Mesh(new THREE.CircleGeometry(0.0028, 16), std({ color: 0x050505, roughness: 1 })); const a = k * Math.PI; hm.position.set(Math.sin(a) * 0.00755, 0.04, Math.cos(a) * 0.00755); hm.lookAt(hm.position.x * 2, 0.04, hm.position.z * 2); holes.add(hm); }
@@ -59,19 +60,19 @@ export function createBurner() {
   const fOut = flameMesh(0.0085, 0.11, false), fIn = flameMesh(0.0052, 0.032, true); fOut.position.y = fIn.position.y = 0.1365; group.add(fOut, fIn);
   const light = new THREE.PointLight(0x7aa0ff, 0, 0.9, 2); light.position.y = 0.17; group.add(light);
   // trójnóg: pierścień Ø 120 mm na wysokości 210 mm, trzy nogi; siatka 150 × 150 mm z ceramicznym środkiem Ø 100 mm
-  const TOP = 0.21, ring = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.004, 10, 48), steel()); ring.rotation.x = Math.PI / 2; ring.position.y = TOP - 0.004; ring.castShadow = true; group.add(ring);
+  const TOP = 0.21, ring = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.004, 10, 48), steel()); ring.rotation.x = Math.PI / 2; ring.position.y = TOP - 0.004; ring.castShadow = true; ring.userData.doctorOk = 'floating'; group.add(ring);   // trójnóg: osobny przedmiot stojący obok palnika
   for (let k = 0; k < 3; k++) {
     const a = k / 3 * Math.PI * 2 + 0.5, top = new THREE.Vector3(Math.sin(a) * 0.062, TOP - 0.004, Math.cos(a) * 0.062), bot = new THREE.Vector3(Math.sin(a) * 0.085, 0, Math.cos(a) * 0.085);
     const len = top.distanceTo(bot), leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, len, 10), steel());
-    leg.position.copy(top).add(bot).multiplyScalar(0.5); leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize()); leg.castShadow = true; group.add(leg);
+    leg.position.copy(top).add(bot).multiplyScalar(0.5); leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize()); leg.castShadow = true; leg.userData.doctorOk = 'floating'; group.add(leg);
   }
   // siatka: druty (tekstura z przezroczystością) i ceramiczny krążek
   const wc = document.createElement('canvas'); wc.width = wc.height = 256; const g = wc.getContext('2d'); g.clearRect(0, 0, 256, 256); g.strokeStyle = '#9a9ea2'; g.lineWidth = 3; for (let i = 0; i <= 256; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
   const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace;
   const gauze = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: wt, alphaTest: 0.4, metalness: 0.8, roughness: 0.5, side: THREE.DoubleSide }));
-  gauze.position.y = TOP + 0.0005; gauze.castShadow = true; gauze.receiveShadow = true; group.add(gauze);
+  gauze.position.y = TOP + 0.0005; gauze.castShadow = true; gauze.receiveShadow = true; gauze.userData.doctorOk = 'floating'; group.add(gauze);
   const cer = makeMaterial({ kind: 'concrete', color: '#dcd8cf', color2: '#b9b3a6', tile: 0.1, roughness: 0.95, metalness: 0, pores: 0.7, dirt: 0.35 }).material; cer.emissive = new THREE.Color(0xff3a08); cer.emissiveIntensity = 0;
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.0016, 48), cer); disc.position.y = TOP + 0.0009; disc.receiveShadow = true; disc.castShadow = true; group.add(disc);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.0016, 48), cer); disc.position.y = TOP + 0.0009; disc.receiveShadow = true; disc.castShadow = true; disc.userData.doctorOk = 'floating'; group.add(disc);
   let t = 0, glow = 0;
   function update(dt, { gas = 0, air = 0.8, salt = null, saltK = 0, covered = false } = {}) {
     t += dt; const on = gas > 0.01, lum = Math.max(0, 1 - air / 0.35);

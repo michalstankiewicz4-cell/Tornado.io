@@ -166,7 +166,9 @@ export function glassware(id, { amber = false } = {}) {
   for (let i = n - 1; i >= 0; i--) { const [r, y] = inner[i], [nx, ny] = N[i]; prof.push(new THREE.Vector2(Math.max(1e-5, r + nx * t), y0 + y + ny * t)); }
   prof[prof.length - 1].x = 1e-5;
   const outerR = (y) => rAt(inner, y - y0) + t;
-  const lathe = new THREE.LatheGeometry(prof, 72);
+  // przekrój od osi na zewnątrz w dół, potem wnętrzem w górę: tak obrócony daje ścianki zwrócone na zewnątrz szkła
+  // (tylna warstwa — dalsze ścianki, przednia — bliższe)
+  const lathe = new THREE.LatheGeometry(prof.reverse(), 72);
   // dzióbek: krawędź zlewki i cylindra wygięta na zewnątrz w stronę +x (φ = 90°) i lekko w dół
   if (d.spoutBend !== false && (d.kind === 'beaker' || d.kind === 'cylinder')) {
     const p = lathe.attributes.position, sw = 0.5;

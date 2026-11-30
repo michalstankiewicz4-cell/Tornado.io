@@ -65,10 +65,10 @@ export function filterPaper(r, h) {
 export function splint() {
   const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0xd7b98a, roughness: 0.8 });
   const stick = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.15, 0.003), wood); stick.position.y = 0.075; g.add(stick);
-  const tip = new THREE.Mesh(new THREE.BoxGeometry(0.0034, 0.012, 0.0034), new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.9, emissive: 0xff4a10, emissiveIntensity: 0 })); tip.position.y = 0.006; g.add(tip);
+  const tip = new THREE.Mesh(new THREE.BoxGeometry(0.0034, 0.012, 0.0034), new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.9, emissive: 0xff4a10, emissiveIntensity: 0 })); tip.position.y = 0.0058; g.add(tip);   // żar sięga 0,2 mm poza koniec drewienka (bez wspólnej ścianki)
   const fm = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.022, 16, 1, true).translate(0, 0.011, 0), fm); flame.position.y = -0.001; flame.renderOrder = 22; flame.visible = false; g.add(flame);
-  const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); flash.renderOrder = 23; g.add(flash);
+  const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); flash.renderOrder = 23; flash.scale.setScalar(0.005); flash.visible = false; g.add(flash);   // rozbłysk tylko przy „pyknięciu”
   const light = new THREE.PointLight(0xff9a40, 0, 0.6, 2); g.add(light);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = o !== flame && o !== flash; o.userData.doctorOk = 'clash'; } });
   let t = 0, pop = 0;
@@ -77,6 +77,7 @@ export function splint() {
     t += dt; flame.visible = state === 'burning'; tip.material.emissiveIntensity = state === 'glowing' ? 1.2 + 0.5 * Math.sin(t * 7) : state === 'burning' ? 2 : 0;
     if (flame.visible) { const s = (1 + 0.15 * Math.sin(t * 31) + 0.1 * Math.sin(t * 17)) * boost; flame.scale.set(s, s * (0.9 + 0.2 * Math.sin(t * 23)), s); fm.color.setHex(boost > 1.3 ? 0xfff0c0 : 0xffa040); }
     light.intensity = state === 'burning' ? 0.15 * boost : state === 'glowing' ? 0.03 : 0;
+    flash.visible = pop > 0;
     if (pop > 0) { pop = Math.max(0, pop - dt * 4); flash.scale.setScalar(0.005 + (1 - pop) * 0.03); flash.material.opacity = pop; light.intensity += pop * 1.5; }
   }
   // płomień zawsze ku górze (w świecie), niezależnie od nachylenia łuczywka
