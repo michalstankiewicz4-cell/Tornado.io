@@ -322,7 +322,9 @@ function qty() {
 let simT = 0, last = performance.now(), statT = 0;
 const clockTxt = (t) => { const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60); return d ? `${d} ${T('d', 'd')} ${h} h ${m} min` : `${h} h ${String(m).padStart(2, '0')} min`; };
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  // pierwsza klatka: znacznik czasu klatki bywa wcześniejszy niż performance.now() z ładowania strony — bez ujemnego
+  // kroku (przy przyspieszeniu czasu cofałby zegar schnięcia)
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
   const sdt = dt * S.speed; simT += sdt;
   for (const s of SURF.values()) if (s.f.wet) { s.f.tick(sdt); s.f.refresh(); }
   if ((statT += dt) > 0.5) { statT = 0; $('clock').textContent = clockTxt(simT); if ([...SURF.values()].some((s) => s.f.wet)) qty(); if (window.LabPerf) window.LabPerf.modelRows([[T('Elementy', 'Elements'), String(B.els.length)], [T('Lica z tynkiem', 'Plastered faces'), String(SURF.size)]]); }

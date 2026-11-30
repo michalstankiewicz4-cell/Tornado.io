@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.47.1 — 2026-11-30
+- Laboratorium materiałów budowlanych 0.2.1: zegar nie cofa się po otwarciu strony (pierwsza klatka miała ujemny krok
+  czasu — przy przyspieszeniu × 86 400 zegar pokazywał „-1 d -1 h”); krok czasu nie jest mniejszy od zera.
+
 ## 0.47.0 — 2026-11-29
 - Laboratorium chemiczne 0.3.0:
   - **kolba okrągłodenna 250 ml** (szlif NS 29) z podstawką korkową i **chłodnica Liebiga** (`js/models/chem/distill.js`):
