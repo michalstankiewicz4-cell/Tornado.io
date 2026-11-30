@@ -6,9 +6,14 @@
 
 ## Co to jest
 
-Gra przeglądarkowa: sterujesz małą trąbą powietrzną, która rośnie, gdy zjada rzeczy. Małe i średnie lekkie rzeczy
-zjada (rośnie), średnie ciężkie podnosi i nosi w wirze — można nimi rzucać w budynki, które pękają tak, jak są
-zbudowane (szyby, mury, dachówki, stropy). Mechanizm rozpadu (DestructKit) ma potem trafić do GameLaboratory.
+**Poligon GameLaboratory** (właściciel, 2026-11-30): tu powstają nowe pomysły — laboratoria, kity, zachowania — a potem
+są przenoszone do GameLaboratory (repozytorium `michalstankiewicz4-cell/GameLaboratory`) i dopasowywane do budowy
+silnika (ścieżki, wspólna scena bazowa, zapis ustawień, doktor modeli). Poprawki, które wracają stamtąd, opisuje
+`docs/gamelaboratory-fixes.md`.
+
+Na początku miała to być gra przeglądarkowa: sterujesz małą trąbą powietrzną, która rośnie, gdy zjada rzeczy. Małe
+i średnie lekkie rzeczy zjada (rośnie), średnie ciężkie podnosi i nosi w wirze — można nimi rzucać w budynki, które
+pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/game/`, `index.html`) zostaje tutaj.
 
 ## Skąd jest kod
 
