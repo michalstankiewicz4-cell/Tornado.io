@@ -1,0 +1,189 @@
+// Bryły sztywne z przegubami i kontaktem (środowisko ląd) — metoda XPBD dla brył (Müller i in. 2020, „Detailed Rigid
+// Body Simulation with Extended Position Based Dynamics”). Bez Three.js: same tablice liczb (test w Node).
+//
+// Nic tu nie jest „wyliczonym ruchem”: każda część to bryła z masą i tensorem bezwładności, połączona z sąsiadami
+// sworzniami. Sworzeń to dwa punkty styku na osi otworu (na obu końcach tulei): punkt na jednej bryle musi pokrywać
+// się z punktem na drugiej — jak trzpień w otworze, który pozwala tylko na obrót wokół swojej osi. Hitboksy (kule
+// w układzie bryły) dotykają gruntu: nacisk wypycha je z ziemi, tarcie statyczne trzyma stopę w miejscu, a przy
+// poślizgu działa tarcie kinetyczne. Siły zewnętrzne (ciężar, wiatr) działają w punktach brył. Ruch mechanizmu
+// wynika wyłącznie z tego, że więzy sworzni i styk z gruntem nie pozwalają częściom się rozjechać.
+//
+// createRigid({ gravity, substeps, ground }) → świat:
+//   addBody({ m, I: [Ixx, Iyy, Izz] (w układzie bryły), x, q, colliders: [{ p, r, mu }] (p w układzie bryły), name })
+//   addPin(a, b, worldPoint, worldAxis, { half, damping }) — sworzeń: 2 punkty styku ±half wzdłuż osi
+//   addForce(body, worldPoint, F) — siła na ten krok (zerowana po kroku)
+//   step(dt) — dt dzielone na podkroki; stats: { contacts, gap (największy rozjazd sworznia, m), fn (suma nacisku, N) }
+// ground: { height(x, z) → y, normal(x, z, out) — wektor jednostkowy }
+// Bryła o m = 0 jest nieruchoma (np. podpora).
+
+const v3 = () => [0, 0, 0];
+const V_MAX = 100, W_MAX = 200;
+const MU_K = 0.85;   // tarcie kinetyczne = 0,85 statycznego (piasek, guma)
+// q = [x, y, z, w]
+function rot(q, v, o) {   // o = q v q⁻¹
+  const [x, y, z, w] = q, tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+  o[0] = v[0] + w * tx + (y * tz - z * ty); o[1] = v[1] + w * ty + (z * tx - x * tz); o[2] = v[2] + w * tz + (x * ty - y * tx); return o;
+}
+function rotInv(q, v, o) { const c = [-q[0], -q[1], -q[2], q[3]]; return rot(c, v, o); }
+const cross = (a, b, o) => { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; o[0] = x; o[1] = y; o[2] = z; return o; };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+export function createRigid({ gravity = 9.81, substeps = 30, ground }) {
+  const bodies = [], pins = [], forces = [];
+  const stats = { contacts: 0, gap: 0, fn: 0, t: 0, clamped: 0 };
+  const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _n = v3(), _r = v3(), _t = v3();
+
+  function addBody({ m, I, x, q = [0, 0, 0, 1], colliders = [], name = '' }) {
+    const b = { m, invM: m > 0 ? 1 / m : 0, I: I.slice(), invI: I.map((i) => (m > 0 && i > 0 ? 1 / i : 0)), x: x.slice(), q: q.slice(),
+      v: v3(), w: v3(), px: x.slice(), pq: q.slice(), F: v3(), T: v3(), colliders: colliders.map((c) => ({ ...c, lam: 0, n: v3(), on: false, wp: v3(), wpp: v3() })), name, id: bodies.length };
+    bodies.push(b); return b;
+  }
+  // punkt świata → układ bryły
+  function local(b, p) { return rotInv(b.q, [p[0] - b.x[0], p[1] - b.x[1], p[2] - b.x[2]], v3()); }
+  function addPin(a, b, p, axis, { half = 0.04, damping = 0 } = {}) {
+    const pin = { a, b, pts: [], axisA: rotInv(a.q, axis, v3()), damping, lam: 0 };
+    for (const s of [-half, half]) { const w = [p[0] + axis[0] * s, p[1] + axis[1] * s, p[2] + axis[2] * s]; pin.pts.push({ ra: local(a, w), rb: local(b, w) }); }
+    pins.push(pin); return pin;
+  }
+  function addForce(b, p, F) {
+    b.F[0] += F[0]; b.F[1] += F[1]; b.F[2] += F[2];
+    const r = [p[0] - b.x[0], p[1] - b.x[1], p[2] - b.x[2]]; cross(r, F, _t); b.T[0] += _t[0]; b.T[1] += _t[1]; b.T[2] += _t[2];
+  }
+  // I⁻¹ v w układzie świata
+  function invIw(b, v, o) { rotInv(b.q, v, o); o[0] *= b.invI[0]; o[1] *= b.invI[1]; o[2] *= b.invI[2]; return rot(b.q, o, o); }
+  // uogólniona odwrotność masy dla punktu r (świat, względem środka) i kierunku n
+  function wGen(b, r, n) { if (!b.invM) return 0; cross(r, n, _a); rotInv(b.q, _a, _b); return b.invM + _b[0] * _b[0] * b.invI[0] + _b[1] * _b[1] * b.invI[1] + _b[2] * _b[2] * b.invI[2]; }
+  // przesunięcie pozycyjne: impuls P (świat) w punkcie r, znak s
+  function applyPos(b, r, P, s) {
+    if (!b.invM) return;
+    b.x[0] += s * P[0] * b.invM; b.x[1] += s * P[1] * b.invM; b.x[2] += s * P[2] * b.invM;
+    cross(r, P, _c); invIw(b, _c, _d); const wx = s * _d[0], wy = s * _d[1], wz = s * _d[2], q = b.q;
+    q[0] += 0.5 * (wx * q[3] + wy * q[2] - wz * q[1]); q[1] += 0.5 * (-wx * q[2] + wy * q[3] + wz * q[0]);
+    q[2] += 0.5 * (wx * q[1] - wy * q[0] + wz * q[3]); q[3] += 0.5 * (-wx * q[0] - wy * q[1] - wz * q[2]);
+    const l = Math.hypot(q[0], q[1], q[2], q[3]); q[0] /= l; q[1] /= l; q[2] /= l; q[3] /= l;
+  }
+  function applyVel(b, r, P, s) {
+    if (!b.invM) return;
+    b.v[0] += s * P[0] * b.invM; b.v[1] += s * P[1] * b.invM; b.v[2] += s * P[2] * b.invM;
+    cross(r, P, _c); invIw(b, _c, _d); b.w[0] += s * _d[0]; b.w[1] += s * _d[1]; b.w[2] += s * _d[2];
+  }
+  const pa = v3(), pb = v3(), ra = v3(), rb = v3();
+
+  function solvePins() {
+    let gap = 0;
+    for (const pin of pins) {
+      const A = pin.a, B = pin.b;
+      for (const pt of pin.pts) {
+        rot(A.q, pt.ra, ra); rot(B.q, pt.rb, rb);
+        pa[0] = A.x[0] + ra[0]; pa[1] = A.x[1] + ra[1]; pa[2] = A.x[2] + ra[2];
+        pb[0] = B.x[0] + rb[0]; pb[1] = B.x[1] + rb[1]; pb[2] = B.x[2] + rb[2];
+        _n[0] = pa[0] - pb[0]; _n[1] = pa[1] - pb[1]; _n[2] = pa[2] - pb[2];
+        const C = Math.hypot(_n[0], _n[1], _n[2]); if (C < 1e-9) continue; if (C > gap) gap = C;
+        _n[0] /= C; _n[1] /= C; _n[2] /= C;
+        const w = wGen(A, ra, _n) + wGen(B, rb, _n); if (!w) continue;
+        const lam = C / w; _e[0] = _n[0] * lam; _e[1] = _n[1] * lam; _e[2] = _n[2] * lam;
+        applyPos(A, ra, _e, -1); applyPos(B, rb, _e, 1);
+      }
+    }
+    return gap;
+  }
+
+  function substep(h) {
+    // 1. całkowanie: siły, ruch, zapamiętanie poprzedniej pozycji
+    for (const b of bodies) {
+      if (!b.invM) continue;
+      b.v[0] += h * b.F[0] * b.invM; b.v[1] += h * (b.F[1] * b.invM - gravity); b.v[2] += h * b.F[2] * b.invM;
+      b.px[0] = b.x[0]; b.px[1] = b.x[1]; b.px[2] = b.x[2]; b.pq[0] = b.q[0]; b.pq[1] = b.q[1]; b.pq[2] = b.q[2]; b.pq[3] = b.q[3];
+      b.x[0] += h * b.v[0]; b.x[1] += h * b.v[1]; b.x[2] += h * b.v[2];
+      // ω += h I⁻¹ τ (moment żyroskopowy ω × Iω pominięty: liczony jawnie rozpędzał cienkie pręty o bardzo różnych
+      // momentach bezwładności, a przy obrotach części tej maszyny — kilka rad/s — jest pomijalny)
+      invIw(b, b.T, _a); b.w[0] += h * _a[0]; b.w[1] += h * _a[1]; b.w[2] += h * _a[2];
+      const q = b.q, wx = b.w[0], wy = b.w[1], wz = b.w[2], k = 0.5 * h;
+      const nx = q[0] + k * (wx * q[3] + wy * q[2] - wz * q[1]), ny = q[1] + k * (-wx * q[2] + wy * q[3] + wz * q[0]);
+      const nz = q[2] + k * (wx * q[1] - wy * q[0] + wz * q[3]), nw = q[3] + k * (-wx * q[0] - wy * q[1] - wz * q[2]), l = Math.hypot(nx, ny, nz, nw);
+      q[0] = nx / l; q[1] = ny / l; q[2] = nz / l; q[3] = nw / l;
+    }
+    // 2. więzy sworzni (przed i po styku z gruntem — styk potrafi mocno pchnąć lekką stopę, sworznie dociągają resztę)
+    let gap = solvePins();
+    // 3. styk hitboksów z gruntem: nacisk wzdłuż normalnej, tarcie statyczne (stopa nie przesuwa się względem piasku)
+    let nc = 0, fn = 0;
+    for (const b of bodies) {
+      if (!b.invM) continue;
+      for (const c of b.colliders) {
+        rot(b.q, c.p, _r); const cx = b.x[0] + _r[0], cy = b.x[1] + _r[1], cz = b.x[2] + _r[2];
+        const gy = ground.height(cx, cz); ground.normal(cx, cz, c.n);
+        const depth = c.r - ((cx - cx) * c.n[0] + (cy - gy) * c.n[1] + (cz - cz) * c.n[2]);
+        c.on = false; c.lam = 0;
+        if (depth <= 0) continue;
+        // punkt styku na bryle (najniższy punkt kuli wzdłuż normalnej)
+        _r[0] -= c.n[0] * c.r; _r[1] -= c.n[1] * c.r; _r[2] -= c.n[2] * c.r;
+        const w = wGen(b, _r, c.n), lam = depth / w;
+        _e[0] = c.n[0] * lam; _e[1] = c.n[1] * lam; _e[2] = c.n[2] * lam; applyPos(b, _r, _e, 1);
+        c.lam = lam; c.on = true; nc++; fn += lam / (h * h);
+        // tarcie statyczne: przesunięcie punktu styku w tym podkroku (teraz − poprzednia poza bryły), część styczna
+        rot(b.q, c.p, _r); _r[0] -= c.n[0] * c.r; _r[1] -= c.n[1] * c.r; _r[2] -= c.n[2] * c.r;
+        rot(b.pq, c.p, _a); _a[0] -= c.n[0] * c.r; _a[1] -= c.n[1] * c.r; _a[2] -= c.n[2] * c.r;
+        const dx = (b.x[0] + _r[0]) - (b.px[0] + _a[0]), dy = (b.x[1] + _r[1]) - (b.px[1] + _a[1]), dz = (b.x[2] + _r[2]) - (b.px[2] + _a[2]);
+        const dn = dx * c.n[0] + dy * c.n[1] + dz * c.n[2], tx = dx - dn * c.n[0], ty = dy - dn * c.n[1], tz = dz - dn * c.n[2], tl = Math.hypot(tx, ty, tz);
+        if (tl > 1e-9) {
+          _t[0] = tx / tl; _t[1] = ty / tl; _t[2] = tz / tl;
+          const wt = wGen(b, _r, _t), lt = tl / wt;
+          if (lt < c.mu * lam) { _e[0] = _t[0] * lt; _e[1] = _t[1] * lt; _e[2] = _t[2] * lt; applyPos(b, _r, _e, -1); }
+        }
+      }
+    }
+    solvePins();
+    // 4. prędkości z pozycji
+    for (const b of bodies) {
+      if (!b.invM) continue;
+      b.v[0] = (b.x[0] - b.px[0]) / h; b.v[1] = (b.x[1] - b.px[1]) / h; b.v[2] = (b.x[2] - b.px[2]) / h;
+      const q = b.q, p = b.pq;   // dq = q · p⁻¹
+      const dx = q[3] * -p[0] + q[0] * p[3] + q[1] * -p[2] - q[2] * -p[1];
+      const dy = q[3] * -p[1] - q[0] * -p[2] + q[1] * p[3] + q[2] * -p[0];
+      const dz = q[3] * -p[2] + q[0] * -p[1] - q[1] * -p[0] + q[2] * p[3];
+      const dw = q[3] * p[3] - q[0] * -p[0] - q[1] * -p[1] - q[2] * -p[2], s = dw < 0 ? -2 / h : 2 / h;
+      b.w[0] = dx * s; b.w[1] = dy * s; b.w[2] = dz * s;
+      // bezpiecznik: prędkości ponad to, co ta skala zdarzeń może dać (100 m/s, 200 rad/s), to błąd numeryczny — przycięte
+      const vl = Math.hypot(b.v[0], b.v[1], b.v[2]), wl = Math.hypot(b.w[0], b.w[1], b.w[2]);
+      if (vl > V_MAX) { const k = V_MAX / vl; b.v[0] *= k; b.v[1] *= k; b.v[2] *= k; stats.clamped++; }
+      if (wl > W_MAX) { const k = W_MAX / wl; b.w[0] *= k; b.w[1] *= k; b.w[2] *= k; stats.clamped++; }
+    }
+    // 5. prędkościowo: tarcie kinetyczne i niesprężysty styk z gruntem, opory w sworzniach
+    for (const b of bodies) {
+      if (!b.invM) continue;
+      for (const c of b.colliders) {
+        if (!c.on) continue;
+        rot(b.q, c.p, _r); _r[0] -= c.n[0] * c.r; _r[1] -= c.n[1] * c.r; _r[2] -= c.n[2] * c.r;
+        cross(b.w, _r, _a); const vx = b.v[0] + _a[0], vy = b.v[1] + _a[1], vz = b.v[2] + _a[2];
+        const vn = vx * c.n[0] + vy * c.n[1] + vz * c.n[2], tx = vx - vn * c.n[0], ty = vy - vn * c.n[1], tz = vz - vn * c.n[2], vt = Math.hypot(tx, ty, tz);
+        if (vt > 1e-6) {   // tarcie kinetyczne: impuls najwyżej μk·N·h → Δv = −v̂t · min(μk·N·h·w, |vt|), w — odwrotność masy punktu
+          _t[0] = -tx / vt; _t[1] = -ty / vt; _t[2] = -tz / vt;
+          const wt = wGen(b, _r, _t), fnc = c.lam / (h * h), dv = Math.min(h * c.mu * MU_K * fnc * wt, vt), P = dv / wt;
+          _e[0] = _t[0] * P; _e[1] = _t[1] * P; _e[2] = _t[2] * P; applyVel(b, _r, _e, 1);
+        }
+        if (vn < 0) { const P = -vn / wGen(b, _r, c.n); _e[0] = c.n[0] * P; _e[1] = c.n[1] * P; _e[2] = c.n[2] * P; applyVel(b, _r, _e, 1); }   // piasek — bez odbicia
+      }
+    }
+    for (const pin of pins) {
+      if (!pin.damping) continue;   // opór obrotu sworznia w tulei: moment −c·Δω wokół osi
+      const A = pin.a, B = pin.b; rot(A.q, pin.axisA, _n);
+      const rel = dot(B.w, _n) - dot(A.w, _n);
+      invIw(A, _n, _a); invIw(B, _n, _b); const wsum = dot(_n, _a) + dot(_n, _b); if (!wsum) continue;
+      const L = -rel / wsum * Math.min(1, pin.damping * h * wsum);
+      A.w[0] -= _a[0] * L; A.w[1] -= _a[1] * L; A.w[2] -= _a[2] * L; B.w[0] += _b[0] * L; B.w[1] += _b[1] * L; B.w[2] += _b[2] * L;
+    }
+    stats.gap = Math.max(stats.gap, gap); stats.contacts = nc; stats.fn = fn;
+  }
+
+  function step(dt) {
+    const h = dt / substeps; stats.gap = 0;
+    for (let i = 0; i < substeps; i++) substep(h);
+    for (const b of bodies) { b.F[0] = b.F[1] = b.F[2] = 0; b.T[0] = b.T[1] = b.T[2] = 0; }
+    stats.t += dt;
+  }
+  // prędkość punktu bryły (świat)
+  function pointVel(b, p, o = v3()) { const r = [p[0] - b.x[0], p[1] - b.x[1], p[2] - b.x[2]]; cross(b.w, r, o); o[0] += b.v[0]; o[1] += b.v[1]; o[2] += b.v[2]; return o; }
+  function toWorld(b, p, o = v3()) { rot(b.q, p, o); o[0] += b.x[0]; o[1] += b.x[1]; o[2] += b.x[2]; return o; }
+  function dirToWorld(b, d, o = v3()) { return rot(b.q, d, o); }
+  return { bodies, pins, addBody, addPin, addForce, step, stats, pointVel, toWorld, dirToWorld, local };
+}

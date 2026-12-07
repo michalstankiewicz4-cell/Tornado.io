@@ -31,6 +31,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   DeformKit (`js/deform/` — deformacja blachy podpinana do zwykłego modelu) i laboratorium deformacji
   (`labs/deformation.html`) — do przeniesienia do GameLaboratory; MechKit (`js/models/mech/` — elementy mechaniczne),
   napęd z portami (`js/behaviors/mech/drive.js`) i laboratorium mechaniki (`labs/mechanics.html`).
+- Strandbeest (2026-12-07): maszyna krocząca Jansena napędzana wiatrem — model `js/models/mech/linkage/`, bryły sztywne
+  XPBD `js/behaviors/mech/rigid.js` (sworznie, hitboksy z tarciem o grunt), wiatr `js/behaviors/mech/strandbeest.js`,
+  laboratorium `labs/strandbeest.html` (opis `docs/labs/strandbeest.md`). Ruch tylko z sił i więzów — bez ustawiania
+  kątów i bez wyliczania kroku z geometrii.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

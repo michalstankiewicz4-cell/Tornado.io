@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.48.0 — 2026-12-07
+- **Laboratorium Strandbeest 0.1.0** (`labs/strandbeest.html`): maszyna krocząca Theo Jansena w skali plażowej na lekko
+  nierównym piasku — 12 nóg z 11 prętów (liczby Jansena × 1,5), wał korbowy z 6 wykorbieniami i dwoma wirnikami
+  Savoniusa, rury PCV, rama z osiami stalowymi (74 bryły, 110 sworzni, ok. 77 kg). Ruch z dynamiki brył sztywnych:
+  sworznie, hitboksy z tarciem o piasek, wiatr na paskach łopat i na rurach; suwaki wiatru (siła, kierunek) i nierówności
+  plaży, podgląd hitboksów, kamera za maszyną. Opis: `docs/labs/strandbeest.md`.
+- Nowy silnik brył sztywnych XPBD `js/behaviors/mech/rigid.js` (bez Three.js): bryły, sworznie, styk z gruntem
+  z tarciem statycznym i kinetycznym.
+- Doktor modeli: `linkage/strandbeest`, `linkage/strandbeest-leg` i scena `--scene labs/strandbeest.html` — czysto.
+
 ## 0.47.2 — 2026-11-30
 - Laboratorium chemiczne 0.3.1: poprawki modeli ChemKit po przeglądzie doktorem modeli GameLaboratory — szkło
   ze ściankami zwróconymi na zewnątrz (tylna warstwa rysuje dalsze ścianki), łapa do biuret (belka za szczękami, zewnętrzna

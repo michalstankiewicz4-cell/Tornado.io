@@ -57,6 +57,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2e2a22", "#121110"], "svg": "<circle cx=\"78\" cy=\"60\" r=\"26\" fill=\"#c09a4a\"/><circle cx=\"78\" cy=\"60\" r=\"8\" fill=\"#121110\"/><circle cx=\"124\" cy=\"60\" r=\"18\" fill=\"#8e959b\"/><circle cx=\"124\" cy=\"60\" r=\"6\" fill=\"#121110\"/>" }
     },
     {
+      "file": "labs/strandbeest.html",
+      "cat": "mech",
+      "name": "Strandbeest lab",
+      "namePl": "Laboratorium Strandbeest",
+      "doc": "docs/labs/strandbeest.md",
+      "desc": "Theo Jansen's walking machine at beach scale on slightly uneven sand: 12 legs of 11 bars each (Jansen's numbers), a crankshaft with two Savonius rotors driven by the wind; the gait comes from rigid-body dynamics — pins, foot hitboxes with friction on sand, wind on the blades and tubes.",
+      "descPl": "Maszyna krocząca Theo Jansena w skali plażowej na lekko nierównym piasku: 12 nóg po 11 prętów (liczby Jansena), wał korbowy z dwoma wirnikami Savoniusa napędzany wiatrem; krok wynika z dynamiki brył sztywnych — sworznie, hitboksy stóp z tarciem o piasek, wiatr na łopatach i rurach.",
+      "kind": "lab",
+      "kit": "MechKit (linkage), XPBD",
+      "phrases": ["strandbeest", "jansen", "maszyna krocząca", "wiatr", "bryły sztywne"],
+      "saved": ["tornado.strandbeest."],
+      "art": { "bg": ["#3a3426", "#14120d"], "svg": "<path d=\"M60 54H140\" stroke=\"#e6d7a2\" stroke-width=\"5\"/><path d=\"M70 54L56 96M90 54L104 96M110 54L96 96M130 54L144 96\" stroke=\"#e6d7a2\" stroke-width=\"4\"/><circle cx=\"100\" cy=\"34\" r=\"16\" fill=\"none\" stroke=\"#c9cdd1\" stroke-width=\"4\"/>" }
+    },
+    {
       "file": "labs/building.html",
       "cat": "matter",
       "name": "Building materials lab",
@@ -100,5 +114,5 @@ window.GameLabCatalog =
     }
   ],
   "tools": [],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "palnik": "burner", "piana": "foam", "osady": "precipitates" }
+  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates" }
 }/*END*/;

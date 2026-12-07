@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Laboratorium Strandbeest — maszyna krocząca Theo Jansena napędzana wiatrem | Tornado.io</title>
+<meta name="description" content="Tornado.io: Strandbeest w skali plażowej na lekko nierównym piasku — 12 nóg z 11 prętów Jansena, wał korbowy z dwoma wirnikami Savoniusa; ruch z dynamiki brył sztywnych: sworznie, hitboksy stóp z tarciem o piasek, wiatr.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/strandbeest.css">
+</head>
+<!-- Laboratorium Strandbeest (js/labs/strandbeest/): model js/models/mech/linkage/, fizyka js/behaviors/mech/rigid.js i strandbeest.js. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <label class="speed" title="Prędkość wiatru (m/s) — zmiana pogody ustawia wiatr tej pogody">Wiatr <input type="range" id="wind" min="0" max="20" step="0.5" aria-label="Prędkość wiatru"><output id="windV"></output></label>
+  <label class="speed" title="Dokąd wieje: 0° — w stronę marszu (+x), 90° — w bok, 180° — od czoła. Wirnik Savoniusa kręci się w tę samą stronę przy każdym kierunku, ale parcie wiatru na rury i wirniki jest większe niż to, co wirnik daje na stopach — pod wiatr maszyna cofa się z wiatrem.">Kierunek <input type="range" id="windDir" min="-180" max="180" step="5" aria-label="Kierunek wiatru"><output id="windDirV"></output></label>
+  <label class="speed" title="Nierówność plaży: wysokość fal piasku (zmiana — maszyna od nowa)">Plaża <input type="range" id="rough" min="0" max="0.15" step="0.01" aria-label="Nierówność plaży"><output id="roughV"></output></label>
+  <label class="chk" title="Pokaż hitboksy: kule zderzeń każdej bryły (zielone — stopy)"><input type="checkbox" id="debug"> Hitboksy</label>
+  <button type="button" id="pause" title="Zatrzymaj / wznów symulację (spacja)">Pauza</button>
+  <button type="button" id="reset" title="Maszyna od nowa na starcie (R)">Od nowa</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Strandbeest</h2>
+  <p class="stdText">Maszyna krocząca Theo Jansena w skali plażowej: 12 nóg, każda z 11 prętów o „świętych liczbach” Jansena (pręt korby 15 cm × 1,5), rury PCV Ø 32 mm, rama z osiami stalowymi. Wiatr obraca dwa wirniki Savoniusa na końcach wału korbowego, a wał porusza nogi.</p>
+  <div class="stats" id="bStats"></div>
+  <h3>Jak to liczy</h3>
+  <p class="note">Każda część nogi, rama i wał to bryła sztywna z masą i bezwładnością (74 bryły). Sworznie łączą je w dwóch punktach na osi tulei (110 sworzni), więc części mogą się tylko obracać jedna względem drugiej. Hitboksy (kule) dotykają piasku: nacisk wypycha je z gruntu, tarcie trzyma stopę, przy poślizgu działa tarcie kinetyczne. Wiatr pcha każdy pasek łopat (strona wklęsła mocniej niż wypukła) i każdą rurę. Krok nie jest wyliczany: wynika z tego, że wał pcha pręty, a stopy opierają się o piasek. Wiatr działa dwiema drogami: moment wirników na wale i parcie na całą maszynę, które przez stopy też obraca wał. Przy wietrze od czoła parcie wygrywa, a w wichurze (ok. 12–16 m/s) maszyna może się przewrócić. Metoda: XPBD dla brył, 40 podkroków na klatkę.</p>
+</aside>
+<aside class="panel" data-std="camera">
+  <div class="btns" id="cams"></div>
+  <label class="chk"><input type="checkbox" id="follow"> Kamera za maszyną</label>
+  <p class="note">Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/strandbeest/strandbeest.js"></script>
+</body>
+</html>

@@ -12,6 +12,8 @@ import { extrude } from '../../js/destruct/extrude.js';
 import { MATS, tileOf } from '../../js/destruct/materials.js';
 import { ITEMS } from '../../js/labs/mechanics/items.js';
 import * as BARREL from '../../js/models/junkyard/items/barrel.js';
+import * as SB from '../../js/models/mech/linkage/strandbeest.js';
+import * as SB_MESH from '../../js/models/mech/linkage/strandbeest-mesh.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -100,3 +102,13 @@ BARREL.VARIANTS.forEach((v, k) => [0, 1].forEach((lod) => models.push({
   id: `deform/barrel-${k}${lod ? '-lod' + lod : ''}`, label: `Beczka 200 l: ${v.name || v.label || 'wariant ' + k}${lod ? ' (daleka)' : ''}`, family: 'deform',
   build: () => { const g = BARREL.build(lod, k); g.position.y -= new THREE.Box3().setFromObject(g).min.y; return done(G(g), { ground: 0, planeEps: 0.0002 }); },
 })));
+
+// laboratorium Strandbeest: maszyna krocząca Jansena złożona na płaskim gruncie (y = 0) i jedna noga osobno
+models.push({ id: 'linkage/strandbeest', label: 'Strandbeest (12 nóg, 2 wirniki Savoniusa)', family: 'linkage', build: () => {
+  const { root, hitboxes } = SB_MESH.buildStrandbeestMeshes(SB.buildStrandbeest({ scale: 1.5 })); root.remove(hitboxes); return done(root, { ground: 0, planeEps: 0.0005 });
+} });
+models.push({ id: 'linkage/strandbeest-leg', label: 'Strandbeest: noga (6 brył)', family: 'linkage', build: () => {
+  const m = SB.buildStrandbeest({ scale: 1.5 }), { root, groups, hitboxes } = SB_MESH.buildStrandbeestMeshes(m); root.remove(hitboxes);
+  const g = new THREE.Group(); for (const p of m.parts) if (p.leg === 0) g.add(groups[p.key]);
+  return done(g, { ground: 0, planeEps: 0.0005 });
+} });
