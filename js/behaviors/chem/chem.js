@@ -50,6 +50,17 @@ export const SPECIES = {
   'H2O2': { z: 0, M: 34.01, f: 'H₂O₂', name: 'nadtlenek wodoru', nameEn: 'hydrogen peroxide' },
   'Ac': { z: 0, M: 60.05, f: 'CH₃COOH / CH₃COO⁻', name: 'kwas octowy i octany', nameEn: 'acetic acid and acetate', weak: true },
   'C': { z: 0, M: 61.02, f: 'CO₂ / HCO₃⁻ / CO₃²⁻', name: 'CO₂ i węglany', nameEn: 'CO₂ and carbonates', weak: true },
+  'N': { z: 0, M: 17.03, f: 'NH₃ / NH₄⁺', name: 'amoniak i jony amonowe', nameEn: 'ammonia and ammonium', weak: true },
+  'CuNH3': { z: 2, M: 131.7, f: '[Cu(NH₃)₄]²⁺', name: 'kation tetraaminamiedzi(II) (ciemnoniebieski)', nameEn: 'tetraamminecopper(II) (deep blue)', eps: [55, 14, 1.2] },
+  'AgNH3': { z: 1, M: 141.9, f: '[Ag(NH₃)₂]⁺', name: 'kation diaminasrebra(I)', nameEn: 'diamminesilver(I) ion' },
+  'MnO4-': { z: -1, M: 118.9, f: 'MnO₄⁻', name: 'anion manganianowy(VII) (fioletowy)', nameEn: 'permanganate (purple)', eps: [300, 2400, 700] },
+  'Mn2+': { z: 2, M: 54.94, f: 'Mn²⁺', name: 'kation manganu(II) (prawie bezbarwny)', nameEn: 'manganese(II) ion (almost colourless)' },
+  'Cr2O72-': { z: -2, M: 216.0, f: 'Cr₂O₇²⁻', name: 'anion dichromianowy(VI) (pomarańczowy)', nameEn: 'dichromate (orange)', eps: [3, 80, 420] },
+  'Cr3+': { z: 3, M: 52.0, f: 'Cr³⁺', name: 'kation chromu(III) (zielony)', nameEn: 'chromium(III) ion (green)', eps: [17, 5, 14] },
+  'S2O32-': { z: -2, M: 112.1, f: 'S₂O₃²⁻', name: 'anion tiosiarczanowy', nameEn: 'thiosulfate ion' },
+  'S4O62-': { z: -2, M: 224.3, f: 'S₄O₆²⁻', name: 'anion tetrationianowy', nameEn: 'tetrathionate ion' },
+  'AcH': { z: 0, M: 44.05, f: 'CH₃CHO', name: 'aldehyd octowy', nameEn: 'acetaldehyde' },
+  'starch': { z: 0, M: 1, f: '(C₆H₁₀O₅)ₙ', name: 'skrobia (z jodem — granatowa)', nameEn: 'starch (navy blue with iodine)', ind: true },
   'H2SO4': { z: 0, M: 98.08, f: 'H₂SO₄', name: 'kwas siarkowy(VI) — niezdysocjowany (stężony)', nameEn: 'sulfuric acid — undissociated (concentrated)', solvent: true },
   'Suc': { z: 0, M: 342.3, f: 'C₁₂H₂₂O₁₁', name: 'sacharoza (rozpuszczona)', nameEn: 'sucrose (dissolved)' },
   'surf': { z: 0, M: 300, f: 'SDS…', name: 'detergent (płyn do naczyń)', nameEn: 'detergent (washing-up liquid)' },
@@ -107,7 +118,7 @@ const kspAt = (s, T) => (s.dHdis ? kAt(s.Ksp, s.dHdis, T) : s.Ksp);
 // ciepła reakcji z bazy (J/mol)
 const QH = {
   H2O2: -rxn('H2O2(aq) -> H2O(l) + 0.5 O2(g)').dH, Mg: -rxn('Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)').dH, NaHCO3: rxn('NaHCO3(s) -> Na+(aq) + HCO3-(aq)').dH,
-  H2SO4: -rxn('H2SO4(l) -> 2 H+(aq) + SO42-(aq)').dH, Suc: rxn('C12H22O11(s) -> C12H22O11(aq)').dH, Dehyd: -rxn('C12H22O11(s) -> 12 C(s) + 11 H2O(l)').dH, Cox: rxn('C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)').dH,
+  IOX: -rxn('H2O2(aq) + 2 H+(aq) + 3 I-(aq) -> I3-(aq) + 2 H2O(l)').dH, H2SO4: -rxn('H2SO4(l) -> 2 H+(aq) + SO42-(aq)').dH, Suc: rxn('C12H22O11(s) -> C12H22O11(aq)').dH, Dehyd: -rxn('C12H22O11(s) -> 12 C(s) + 11 H2O(l)').dH, Cox: rxn('C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)').dH,
   CO2: rxn('HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)').dH, NEUT: -rxn('H+(aq) + OH-(aq) -> H2O(l)').dH, Na2CO3: rxn('Na2CO3(s) -> 2 Na+(aq) + CO32-(aq)').dH,
 };
 // rozkład termiczny ciał stałych: zachodzi, gdy ΔrG(T) < 0, szybkość rośnie z nadwyżką temperatury
@@ -120,6 +131,14 @@ export const REAGENTS = {
   water: { name: 'Woda destylowana', nameEn: 'Distilled water', f: 'H₂O', comp: {}, rho: 1.0 },
   // 96 % (18 mol/dm³): woda na 4 % objętości dysocjuje tylko część kwasu (ok. 3 cząsteczki wody na jedną cząsteczkę)
   H2SO4c: { name: 'Kwas siarkowy(VI) 96 %', nameEn: 'Sulfuric acid 96 %', f: 'H₂SO₄', comp: { H2SO4: 17.243, 'SO42-': 0.757 }, rho: 1.84, hazard: 'corr' },
+  NH3: { name: 'Woda amoniakalna 2 mol/dm³', nameEn: 'Aqueous ammonia 2 mol/dm³', f: 'NH₃', comp: { N: 2 }, rho: 0.98, hazard: 'corr' },
+  KMnO4: { name: 'Manganian(VII) potasu 0,02 mol/dm³', nameEn: 'Potassium permanganate 0.02 mol/dm³', f: 'KMnO₄', comp: { 'K+': 0.02, 'MnO4-': 0.02 }, rho: 1.0, hazard: 'ox' },
+  K2Cr2O7: { name: 'Dichromian(VI) potasu 0,05 mol/dm³ (zakwaszony H₂SO₄)', nameEn: 'Potassium dichromate 0.05 mol/dm³ (acidified with H₂SO₄)', f: 'K₂Cr₂O₇', comp: { 'K+': 0.1, 'Cr2O72-': 0.05, 'SO42-': 0.5 }, rho: 1.03, hazard: 'tox' },
+  FeSO4: { name: 'Siarczan(VI) żelaza(II) 0,1 mol/dm³ (zakwaszony)', nameEn: 'Iron(II) sulfate 0.1 mol/dm³ (acidified)', f: 'FeSO₄', comp: { 'Fe2+': 0.1, 'SO42-': 0.15 }, rho: 1.01 },
+  ZnSO4: { name: 'Siarczan(VI) cynku 0,5 mol/dm³', nameEn: 'Zinc sulfate 0.5 mol/dm³', f: 'ZnSO₄', comp: { 'Zn2+': 0.5, 'SO42-': 0.5003 }, rho: 1.08 },
+  Na2SO4: { name: 'Siarczan(VI) sodu 0,5 mol/dm³ (elektrolit)', nameEn: 'Sodium sulfate 0.5 mol/dm³ (electrolyte)', f: 'Na₂SO₄', comp: { 'Na+': 1, 'SO42-': 0.5 }, rho: 1.06 },
+  Na2S2O3: { name: 'Tiosiarczan sodu 0,01 mol/dm³', nameEn: 'Sodium thiosulfate 0.01 mol/dm³', f: 'Na₂S₂O₃', comp: { 'Na+': 0.02, 'S2O32-': 0.01 }, rho: 1.0 },
+  starch: { name: 'Skrobia 1 % (wskaźnik)', nameEn: 'Starch 1 % (indicator)', f: '(C₆H₁₀O₅)ₙ', comp: { starch: 1 }, rho: 1.0, drops: true },
   ethanol: { name: 'Etanol 96 %', nameEn: 'Ethanol 96 %', f: 'C₂H₅OH', comp: { EtOH: 16.44 }, rho: 0.807, hazard: 'flam' },
   HCl: { name: 'Kwas solny 1 mol/dm³', nameEn: 'Hydrochloric acid 1 mol/dm³', f: 'HCl', comp: { 'Cl-': 1 }, rho: 1.016, hazard: 'corr' },
   NaOH: { name: 'Wodorotlenek sodu 1 mol/dm³', nameEn: 'Sodium hydroxide 1 mol/dm³', f: 'NaOH', comp: { 'Na+': 1 }, rho: 1.04, hazard: 'corr' },
@@ -191,7 +210,7 @@ export function bubble(xe, xs = 0) {
 }
 
 /* ---------------- równowagi ---------------- */
-const KA = 1.75e-5, K1 = 4.45e-7, K2 = 4.7e-11, KFE = 138;
+const KA = 1.75e-5, K1 = 4.45e-7, K2 = 4.7e-11, KN = 5.6e-10;
 export const kw = (T) => 10 ** -(14.94 - 0.0425 * T + 1.7e-4 * T * T);
 // pH z bilansu ładunków strefy: h + Δ = Kw/h + Ac·Ka/(Ka+h) + C·(K1·h + 2K1K2)/(h² + K1·h + K1·K2)
 function solveH(z, T) {
@@ -201,7 +220,7 @@ function solveH(z, T) {
   let lo = -16, hi = 1.5;
   for (let i = 0; i < 46; i++) {
     const m = (lo + hi) / 2, h = 10 ** m;
-    const f = h + D - Kw / h - Ac * KA / (KA + h) - C * (K1 * h + 2 * K1 * K2) / (h * h + K1 * h + K1 * K2);
+    const f = h + D + c('N') * h / (h + KN) - Kw / h - Ac * KA / (KA + h) - C * (K1 * h + 2 * K1 * K2) / (h * h + K1 * h + K1 * K2);
     if (f > 0) hi = m; else lo = m;
   }
   const h = 10 ** ((lo + hi) / 2);
@@ -214,15 +233,48 @@ function solveH(z, T) {
 // zapas protonów (wolnych i związanych przez słabe kwasy) i OH⁻ — z ich ubytku przy mieszaniu liczy się ciepło zobojętniania
 function inventory(z) { const V = z.V, C = (z.n.C || 0) / Math.max(V, 1e-9), a1 = z.a0 !== undefined ? (1 - z.a0) * z.h / (z.h + K2) : 0; return { A: V * (z.h + z.hac + C * (2 * z.a0 + a1)), B: V * z.oh }; }
 
-// FeSCN²⁺: Fe³⁺ + SCN⁻ ⇌ [Fe(SCN)]²⁺, K = 138
-function complexFe(z) {
-  const V = z.V; if (V <= 0) return;
-  const Fe = ((z.n['Fe3+'] || 0) + (z.n['FeSCN2+'] || 0)) / V, S = ((z.n['SCN-'] || 0) + (z.n['FeSCN2+'] || 0)) / V;
-  if (Fe <= 0 || S <= 0) return;
-  const b = Fe + S + 1 / KFE, x = (b - Math.sqrt(Math.max(0, b * b - 4 * Fe * S))) / 2;
-  z.n['FeSCN2+'] = x * V; z.n['Fe3+'] = (Fe - x) * V; z.n['SCN-'] = (S - x) * V;
+// związki kompleksowe — jedna reguła: M + n L ⇄ MLₙ, stała trwałości β; ligand NH₃ — tylko niesprotonowana część
+// amoniaku (zależna od pH). Wolny jon metalu maleje, więc osady (Cu(OH)₂, AgCl) mogą się rozpuścić.
+export const COMPLEX = [
+  { cx: 'FeSCN2+', M: 'Fe3+', L: 'SCN-', n: 1, beta: 138, db: 'Fe3+(aq) + SCN-(aq) -> Fe3+(aq) + SCN-(aq)' },
+  { cx: 'CuNH3', M: 'Cu2+', L: 'N', n: 4, beta: 1.1e13, db: 'Cu2+(aq) + 4 NH3(aq) -> Cu(NH3)42+(aq)' },
+  { cx: 'AgNH3', M: 'Ag+', L: 'N', n: 2, beta: 1.7e7, db: 'Ag+(aq) + 2 NH3(aq) -> Ag(NH3)2+(aq)' },
+];
+function complexes(z, T, damp = 1) {
+  const V = z.V; if (V <= 0) return 0; let Q = 0;
+  for (const C of COMPLEX) {
+    const MT = (z.n[C.M] || 0) + (z.n[C.cx] || 0), LT = (z.n[C.L] || 0) + C.n * (z.n[C.cx] || 0);
+    if (MT <= 1e-15 || LT <= 1e-15) continue;
+    const a = C.L === 'N' ? KN / (KN + (z.h || 1e-7)) : 1, x0 = z.n[C.cx] || 0;
+    // [MLₙ] = β [M] [L]ⁿ — pierwiastek z równania szukany bisekcją w skali logarytmicznej
+    let lo = 0, hi = Math.min(MT, LT / C.n);
+    for (let i = 0; i < 60; i++) { const x = (lo + hi) / 2, cM = (MT - x) / V, cL = (LT - C.n * x) / V * a, g = Math.log(Math.max(1e-300, x / V)) - Math.log(C.beta) - Math.log(Math.max(1e-300, cM)) - C.n * Math.log(Math.max(1e-300, cL)); if (g > 0) hi = x; else lo = x; }
+    const x = x0 + ((lo + hi) / 2 - x0) * damp; z.n[C.cx] = x; z.n[C.M] = MT - x; z.n[C.L] = LT - C.n * x;
+    Q += (x - x0) * (C.dH ? -C.dH : 0);
+  }
+  void T; return Q;
 }
+for (const C of COMPLEX) C.dH = C.cx === 'FeSCN2+' ? 0 : rxn(C.db).dH;
 
+// pary redoks w roztworze (zapis redukcji, E° w V; m — H⁺ w półreakcji, L — szybkość: log k w M⁻¹·s⁻¹ dla pary to średnia L)
+// Utleniacz z pary o wyższym potencjale (przy danym pH: E = E° − 0,0592·m/n·pH) utlenia reduktor pary o niższym.
+// Protony nie są liczone osobno — wynikają z bilansu ładunków (MnO₄⁻ → Mn²⁺ sam zakwasza albo zużywa kwas).
+export const COUPLES = [
+  { id: 'MnO4', ox: { 'MnO4-': 1 }, red: { 'Mn2+': 1 }, n: 5, E: 1.51, m: 8, L: 2, acid: true, db: 'MnO4-(aq) + 8 H+(aq) -> Mn2+(aq) + 4 H2O(l)' },
+  { id: 'Cr2O7', ox: { 'Cr2O72-': 1 }, red: { 'Cr3+': 2 }, n: 6, E: 1.33, m: 14, L: -1.5, acid: true, db: 'Cr2O72-(aq) + 14 H+(aq) -> 2 Cr3+(aq) + 7 H2O(l)' },
+  { id: 'H2O2ox', ox: { H2O2: 1 }, red: {}, n: 2, E: 1.78, m: 2, L: 0, db: 'H2O2(aq) + 2 H+(aq) -> 2 H2O(l)' },
+  { id: 'Fe3', ox: { 'Fe3+': 1 }, red: { 'Fe2+': 1 }, n: 1, E: 0.77, m: 0, L: 2, db: 'Fe3+(aq) -> Fe2+(aq)' },
+  { id: 'O2H2O2', ox: {}, gas: 'O2', red: { H2O2: 1 }, n: 2, E: 0.695, m: 2, L: 1, db: 'O2(g) + 2 H+(aq) -> H2O2(aq)' },
+  { id: 'I3', ox: { 'I3-': 1 }, red: { 'I-': 3 }, n: 2, E: 0.536, m: 0, L: 3, db: 'I3-(aq) -> 3 I-(aq)' },
+  { id: 'AcH', ox: { AcH: 1 }, red: { EtOH: 1 }, n: 2, E: 0.19, m: 2, L: -2, db: 'CH3CHO(aq) + 2 H+(aq) -> C2H5OH(l)' },
+  // tiosiarczan z jodem reaguje praktycznie natychmiast (stąd duże L) — na tym opiera się miareczkowanie jodometryczne i reakcja zegarowa
+  { id: 'S4O6', ox: { 'S4O62-': 1 }, red: { 'S2O32-': 2 }, n: 2, E: 0.08, m: 0, L: 9, db: 'S4O62-(aq) -> 2 S2O32-(aq)' },
+];
+// pary pominięte: rozkład H₂O₂ i cykl jodkowy w roztworze obojętnym mają własne reguły (katalizatory, Harcourt–Esson);
+// H₂O₂ z tiosiarczanem reaguje bardzo wolno (k ≈ 0,02 M⁻¹·s⁻¹) — na tym opiera się reakcja zegarowa
+const SKIP = new Set(['H2O2ox|I3', 'H2O2ox|O2H2O2', 'I3|O2H2O2', 'H2O2ox|S4O6']);
+for (const C of COUPLES) C.dH = rxn(C.db).dH;
+export const REDOX_EQ = {};
 /* ---------------- strefa (porcja roztworu) ---------------- */
 const zone = () => ({ V: 0, n: {}, s: {}, sed: {}, h: 1e-7, oh: 1e-7, pH: 7, a0: 0, a2: 0, hac: 0 });   // s — zawiesina, sed — osad na dnie (mol)
 const addN = (o, k, v) => { o[k] = (o[k] || 0) + v; if (o[k] < 1e-15) delete o[k]; };
@@ -288,7 +340,7 @@ export class Mixture {
   // przepuszczalność T(R, G, B) strefy przez drogę path (cm) i mętność (0–1) z zawiesiny
   look(z) {
     const V = Math.max(z.V, 1e-9), A = [0, 0, 0], L = this.path;
-    for (const k in z.n) { const s = SPECIES[k]; if (!s) continue; const c = z.n[k] / V; let e = s.eps; if (k === 'php') e = phpEps(z.pH); else if (k === 'univ') e = univEps(z.pH); if (e) for (let i = 0; i < 3; i++) A[i] += e[i] * c * L; }
+    for (const k in z.n) { const s = SPECIES[k]; if (!s) continue; const c = z.n[k] / V; let e = s.eps; if (k === 'php') e = phpEps(z.pH); else if (k === 'univ') e = univEps(z.pH); if (k === 'I3-' && z.n.starch) for (let i = 0; i < 3; i++) A[i] += [30000, 22000, 3500][i] * c * L; /* skrobia z jodem — granatowa */ if (e) for (let i = 0; i < 3; i++) A[i] += e[i] * c * L; }
     let turb = 0; const tc = [0, 0, 0];
     // mętność: ułamek objętości zawiesiny × droga (cm); duże kryształki (płytki) rozpraszają mniej
     for (const k in z.s) { const S = SOLIDS[k], vol = z.s[k] * S.M / S.rho / V, t = 1 - Math.exp(-vol * (S.gel ? 400 : S.glitter ? 40 : 160) * L); turb += t; for (let i = 0; i < 3; i++) tc[i] += S.col[i] * t; }
@@ -335,7 +387,8 @@ export class Mixture {
     let Qr = 0;
     for (const z of this.zones) {
       const V = z.V; if (V <= 1e-8) continue;
-      complexFe(z); solveH(z, T);
+      // kompleksy i pH zależą od siebie (ligand NH₃ wiąże protony) — kilka przybliżeń z tłumieniem
+      solveH(z, T); for (let it = 0; it < 4; it++) { Qr += complexes(z, T, 0.5); solveH(z, T); }
       const c = (k) => (z.n[k] || 0) / V;
       // H₂O₂ z jodkiem: r = k(T)·[H₂O₂]·[I⁻], Ea = 56 kJ/mol; ΔH = −98,2 kJ/mol H₂O₂
       if (z.n.H2O2 && z.n['I-']) {
@@ -343,7 +396,34 @@ export class Mixture {
         addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * QH.H2O2; react('H2O2', dn);
         // jod jako produkt uboczny barwi roztwór na żółtobrązowo
         // (H₂O₂ + 3 I⁻ + 2 H⁺ → I₃⁻ + 2 H₂O — ubywa jodku, roztwór lekko zasadowieje)
-        const tgt = 0.004 * r / (r + 0.05) * V, dI = Math.min((z.n['I-'] || 0) / 3, Math.max(0, tgt - (z.n['I3-'] || 0)) * Math.min(1, h / 1.5)); if (dI > 0) { addN(z.n, 'I3-', dI); addN(z.n, 'I-', -3 * dI); }
+        // (tiosiarczan od razu redukuje ten jod — wtedy nie barwi)
+        const tgt = z.n['S2O32-'] > 1e-9 ? 0 : 0.004 * r / (r + 0.05) * V, dI = Math.min((z.n['I-'] || 0) / 3, Math.max(0, tgt - (z.n['I3-'] || 0)) * Math.min(1, h / 1.5)); if (dI > 0) { addN(z.n, 'I3-', dI); addN(z.n, 'I-', -3 * dI); }
+      }
+      // utlenianie jodku nadtlenkiem wodoru w kwasie (Harcourt–Esson: r = k₂[H⁺][H₂O₂][I⁻], k₂ = 0,173 M⁻²·s⁻¹) —
+      // reakcja zegarowa: tiosiarczan od razu zużywa jod, aż sam się skończy
+      if (z.n.H2O2 && z.n['I-'] && z.h > 1e-4) {
+        const r = 0.173 * Math.exp(-56000 / RG * (1 / TK - 1 / 298.15)) * z.h * c('H2O2') * c('I-'), dI = Math.min(z.n.H2O2, (z.n['I-'] || 0) / 3, r * V * h);
+        if (dI > 0) { addN(z.n, 'H2O2', -dI); addN(z.n, 'I-', -3 * dI); addN(z.n, 'I3-', dI); Qr += dI * QH.IOX; react('IOX', dI); }
+      }
+      // redoks w roztworze: utleniacz pary o wyższym potencjale (przy tym pH) z reduktorem pary o niższym
+      {
+        const pH = z.pH, avail = (o) => { let a = Infinity; for (const k in o) a = Math.min(a, (k === 'EtOH' ? (z.n.EtOH || 0) : (z.n[k] || 0)) / o[k]); return a === Infinity ? 0 : a; };
+        for (const A of COUPLES) {
+          if (A.gas) continue; const aOx = avail(A.ox); if (aOx <= 1e-13) continue;
+          const EA = A.E - 0.0592 * A.m / A.n * pH;
+          for (const B of COUPLES) {
+            if (B === A || SKIP.has(`${A.id}|${B.id}`)) continue; const bRed = avail(B.red); if (bRed <= 1e-13) continue;
+            const dE = EA - (B.E - 0.0592 * B.m / B.n * pH); if (dE < 0.05) continue;
+            const k = 10 ** ((A.L + B.L) / 2) * (A.acid || B.acid ? z.h / (z.h + 0.01) : 1) * Math.exp(-50000 / RG * (1 / TK - 1 / 298.15)) * Math.min(1, dE / 0.15);
+            // całkowanie wykładnicze: szybkie pary (jod z tiosiarczanem) zużywają się do końca w jednym kroku, wolne — liniowo
+            const e = Math.min(aOx * A.n * -Math.expm1(-k * (bRed / V) * h), bRed * B.n * -Math.expm1(-k * (aOx / V) * h * A.n / B.n)); if (e <= 1e-15) continue;
+            for (const kk in A.ox) addN(z.n, kk, -e / A.n * A.ox[kk]); for (const kk in A.red) addN(z.n, kk, e / A.n * A.red[kk]);
+            for (const kk in B.red) addN(z.n, kk, -e / B.n * B.red[kk]); for (const kk in B.ox) addN(z.n, kk, e / B.n * B.ox[kk]);
+            if (B.gas === 'O2') { const o2 = e / B.n; ev.gasMol.O2 += o2; ev.gas += o2; this.total.O2 += o2; }
+            Qr -= e * (A.dH / A.n - B.dH / B.n); react(`rx:${A.id}|${B.id}`, e / A.n); solveH(z, T);
+            if (!REDOX_EQ[`rx:${A.id}|${B.id}`]) { const f = (o) => Object.keys(o).map((x) => (SPECIES[x] ? SPECIES[x].f : x)).join(' + '); REDOX_EQ[`rx:${A.id}|${B.id}`] = { eq: `${f(A.ox)} + ${B.gas ? '' : f(B.red)} → ${f(A.red) || 'H₂O'} + ${B.gas ? 'O₂↑' : f(B.ox)}`, name: `redoks: ΔE = ${dE.toFixed(2)} V`, nameEn: `redox: ΔE = ${dE.toFixed(2)} V`, dH: +(-(A.dH / A.n - B.dH / B.n) * -1 / 1000 * A.n).toFixed(1) }; }
+          }
+        }
       }
       // inne katalizatory rozkładu H₂O₂: MnO₂ (na powierzchni ziaren, r = k·[H₂O₂]·m) i katalaza z drożdży
       // (Michaelis–Menten, Km = 0,1 M, optimum ok. 37 °C, powyżej ~55 °C enzym ulega denaturacji)
@@ -508,6 +588,7 @@ export const EQUATIONS = {
   'Pb(OH)2': { eq: 'Pb²⁺ + 2 OH⁻ → Pb(OH)₂↓', name: 'strącanie wodorotlenku ołowiu(II)', nameEn: 'precipitation of lead(II) hydroxide' },
   Ag2O: { eq: '2 Ag⁺ + 2 OH⁻ → Ag₂O↓ + H₂O', name: 'strącanie tlenku srebra', nameEn: 'precipitation of silver oxide' },
 };
+EQUATIONS.IOX = { eq: 'H₂O₂ + 2 H⁺ + 3 I⁻ → I₃⁻ + 2 H₂O', name: 'utlenianie jodku w kwasie (Harcourt–Esson)', nameEn: 'iodide oxidised in acid (Harcourt–Esson)', dH: +(rxn('H2O2(aq) + 2 H+(aq) + 3 I-(aq) -> I3-(aq) + 2 H2O(l)').dH / 1000).toFixed(1) };
 EQUATIONS.H2SO4dil = { eq: 'H₂SO₄ → 2 H⁺ + SO₄²⁻', name: 'rozcieńczanie kwasu siarkowego — silnie grzeje', nameEn: 'diluting sulfuric acid — strongly exothermic' };
 EQUATIONS.sugarDehyd = { eq: 'C₁₂H₂₂O₁₁ → 12 C + 11 H₂O', cat: 'H₂SO₄', name: 'odwodnienie cukru stężonym kwasem siarkowym (karmel, potem węgiel)', nameEn: 'sugar dehydrated by concentrated sulfuric acid (caramel, then carbon)' };
 EQUATIONS.Cox = { eq: 'C + 2 H₂SO₄ → CO₂↑ + 2 SO₂↑ + 2 H₂O', name: 'gorący węgiel utleniany kwasem — gazy pompują masę', nameEn: 'hot carbon oxidised by the acid — gases puff up the mass' };

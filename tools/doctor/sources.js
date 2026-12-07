@@ -19,6 +19,7 @@ import * as PAS from '../../js/models/mech/pascaline/pascaline.js';
 import * as PAS_MESH from '../../js/models/mech/pascaline/pascaline-mesh.js';
 import { glassware } from '../../js/models/chem/glassware.js';
 import { tweezers, pasteur } from '../../js/models/chem/instruments.js';
+import { electrode, meter, supply, bridge } from '../../js/models/chem/electro.js';
 import { jarContents } from '../../js/render/chem/metal-pieces.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
@@ -135,4 +136,9 @@ for (const [sym, gid] of [['Li', 'jarS'], ['Na', 'jarS'], ['K', 'jarS'], ['Ca', 
   const g = glassware(gid); g.group.add(jarContents(g, sym)); return done(G(g.group), { ground: 0, planeEps: 0.0002 });
 } });
 models.push({ id: 'chem/tweezers', label: 'Chemia: pęseta', family: 'chem', build: () => done(G(tweezers()), { planeEps: 0.0001 }) });
+models.push({ id: 'chem/electrode-zn', label: 'Chemia: elektroda cynkowa', family: 'chem', build: () => done(G(electrode('Zn', [0.72, 0.74, 0.76]).group), { planeEps: 0.0001 }) });
+models.push({ id: 'chem/electrode-c', label: 'Chemia: elektroda grafitowa', family: 'chem', build: () => done(G(electrode('C', null).group), { planeEps: 0.0001 }) });
+models.push({ id: 'chem/meter', label: 'Chemia: multimetr', family: 'chem', build: () => done(G(meter().group), { planeEps: 0.0001 }) });
+models.push({ id: 'chem/supply', label: 'Chemia: zasilacz laboratoryjny', family: 'chem', build: () => done(G(supply().group), { planeEps: 0.0001 }) });
+models.push({ id: 'chem/bridge', label: 'Chemia: klucz elektrolityczny', family: 'chem', build: () => done(G(bridge(new THREE.Vector3(-0.08, 0.06, 0), new THREE.Vector3(0.08, 0.06, 0), 0.05)), { planeEps: 0.0001 }) });
 models.push({ id: 'chem/pasteur', label: 'Chemia: pipeta Pasteura', family: 'chem', build: () => done(G(pasteur()), { planeEps: 0.0001 }) });

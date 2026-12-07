@@ -96,6 +96,26 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   kawałki metalu i płomienie mają własną temperaturę, siatka palnika żarzy się, para jest pominięta. Materiały
   podmieniane tylko na czas rysowania klatki (`js/render/chem/thermal.js`).
 
+## Elektrochemia, kompleksy, redoks, reakcja zegarowa
+
+- **Okno Elektrochemia** (`js/behaviors/chem/electro.js`, modele `js/models/chem/electro.js`): ogniwo galwaniczne —
+  dwa naczynia z roztworami, dwie elektrody (Zn, Cu, Fe, Mg, Al, grafit), klucz elektrolityczny (200 Ω), multimetr;
+  obwód otwarty (sam woltomierz — SEM) albo zamknięty przez opornik 10 Ω. Elektroliza — zasilacz 0–12 V, dwie
+  elektrody w jednym naczyniu. Potencjały z tablicy pierwiastków i równania Nernsta (stężenia jonów w naczyniu),
+  nadnapięcia (wodór zależnie od metalu katody, tlen na graficie 1,2 V, chlor 0,15 V), opór roztworu
+  z przewodnictwa jonów (Σcλ) i pola zanurzonej elektrody, ilości z prawa Faradaya. Na katodzie osadza się metal
+  (Cu, Ag, Pb, Zn, Fe — elektroda przybiera jego barwę) albo wydziela wodór, na anodzie roztwarza się metal albo
+  wydziela chlor, tlen lub jod. Gazy bąblami przy elektrodach, do gazu nad cieczą (Cl₂ z ostrzeżeniem). Ogniwo
+  Daniella: 1,100 V; elektroliza Na₂SO₄: H₂ : O₂ = 2 : 1; NaCl: H₂ i Cl₂, przy katodzie zasadowo.
+- **Kompleksy** (`COMPLEX` w `chem.js`): amoniak z Cu²⁺ (granatowy [Cu(NH₃)₄]²⁺ — najpierw osad Cu(OH)₂, w nadmiarze
+  rozpuszcza się) i Ag⁺ (rozpuszcza AgCl); FeSCN²⁺ w tej samej regule. Stałe trwałości z tablic, amoniak jako słaba
+  zasada wiąże protony (pH i kompleksy liczone razem).
+- **Pary redoks w roztworze** (`COUPLES`): utleniacz pary o wyższym potencjale (zależnym od pH: E = E° − 0,0592·m/n·pH)
+  utlenia reduktor pary o niższym; ciepło z bazy. KMnO₄ odbarwia się z H₂O₂ (tlen) i z Fe²⁺, dichromian z etanolem
+  zielenieje (Cr³⁺, aldehyd octowy). Szybkie pary całkowane wykładniczo.
+- **Reakcja zegarowa** (Harcourt–Esson, r = k·[H⁺][H₂O₂][I⁻]): tiosiarczan natychmiast redukuje jod, więc roztwór ze
+  skrobią jest bezbarwny, dopóki tiosiarczan się nie skończy — potem nagle granatowieje. Pokaz „Reakcja zegarowa”.
+
 ## Pierwiastki
 
 Na górnej półce przezroczyste słoiki: wapń, magnez, glin, cynk, żelazo, miedź (kawałki), lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
@@ -175,7 +195,7 @@ mieszadła.
 
 Pasta do zębów dla słonia (scena startowa), wulkan z sody i octu, złoty deszcz, wodorotlenek i tlenek miedzi,
 krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie solnym, chlorek srebra,
-tęcza wskaźnika uniwersalnego, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
+tęcza wskaźnika uniwersalnego, reakcja zegarowa, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
 miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
 ## API
@@ -187,11 +207,11 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
 `funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`,
 `metal(id, 'Li' | 'Na' | 'K' | 'Ca' | 'Mg' | 'Al' | 'Zn' | 'Fe' | 'Cu' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
-masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci).
+masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod).
 
 ## Do zrobienia (propozycje)
 
-- Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem.
+- Wskaźnik z czerwonej kapusty.
 - Rozdzielacz (ekstrakcja dwóch cieczy), destylacja frakcyjna (kolumna).
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.

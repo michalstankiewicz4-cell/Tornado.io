@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.54.0 — 2026-12-07
+- Laboratorium chemiczne 0.8.0:
+  - **elektrochemia** (okno Elektrochemia): ogniwo galwaniczne z kluczem elektrolitycznym i multimetrem (obwód
+    otwarty albo przez opornik 10 Ω), elektroliza z zasilaczem 0–12 V; potencjały z równania Nernsta, nadnapięcia,
+    prąd z przewodnictwa roztworu, prawo Faradaya; metal osadza się na katodzie, H₂, O₂ i Cl₂ bąblami przy
+    elektrodach (Cl₂ w gazie nad cieczą); nowe modele: elektrody, multimetr, zasilacz, klucz, przewody;
+  - **kompleksy** z amoniakiem (Cu²⁺, Ag⁺) i FeSCN²⁺ w jednej regule ze stałymi trwałości;
+  - **pary redoks w roztworze** z potencjałów zależnych od pH: KMnO₄ z H₂O₂ i Fe²⁺, dichromian z etanolem; na półce
+    amoniak, KMnO₄, K₂Cr₂O₇, FeSO₄, ZnSO₄, Na₂SO₄, tiosiarczan, skrobia;
+  - **reakcja zegarowa** Harcourta–Essona (tiosiarczan, skrobia) i pokaz.
+
 ## 0.53.0 — 2026-12-07
 - Laboratorium chemiczne 0.7.0:
   - **temperatura wrzenia z substancji rozpuszczonych** (prawo Raoulta: ułamek molowy jonów i cząsteczek obniża

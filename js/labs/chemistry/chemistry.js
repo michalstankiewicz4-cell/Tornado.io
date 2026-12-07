@@ -23,12 +23,15 @@ import { createBurner, hose } from '../../models/chem/burner.js';
 import { createBench } from '../../models/chem/bench.js';
 import { createVesselVisual } from '../../render/chem/liquid.js';
 import { createFoam, createSteam, createFalling } from '../../render/chem/effects.js';
-import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH } from '../../behaviors/chem/chem.js';
+import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH, REDOX_EQ } from '../../behaviors/chem/chem.js';
 import { METALS, ALKALI, SHELF, METAL_EQ, OXIDANTS, piece, restorePiece, stepMetals, volOf, radOf, ashMass, nice } from '../../behaviors/chem/metals.js';
 import { SPECIES as SP0 } from '../../behaviors/chem/chem.js';
 import { createMetalVisual, jarContents } from '../../render/chem/metal-pieces.js';
 import { drawPeriodicTable } from '../../render/atoms/table.js';
 import { createThermal, THERMAL_CSS } from '../../render/chem/thermal.js';
+import { electrode as makeElectrode, meter as makeMeter, supply as makeSupply, bridge as makeBridge, wire as makeWire } from '../../models/chem/electro.js';
+import { stepCell, ELECTRODES, electrodeMass0, restPotential } from '../../behaviors/chem/electro.js';
+import { SUBST } from '../../behaviors/chem/substances.js';
 import { CATS } from '../../models/atoms/elements.js';
 import { props, phaseAt } from '../../models/atoms/props.js';
 import { loadState } from '../shared/saved.js';
@@ -489,7 +492,7 @@ function vesselUI(full = true) {
   const ph = rep.pH;
   kids.push(statRows([[T('Objętość', 'Volume'), `${num(ml, ml < 10 ? 1 : 0)} ml${v.g.cap ? ` / ${v.g.cap} ml` : ''}`], [T('Temperatura', 'Temperature'), `${num(rep.T, 1)} °C`], [T('pH', 'pH'), ph === null ? '—' : num(ph, 2) + (rep.phiE > 0.5 ? T(' (w etanolu — orientacyjnie)', ' (in ethanol — approximate)') : '')], ...(rep.phiE > 0.01 ? [[T('Etanol / wrzenie', 'Ethanol / boils at'), `${num(rep.phiE * 100, 0)} ${T("% obj.", "% vol")} · ${num(rep.tb, 1)} °C`]] : []), [T('Barwa', 'Colour'), el('b', {}, swatch(look.turb > 0.2 ? look.tcol : look.T), document.createTextNode(look.turb > 0.3 ? T('mętny', 'cloudy') : look.T.every((x) => x > 0.9) ? T('bezbarwny', 'colourless') : T('klarowny', 'clear')))], ...(heatFor(v) > 0 ? [[T('Grzanie z palnika', 'Burner heating'), `${num(heatFor(v), 0)} W`]] : []), ...(onStirrer(v) ? [[T('Na mieszadle', 'On the stirrer'), `${Math.round(onStirrer(v).speed * STIRRER.rpmMax)} ${T('obr./min', 'rpm')} · ${T('płyta', 'plate')} ${num(onStirrer(v).T, 0)} °C`]] : []), ...(rigs.thermoIn(v) ? [[T('Termometr', 'Thermometer'), `${num(rigs.thermoIn(v).T, 1)} °C`]] : []), ...(v.stopper ? [[T('Ciśnienie nad cieczą', 'Pressure above the liquid'), `${num(v.stopper.P / 1e5, 3)} bar`]] : [])]));
   // gaz nad cieczą (gdy inny niż powietrze)
-  if (v.head && (v.head.O2 > 0.3 || v.head.H2 > 0.02 || v.head.CO2 > 0.05 || v.head.SO2 > 0.01)) kids.push(statRows([[T('Gaz nad cieczą', 'Gas above the liquid'), `O₂ ${Math.round(v.head.O2 * 100)} % · H₂ ${Math.round(v.head.H2 * 100)} % · CO₂ ${Math.round(v.head.CO2 * 100)} %${v.head.SO2 > 0.005 ? ` · SO₂ ${Math.round(v.head.SO2 * 100)} % (${T('duszący, trujący', 'choking, toxic')})` : ''}`]]));
+  if (v.head && (v.head.O2 > 0.3 || v.head.H2 > 0.02 || v.head.CO2 > 0.05 || v.head.SO2 > 0.01 || v.head.Cl2 > 0.01)) kids.push(statRows([[T('Gaz nad cieczą', 'Gas above the liquid'), `O₂ ${Math.round(v.head.O2 * 100)} % · H₂ ${Math.round(v.head.H2 * 100)} % · CO₂ ${Math.round(v.head.CO2 * 100)} %${v.head.SO2 > 0.005 ? ` · SO₂ ${Math.round(v.head.SO2 * 100)} % (${T('duszący, trujący', 'choking, toxic')})` : ''}${v.head.Cl2 > 0.005 ? ` · Cl₂ ${Math.round(v.head.Cl2 * 100)} % (${T('żółtozielony, trujący', 'yellow-green, toxic')})` : ''}`]]));
   // lejek: sączenie
   if (v.cake) {
     const cg = Object.entries(v.cake).reduce((a, [k, n]) => a + n * SOLIDS[k].M, 0);
@@ -536,7 +539,7 @@ function vesselUI(full = true) {
   // skład
   if (rep.ions.length) { kids.push(el('h3', { className: 'chemH', textContent: T('Skład roztworu', 'Solution') })); kids.push(statRows(rep.ions.sort((a, b) => b.c - a.c).slice(0, 10).map((q) => [SPECIES[q.k] ? SPECIES[q.k].f : q.k, fmtC(q.c)]))); }
   if (rep.solids.length) { kids.push(el('h3', { className: 'chemH', textContent: T('Osady i ciała stałe', 'Precipitates and solids') })); kids.push(statRows(rep.solids.map((q) => [T(SOLIDS[q.k].name, SOLIDS[q.k].nameEn), `${num(q.g, q.g < 0.1 ? 3 : 2)} g`]))); }
-  const tot = v.mix.total, gas = [['CO2', 'CO₂'], ['O2', 'O₂'], ['H2', 'H₂'], ['SO2', 'SO₂']].filter(([k]) => tot[k] > 1e-6);
+  const tot = v.mix.total, gas = [['CO2', 'CO₂'], ['O2', 'O₂'], ['H2', 'H₂'], ['SO2', 'SO₂'], ['Cl2', 'Cl₂']].filter(([k]) => tot[k] > 1e-6);
   if (gas.length || tot.vapor > 1e-5 || tot.vaporE > 1e-4) kids.push(statRows([...gas.map(([k, f]) => [T(`Wydzielony ${f}`, `${f} given off`), gasVolume(tot[k], 20) < 1e-4 ? `${num(gasVolume(tot[k], 20) * 1e6, 1)} ml` : `${num(gasVolume(tot[k], 20) * 1000, 2)} l`]), ...(tot.vapor > 1e-5 ? [[T('Odparowana woda', 'Water boiled off'), `${num(tot.vapor * 1000, 1)} ml`]] : []), ...(tot.vaporE > 1e-4 ? [[T('Odparowany etanol', 'Ethanol evaporated'), `${num(tot.vaporE / ETOH.molL * 1000, 1)} ml`]] : [])]));
   // metale w naczyniu
   if (v.metals && (v.metals.length || Object.keys(v.ash).length || v.hgVap)) {
@@ -552,7 +555,7 @@ function vesselUI(full = true) {
   const fe = (rep.ions.find((q) => q.k === 'FeSCN2+') || {}).c > 1e-5;
   if (rx.length || fe) {
     kids.push(el('h3', { className: 'chemH', textContent: T('Reakcje', 'Reactions') }));
-    for (const [k, r] of rx.slice(0, 4)) { const E = EQUATIONS[k] || METAL_EQ[k]; if (!E) continue; kids.push(el('div', { className: 'chemEq', textContent: r < 0 && !['H2O2', 'Mg', 'CO2', 'CuO'].includes(k) ? E.eq.replace('→', '←').replace('↓', '') + T(' (rozpuszczanie)', ' (dissolving)') : E.eq }, el('small', { textContent: `${T(E.name, E.nameEn)} · ${num(Math.abs(r) * 1000, 3)} mmol/s${E.dH ? ` · ΔH ${E.dH > 0 ? '+' : ''}${num(E.dH, 1)} kJ/mol` : ''}` }))); }
+    for (const [k, r] of rx.slice(0, 4)) { const E = EQUATIONS[k] || METAL_EQ[k] || REDOX_EQ[k]; if (!E) continue; kids.push(el('div', { className: 'chemEq', textContent: r < 0 && !['H2O2', 'Mg', 'CO2', 'CuO'].includes(k) ? E.eq.replace('→', '←').replace('↓', '') + T(' (rozpuszczanie)', ' (dissolving)') : E.eq }, el('small', { textContent: `${T(E.name, E.nameEn)} · ${num(Math.abs(r) * 1000, 3)} mmol/s${E.dH ? ` · ΔH ${E.dH > 0 ? '+' : ''}${num(E.dH, 1)} kJ/mol` : ''}` }))); }
     if (fe) kids.push(el('div', { className: 'chemEq', textContent: FESCN.eq }, el('small', { textContent: T(FESCN.name, FESCN.nameEn) })));
   }
   // wykres temperatury i pH
@@ -714,6 +717,9 @@ const DEMOS = {
   snake: { name: 'Węglowy wąż (cukier + kwas siarkowy)', nameEn: 'Carbon snake (sugar + sulfuric acid)', text: ['50 g cukru w zlewce 250 ml, obok 50 ml stężonego kwasu siarkowego(VI). Kwas odwadnia cukier: C₁₂H₂₂O₁₁ → 12 C + 11 H₂O. Woda z reakcji rozcieńcza kwas, co grzeje mieszaninę i przyspiesza odwadnianie — po kilkudziesięciu sekundach cukier żółknie, brązowieje i czernieje, a porowaty węgiel, pompowany parą, CO₂ i SO₂, wyrasta ze zlewki sztywnym słupem. Temperatura dochodzi do ok. 130 °C (kwas podnosi temperaturę wrzenia wody). Kamera termowizyjna pokaże, jak gorąca jest masa.', '50 g of sugar in a 250 ml beaker, next to it 50 ml of concentrated sulfuric acid. The acid dehydrates the sugar: C₁₂H₂₂O₁₁ → 12 C + 11 H₂O. Water from the reaction dilutes the acid, which heats the mixture and speeds up the dehydration — after a few dozen seconds the sugar turns yellow, brown and black, and the porous carbon, puffed up by steam, CO₂ and SO₂, grows out of the beaker as a rigid column. The temperature reaches about 130 °C (the acid raises the boiling point of water). The thermal camera shows how hot the mass is.'],
     setup() { const b = addGlass('beaker250', new THREE.Vector3(-0.05, TOP, 0.1)), c = addGlass('cylinder100', new THREE.Vector3(-0.25, TOP, 0.12)); b.mix.add('sugar', 50); c.mix.add('H2SO4c', 0.05); select(b); return { b, c }; },
     steps: [[T('Wlej kwas siarkowy na cukier', 'Pour the sulfuric acid onto the sugar'), (o) => pour(o.c, o.b, Infinity)], [T('Kamera termowizyjna 0–400 °C', 'Thermal camera 0–400 °C'), () => { $('thermo').value = '0,400'; $('thermo').onchange(); }]] },
+  clock: { name: 'Reakcja zegarowa (jodek, tiosiarczan, skrobia)', nameEn: 'Iodine clock (iodide, thiosulfate, starch)', text: ['W zlewce jodek potasu, trochę tiosiarczanu sodu, skrobia i kwas solny; w menzurce 2 ml wody utlenionej. Po zmieszaniu nadtlenek wodoru powoli utlenia jodek do jodu (Harcourt–Esson: r = k·[H⁺][H₂O₂][I⁻]), ale tiosiarczan natychmiast zamienia jod z powrotem w jodek. Roztwór jest bezbarwny, dopóki tiosiarczan się nie skończy — wtedy jod łączy się ze skrobią i w jednej chwili całość robi się granatowa (tu po ok. 45 s). Więcej tiosiarczanu albo mniej kwasu, nadtlenku lub ciepła — dłużej.', 'In the beaker potassium iodide, a little sodium thiosulfate, starch and hydrochloric acid; in the cylinder 2 ml of hydrogen peroxide. After mixing, the peroxide slowly oxidises iodide to iodine (Harcourt–Esson: r = k·[H⁺][H₂O₂][I⁻]), but thiosulfate instantly turns the iodine back into iodide. The solution stays colourless until the thiosulfate runs out — then iodine binds to starch and the whole beaker turns navy blue at once (here after about 45 s). More thiosulfate, or less acid, peroxide or warmth — longer.'],
+    setup() { const b = addGlass('beaker250', new THREE.Vector3(-0.05, TOP, 0.1)), c = addGlass('cylinder100', new THREE.Vector3(-0.25, TOP, 0.12)); b.mix.add('KI', 0.05); b.mix.add('Na2S2O3', 0.02); b.mix.add('starch', 0.002); b.mix.add('HCl', 0.02); c.mix.add('H2O2l', 0.002); select(b); return { b, c }; },
+    steps: [[T('Wlej wodę utlenioną i zamieszaj', 'Pour in the peroxide and stir'), (o) => { pour(o.c, o.b, Infinity); stir(o.b, 2); }]] },
   rainbow: { name: 'Tęcza wskaźnika uniwersalnego', nameEn: 'Universal indicator rainbow', text: ['Trzy zlewki: kwas solny, woda, wodorotlenek sodu. Wskaźnik uniwersalny przybiera barwę zależną od pH — czerwoną w kwasie, zieloną w obojętnym, fioletową w zasadzie. Potem możesz je ze sobą mieszać.', 'Three beakers: hydrochloric acid, water, sodium hydroxide. The universal indicator takes a colour that depends on the pH — red in acid, green when neutral, violet in base. Then you can mix them.'],
     setup() { const a = addGlass('beaker100', new THREE.Vector3(-0.3, TOP, 0.1)), w = addGlass('beaker100', new THREE.Vector3(-0.15, TOP, 0.1)), n = addGlass('beaker100', new THREE.Vector3(0.0, TOP, 0.1)); a.mix.add('HCl', 0.05); w.mix.add('water', 0.05); n.mix.add('NaOH', 0.05); select(w); return { a, w, n }; },
     steps: [[T('Wkrop wskaźnik do kwasu', 'Drop indicator into the acid'), (o) => addReagent(o.a, 'univ', 5)], [T('… do wody', '… into the water'), (o) => addReagent(o.w, 'univ', 5)], [T('… do zasady', '… into the base'), (o) => addReagent(o.n, 'univ', 5)]] },
@@ -758,7 +764,7 @@ function restore() {
   demoObj = null; demoUI(); select(V.find(Boolean) || null);
   return true;
 }
-function clearBench() { for (const v of glassOf()) { rigs.setStopper(v, null); setCondenser(v, null); world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); } rigs.clear(); for (const m of [...stirrers]) removeStirrer(m); selStand = null; standUI(); select(null); foam.clear(); steam.clear(); burnerOn = false; burnerUI(); }
+function clearBench() { clearCell(); elecUI(); for (const v of glassOf()) { rigs.setStopper(v, null); setCondenser(v, null); world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); } rigs.clear(); for (const m of [...stirrers]) removeStirrer(m); selStand = null; standUI(); select(null); foam.clear(); steam.clear(); burnerOn = false; burnerUI(); }
 function prepDemo(id) { if (busy()) return; clearBench(); const D = DEMOS[id]; if (!D) return; S.demo = id; $('demo').value = id; save(); demoObj = D.setup(); demoDone = new Set(); S.speed = 1; $('speed').value = '1'; demoUI(); setCam(CAMS[Object.keys(CAMS)[0]]); }
 function demoUI() {
   const D = DEMOS[S.demo]; if (!D) { $('demoBox').replaceChildren(); return; }
@@ -940,10 +946,10 @@ function receiverUnder(v) { const c = v.cond, dst = c && c.to && byId(c.to); if 
 // (τ ≈ 20 s, w wąskiej szyjce dłużej), zamknięte — nie
 function stepHead(v, cdt) {
   const H = v.head || (v.head = { O2: 0.21, H2: 0, CO2: 0.0004 }), Vh = Math.max(2e-6, v.g.volMax - v.mix.V / 1000 - v.foamV * 0.5), ev = v.ev;
-  if (ev && ev.gasMol) { let dVt = 0; const dV = {}; for (const k of ['O2', 'H2', 'CO2', 'SO2']) { dV[k] = gasVolume((ev.gasMol[k] || 0) * cdt, v.mix.T); dVt += dV[k]; }
-    if (dVt > 0) { const f = dVt / (Vh + dVt); for (const k of ['O2', 'H2', 'CO2', 'SO2']) H[k] = (H[k] || 0) * (1 - f) + (dV[k] / dVt) * f; } }
+  if (ev && ev.gasMol) { let dVt = 0; const dV = {}; for (const k of ['O2', 'H2', 'CO2', 'SO2', 'Cl2']) { dV[k] = gasVolume((ev.gasMol[k] || 0) * cdt, v.mix.T); dVt += dV[k]; }
+    if (dVt > 0) { const f = dVt / (Vh + dVt); for (const k of ['O2', 'H2', 'CO2', 'SO2', 'Cl2']) H[k] = (H[k] || 0) * (1 - f) + (dV[k] / dVt) * f; } }
   // gorące naczynie wymienia gaz szybciej (unoszenie ciepłego powietrza z otworu)
-  if (!v.stopper && !v.cond) { const tau = 20 * Math.max(1, (0.02 / Math.max(0.005, v.g.rim.r)) ** 2 * 0.5) / (1 + Math.max(0, v.mix.T - 40) / 60), k = Math.min(1, cdt / tau); H.O2 += (0.21 - H.O2) * k; H.H2 += (0 - H.H2) * k; H.CO2 += (0.0004 - H.CO2) * k; H.SO2 = (H.SO2 || 0) * (1 - k); }
+  if (!v.stopper && !v.cond) { const tau = 20 * Math.max(1, (0.02 / Math.max(0.005, v.g.rim.r)) ** 2 * 0.5) / (1 + Math.max(0, v.mix.T - 40) / 60), k = Math.min(1, cdt / tau); H.O2 += (0.21 - H.O2) * k; H.H2 += (0 - H.H2) * k; H.CO2 += (0.0004 - H.CO2) * k; H.SO2 = (H.SO2 || 0) * (1 - k); H.Cl2 = (H.Cl2 || 0) * (1 - k); }
 }
 const splint = makeSplint(), SPL_REST = new THREE.Vector3(0.78, TOP + 0.0018, 0.28);
 splint.group.position.copy(SPL_REST); splint.group.rotation.set(0, 0.3, Math.PI / 2); scene.add(splint.group);
@@ -1006,6 +1012,8 @@ function simStep(dt) {
     v.vortex = ms && v.mix.V > 0 ? 0.014 * ms.speed * ms.speed * (v.g.rAt(0.01) / 0.035) : 0;
     if (!v.reagent || v.mix.V > 0) v.ev = v.mix.step(cdt, { heatW: hw, stir: v.stir });
     if (v.metals && (v.metals.length || Object.keys(v.ash).length)) stepVesselMetals(v, cdt, dt); else if (v.metals) v.bubbleAt = null;
+    // gazy z elektrod (elektroliza, ogniwo): do gazu nad cieczą i do bąbli przy elektrodach
+    if (v.extGasMol && v.ev) { let s = 0; for (const k in v.extGasMol) { const r = v.extGasMol[k] / Math.max(1e-6, cdt); v.ev.gasMol[k] = (v.ev.gasMol[k] || 0) + r; s += r; v.mix.total[k] = (v.mix.total[k] || 0) + v.extGasMol[k]; } v.ev.gas += s; v.ev.metalGas = (v.ev.metalGas || 0) + s; v.bubbleAt = (v.bubbleAt || []).concat(v.elecBub || []); v.extGasMol = null; }
     if (v.stopper && v.ev) rigs.stopperGas(v, v.ev, cdt, dt);
     if (v.burette) { rigs.stepBurette(v, dt, buretteJet); if (v.until && rigs.buretteReading(v) >= v.until) { v.burette.open = 0; v.until = null; } }
     if (v.cake) stepFunnel(v, dt, cdt);
@@ -1047,6 +1055,7 @@ function simStep(dt) {
     if (!v.reagent && V > 0 && (!v.hist.length || simT - v.hist[v.hist.length - 1].t > Math.max(0.25, cdt))) { v.hist.push({ t: simT, T: v.mix.T, pH: v.mix.pH() }); if (v.hist.length > 240) v.hist.shift(); }
   }
   metalLight.intensity = lightBest > 0 ? Math.min(0.035, lightBest) * (0.85 + 0.15 * Math.sin(simT * 31)) : 0;
+  stepElectro(cdt, dt);
   rigs.step(dt);
   for (const m of stirrers) m.T = m.obj.set(cdt, m.speed, m.heat);
   if (spatAnim) spatAnim(dt);
@@ -1068,6 +1077,97 @@ function simStep(dt) {
   tickLiquids(dt);
   ring.visible = !!selected && !selected.reagent && !selected.heldBy && !selected.burette && !selected.anim;
   if (selected && ring.visible) { ring.position.set(selected.pos.x, selected.pos.y + 0.0015, selected.pos.z); ring.scale.setScalar(radiusOf(selected) + 0.012); }
+}
+
+/* ---------------- elektrochemia ---------------- */
+// ogniwo (dwa naczynia, klucz elektrolityczny, multimetr, przełącznik obwodu z opornikiem 10 Ω) albo elektroliza
+// (zasilacz, dwie elektrody w jednym naczyniu); jedno stanowisko naraz
+let cell = null;
+const ecfg = { mode: 'galvanic', a: null, b: null, ka: 'Zn', kb: 'Cu', v: null, kc: 'C', kn: 'C', U: 6, closed: false };
+const elecRoot = new THREE.Group(); scene.add(elecRoot);
+function elecTake(o) { elecRoot.add(o); return o; }
+function buildCell() {
+  clearCell(); const E = (kind, vid) => ({ kind, vid, mass: electrodeMass0(kind), mass0: electrodeMass0(kind), area: 0.001, deposit: {}, obj: makeElectrode(kind, kind === 'C' ? null : METALS[kind].col) });
+  if (ecfg.mode === 'galvanic') {
+    const va = byId(ecfg.a), vb = byId(ecfg.b); if (!va || !vb || va === vb) return status(T('Wybierz dwa różne naczynia.', 'Choose two different vessels.'));
+    cell = { mode: 'galvanic', a: E(ecfg.ka, va.id), b: E(ecfg.kb, vb.id), R: ecfg.closed ? 10 : Infinity, Q: 0, dev: makeMeter(), wires: [], key: '' };
+  } else {
+    const v = byId(ecfg.v); if (!v) return status(T('Wybierz naczynie.', 'Choose a vessel.'));
+    cell = { mode: 'electrolysis', cat: E(ecfg.kc, v.id), an: E(ecfg.kn, v.id), U: ecfg.U, Q: 0, dev: makeSupply(), wires: [], key: '' };
+  }
+  for (const el of cellEls()) elecTake(el.obj.group); elecTake(cell.dev.group); cell.gas0 = {}; elecUI();
+}
+function clearCell() { if (!cell) return; elecRoot.clear(); cell = null; }
+const cellEls = () => (!cell ? [] : cell.mode === 'galvanic' ? [cell.a, cell.b] : [cell.cat, cell.an]);
+// położenie elektrody w naczyniu (lokalnie, x — w poprzek), pole zanurzone, punkt zacisku w świecie
+function elPlace(el, v, dx) {
+  const r = v.g.rAt(0.02), x = dx * r, d = v.surfW !== undefined ? v.surfW - (v.pos.y + v.g.y0) : 0;
+  el.obj.group.position.set(v.pos.x + x, v.pos.y + v.g.y0 + 0.003, v.pos.z); el.local = { x, y0: 0.003, depth: Math.max(0, Math.min(el.obj.height, d - 0.003)) };
+  el.area = Math.max(1e-6, el.local.depth * (el.kind === 'C' ? Math.PI * 0.006 : 0.024));
+  return el.obj.group.position.clone().add(el.obj.clip);
+}
+function stepElectro(cdt, dt) {
+  if (!cell) return;
+  const els = cellEls(), vs = els.map((e) => byId(e.vid)); if (vs.some((v) => !v)) { clearCell(); elecUI(); return; }
+  const tips = cell.mode === 'galvanic' ? [elPlace(cell.a, vs[0], -0.3), elPlace(cell.b, vs[1], -0.3)] : [elPlace(cell.cat, vs[0], -0.5), elPlace(cell.an, vs[0], 0.5)];
+  // urządzenie przed naczyniami, przewody, klucz elektrolityczny
+  // urządzenie z boku, za naczyniami (nie zasłania widoku)
+  const xR = Math.max(...vs.map((v) => v.pos.x + radiusOf(v))), zC = vs.reduce((s, v) => s + v.pos.z, 0) / vs.length, devPos = new THREE.Vector3(xR + (cell.mode === 'galvanic' ? 0.08 : 0.1), TOP, zC - 0.05);
+  const key = `${tips.map((p) => p.toArray().map((x) => x.toFixed(3)).join(',')).join('|')}|${devPos.x.toFixed(3)}|${vs.map((v) => (v.surfW || 0).toFixed(3)).join(',')}`;
+  if (key !== cell.key) {
+    cell.key = key; cell.dev.group.position.copy(devPos); for (const w of cell.wires) { elecRoot.remove(w); w.geometry.dispose(); } cell.wires = [];
+    const P = (p) => p.clone().add(devPos), sock = [cell.dev.minus, cell.dev.plus];
+    tips.forEach((t, i) => cell.wires.push(elecTake(makeWire([t, P(sock[i])], i ? 0xc0201a : 0x1a1a1a, TOP))));
+    if (cell.mode === 'galvanic') { const ends = vs.map((v) => v.pos.clone().add(new THREE.Vector3(0.3 * v.g.rAt(0.02), v.g.rim.y, 0))); cell.wires.push(elecTake(makeBridge(ends[0], ends[1], Math.min(vs[0].g.rim.y, vs[1].g.rim.y) * 0.7))); }
+  }
+  cell.R = cell.mode === 'galvanic' ? (ecfg.closed ? 10 : Infinity) : cell.R; if (cell.mode !== 'galvanic') cell.U = ecfg.U;
+  const o = stepCell(cell, cdt, { vessel: (id) => byId(id) }); cell.last = o;
+  // produkty gazowe do naczyń (bąble przy elektrodzie, gaz nad cieczą)
+  for (const v of vs) v.elecBub = [];
+  for (const [el, mol] of o.bub) {
+    const v = byId(el.vid); if (!v) continue; const g = el === (o.cath && o.cath.el) ? o.cath.r.gas : o.anode.r.gas;
+    (v.extGasMol = v.extGasMol || {})[g] = (v.extGasMol[g] || 0) + mol;
+    if (el.local && el.local.depth > 0.002) v.elecBub.push({ x: el.local.x, y: el.local.y0 + el.local.depth * 0.5, z: 0, r: el.local.depth * 0.5, w: mol });
+  }
+  // wygląd: nalot osadzonego metalu, ubytek anody
+  for (const el of els) {
+    const dep = Object.entries(el.deposit || {}).sort((a, b) => b[1] - a[1])[0], k = dep ? Math.min(1, dep[1] / (el.area * 0.004 + 1e-9)) : 0;
+    if (el.kind !== 'C' || dep) { const base = el.kind === 'C' ? [0.06, 0.06, 0.065] : METALS[el.kind].col, dc = dep && SUBST[dep[0] + '(s)'] ? SUBST[dep[0] + '(s)'].col : base; el.obj.setColor(base.map((x, i) => x + (dc[i] - x) * k), 0.3 + 0.5 * k, 1 - 0.4 * k); }
+    if (el.kind !== 'C') el.obj.body.scale.z = Math.max(0.3, el.mass / el.mass0);
+  }
+  cell.dev.setText(...(cell.mode === 'galvanic' ? [o.U.toFixed(3), 'V'] : [cell.U.toFixed(1), o.I.toFixed(2)]));
+}
+function elecUI() {
+  const box = $('elecBox'); if (!box) return;
+  const kids = [], VS = glassOf().filter((v) => !v.burette && v.g.def.kind !== 'funnel');
+  const ms = el('select', {}); ms.append(opt('galvanic', T('Ogniwo galwaniczne (dwa naczynia, klucz elektrolityczny)', 'Galvanic cell (two vessels, salt bridge)')), opt('electrolysis', T('Elektroliza (zasilacz, jedno naczynie)', 'Electrolysis (power supply, one vessel)'))); ms.value = ecfg.mode; ms.onchange = () => { ecfg.mode = ms.value; elecUI(); };
+  kids.push(el('div', { className: 'chemRow' }, ms));
+  const vsel = (key) => { const s = el('select', {}); s.append(opt('', T('— naczynie —', '— vessel —')), ...VS.map((v) => opt(v.id, `${v.name} #${v.id}`))); s.value = ecfg[key] ? String(ecfg[key]) : ''; s.onchange = () => { ecfg[key] = s.value ? +s.value : null; }; return s; };
+  const esel = (key) => { const s = el('select', {}); s.append(...ELECTRODES.map((k) => opt(k, k === 'C' ? T('grafit', 'graphite') : `${k} — ${T(METALS[k].name, METALS[k].nameEn)}`))); s.value = ecfg[key]; s.onchange = () => { ecfg[key] = s.value; }; return s; };
+  if (ecfg.mode === 'galvanic') {
+    kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: 'A' }), vsel('a'), esel('ka')), el('div', { className: 'chemRow' }, el('span', { textContent: 'B' }), vsel('b'), esel('kb')));
+    const cb = el('button', { type: 'button', textContent: ecfg.closed ? T('Otwórz obwód (sam woltomierz)', 'Open the circuit (voltmeter only)') : T('Zamknij obwód przez opornik 10 Ω', 'Close the circuit through a 10 Ω resistor') }); cb.onclick = () => { ecfg.closed = !ecfg.closed; elecUI(); };
+    kids.push(el('div', { className: 'btns' }, cb));
+  } else {
+    kids.push(el('div', { className: 'chemRow' }, vsel('v')), el('div', { className: 'chemRow' }, el('span', { textContent: T('Katoda (−)', 'Cathode (−)') }), esel('kc')), el('div', { className: 'chemRow' }, el('span', { textContent: T('Anoda (+)', 'Anode (+)') }), esel('kn')));
+    const us = el('input', { type: 'range', min: 0, max: 12, step: 0.1, value: ecfg.U }), uo = el('output', { textContent: `${num(ecfg.U, 1)} V` }); us.oninput = () => { ecfg.U = +us.value; uo.textContent = `${num(ecfg.U, 1)} V`; };
+    kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: T('Napięcie', 'Voltage') }), us, uo));
+  }
+  const bb = el('button', { type: 'button', textContent: cell ? T('Złóż od nowa', 'Rebuild') : T('Złóż stanowisko', 'Set up') }); bb.onclick = () => buildCell();
+  const rb = el('button', { type: 'button', textContent: T('Rozbierz', 'Take apart') }); rb.onclick = () => { clearCell(); elecUI(); };
+  kids.push(el('div', { className: 'btns' }, bb, ...(cell ? [rb] : [])));
+  kids.push(el('div', { id: 'elecStats' })); box.replaceChildren(...kids); elecStats();
+}
+function elecStats() {
+  const box = $('elecStats'); if (!box) return; if (!cell || !cell.last) { box.replaceChildren(el('p', { className: 'note', textContent: T('Do naczyń nalej roztwory (np. ZnSO₄ i CuSO₄ do ogniwa Daniella, Na₂SO₄, NaCl albo CuSO₄ do elektrolizy), wybierz elektrody i złóż stanowisko.', 'Pour solutions into the vessels (e.g. ZnSO₄ and CuSO₄ for a Daniell cell, Na₂SO₄, NaCl or CuSO₄ for electrolysis), choose the electrodes and set up.') })); return; }
+  const depM = (el) => Object.entries(el.deposit || {}).reduce((s, [k, n]) => s + n * (METALS[k] ? METALS[k].M : k === 'Ag' ? 0.10787 : 0.2072), 0);
+  const o = cell.last, g = (el) => { const m = el.mass + depM(el), d = m - el.mass0; return `${num(m * 1000, 4)} g (${d >= 0 ? '+' : '−'}${num(Math.abs(d) * 1e6, 1)} mg)`; };
+  const rows = cell.mode === 'galvanic' ? [[T('SEM (bez prądu)', 'EMF (no current)'), `${num(o.emf, 3)} V`], [T('Woltomierz', 'Voltmeter'), `${num(o.U, 3)} V`], [T('Prąd', 'Current'), `${num(o.I * 1000, 2)} mA`]] : [[T('Napięcie rozkładu', 'Decomposition voltage'), `${num(o.emf, 2)} V`], [T('Prąd', 'Current'), `${num(o.I, 3)} A`]];
+  rows.push([T('Ładunek', 'Charge'), `${num(cell.Q, 1)} C`]);
+  if (o.cath && o.cath.r) rows.push([T('Katoda (redukcja)', 'Cathode (reduction)'), o.cath.r.label]);
+  if (o.anode && o.anode.r) rows.push([T('Anoda (utlenianie)', 'Anode (oxidation)'), o.anode.r.label]);
+  for (const e of cellEls()) rows.push([`${T('Elektroda', 'Electrode')} ${e.kind === 'C' ? T('grafit', 'graphite') : e.kind}`, g(e)]);
+  box.replaceChildren(statRows(rows), el('p', { className: 'note', textContent: T('Potencjały z tablicy pierwiastków i równania Nernsta, nadnapięcia wydzielania wodoru, tlenu i chloru, prąd z przewodnictwa roztworu, ilości z prawa Faradaya. Gazy wydzielają się bąblami przy elektrodach.', 'Potentials from the periodic table and the Nernst equation, overpotentials for hydrogen, oxygen and chlorine, current from the solution conductivity, amounts from Faraday’s law. Gases bubble out at the electrodes.') }));
 }
 
 /* ---------------- kamera termowizyjna ---------------- */
@@ -1099,7 +1199,7 @@ function loopFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   simStep(dt);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
-  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected && !uiInUse('#vessel')) vesselUI(); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
+  if ((statT += dt) > 0.4) { statT = 0; if (!uiInUse('#elecBox')) elecStats(); $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected && !uiInUse('#vessel')) vesselUI(); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
   moveKeys(dt);
   const c = Math.cos(orbit.pitch);
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);
@@ -1155,6 +1255,8 @@ const api = window.ChemApi = {
   // metale: przełożenie (z półki albo z naczynia from), stan kawałków
   metal: (vid, sym, grams, from = null) => moveMetal(from ? byId(from) : metalJar(sym), byId(vid), sym, grams),
   metals: (vid) => { const v = byId(vid); return { pieces: v.metals.map((p) => ({ sym: p.sym, g: +(p.m * 1000).toFixed(4), T: +p.T.toFixed(1), liq: +p.liq.toFixed(2), state: p.state, burn: p.burn, gas: p.gas, ox: +p.ox.toFixed(2), y: p.y })), ash: v.ash, hgVap: v.hgVap || 0, head: v.head }; },
+  electro: (o = {}) => { Object.assign(ecfg, o); buildCell(); return !!cell; },
+  cell: () => (cell && cell.last ? { I: cell.last.I, U: cell.last.U, emf: cell.last.emf, Q: cell.Q, cath: cell.last.cath && cell.last.cath.r.label, anode: cell.last.anode && cell.last.anode.r.label, els: cellEls().map((e) => ({ kind: e.kind, mass: e.mass, dep: e.deposit })) } : null),
   thermal: (r = null) => { $('thermo').value = r ? r.join(',') : ''; $('thermo').onchange(); return thermal.on; },
   view(target = [0.1, TOP + 0.12, 0.05], dist = 1.15, yaw = 0.18, pitch = 0.3) { orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
 };
@@ -1162,8 +1264,8 @@ void api;
 
 stage.setSky({ weather: 'broken', sunEl: 58, sunAz: 200 });   // światło dzienne z góry (okna laboratorium), miękkie
 glassUI(); burnerUI();
-if (window.LabWindows) for (const w of ['vessel', 'burner', 'glass', 'stand', 'stirrer', 'elements', 'ptable']) window.LabWindows.show(w, true);
-standUI(); stirUI(); elemUI(); ptUI();
+if (window.LabWindows) for (const w of ['vessel', 'burner', 'glass', 'stand', 'stirrer', 'elements', 'ptable', 'electro']) window.LabWindows.show(w, true);
+standUI(); stirUI(); elemUI(); ptUI(); elecUI();
 if (!restore()) prepDemo(DEMOS[S.demo] ? S.demo : 'elephant');
 addEventListener('pagehide', () => persist(true));
 requestAnimationFrame(loopFrame);
