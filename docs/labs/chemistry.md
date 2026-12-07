@@ -88,7 +88,9 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   czernieje i rośnie. Gorący węgiel częściowo utlenia się kwasem: C + 2 H₂SO₄ → CO₂ + 2 SO₂ + 2 H₂O. Węgiel to
   porowata masa (ok. 30 kg/m³ — z 50 g cukru ok. 0,6 l): wypełnia naczynie, wsysa kwas, a nadmiar wychodzi z otworu
   sztywnym słupem — ten sam efekt co piana ze słonia, z parametrem sztywności (nie płynie, nie opada, nie znika).
-  Temperatura zatrzymuje się na wrzeniu wody (model nie podnosi temperatury wrzenia przez kwas).
+  Temperatura dochodzi do ok. 130 °C: substancje rozpuszczone obniżają prężność par (prawo Raoulta), więc podnoszą
+  temperaturę wrzenia — 1 mol/dm³ NaCl wrze w 101,0 °C, stężony kwas siarkowy wysoko, a woda z reakcji ją obniża.
+  SO₂ trafia do gazu nad cieczą (okno Naczynie; łuczywko w nim gaśnie). Pokaz „Węglowy wąż”.
 - **Kamera termowizyjna** (pasek: Termowizja, zakres 10–110, 0–400, 0–1500 °C): barwy z temperatury obiektów (paleta
   „iron”), skala na ekranie. Szkło w podczerwieni jest nieprzezroczyste — widać temperaturę ścianki (≈ zawartości);
   kawałki metalu i płomienie mają własną temperaturę, siatka palnika żarzy się, para jest pominięta. Materiały
@@ -173,7 +175,7 @@ mieszadła.
 
 Pasta do zębów dla słonia (scena startowa), wulkan z sody i octu, złoty deszcz, wodorotlenek i tlenek miedzi,
 krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie solnym, chlorek srebra,
-tęcza wskaźnika uniwersalnego, drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
+tęcza wskaźnika uniwersalnego, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
 miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
 ## API
@@ -191,7 +193,5 @@ masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci
 
 - Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem.
 - Rozdzielacz (ekstrakcja dwóch cieczy), destylacja frakcyjna (kolumna).
-- Podwyższenie temperatury wrzenia przez kwas siarkowy (wąż z cukru byłby gorętszy niż 100 °C); SO₂ w gazie nad cieczą.
-- Pokaz „węglowy wąż” (gotowe naczynie z cukrem i kwasem).
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.

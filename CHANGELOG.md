@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.53.0 — 2026-12-07
+- Laboratorium chemiczne 0.7.0:
+  - **temperatura wrzenia z substancji rozpuszczonych** (prawo Raoulta: ułamek molowy jonów i cząsteczek obniża
+    prężność par wody i etanolu) — 1 mol/dm³ NaCl wrze w 101,0 °C, węglowy wąż dochodzi do ok. 130 °C, parowanie
+    roztworów odpowiednio wolniejsze;
+  - **SO₂ w gazie nad cieczą** (okno Naczynie: udział i ostrzeżenie, wydzielona objętość; łuczywko gaśnie);
+  - **pokaz „Węglowy wąż”** (cukier + kwas siarkowy, krok z kamerą termowizyjną).
+- Pokazy sprawdzone: wyniki bez zmian względem 0.52.0.
+
 ## 0.52.0 — 2026-12-07
 - **Laboratorium chemiczne 0.6.0**:
   - **kwas siarkowy(VI) 96 %** na półce: dysocjacja zależna od ilości wody, ciepło rozcieńczania z bazy (dolewanie

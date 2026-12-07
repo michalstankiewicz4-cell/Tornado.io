@@ -179,11 +179,15 @@ export function gammas(xe) {
   return d > 0 ? { e: Math.exp(A * (B * xw / d) ** 2), w: Math.exp(B * (A * xe / d) ** 2) } : { e: Math.exp(A), w: 1 };
 }
 // temperatura wrzenia (pęcherzyka) mieszaniny o ułamku molowym etanolu xe i skład pary yE (ułamek molowy etanolu)
-export function bubble(xe) {
-  if (xe <= 1e-6) return { T: 100, ye: 0 };
-  const g = gammas(xe); let lo = 60, hi = 101;
-  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, P = (1 - xe) * g.w * psW(m) + xe * g.e * psE(m); if (P > 1) hi = m; else lo = m; }
-  const T = (lo + hi) / 2; return { T, ye: Math.min(1, xe * g.e * psE(T)) };
+// xs — ułamek molowy substancji rozpuszczonych (jony, cząsteczki, kwas siarkowy) w cieczy: obniżają prężność par
+// rozpuszczalników (prawo Raoulta), więc podnoszą temperaturę wrzenia (sól — o ułamki stopnia, stężony kwas siarkowy —
+// o setki stopni; woda z reakcji ją obniża)
+export function bubble(xe, xs = 0) {
+  const k = 1 - Math.min(0.999, Math.max(0, xs));
+  if (xe <= 1e-6 && xs <= 1e-9) return { T: 100, ye: 0 };
+  const g = gammas(xe); let lo = 60, hi = 400;
+  for (let i = 0; i < 44; i++) { const m = (lo + hi) / 2, P = k * ((1 - xe) * g.w * psW(m) + xe * g.e * psE(m)); if (P > 1) hi = m; else lo = m; }
+  const T = (lo + hi) / 2; return { T, ye: Math.min(1, k * xe * g.e * psE(T)) };
 }
 
 /* ---------------- równowagi ---------------- */
@@ -271,7 +275,8 @@ export class Mixture {
   // etanol w naczyniu (mol), jego objętość (L) i ułamek molowy w cieczy
   etoh() { let n = 0; for (const z of this.zones) n += z.n.EtOH || 0; return n; }
   acid() { let n = 0; for (const z of this.zones) n += z.n.H2SO4 || 0; return n; }
-  solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, nE / ETOH.molL), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV), nW = Vw / 0.018015; return { V, Vw, Ve, nE, nW, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
+  solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, nE / ETOH.molL), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV), nW = Vw / 0.018015; let nX = 0; for (const z of this.zones) for (const k in z.n) if (k !== 'EtOH') nX += z.n[k];   // cząstki substancji rozpuszczonych
+    return { V, Vw, Ve, nE, nW, xs: nW + nE + nX > 0 ? nX / (nW + nE + nX) : 0, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
   heatCap() { const t = this.totals().n; return capOf(this.V, t) + this.glassKg * 840; }   // J/K
   // jony i cząsteczki dodane wprost (produkty reakcji metali): do głównej strefy
   addSpecies(o) { const z = this.main; for (const k in o) addN(z.n, k, o[k]); if (z.V > 0) solveH(z, this.T); }
@@ -428,12 +433,12 @@ export class Mixture {
     const C = this.heatCap(); let Q = heatW * h + Qr - 10 * this.area * (this.T - tAir) * h;
     // parowanie z powierzchni: woda (prężność × aktywność) i etanol (≈ 1,23 × szybciej na jednostkę prężności: masa
     // cząsteczkowa i dyfuzja w powietrzu)
-    const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(1, Math.exp(13.3 - 5150 / (this.T + 273.15))) * (1 - sv.xe) * g.w;
+    const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(1, Math.exp(13.3 - 5150 / (this.T + 273.15))) * (1 - sv.xe) * g.w * (1 - sv.xs);
     const evap = Math.min(sv.Vw * 0.9, this.area0 ? this.area0 * 1.2e-3 * ps * h : 0); if (evap > 0) { Q -= evap * 2.257e6; this.removeWater(evap); ev.vapor += evap * 0.3; ev.vapW += evap * 0.3; }
-    if (sv.nE > 0 && this.area0) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2, psE(this.T)) * sv.xe * g.e * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol * 0.3; this.total.vaporE = (this.total.vaporE || 0) + mol; } }
+    if (sv.nE > 0 && this.area0) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2, psE(this.T)) * sv.xe * g.e * (1 - sv.xs) * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol * 0.3; this.total.vaporE = (this.total.vaporE || 0) + mol; } }
     this.T += Q / Math.max(1e-6, C); ev.heat += Qr;
     // wrzenie: powyżej temperatury pęcherzyka nadmiar ciepła odparowuje ciecz o składzie pary (bogatszej w etanol)
-    const b = bubble(this.solvent().xe);
+    const sB = this.solvent(), b = bubble(sB.xe, sB.xs);
     if (this.T > b.T) {
       const ex = (this.T - b.T) * C; this.T = b.T;
       const L = b.ye * ETOH.Lv + (1 - b.ye) * LV_W, sv2 = this.solvent(); let nv = ex / L;
@@ -467,7 +472,7 @@ export class Mixture {
   report() {
     const { n, s, sed } = this.totals(), V = this.V;
     return {
-      V, T: this.T, pH: this.pH(), phiE: this.solvent().phiE, tb: this.V > 1e-7 ? bubble(this.solvent().xe).T : null,
+      V, T: this.T, pH: this.pH(), phiE: this.solvent().phiE, tb: this.V > 1e-7 ? bubble(this.solvent().xe, this.solvent().xs).T : null,
       ions: Object.entries(n).filter(([, v]) => v > 1e-7).map(([k, v]) => ({ k, mmol: v * 1000, c: V > 0 ? v / V : 0 })),
       solids: Object.keys({ ...s, ...sed }).map((k) => ({ k, g: ((s[k] || 0) + (sed[k] || 0)) * SOLIDS[k].M, susp: s[k] || 0, sed: sed[k] || 0 })).filter((q) => q.g > 1e-5),
     };
