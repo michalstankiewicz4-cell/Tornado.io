@@ -38,6 +38,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Pierwiastki w laboratorium chemicznym (2026-12-07): Li, Na, K, Ga, Hg — model `js/behaviors/chem/metals.js`
   (dane z AtomKit `js/models/atoms/`, kopia z GameLaboratory), obraz `js/render/chem/metal-pieces.js`, etanol jako
   drugi rozpuszczalnik w `chem.js`, okno Pierwiastki w `labs/chemistry.html` (opis `docs/labs/chemistry.md`).
+- Chemia z danych i reguł (2026-12-07): baza substancji `js/behaviors/chem/substances.js` (ΔfH, ΔfG, S°, Ksp — z niej
+  ciepła reakcji i stałe równowagi), właściwości pierwiastków `js/models/atoms/elements-chem.js` (generator
+  `tools/atoms/build-elements-chem.mjs`) i `props.js`, tablica pierwiastków w laboratorium chemicznym. Nowe reakcje
+  dopisuje się jako klasę (reguła + dane), nie jako parę substancji; liczby z tablic, nie dobierane do efektu.
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył
   `js/behaviors/mech/pascaline.js` (rysik w ręce, ręka skryptowa), laboratorium `labs/pascaline.html` (opis
   `docs/labs/pascaline.md`). `rigid.js` ma styk kapsuł między bryłami, sprężyny w sworzniach i uchwyt punktu.

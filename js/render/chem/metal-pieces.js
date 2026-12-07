@@ -7,7 +7,8 @@
 // jarContents(glass, sym) — zawartość słoika z półki: kawałki pod olejem parafinowym (lit pływa po oleju), sztabka galu,
 // rtęć w grubościennej butelce.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { METALS, volOf, radOf } from '../../behaviors/chem/metals.js';
+import { METALS, volOf, radOf, ashColor } from '../../behaviors/chem/metals.js';
+import { SUBST } from '../../behaviors/chem/substances.js';
 
 const SPHERE = new THREE.SphereGeometry(1, 28, 18);
 const emptyGeo = () => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([], 3));
@@ -61,8 +62,10 @@ export function createMetalVisual(glass) {
     for (const p of pieces) {
       const D = METALS[p.sym], o = meshes.get(p.id) || make(p), rad = radOf(p), V = volOf(p), liquid = p.liq > 0.5;
       // materiał: świeży metal lustrzany, nalot matowy (barwa nalotu), żar
-      const c = D.col.map((v, i) => v + ((D.tarnish ? D.tarnish[i] : v) - v) * p.ox);
-      o.mat.color.setRGB(...c); o.mat.roughness = 0.1 + p.ox * 0.75 + (liquid ? -0.04 : 0); o.mat.metalness = 1 - p.ox * 0.75;
+      // nalot wypartego metalu (miedź na cynku, srebro na miedzi) — matowy, w barwie osadu
+      const cc = p.coat > 0 && p.coatCol && SUBST[p.coatCol + '(s)'] ? SUBST[p.coatCol + '(s)'].col : null, k = cc ? Math.min(1, p.coat) : 0;
+      const c = D.col.map((v, i) => { const t = v + ((D.tarnish ? D.tarnish[i] : v) - v) * p.ox; return cc ? t + (cc[i] - t) * k : t; });
+      o.mat.color.setRGB(...c); o.mat.roughness = Math.min(0.95, 0.1 + p.ox * 0.75 + k * 0.6 + (liquid ? -0.04 : 0)); o.mat.metalness = Math.max(0.2, 1 - p.ox * 0.75 - k * 0.5);
       const gl = glow(p.T), fl = p.burn ? D.flame || [1, 0.6, 0.2] : null; o.mat.emissive.setRGB(...gl.map((v, i) => v + (fl ? fl[i] * 1.2 : 0)));
       o.solid.visible = o.ball.visible = o.pool.visible = false;
       const bottom = p.state === 'sunk' || p.state === 'dry';
@@ -97,7 +100,7 @@ export function createMetalVisual(glass) {
     }
     // nalot tlenków na dnie (warstewka o objętości z masy; gęstość nasypowa ok. 1 g/cm³)
     let av = 0; const ac = [0, 0, 0];
-    for (const sym in A) { const D = METALS[sym], n = A[sym]; if (!D || n <= 1e-9) continue; const v = n * D.M * 1.6 / 1000; av += v; for (let i = 0; i < 3; i++) ac[i] += D.ox.col[i] * v; }
+    for (const sym in A) { const D = METALS[sym], n = A[sym]; if (!D || n <= 1e-9) continue; const v = n * D.M * 1.6 / 1000, c = ashColor(sym); av += v; for (let i = 0; i < 3; i++) ac[i] += c[i] * v; }
     ash.visible = av > 2e-9;
     if (ash.visible) { const R = glass.rAt(0.002) * 0.85, hh = Math.max(0.0003, av / (Math.PI * R * R)); ash.scale.set(R, hh, R); ash.position.y = hh / 2 + 0.0002; ashMat.color.setRGB(...ac.map((v) => v / av)); }
     void d;
@@ -117,6 +120,10 @@ export function jarContents(glass, sym) {
     const n = 4, each = Math.min(4, D.stock / 6) / 1000, R = glass.rAt(0.01) * 0.55;
     for (let i = 0; i < n; i++) { const a = i / n * 6.283 + 0.4, m = each * (0.7 + 0.25 * i); const p = { id: 9000 + i + sym.length * 10, sym, m, T: 20, liq: 0, ox: 0.88, x: Math.cos(a) * R * (i ? 1 : 0.2), z: Math.sin(a) * R * (i ? 1 : 0.2), rot: a * 2.3, state: 'sunk', burn: false };
       const a3 = Math.cbrt(volOf(p)); p.y = sym === 'Li' ? oilH - a3 * 0.1 : a3 * 0.45 + (i === 3 ? a3 * 0.8 : 0); pieces.push(p); }
+  } else if (D.store === 'jar' && sym !== 'Ga') {
+    // granulki / kawałki leżące na dnie, lekko zmatowiałe
+    const n = 7, each = 1.6 / 1000, R = glass.rAt(0.01) * 0.6;
+    for (let i = 0; i < n; i++) { const a = i * 2.4, r = R * Math.sqrt((i + 0.5) / n), m = each * (0.7 + 0.3 * ((i * 37) % 10) / 10); pieces.push({ id: 9300 + i + sym.charCodeAt(0) * 7, sym, m, T: 20, liq: 0, ox: 0.35, x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0, rot: a, state: 'sunk', burn: false }); }
   } else if (sym === 'Ga') {
     pieces.push({ id: 9100, sym, m: D.stock / 1000, T: 20, liq: 0, ox: 0.15, x: 0, z: 0, y: 0, rot: 0.5, state: 'sunk', burn: false, flat: true });
   } else {

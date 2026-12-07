@@ -108,7 +108,7 @@ window.GameLabCatalog =
       "descPl": "Szkło na stole laboratoryjnym (zlewki, kolby stożkowe, menzurka), odczynniki na półkach, palnik Bunsena z trójnogiem i siatką. Przelewanie po prawdziwym torze strugi, mieszanie, ogrzewanie: pH z bilansu ładunków, osady z iloczynów rozpuszczalności, bąble gazu, piana, wrzenie, próba płomieniowa; lit, sód, potas, gal i rtęć przekładane pęsetą albo pipetą do probówek, ogrzewane, z wodą albo etanolem; pasta do zębów dla słonia, wulkan, złoty deszcz.",
       "kind": "lab",
       "kit": "ChemKit",
-      "phrases": ["chemia", "reakcje", "zlewki", "palnik", "piana", "osady", "sód", "potas", "rtęć", "etanol"],
+      "phrases": ["chemia", "reakcje", "zlewki", "palnik", "piana", "osady", "sód", "potas", "rtęć", "etanol", "tablica pierwiastków", "wypieranie metali"],
       "saved": ["tornado.chemistry."],
       "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#d0402c\"/><circle cx=\"96\" cy=\"78\" r=\"3\" fill=\"#f0d0c0\"/><circle cx=\"106\" cy=\"70\" r=\"2\" fill=\"#f0d0c0\"/>" }
     },

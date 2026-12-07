@@ -15,5 +15,8 @@
 .chemRow { display: flex; gap: 6px; align-items: center; margin-block: 4px; }
 .chemRow select { flex: 1; min-inline-size: 0; }
 .chemRow input[type="range"] { flex: 1; }
+.chemPT { inline-size: 100%; display: block; margin-block: 6px; cursor: pointer; border: 1px solid var(--line); border-radius: var(--r); }
+.chemH.chemKeep { text-transform: none; }
+.chemLegend { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); }
 .chemRow output { font-family: var(--mono); min-inline-size: 56px; text-align: end; }
 #vessel p.note, #burnerBox p.note, #demoBox p.note { margin-block: 6px 0; }

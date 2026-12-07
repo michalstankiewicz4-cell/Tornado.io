@@ -24,8 +24,12 @@ import { createBench } from '../../models/chem/bench.js';
 import { createVesselVisual } from '../../render/chem/liquid.js';
 import { createFoam, createSteam, createFalling } from '../../render/chem/effects.js';
 import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH } from '../../behaviors/chem/chem.js';
-import { METALS, ALKALI, METAL_EQ, piece, restorePiece, stepMetals, volOf, radOf } from '../../behaviors/chem/metals.js';
+import { METALS, ALKALI, SHELF, METAL_EQ, OXIDANTS, piece, restorePiece, stepMetals, volOf, radOf, ashMass, nice } from '../../behaviors/chem/metals.js';
+import { SPECIES as SP0 } from '../../behaviors/chem/chem.js';
 import { createMetalVisual, jarContents } from '../../render/chem/metal-pieces.js';
+import { drawPeriodicTable } from '../../render/atoms/table.js';
+import { CATS } from '../../models/atoms/elements.js';
+import { props, phaseAt } from '../../models/atoms/props.js';
 import { loadState } from '../shared/saved.js';
 import { createRigs } from './rigs.js';
 import { spatula as makeSpatula, stirrer as makeStirrer, stirBar, STIRRER, tweezers as makeTweezers, pasteur as makePasteur } from '../../models/chem/instruments.js';
@@ -128,7 +132,7 @@ const shelfV = [];
   liq.forEach((k, i) => shelfV.push(makeVessel('bottle', { reagent: k, pos: new THREE.Vector3(-1.38 + i * 0.106, bench.shelves[0], bench.shelfZ) })));
   top.forEach((k, i) => shelfV.push(makeVessel('dropper', { reagent: k, pos: new THREE.Vector3(-1.3 + i * 0.12, bench.shelves[1], bench.shelfZ) })));
   // pierwiastki: przezroczyste słoiki (litowce pod olejem, gal) i grubościenna butelka z rtęcią
-  ['Li', 'Na', 'K', 'Ga', 'Hg'].forEach((sym, i) => shelfV.push(makeVessel(METALS[sym].store === 'vial' ? 'vial' : 'jarS', { metal: sym, pos: new THREE.Vector3(0.02 + i * 0.095, bench.shelves[1], bench.shelfZ) })));
+  SHELF.forEach((sym, i) => shelfV.push(makeVessel(METALS[sym].store === 'vial' ? 'vial' : 'jarS', { metal: sym, pos: new THREE.Vector3(0.02 + i * 0.075, bench.shelves[1], bench.shelfZ) })));
 }
 const metalJar = (sym) => shelfV.find((v) => v.metalJar === sym);
 
@@ -322,7 +326,7 @@ function metalBottomVol(v) { let s = 0; for (const p of v.metals) if (p.state ==
 function stepVesselMetals(v, cdt, dt) {
   const V = v.mix.V / 1000, d = V > 2e-9 ? v.g.yAt(V + metalBottomVol(v)) : 0, head = v.head || (v.head = { O2: 0.21, H2: 0, CO2: 0.0004 });
   const Vh = Math.max(2e-6, v.g.volMax - V - metalBottomVol(v));
-  const o = stepMetals({ pieces: v.metals, ash: v.ash, mix: v.mix, geo: { rAt: v.g.rAt, d, rim: v.g.rim.r }, head, Vh, open: !v.stopper, gasVolume }, cdt);
+  const o = stepMetals({ pieces: v.metals, ash: v.ash, mix: v.mix, geo: { rAt: v.g.rAt, d, rim: v.g.rim.r }, head, Vh, open: !v.stopper, gasVolume, stir: v.stir }, cdt);
   const ev = v.ev; let sub = 0; v.bubbleAt = [];
   for (const p of v.metals) if (p.gas > 0 && p.state !== 'float') { sub += p.gas; v.bubbleAt.push({ x: p.x, y: p.y, z: p.z, r: radOf(p), w: p.gas }); }
   if (ev) { ev.gasMol.H2 += o.H2; ev.gasMol.O2 += o.O2; ev.gas += sub + o.O2; ev.metalGas = sub; for (const k in o.react) ev.react[k] = (ev.react[k] || 0) + o.react[k]; }
@@ -538,7 +542,7 @@ function vesselUI(full = true) {
     kids.push(el('h3', { className: 'chemH', textContent: T('Metale', 'Metals') }));
     const st = (p) => { const D = METALS[p.sym]; return [p.liq > 0.5 ? (D.super && p.T < D.mp ? T('ciekły, przechłodzony', 'liquid, supercooled') : T('ciekły', 'liquid')) : p.liq > 0.02 ? T(`topi się (${Math.round(p.liq * 100)} %)`, `melting (${Math.round(p.liq * 100)} %)`) : T('stały', 'solid'), { float: T('pływa', 'floats'), sunk: T('na dnie', 'on the bottom'), swim: p.gas > 0 ? T('unoszą go bąble', 'lifted by bubbles') : T('opada', 'sinking'), dry: T('na sucho', 'dry'), new: '' }[p.state] || '', ...(p.burn ? [T('płonie', 'burning')] : []), ...(p.gas > 1e-7 ? [T('wydziela H₂', 'gives off H₂')] : []), ...(D.alkali && p.ox > 0.5 && !p.burn ? [T('zmatowiał', 'tarnished')] : [])].filter(Boolean).join(', '); };
     kids.push(statRows(v.metals.map((p) => [`${p.sym} ${num(p.m * 1000, p.m < 1e-3 ? 3 : 2)} g`, `${num(p.T, 0)} °C · ${st(p)}`])));
-    const ashR = Object.entries(v.ash).filter(([, n]) => n > 1e-7).map(([k, n]) => [T(`Nalot ${METALS[k].ox.f}`, `${METALS[k].ox.f} crust`), `${num(n * METALS[k].M * 1000 * (METALS[k].ox.o2 * 32 / METALS[k].M / 1000 + 1), 3)} g`]);
+    const ashR = Object.entries(v.ash).filter(([, n]) => n > 1e-7).map(([k, n]) => [T(`Nalot ${nice(METALS[k].ox.k)}`, `${nice(METALS[k].ox.k)} crust`), `${num(ashMass(k, n), 3)} g`]);
     if (ashR.length) kids.push(statRows(ashR));
     if (v.hgVap > 1e-9) kids.push(statRows([[T('Opary rtęci', 'Mercury vapour'), `${num(v.hgVap * 200.59 * 1000, v.hgVap * 2e5 < 1 ? 3 : 1)} mg — ${T('trujące!', 'toxic!')}`]]));
   }
@@ -769,13 +773,75 @@ function select(v) {
   selected = v; ring.visible = !!v && !v.reagent && !v.heldBy && !v.burette; elemSel.dst = null; vesselUI(); elemUI();
 }
 
+/* ---------------- tablica pierwiastków ---------------- */
+// 118 pierwiastków (AtomKit + właściwości chemiczne): barwa kafelka według wybranej właściwości, stan skupienia
+// w zadanej temperaturze (z temperatur topnienia i wrzenia), szczegóły klikniętego pierwiastka i przewidywanie z reguł
+const PT = { mode: 'cat', T: 20, Z: 11 };
+const FLAME_OF = { Na: 'NaCl', K: 'KCl', Li: 'LiCl', Sr: 'SrCl2', Ca: 'CaCl2', Cu: 'CuCl2', Ba: 'BaCl2' };
+const lerpCol = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, t)))).join(',')})`;
+const ramp = (t) => (t < 0.5 ? lerpCol([46, 94, 200], [235, 235, 225], t * 2) : lerpCol([235, 235, 225], [210, 60, 40], (t - 0.5) * 2));
+function ptStyle(Z) {
+  const e = props(Z), m = PT.mode, none = { fill: '#2a2d31', ink: '#7a7f86', border: null };
+  if (m === 'cat') return { fill: CATS[e.cat] ? CATS[e.cat].color : '#888', ink: '#111', border: Z === PT.Z ? '#ffb648' : null };
+  let s = none;
+  if (m === 'phase') { const p = phaseAt(e, PT.T); s = p === 'solid' ? { fill: '#8fa3b8', ink: '#111' } : p === 'liquid' ? { fill: '#3d7fd6', ink: '#fff' } : p === 'gas' ? { fill: '#e8eef4', ink: '#333' } : none; }
+  else if (m === 'en' && e.en != null) s = { fill: ramp((e.en - 0.7) / 3.3), ink: '#111' };
+  else if (m === 'redox' && e.redox) s = { fill: ramp((e.redox.E + 3.1) / 4.6), ink: '#111' };
+  else if (m === 'density' && e.density != null) s = { fill: ramp(Math.log10(Math.max(1e-4, e.density) / 1e-4) / Math.log10(22.6 / 1e-4)), ink: '#111' };
+  else if (m === 'ie' && e.ie[0] != null) s = { fill: ramp((e.ie[0] - 370) / 2000), ink: '#111' };
+  else if (m === 'color') s = e.color ? { fill: e.color, ink: '#111' } : e.phase === 'gas' ? { fill: '#f4f6f8', ink: '#555' } : none;
+  return { ...s, border: Z === PT.Z ? '#ffb648' : null };
+}
+function ptUI() {
+  const box = $('ptBox'); if (!box) return;
+  const MODES = { cat: T('Kategoria', 'Category'), phase: T('Stan skupienia w temperaturze', 'State at temperature'), en: T('Elektroujemność', 'Electronegativity'), redox: T('Potencjał standardowy E°', 'Standard potential E°'), ie: T('Energia jonizacji', 'Ionisation energy'), density: T('Gęstość', 'Density'), color: T('Barwa substancji prostej', 'Colour of the element') };
+  const ms = el('select', {}); ms.append(...Object.entries(MODES).map(([k, t]) => opt(k, t))); ms.value = PT.mode; ms.onchange = () => { PT.mode = ms.value; ptUI(); };
+  const kids = [el('div', { className: 'chemRow' }, ms)];
+  if (PT.mode === 'phase') {
+    const ts = el('input', { type: 'range', min: -273, max: 4000, step: 1, value: PT.T }), to = el('output', { textContent: `${PT.T} °C` });
+    ts.oninput = () => { PT.T = +ts.value; to.textContent = `${PT.T} °C`; draw(); }; kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: 'T' }), ts, to));
+  }
+  const cvs = el('canvas', { className: 'chemPT', width: 900, height: 520 }), legend = el('div', { className: 'chemLegend' });
+  const LEG = { phase: [T('stały', 'solid'), T('ciekły', 'liquid'), T('gaz', 'gas')], en: ['0,7', '4,0'], redox: ['−3,1 V', '+1,5 V'], ie: ['370', '2370 kJ/mol'], density: ['0,1 g/l', '22,6 g/cm³'] }[PT.mode];
+  if (LEG) legend.append(...LEG.map((t) => el('span', { textContent: t })));
+  let tbl = null; const draw = () => { const g = cvs.getContext('2d'); g.clearRect(0, 0, cvs.width, cvs.height); tbl = drawPeriodicTable(g, { x: 2, y: 2, w: cvs.width - 4, h: cvs.height - 4, style: ptStyle, font: 'IBM Plex Mono, monospace' }); };
+  cvs.onclick = (ev) => { const r = cvs.getBoundingClientRect(), Z = tbl && tbl.cellAt((ev.clientX - r.left) * cvs.width / r.width, (ev.clientY - r.top) * cvs.height / r.height); if (Z) { PT.Z = Z; ptUI(); } };
+  kids.push(cvs, legend); draw();
+  // szczegóły
+  const e = props(PT.Z);
+  const ph = phaseAt(e, PT.T), PHN = { solid: T('stały', 'solid'), liquid: T('ciekły', 'liquid'), gas: T('gaz', 'gas') };
+  kids.push(el('h3', { className: 'chemH chemKeep', textContent: `${e.Z} · ${e.symbol} — ${T(e.namePl, e.name)}` }));
+  const fl = FLAME_OF[e.symbol] && FLAME_SALTS[FLAME_OF[e.symbol]];
+  kids.push(statRows([
+    [T('Masa atomowa', 'Atomic mass'), `${num(e.mass, 4)} u`], [T('Konfiguracja', 'Configuration'), e.config || '—'], [T('Grupa / okres / blok', 'Group / period / block'), `${e.group || '—'} / ${e.period} / ${e.block}`],
+    [T('Wygląd', 'Appearance'), T(e.look || e.lookEn || '—', e.lookEn || '—')],
+    [T(`Stan w ${PT.T} °C`, `State at ${PT.T} °C`), ph ? PHN[ph] : '—'],
+    [T('Topnienie / wrzenie', 'Melts / boils'), `${e.melt != null ? num(e.melt - 273.15, 1) : '—'} / ${e.boil != null ? num(e.boil - 273.15, 0) : '—'} °C`],
+    [T('Gęstość', 'Density'), e.density != null ? `${num(e.density, e.density < 1 ? 4 : 3)} ${e.phase === 'gas' ? 'g/l' : 'g/cm³'}` : '—'],
+    [T('Elektroujemność', 'Electronegativity'), e.en != null ? num(e.en, 2) : '—'], [T('Energia jonizacji I / II / III', 'Ionisation energy I / II / III'), e.ie.map((x) => (x == null ? '—' : num(x, 0))).join(' / ') + ' kJ/mol'],
+    [T('Powinowactwo elektronowe', 'Electron affinity'), e.ea != null ? `${num(e.ea, 1)} kJ/mol` : '—'], [T('Promień atomowy', 'Atomic radius'), e.radius != null ? `${e.radius} pm` : '—'],
+    [T('Ciepło molowe', 'Molar heat capacity'), e.cpMol != null ? `${num(e.cpMol, 1)} J/(mol·K)` : '—'], [T('Stopnie utlenienia', 'Oxidation states'), e.ox || '—'],
+    [T('Para redoks', 'Redox couple'), e.redox ? `${e.redox.label}  E° = ${e.redox.E >= 0 ? '+' : '−'}${num(Math.abs(e.redox.E), 2)} V` : '—'],
+    ...(fl ? [[T('Barwa płomienia', 'Flame colour'), el('b', {}, swatch(fl.col), document.createTextNode(`${fl.nm} nm`))]] : []),
+  ]));
+  // przewidywanie z reguł dla metali (para M^n+/M): z wodą przy pH 7 i z kwasem, względem wodoru
+  if (e.redox && e.redox.n) {
+    const E = e.redox.E, w = -0.414 - E, a = -E;
+    kids.push(el('h3', { className: 'chemH', textContent: T('Z reguł (bez kinetyki)', 'From the rules (without kinetics)') }));
+    kids.push(statRows([[T('Z wodą (pH 7)', 'With water (pH 7)'), w > 0 ? T(`może wypierać wodór (siła napędowa ${num(w, 2)} V; o szybkości decyduje kinetyka, warstewki tlenku i wodorotlenku)`, `can displace hydrogen (driving force ${num(w, 2)} V; the rate depends on kinetics and oxide or hydroxide films)`) : T('nie wypiera wodoru', 'does not displace hydrogen')],
+      [T('Z kwasem (pH 0)', 'With acid (pH 0)'), a > 0 ? T(`wypiera wodór (${num(a, 2)} V)`, `displaces hydrogen (${num(a, 2)} V)`) : T('nie wypiera wodoru (szlachetniejszy od wodoru)', 'does not displace hydrogen (nobler than hydrogen)')]]));
+  }
+  if (METALS[e.symbol]) { const b = el('button', { type: 'button', textContent: T('Weź z półki (okno Pierwiastki)', 'Take from the shelf (Elements window)') }); b.onclick = () => { elemSel.sym = e.symbol; elemSel.src = ''; elemUI(); if (window.LabWindows) window.LabWindows.show('elements', true); }; kids.push(el('div', { className: 'btns' }, b)); }
+  box.replaceChildren(...kids);
+}
+
 /* ---------------- okno Pierwiastki ---------------- */
 const elemSel = { sym: 'Na', src: '', g: {} };
-const GR = { Li: [0.02, 0.5, 0.01, 0.05], Na: [0.02, 2, 0.01, 0.1], K: [0.02, 1, 0.01, 0.08], Ga: [0.2, 10, 0.1, 2], Hg: [0.5, 30, 0.5, 5] };
+const GR = { Li: [0.02, 0.5, 0.01, 0.05], Na: [0.02, 2, 0.01, 0.1], K: [0.02, 1, 0.01, 0.08], Ca: [0.05, 2, 0.05, 0.2], Mg: [0.05, 2, 0.05, 0.2], Al: [0.05, 2, 0.05, 0.3], Zn: [0.1, 5, 0.1, 1], Fe: [0.1, 5, 0.1, 1], Cu: [0.1, 5, 0.1, 1], Ga: [0.2, 10, 0.1, 2], Hg: [0.5, 30, 0.5, 5] };
 function elemUI() {
   const box = $('elemBox'); if (!box) return;
   const sym = elemSel.sym, D = METALS[sym], kids = [];
-  const es = el('select', {}); es.append(...['Li', 'Na', 'K', 'Ga', 'Hg'].map((k) => opt(k, `${k} — ${T(METALS[k].name, METALS[k].nameEn)}`))); es.value = sym; es.onchange = () => { elemSel.sym = es.value; elemSel.src = ''; elemUI(); };
+  const es = el('select', {}); es.append(...SHELF.map((k) => opt(k, `${k} — ${T(METALS[k].name, METALS[k].nameEn)}`))); es.value = sym; es.onchange = () => { elemSel.sym = es.value; elemSel.src = ''; elemUI(); };
   kids.push(el('div', { className: 'chemRow' }, es));
   kids.push(statRows([[T('Masa molowa', 'Molar mass'), `${num(D.M * 1000, 2)} g/mol`], [T('Gęstość', 'Density'), `${num(D.rhoS / 1000, 3)} g/cm³${D.rhoL ? ` (${T('ciecz', 'liquid')} ${num(D.rhoL / 1000, 3)})` : ''}`], [T('Topnienie / wrzenie', 'Melts / boils'), `${num(D.mp, 1)} / ${num(D.bp, 0)} °C`], ...(metalJar(sym) ? [[T('W słoiku', 'In the jar'), `${num(metalJar(sym).stockG, 1)} g`]] : [])]));
   const srcs = vessels.filter((v) => v.metals && v.metals.some((p) => p.sym === sym));
@@ -794,7 +860,17 @@ function elemUI() {
     Ga: ['Topi się w 29,8 °C (w dłoni); ciekły łatwo się przechładza i potrafi zostać ciekły w temperaturze pokojowej, dopóki nie zarodkuje (wtedy krzepnie i ogrzewa się do 29,8 °C). Przy krzepnięciu rozszerza się. Z wodą i etanolem nie reaguje.', 'Melts at 29.8 °C (in the hand); the liquid supercools easily and can stay liquid at room temperature until it nucleates (then it freezes and warms to 29.8 °C). Expands on freezing. Does not react with water or ethanol.'],
     Hg: ['Ciekła w temperaturze pokojowej, bardzo ciężka (13,5 g/cm³) — tonie pod wodą i etanolem, nie zwilża szkła (wypukły menisk). Nie reaguje z wodą ani etanolem. Paruje (opary trujące), tym szybciej, im cieplej; wrze w 356,7 °C. Pod wodą nie paruje.', 'Liquid at room temperature, very heavy (13.5 g/cm³) — sinks under water and ethanol, does not wet glass (convex meniscus). Does not react with water or ethanol. Evaporates (toxic vapour), faster when warmer; boils at 356.7 °C. It does not evaporate under water.'],
   };
-  kids.push(el('p', { className: 'note', textContent: T(...NOTE[sym]) }));
+  // przewidywanie z reguł: potencjał metalu względem wodoru (z nadnapięciem) i jonów w roztworze
+  if (D.E !== null && D.ion) {
+    const EH7 = -0.414, gW = EH7 - D.E - (D.eta || 0), gA = -D.E - (D.eta || 0), disp = OXIDANTS.filter((X) => X.ion !== D.ion && X.E > D.E + 0.02 && D.kd).map((X) => SP0[X.ion] ? SP0[X.ion].f : X.ion);
+    const v = (x) => `${x >= 0 ? '+' : '−'}${num(Math.abs(x), 2)} V`;
+    kids.push(el('h3', { className: 'chemH', textContent: T('Z reguł (E° i nadnapięcie wodoru)', 'From the rules (E° and hydrogen overpotential)') }));
+    kids.push(statRows([[T('Para redoks', 'Redox couple'), `${nice(D.ion + '(aq)')}/${sym}  E° = ${v(D.E)}`],
+      [T('Z wodą (pH 7)', 'With water (pH 7)'), gW > 0 ? (D.passive ? T('chroni go warstewka tlenku', 'protected by an oxide film') : D.film < 0.1 ? T('wypiera wodór, ale hamuje go warstewka wodorotlenku (szybciej na gorąco)', 'displaces hydrogen, slowed by a hydroxide film (faster when hot)') : T('wypiera wodór', 'displaces hydrogen')) : T('nie reaguje', 'no reaction')],
+      [T('Z kwasem (1 mol/dm³)', 'With acid (1 mol/dm³)'), gA > 0 ? (D.passive ? T('wypiera wodór po rozpuszczeniu tlenku', 'displaces hydrogen once the oxide dissolves') : T('wypiera wodór', 'displaces hydrogen')) : T('nie reaguje (szlachetniejszy od wodoru)', 'no reaction (nobler than hydrogen)')],
+      ...(disp.length ? [[T('Wypiera z roztworu', 'Displaces from solution'), disp.join(', ')]] : [])]));
+  }
+  if (NOTE[sym]) kids.push(el('p', { className: 'note', textContent: T(...NOTE[sym]) }));
   kids.push(el('p', { className: 'note', textContent: T('Grzanie: naczynie na trójnogu nad palnikiem, w łapie statywu nad płomieniem albo na płycie mieszadła. Wodę i etanol 96 % dolewa się z półki (okno Naczynie): z butelki albo kroplami z zakraplacza (0,05 ml na kroplę).', 'Heating: the vessel on the tripod over the burner, in a stand clamp over the flame or on the stirrer hotplate. Water and 96 % ethanol are added from the shelf (Vessel window): from a bottle or drop by drop from a dropper (0.05 ml a drop).') }));
   box.replaceChildren(...kids);
 }
@@ -1050,8 +1126,8 @@ void api;
 
 stage.setSky({ weather: 'broken', sunEl: 58, sunAz: 200 });   // światło dzienne z góry (okna laboratorium), miękkie
 glassUI(); burnerUI();
-if (window.LabWindows) for (const w of ['vessel', 'burner', 'glass', 'stand', 'stirrer', 'elements']) window.LabWindows.show(w, true);
-standUI(); stirUI(); elemUI();
+if (window.LabWindows) for (const w of ['vessel', 'burner', 'glass', 'stand', 'stirrer', 'elements', 'ptable']) window.LabWindows.show(w, true);
+standUI(); stirUI(); elemUI(); ptUI();
 if (!restore()) prepDemo(DEMOS[S.demo] ? S.demo : 'elephant');
 addEventListener('pagehide', () => persist(true));
 requestAnimationFrame(loopFrame);

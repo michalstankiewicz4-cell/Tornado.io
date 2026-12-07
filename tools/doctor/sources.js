@@ -131,7 +131,7 @@ models.push({ id: 'pascaline/column', label: 'Pascaline: kolumna jednostek z zap
 
 // laboratorium chemiczne — pierwiastki: słoiki z metalami (litowce pod olejem, gal, rtęć w grubościennej butelce),
 // pęseta i pipeta Pasteura
-for (const [sym, gid] of [['Li', 'jarS'], ['Na', 'jarS'], ['K', 'jarS'], ['Ga', 'jarS'], ['Hg', 'vial']]) models.push({ id: 'chem/metal-' + sym, label: `Chemia: słoik z metalem ${sym}`, family: 'chem', build: () => {
+for (const [sym, gid] of [['Li', 'jarS'], ['Na', 'jarS'], ['K', 'jarS'], ['Ca', 'jarS'], ['Mg', 'jarS'], ['Al', 'jarS'], ['Zn', 'jarS'], ['Fe', 'jarS'], ['Cu', 'jarS'], ['Ga', 'jarS'], ['Hg', 'vial']]) models.push({ id: 'chem/metal-' + sym, label: `Chemia: słoik z metalem ${sym}`, family: 'chem', build: () => {
   const g = glassware(gid); g.group.add(jarContents(g, sym)); return done(G(g.group), { ground: 0, planeEps: 0.0002 });
 } });
 models.push({ id: 'chem/tweezers', label: 'Chemia: pęseta', family: 'chem', build: () => done(G(tweezers()), { planeEps: 0.0001 }) });

@@ -1,5 +1,25 @@
 # Zmiany
 
+## 0.51.0 — 2026-12-07
+- **Laboratorium chemiczne 0.5.0 — reakcje z danych i reguł**:
+  - **tablica pierwiastków** (nowe okno): 118 pierwiastków barwionych według kategorii, stanu skupienia w zadanej
+    temperaturze, elektroujemności, E°, energii jonizacji, gęstości, barwy; szczegóły i przewidywanie z reguł.
+    Właściwości chemiczne: `js/models/atoms/elements-chem.js` (generator `tools/atoms/build-elements-chem.mjs`,
+    Periodic-Table-JSON + tablice), `props.js`; rysunek tablicy z GameLaboratory (`js/render/atoms/table.js`);
+  - **baza substancji** `js/behaviors/chem/substances.js`: jony, cząsteczki, metale, tlenki, wodorotlenki, sole —
+    ΔfH°, ΔfG°, S°, Cp, Ksp, barwa; ΔrH/ΔrG/K reakcji z zapisu równania, van ’t Hoff, masy molowe ze wzoru;
+  - **klasy reakcji**: ciepła reakcji w `chem.js` z bazy (zamiast wpisanych liczb), Ksp(T) z van ’t Hoffa,
+    ciepło strącania, rozkład termiczny (ΔrG(T) < 0, np. NaHCO₃ na sucho); metale (`metals.js`) z ogólnych reguł:
+    woda i kwas z E° i nadnapięcia wodoru, wypieranie metali szlachetniejszych z roztworu (Nernst), spalanie
+    i utlenianie na gorąco (tlenek z bazy), tlenki z wodą;
+  - nowe metale na półce: **wapń, magnez, glin, cynk, żelazo, miedź**; nowe jony Zn²⁺, Fe²⁺, Al³⁺ i osady
+    Ca(OH)₂, Zn(OH)₂, Fe(OH)₂, Al(OH)₃, wydzielone metale Cu, Ag, Pb, Fe, Zn, tlenki MgO, ZnO, Fe₃O₄, Al₂O₃;
+  - nalot wypartego metalu na kawałku (miedź na cynku, srebro na miedzi).
+- Pokazy i dotychczasowe metale sprawdzone przed i po zmianie (17 pokazów, Li/Na/K/Ga/Hg): różnice do kilku procent
+  (np. wulkan chłodzi się o 0,9 °C mocniej — ciepło wydzielania CO₂ z bazy; sączenie Cu(OH)₂ grzeje o ok. 1 °C —
+  ciepło strącania).
+- Doktor modeli: słoiki nowych metali — czysto.
+
 ## 0.50.1 — 2026-12-07
 - Laboratorium chemiczne 0.4.1: listy w oknie Naczynie (chłodnica, dolewanie, przelewanie, korek) zamykały się zaraz
   po rozwinięciu — okno przebudowywało się co 0,4 s. Teraz odświeżanie czeka, póki lista albo suwak są w użyciu

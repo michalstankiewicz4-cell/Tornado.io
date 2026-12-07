@@ -16,7 +16,10 @@ a obraz — z jego stanu.
 | Efekty | `js/render/chem/effects.js` | piana wypływająca z szyjki (łańcuch kulek z dynamiką), para, krople i proszek |
 | Metale | `js/behaviors/chem/metals.js` | lit, sód, potas, gal, rtęć: kawałki z masą, temperaturą i udziałem fazy ciekłej, pływanie i tonięcie, reakcja z wodą i etanolem, ciepło, zapłon, wybuch, spalanie na sucho, tlenki, parowanie rtęci, przechłodzony gal |
 | Obraz metali | `js/render/chem/metal-pieces.js` | kawałek (odcięta kostka), kulka, kałuża albo metal wypełniający dno (menisk), nalot, żarzenie, płomień, tlenki na dnie; zawartość słoików z półki |
-| Pierwiastki (AtomKit) | `js/models/atoms/` | kopia z GameLaboratory: masa molowa, gęstość, temperatury topnienia i wrzenia |
+| Pierwiastki (AtomKit) | `js/models/atoms/` | kopia z GameLaboratory: masa molowa, gęstość, temperatury topnienia i wrzenia, elektroujemność, konfiguracja |
+| Właściwości chemiczne | `js/models/atoms/elements-chem.js`, `props.js` | generowane przez `tools/atoms/build-elements-chem.mjs`: ciepło molowe, energie jonizacji, powinowactwo elektronowe, promień, stopnie utlenienia, para redoks i E°, wygląd i barwa; `phaseAt(e, T)` |
+| Baza substancji | `js/behaviors/chem/substances.js` | ok. 100 jonów, cząsteczek, metali, tlenków, wodorotlenków i soli: ΔfH°, ΔfG°, S°, Cp, Ksp, barwa; `rxn('…')` → ΔrH, ΔrG, ΔrS; `kAt` (van ’t Hoff), `tSwitch` (temperatura zmiany znaku ΔrG), masy molowe ze wzoru |
+| Tablica (rysunek) | `js/render/atoms/table.js` | kopia z GameLaboratory |
 
 ## Sprzęt
 
@@ -44,9 +47,38 @@ ze słoika i miesza ręcznie.
 Stół (naczynia z zawartością, statywy, termometry, korki, palnik) zapisuje się w przeglądarce co kilka sekund
 i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” zastępują zapis.
 
+## Tablica pierwiastków, baza substancji, reguły
+
+Okno **Tablica pierwiastków**: 118 pierwiastków barwionych według kategorii, stanu skupienia w zadanej temperaturze
+(suwak −273…4000 °C), elektroujemności, potencjału E°, energii jonizacji, gęstości albo barwy substancji prostej;
+kliknięty pierwiastek — wszystkie dane i przewidywanie z reguł (czy wypiera wodór z wody i z kwasu); metale z półki
+można stamtąd wziąć.
+
+Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
+- **Termodynamika z bazy**: ΔrH każdej reakcji z entalpii tworzenia (np. Na + H₂O → −184,3 kJ/mol, zobojętnianie
+  −55,8 kJ/mol, Zn + Cu²⁺ → −218,7 kJ/mol); ΔrS = (ΔrH − ΔrG)/298 K, ΔrG(T) = ΔrH − TΔrS. Sprawdzenie spójności: Ksp
+  z ΔrG zgadza się z tablicowym (AgCl 1,74·10⁻¹⁰, PbI₂ 8,7·10⁻⁹), siła elektromotoryczna ogniwa Zn | Cu — 1,10 V,
+  rozkład CaCO₃ — 846 °C, NaHCO₃ — 127 °C.
+- **Osady**: Ksp z tablic (25 °C), w innej temperaturze z van ’t Hoffa (ΔrH rozpuszczania z bazy — „złoty deszcz”
+  PbI₂ wynika z danych, a nie z wpisanej krzywej); strącanie oddaje ciepło rozpuszczania. Nowe osady: Ca(OH)₂,
+  Zn(OH)₂, Fe(OH)₂, Al(OH)₃ (Ksp Ca(OH)₂ stężeniowy, bo model nie liczy współczynników aktywności).
+- **Metal + woda / kwas**: wodór wypierany, gdy E° metalu < E(H⁺/H₂) przy danym pH (−0,059·pH) minus nadnapięcie
+  wodoru na metalu; szybkość z danych kinetycznych pierwiastka (wapń — wyraźnie, magnez — prawie wcale na zimno
+  i wyraźnie na gorąco, bo hamuje go warstewka wodorotlenku; glin chroni tlenek — w kwasie solnym rusza po ok.
+  minucie; cynk i żelazo tylko w kwasie, miedź — wcale).
+- **Wypieranie metali**: metal oddaje elektrony jonom pary o wyższym potencjale (Nernst ze stężenia): Zn i Fe
+  w CuSO₄ — nalot miedzi, roztwór blednie; Cu w AgNO₃ — kryształki srebra, roztwór niebieszczeje; Zn w Pb(NO₃)₂ —
+  „drzewko” ołowiu; Cu w FeCl₃ — Fe³⁺ → Fe²⁺. Szybkość ograniczona dyfuzją (mieszanie przyspiesza). Sód w CuSO₄
+  reaguje z wodą — strąca się Cu(OH)₂, nie miedź.
+- **Spalanie i utlenianie**: tlenek z bazy (MgO, CaO, ZnO, Fe₃O₄, CuO, Al₂O₃…) i ciepło z ΔfH; magnez zapala się
+  ok. 470 °C (biały płomień), miedź i żelazo na gorąco tylko czernieją. Tlenki z wodą: CaO, Na₂O₂, KO₂, Li₂O dają
+  jony (z równania w bazie), pozostałe zostają jako osad.
+- **Rozkład termiczny**: ciało stałe rozkłada się, gdy ΔrG(T) < 0 — np. soda oczyszczona grzana na sucho daje
+  Na₂CO₃, CO₂ i parę.
+
 ## Pierwiastki
 
-Na górnej półce przezroczyste słoiki: lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
+Na górnej półce przezroczyste słoiki: wapń, magnez, glin, cynk, żelazo, miedź (kawałki), lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
 po oleju i wystaje), sztabka galu, rtęć w grubościennej butelce. Okno **Pierwiastki**: wybór metalu, źródła (słoik
 albo naczynie, w którym metal już jest), naczynia docelowego i masy; litowce i stały gal przekłada pęseta (kawałek
 o zadanej masie — w rzeczywistości odcięty nożem na płytce i osuszony z oleju bibułą), ciekłą rtęć i stopiony gal —
@@ -134,12 +166,14 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `stand(x, z, [{ kind, h, yaw }])`, `burette(x, z)`, `hold(stand, i, id)`, `att(stand, i, { h, yaw })`, `thermo(id)`,
 `reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
 `funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`,
-`metal(id, 'Li' | 'Na' | 'K' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
+`metal(id, 'Li' | 'Na' | 'K' | 'Ca' | 'Mg' | 'Al' | 'Zn' | 'Fe' | 'Cu' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
 masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci).
 
 ## Do zrobienia (propozycje)
 
 - Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem.
 - Rozdzielacz (ekstrakcja dwóch cieczy), destylacja frakcyjna (kolumna).
+- Cukier z kwasem siarkowym (odwodnienie, węglowy „wąż”) z rozbudowanym efektem piany (sztywność, zanik, barwa).
+- Kamera termowizyjna (widok temperatur).
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.

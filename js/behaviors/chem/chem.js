@@ -16,7 +16,11 @@
 // - mieszanie: świeżo wlana porcja to osobna strefa, która miesza się z resztą (szybciej przy mieszaniu bagietką
 //   i przy bąblach) — reakcje biegną w każdej strefie osobno, więc osad rodzi się tam, gdzie spotkały się roztwory;
 // - barwa z prawa Lamberta–Beera: pochłanianie w trzech pasmach (R, G, B), wskaźniki zależne od pH.
+// - dane z bazy substancji (substances.js): ciepła reakcji (ΔrH z entalpii tworzenia), iloczyny rozpuszczalności
+//   i ich zależność od temperatury (van ’t Hoff z ΔrH rozpuszczania — „złoty deszcz” PbI₂ wynika z danych), ciepło
+//   strącania osadu, rozkład termiczny ciał stałych tam, gdzie ΔrG(T) < 0 (np. NaHCO₃ powyżej ok. 127 °C).
 // Mixture — zawartość naczynia; Mixture.step(dt, { heatW, stir }) → zdarzenia (gazy, ciepło, reakcje).
+import { rxn, kAt, dGat, SUBST } from './substances.js';
 
 const RG = 8.314, P0 = 101325;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -25,6 +29,9 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 export const SPECIES = {
   'Na+': { z: 1, M: 22.99, f: 'Na⁺', name: 'kation sodu', nameEn: 'sodium ion' },
   'K+': { z: 1, M: 39.1, f: 'K⁺', name: 'kation potasu', nameEn: 'potassium ion' },
+  'Zn2+': { z: 2, M: 65.38, f: 'Zn²⁺', name: 'kation cynku', nameEn: 'zinc ion' },
+  'Fe2+': { z: 2, M: 55.85, f: 'Fe²⁺', name: 'kation żelaza(II)', nameEn: 'iron(II) ion', eps: [1.2, 0.15, 0.4] },
+  'Al3+': { z: 3, M: 26.98, f: 'Al³⁺', name: 'kation glinu', nameEn: 'aluminium ion' },
   'Li+': { z: 1, M: 6.94, f: 'Li⁺', name: 'kation litu', nameEn: 'lithium ion' },
   'Ag+': { z: 1, M: 107.87, f: 'Ag⁺', name: 'kation srebra', nameEn: 'silver ion' },
   'Pb2+': { z: 2, M: 207.2, f: 'Pb²⁺', name: 'kation ołowiu(II)', nameEn: 'lead(II) ion' },
@@ -53,25 +60,52 @@ export const SPECIES = {
 
 // osady: jony (OH⁻ z pH), iloczyn rozpuszczalności (25 °C; PbI₂ zależny od temperatury), wygląd, opadanie (m/s)
 export const SOLIDS = {
-  AgCl: { ions: { 'Ag+': 1, 'Cl-': 1 }, Ksp: 1.8e-10, M: 143.3, rho: 5560, col: [0.92, 0.92, 0.9], settle: 0.004, f: 'AgCl', name: 'chlorek srebra (biały, serowaty)', nameEn: 'silver chloride (white, curdy)' },
-  AgI: { ions: { 'Ag+': 1, 'I-': 1 }, Ksp: 8.5e-17, M: 234.8, rho: 5680, col: [0.95, 0.9, 0.58], settle: 0.004, f: 'AgI', name: 'jodek srebra (bladożółty)', nameEn: 'silver iodide (pale yellow)' },
-  PbI2: { ions: { 'Pb2+': 1, 'I-': 2 }, Ksp: (T) => 10 ** (-7.77 + 2.22 * (T - 20) / 80), M: 461, rho: 6160, col: [1.0, 0.76, 0.12], settle: 0.005, glitter: true, f: 'PbI₂', name: 'jodek ołowiu(II) (złocisty)', nameEn: 'lead(II) iodide (golden)' },
-  PbCl2: { ions: { 'Pb2+': 1, 'Cl-': 2 }, Ksp: (T) => 1.7e-5 * Math.exp(0.025 * (T - 25)), M: 278.1, rho: 5850, col: [0.95, 0.95, 0.94], settle: 0.006, glitter: true, f: 'PbCl₂', name: 'chlorek ołowiu(II) (białe igły)', nameEn: 'lead(II) chloride (white needles)' },
-  'Cu(OH)2': { ions: { 'Cu2+': 1, 'OH-': 2 }, Ksp: 2.2e-20, M: 97.56, rho: 3370, col: [0.32, 0.6, 0.95], settle: 0.0015, gel: true, f: 'Cu(OH)₂', name: 'wodorotlenek miedzi(II) (niebieski, galaretowaty)', nameEn: 'copper(II) hydroxide (blue, gelatinous)' },
-  'Mg(OH)2': { ions: { 'Mg2+': 1, 'OH-': 2 }, Ksp: 5.6e-12, M: 58.32, rho: 2340, col: [0.94, 0.94, 0.94], settle: 0.002, gel: true, f: 'Mg(OH)₂', name: 'wodorotlenek magnezu (biały)', nameEn: 'magnesium hydroxide (white)' },
-  'Fe(OH)3': { ions: { 'Fe3+': 1, 'OH-': 3 }, Ksp: 1e-37, M: 106.9, rho: 3400, col: [0.55, 0.26, 0.08], settle: 0.0015, gel: true, f: 'Fe(OH)₃', name: 'wodorotlenek żelaza(III) (rdzawy)', nameEn: 'iron(III) hydroxide (rust brown)' },
-  'Pb(OH)2': { ions: { 'Pb2+': 1, 'OH-': 2 }, Ksp: 1.4e-20, M: 241.2, rho: 7590, col: [0.93, 0.93, 0.92], settle: 0.003, f: 'Pb(OH)₂', name: 'wodorotlenek ołowiu(II) (biały)', nameEn: 'lead(II) hydroxide (white)' },
-  Ag2O: { ions: { 'Ag+': 1, 'OH-': 1 }, Ksp: 2e-8, M: 115.9, rho: 7140, col: [0.3, 0.2, 0.12], settle: 0.004, f: 'Ag₂O', name: 'tlenek srebra (brunatny)', nameEn: 'silver oxide (brown)' },
-  CaCO3: { ions: { 'Ca2+': 1, 'CO32-': 1 }, Ksp: 3.3e-9, M: 100.1, rho: 2710, col: [0.97, 0.97, 0.96], settle: 0.0025, f: 'CaCO₃', name: 'węglan wapnia (biały, mleczny)', nameEn: 'calcium carbonate (white, milky)' },
+  AgCl: { db: 'AgCl(s) -> Ag+(aq) + Cl-(aq)', ions: { 'Ag+': 1, 'Cl-': 1 }, Ksp: 1.8e-10, M: 143.3, rho: 5560, col: [0.92, 0.92, 0.9], settle: 0.004, f: 'AgCl', name: 'chlorek srebra (biały, serowaty)', nameEn: 'silver chloride (white, curdy)' },
+  AgI: { db: 'AgI(s) -> Ag+(aq) + I-(aq)', ions: { 'Ag+': 1, 'I-': 1 }, Ksp: 8.5e-17, M: 234.8, rho: 5680, col: [0.95, 0.9, 0.58], settle: 0.004, f: 'AgI', name: 'jodek srebra (bladożółty)', nameEn: 'silver iodide (pale yellow)' },
+  PbI2: { db: 'PbI2(s) -> Pb2+(aq) + 2 I-(aq)', ions: { 'Pb2+': 1, 'I-': 2 }, Ksp: 9.8e-9, M: 461, rho: 6160, col: [1.0, 0.76, 0.12], settle: 0.005, glitter: true, f: 'PbI₂', name: 'jodek ołowiu(II) (złocisty)', nameEn: 'lead(II) iodide (golden)' },
+  PbCl2: { db: 'PbCl2(s) -> Pb2+(aq) + 2 Cl-(aq)', ions: { 'Pb2+': 1, 'Cl-': 2 }, Ksp: 1.7e-5, M: 278.1, rho: 5850, col: [0.95, 0.95, 0.94], settle: 0.006, glitter: true, f: 'PbCl₂', name: 'chlorek ołowiu(II) (białe igły)', nameEn: 'lead(II) chloride (white needles)' },
+  'Cu(OH)2': { db: 'Cu(OH)2(s) -> Cu2+(aq) + 2 OH-(aq)', ions: { 'Cu2+': 1, 'OH-': 2 }, Ksp: 2.2e-20, M: 97.56, rho: 3370, col: [0.32, 0.6, 0.95], settle: 0.0015, gel: true, f: 'Cu(OH)₂', name: 'wodorotlenek miedzi(II) (niebieski, galaretowaty)', nameEn: 'copper(II) hydroxide (blue, gelatinous)' },
+  'Mg(OH)2': { db: 'Mg(OH)2(s) -> Mg2+(aq) + 2 OH-(aq)', ions: { 'Mg2+': 1, 'OH-': 2 }, Ksp: 5.6e-12, M: 58.32, rho: 2340, col: [0.94, 0.94, 0.94], settle: 0.002, gel: true, f: 'Mg(OH)₂', name: 'wodorotlenek magnezu (biały)', nameEn: 'magnesium hydroxide (white)' },
+  'Fe(OH)3': { db: 'Fe(OH)3(s) -> Fe3+(aq) + 3 OH-(aq)', ions: { 'Fe3+': 1, 'OH-': 3 }, Ksp: 1e-37, M: 106.9, rho: 3400, col: [0.55, 0.26, 0.08], settle: 0.0015, gel: true, f: 'Fe(OH)₃', name: 'wodorotlenek żelaza(III) (rdzawy)', nameEn: 'iron(III) hydroxide (rust brown)' },
+  'Pb(OH)2': { db: 'Pb(OH)2(s) -> Pb2+(aq) + 2 OH-(aq)', ions: { 'Pb2+': 1, 'OH-': 2 }, Ksp: 1.4e-20, M: 241.2, rho: 7590, col: [0.93, 0.93, 0.92], settle: 0.003, f: 'Pb(OH)₂', name: 'wodorotlenek ołowiu(II) (biały)', nameEn: 'lead(II) hydroxide (white)' },
+  Ag2O: { db: '0.5 Ag2O(s) + 0.5 H2O(l) -> Ag+(aq) + OH-(aq)', ions: { 'Ag+': 1, 'OH-': 1 }, Ksp: 2e-8, M: 115.9, rho: 7140, col: [0.3, 0.2, 0.12], settle: 0.004, f: 'Ag₂O', name: 'tlenek srebra (brunatny)', nameEn: 'silver oxide (brown)' },
+  CaCO3: { db: 'CaCO3(s) -> Ca2+(aq) + CO32-(aq)', ions: { 'Ca2+': 1, 'CO32-': 1 }, Ksp: 3.3e-9, M: 100.1, rho: 2710, col: [0.97, 0.97, 0.96], settle: 0.0025, f: 'CaCO₃', name: 'węglan wapnia (biały, mleczny)', nameEn: 'calcium carbonate (white, milky)' },
   MnO2: { M: 86.94, rho: 5030, col: [0.05, 0.045, 0.04], settle: 0.008, f: 'MnO₂', name: 'tlenek manganu(IV) (katalizator)', nameEn: 'manganese(IV) oxide (catalyst)' },
   yeast: { M: 1, rho: 1100, col: [0.82, 0.7, 0.5], settle: 0.0006, gel: true, f: 'drożdże', name: 'drożdże (katalaza)', nameEn: 'yeast (catalase)' },
   yeastDead: { M: 1, rho: 1100, col: [0.72, 0.6, 0.42], settle: 0.0006, gel: true, f: 'drożdże', name: 'drożdże zdenaturowane (bez katalazy)', nameEn: 'denatured yeast (no catalase)' },
   CuO: { M: 79.55, rho: 6310, col: [0.06, 0.06, 0.06], settle: 0.006, f: 'CuO', name: 'tlenek miedzi(II) (czarny)', nameEn: 'copper(II) oxide (black)' },
   NaHCO3: { M: 84.01, rho: 2200, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'NaHCO₃', name: 'wodorowęglan sodu (soda oczyszczona)', nameEn: 'sodium bicarbonate (baking soda)' },
+  'Ca(OH)2': { db: 'Ca(OH)2(s) -> Ca2+(aq) + 2 OH-(aq)', ions: { 'Ca2+': 1, 'OH-': 2 }, Ksp: 3.3e-5,   /* stężeniowy (bez współczynników aktywności): nasycony roztwór ok. 0,02 mol/dm³ */ M: 74.09, rho: 2211, col: [0.96, 0.96, 0.95], settle: 0.002, f: 'Ca(OH)₂', name: 'wodorotlenek wapnia (biały)', nameEn: 'calcium hydroxide (white)' },
+  'Zn(OH)2': { db: 'Zn(OH)2(s) -> Zn2+(aq) + 2 OH-(aq)', ions: { 'Zn2+': 1, 'OH-': 2 }, Ksp: 3e-17, M: 99.42, rho: 3050, col: [0.95, 0.95, 0.95], settle: 0.002, gel: true, f: 'Zn(OH)₂', name: 'wodorotlenek cynku (biały, galaretowaty)', nameEn: 'zinc hydroxide (white, gelatinous)' },
+  'Fe(OH)2': { db: 'Fe(OH)2(s) -> Fe2+(aq) + 2 OH-(aq)', ions: { 'Fe2+': 1, 'OH-': 2 }, Ksp: 4.87e-17, M: 89.86, rho: 3400, col: [0.5, 0.62, 0.45], settle: 0.0015, gel: true, f: 'Fe(OH)₂', name: 'wodorotlenek żelaza(II) (zielonkawy)', nameEn: 'iron(II) hydroxide (greenish)' },
+  'Al(OH)3': { db: 'Al(OH)3(s) -> Al3+(aq) + 3 OH-(aq)', ions: { 'Al3+': 1, 'OH-': 3 }, Ksp: 3e-34, M: 78.0, rho: 2420, col: [0.96, 0.96, 0.97], settle: 0.0012, gel: true, f: 'Al(OH)₃', name: 'wodorotlenek glinu (biały, galaretowaty)', nameEn: 'aluminium hydroxide (white, gelatinous)' },
+  // metale wydzielone z roztworu (wypieranie) i tlenki ze spalania metali (bez jonów — nie rozpuszczają się)
+  Cu: { M: 63.55, rho: 8960, col: [0.62, 0.27, 0.14], settle: 0.02, f: 'Cu', name: 'miedź (czerwonobrunatny nalot)', nameEn: 'copper (red-brown deposit)' },
+  Ag: { M: 107.87, rho: 10490, col: [0.6, 0.6, 0.58], settle: 0.02, glitter: true, f: 'Ag', name: 'srebro (szare kryształki)', nameEn: 'silver (grey crystals)' },
+  Pb: { M: 207.2, rho: 11340, col: [0.3, 0.31, 0.34], settle: 0.02, glitter: true, f: 'Pb', name: 'ołów (ciemnoszare blaszki)', nameEn: 'lead (dark grey flakes)' },
+  Fe: { M: 55.85, rho: 7870, col: [0.18, 0.18, 0.19], settle: 0.02, f: 'Fe', name: 'żelazo (ciemnoszary proszek)', nameEn: 'iron (dark grey powder)' },
+  Zn: { M: 65.38, rho: 7140, col: [0.45, 0.47, 0.5], settle: 0.02, f: 'Zn', name: 'cynk (szary proszek)', nameEn: 'zinc (grey powder)' },
+  MgO: { M: 40.3, rho: 3580, col: [0.97, 0.97, 0.96], settle: 0.004, f: 'MgO', name: 'tlenek magnezu (biały)', nameEn: 'magnesium oxide (white)' },
+  ZnO: { M: 81.38, rho: 5610, col: [0.97, 0.97, 0.95], settle: 0.005, f: 'ZnO', name: 'tlenek cynku (biały)', nameEn: 'zinc oxide (white)' },
+  Fe3O4: { M: 231.5, rho: 5170, col: [0.1, 0.1, 0.11], settle: 0.008, f: 'Fe₃O₄', name: 'tlenek żelaza(II,III) (czarny)', nameEn: 'iron(II,III) oxide (black)' },
+  Al2O3: { M: 101.96, rho: 3950, col: [0.96, 0.96, 0.96], settle: 0.005, f: 'Al₂O₃', name: 'tlenek glinu (biały)', nameEn: 'aluminium oxide (white)' },
+  Ga2O3: { M: 187.44, rho: 5880, col: [0.95, 0.95, 0.95], settle: 0.005, f: 'Ga₂O₃', name: 'tlenek galu (biały)', nameEn: 'gallium oxide (white)' },
+  Na2CO3: { M: 105.99, rho: 2540, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'Na₂CO₃', name: 'węglan sodu (soda kalcynowana)', nameEn: 'sodium carbonate (soda ash)' },
   Mg: { M: 24.31, rho: 1740, col: [0.78, 0.79, 0.8], settle: 0.05, metal: true, f: 'Mg', name: 'magnez (wstążka)', nameEn: 'magnesium (ribbon)' },
 };
 export const PPT = Object.keys(SOLIDS).filter((k) => SOLIDS[k].ions);
-const kspAt = (s, T) => (typeof s.Ksp === 'function' ? s.Ksp(T) : s.Ksp);
+// ciepło rozpuszczania osadu (J/mol) z bazy i Ksp(T) z van ’t Hoffa
+for (const k in SOLIDS) { const S = SOLIDS[k]; if (S.db) S.dHdis = rxn(S.db).dH; }
+const kspAt = (s, T) => (s.dHdis ? kAt(s.Ksp, s.dHdis, T) : s.Ksp);
+// ciepła reakcji z bazy (J/mol)
+const QH = {
+  H2O2: -rxn('H2O2(aq) -> H2O(l) + 0.5 O2(g)').dH, Mg: -rxn('Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)').dH, NaHCO3: rxn('NaHCO3(s) -> Na+(aq) + HCO3-(aq)').dH,
+  CO2: rxn('HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)').dH, NEUT: -rxn('H+(aq) + OH-(aq) -> H2O(l)').dH, Na2CO3: rxn('Na2CO3(s) -> 2 Na+(aq) + CO32-(aq)').dH,
+};
+// rozkład termiczny ciał stałych: zachodzi, gdy ΔrG(T) < 0, szybkość rośnie z nadwyżką temperatury
+export const DECOMP = {
+  NaHCO3: { rx: '2 NaHCO3(s) -> Na2CO3(s) + H2O(g) + CO2(g)', per: 2, out: { Na2CO3: 0.5 }, gas: { CO2: 0.5, H2O: 0.5 }, key: 'NaHCO3dec' },
+};
 
 // odczynniki z półki: skład w mol/L (roztwory) albo ciało stałe (g); gęstość kg/L; barwa butelki; krople (wkraplacz)
 export const REAGENTS = {
@@ -215,7 +249,7 @@ export class Mixture {
     const pz = { ...zone(), V: p.V, n: { ...p.n }, s: { ...p.s } }; solveH(pz, p.T); const pi = inventory(pz);
     mergeInto(f, pz);
     solveH(f, this.T); const after = inventory(f), w = Math.max(0, (before.A + before.B + pi.A + pi.B - after.A - after.B) / 2);
-    f.inv = after; this.heatJ(w * 55800);
+    f.inv = after; this.heatJ(w * QH.NEUT);
     this.mixAge = Math.min(this.mixAge, 0.5);
   }
   empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = 20; }
@@ -225,6 +259,7 @@ export class Mixture {
   heatCap() { const s = this.solvent(); return s.Vw * 4180 + s.nE * ETOH.M * ETOH.cp + this.glassKg * 840; }   // J/K
   // jony i cząsteczki dodane wprost (produkty reakcji metali): do głównej strefy
   addSpecies(o) { const z = this.main; for (const k in o) addN(z.n, k, o[k]); if (z.V > 0) solveH(z, this.T); }
+  addSolid(k, n) { addN(this.main.sed, k, n); }
   removeEtOH(mol) { const nE = this.etoh(); if (nE <= 0) return; const f = Math.min(1, mol / nE); for (const z of this.zones) { const d = (z.n.EtOH || 0) * f; if (!d) continue; addN(z.n, 'EtOH', -d); z.V = Math.max(0, z.V - d / ETOH.molL); } }
   heatJ(Q) { const C = this.heatCap(); if (C > 0) this.T += Q / C; this.ev.heat += Q; }
   // pH i barwa całości (ważone objętością stref)
@@ -246,7 +281,8 @@ export class Mixture {
     // kilkuset °C
     if (this.V < 1e-7) {
       const C = this.glassKg * 840 + 1e-3, n = Math.max(1, Math.ceil(dt / 0.2)), hh = dt / n, Ta = tAir + 273.15;
-      for (let i = 0; i < n; i++) { const TK = this.T + 273.15, loss = 10 * this.area * (this.T - tAir) + 0.9 * 5.67e-8 * this.area * (TK ** 4 - Ta ** 4); this.T += (heatW - loss) * hh / C; }
+      for (let i = 0; i < n; i++) { const TK = this.T + 273.15, loss = 10 * this.area * (this.T - tAir) + 0.9 * 5.67e-8 * this.area * (TK ** 4 - Ta ** 4); this.T += (heatW - loss) * hh / C; this.decompose(hh, ev); }
+      for (const k in ev.react) ev.react[k] /= dt; ev.gas /= dt; ev.vapor /= dt; for (const k in ev.gasMol) ev.gasMol[k] /= dt;
       return ev;
     }
     const nsub = Math.max(1, Math.ceil(dt / 0.025)), h = dt / nsub;
@@ -262,7 +298,7 @@ export class Mixture {
     if (this.fresh) {
       this.mixAge += h;
       const tau = 5 / (1 + stir * 12 + bubbling * 6), f = this.fresh, m = this.main, k = Math.min(1, h / tau);
-      if (f.V < 0.02 * this.V || this.mixAge > 4 * tau || m.V < 1e-7) { const b = { A: m.inv ? m.inv.A : 0, B: m.inv ? m.inv.B : 0 }, b2 = f.inv || inventory(f); mergeInto(m, f); this.zones.length = 1; solveH(m, T); const a = inventory(m); this.heatJ(Math.max(0, (b.A + b.B + b2.A + b2.B - a.A - a.B) / 2) * 55800); m.inv = a; }
+      if (f.V < 0.02 * this.V || this.mixAge > 4 * tau || m.V < 1e-7) { const b = { A: m.inv ? m.inv.A : 0, B: m.inv ? m.inv.B : 0 }, b2 = f.inv || inventory(f); mergeInto(m, f); this.zones.length = 1; solveH(m, T); const a = inventory(m); this.heatJ(Math.max(0, (b.A + b.B + b2.A + b2.B - a.A - a.B) / 2) * QH.NEUT); m.inv = a; }
       else {
         // wymiana: z każdej strefy ułamek k·min(V)/V przechodzi do drugiej
         const dv = k * Math.min(f.V, m.V), fm = dv / m.V, ff = dv / f.V;
@@ -272,7 +308,7 @@ export class Mixture {
         mergeInto(m, pf); mergeInto(f, pm);
         solveH(m, T); solveH(f, T); const ia = [inventory(m), inventory(f)];
         const w = Math.max(0, (ib[0].A + ib[0].B + ib[1].A + ib[1].B - ia[0].A - ia[0].B - ia[1].A - ia[1].B) / 2);
-        this.heatJ(w * 55800); m.inv = ia[0]; f.inv = ia[1];
+        this.heatJ(w * QH.NEUT); m.inv = ia[0]; f.inv = ia[1];
       }
     }
     let Qr = 0;
@@ -283,7 +319,7 @@ export class Mixture {
       // H₂O₂ z jodkiem: r = k(T)·[H₂O₂]·[I⁻], Ea = 56 kJ/mol; ΔH = −98,2 kJ/mol H₂O₂
       if (z.n.H2O2 && z.n['I-']) {
         const kr = 0.04 * Math.exp(-56000 / RG * (1 / TK - 1 / 298.15)), r = kr * c('H2O2') * c('I-'), dn = Math.min(z.n.H2O2, r * V * h);
-        addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * 98200; react('H2O2', dn);
+        addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * QH.H2O2; react('H2O2', dn);
         // jod jako produkt uboczny barwi roztwór na żółtobrązowo
         // (H₂O₂ + 3 I⁻ + 2 H⁺ → I₃⁻ + 2 H₂O — ubywa jodku, roztwór lekko zasadowieje)
         const tgt = 0.004 * r / (r + 0.05) * V, dI = Math.min((z.n['I-'] || 0) / 3, Math.max(0, tgt - (z.n['I3-'] || 0)) * Math.min(1, h / 1.5)); if (dI > 0) { addN(z.n, 'I3-', dI); addN(z.n, 'I-', -3 * dI); }
@@ -296,7 +332,7 @@ export class Mixture {
         if (mn > 0) r += 0.01 * Math.exp(-50000 / RG * (1 / TK - 1 / 298.15)) * c('H2O2') * mn * (1 + 2 * (z.s.MnO2 || 0) / (mn / SOLIDS.MnO2.M));   // mol/s; zawieszone ziarna działają mocniej
         if (ye > 0) { const S0 = c('H2O2'), act = Math.exp(-40000 / RG * (1 / TK - 1 / 310.15)) * (T > 45 ? Math.exp(-(T - 45) / 6) : 1); r += 0.002 * ye * S0 / (0.1 + S0) * act; }
         const dn = Math.min(z.n.H2O2, r * h);
-        if (dn > 0) { addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * 98200; react('H2O2cat', dn); }
+        if (dn > 0) { addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * QH.H2O2; react('H2O2cat', dn); }
       }
       // denaturacja katalazy w gorącu (nieodwracalna)
       if (T > 50) for (const o of [z.s, z.sed]) if (o.yeast) { const d = o.yeast * Math.min(1, 0.02 * Math.exp((T - 55) / 4) * h); addN(o, 'yeast', -d); addN(o, 'yeastDead', d); }
@@ -305,15 +341,18 @@ export class Mixture {
       if (mg > 0) {
         const A = 0.139 * Math.cbrt(Math.max(this.mgN0, mg)) * mg ** (2 / 3), heff = z.h + 0.03 * z.hac, r = 0.175 * A * heff * Math.exp(-30000 / RG * (1 / TK - 1 / 293.15));
         const dn = Math.min(mg, r * h, z.h * V * 0.45 + z.hac * V * 0.45);
-        if (dn > 0) { const fs = (z.sed.Mg || 0) / mg; addN(z.sed, 'Mg', -dn * fs); addN(z.s, 'Mg', -dn * (1 - fs)); addN(z.n, 'Mg2+', dn); ev.gasMol.H2 += dn; ev.gas += dn; this.total.H2 += dn; Qr += dn * 466850; react('Mg', dn); solveH(z, T); }
+        if (dn > 0) { const fs = (z.sed.Mg || 0) / mg; addN(z.sed, 'Mg', -dn * fs); addN(z.s, 'Mg', -dn * (1 - fs)); addN(z.n, 'Mg2+', dn); ev.gasMol.H2 += dn; ev.gas += dn; this.total.H2 += dn; Qr += dn * QH.Mg; react('Mg', dn); solveH(z, T); }
       }
       // soda: rozpuszczanie (ΔH = +17 kJ/mol)
       const nb = (z.sed.NaHCO3 || 0) + (z.s.NaHCO3 || 0);
-      if (nb > 0) { const dn = nb * Math.min(1, h / (4 / (1 + stir * 3 + bubbling * 2))); const fs = (z.sed.NaHCO3 || 0) / nb; addN(z.sed, 'NaHCO3', -dn * fs); addN(z.s, 'NaHCO3', -dn * (1 - fs)); addN(z.n, 'Na+', dn); addN(z.n, 'C', dn); Qr -= dn * 17000; solveH(z, T); }
+      if (nb > 0) { const dn = nb * Math.min(1, h / (4 / (1 + stir * 3 + bubbling * 2))); const fs = (z.sed.NaHCO3 || 0) / nb; addN(z.sed, 'NaHCO3', -dn * fs); addN(z.s, 'NaHCO3', -dn * (1 - fs)); addN(z.n, 'Na+', dn); addN(z.n, 'C', dn); Qr -= dn * QH.NaHCO3; solveH(z, T); }
+      // soda kalcynowana (z rozkładu NaHCO₃) rozpuszcza się łatwo
+      const nc = (z.sed.Na2CO3 || 0) + (z.s.Na2CO3 || 0);
+      if (nc > 0) { const dn = nc * Math.min(1, h / (3 / (1 + stir * 3))); const fs = (z.sed.Na2CO3 || 0) / nc; addN(z.sed, 'Na2CO3', -dn * fs); addN(z.s, 'Na2CO3', -dn * (1 - fs)); addN(z.n, 'Na+', 2 * dn); addN(z.n, 'C', dn); Qr -= dn * QH.Na2CO3; solveH(z, T); }
       // CO₂: przesycenie ponad rozpuszczalność → bąble (ΔH ≈ +20 kJ/mol z wydzielania)
       if (z.n.C) {
         const co2 = c('C') * z.a0, sat = 0.034 * Math.exp(-0.025 * (T - 20)), r = V * (3 * Math.max(0, co2 - sat * 1.05) + 0.004 * co2), dn = Math.min(z.n.C * z.a0, r * h);
-        if (dn > 0) { addN(z.n, 'C', -dn); ev.gasMol.CO2 += dn; ev.gas += dn; this.total.CO2 += dn; Qr -= dn * 11000; if (co2 > sat) react('CO2', dn); solveH(z, T); }
+        if (dn > 0) { addN(z.n, 'C', -dn); ev.gasMol.CO2 += dn; ev.gas += dn; this.total.CO2 += dn; Qr -= dn * QH.CO2; if (co2 > sat) react('CO2', dn); solveH(z, T); }
       }
       // Cu(OH)₂ → CuO + H₂O na gorąco; CuO w kwasie → Cu²⁺
       const cu = (z.s['Cu(OH)2'] || 0) + (z.sed['Cu(OH)2'] || 0);
@@ -328,12 +367,12 @@ export class Mixture {
         if (sat > 1.0001 && lim > 1e-12) {
           // OH⁻ nie jest liczony w molach — wynika z bilansu ładunków, więc wodorotlenek strąca się małymi krokami (pH spada razem z nim)
           const d = lim * (1 - sat ** (-1 / nu)) * Math.min(1, h / 0.15) * (S.ions['OH-'] ? 0.25 : 1);
-          if (d > 0) { for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion === 'CO32-' ? 'C' : ion, -d * v); addN(z.s, k, d); react(k, d); solveH(z, T); }
+          if (d > 0) { for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion === 'CO32-' ? 'C' : ion, -d * v); addN(z.s, k, d); react(k, d); Qr += d * (S.dHdis || 0); solveH(z, T); }
         } else if (sat < 0.9999 && solid > 0) {
           const d = Math.min(solid, solid * (1 - sat ** (1 / nu)) * Math.min(1, h / 6) + 1e-9);
           const fs = (z.s[k] || 0) / solid; addN(z.s, k, -d * fs); addN(z.sed, k, -d * (1 - fs));
           for (const [ion, v] of Object.entries(S.ions)) if (ion !== 'OH-') addN(z.n, ion === 'CO32-' ? 'C' : ion, d * v);
-          react(k, -d); solveH(z, T);
+          react(k, -d); Qr -= d * (S.dHdis || 0); solveH(z, T);
         }
       }
       // opadanie zawiesiny i podnoszenie osadu przy mieszaniu i bąblach
@@ -362,6 +401,18 @@ export class Mixture {
       if (this.V < 2e-6) ev.dried = true;
     }
     ev.gasRate = (ev.gas + ev.vapor * 30) > 0 ? 1 : 0;
+  }
+  // rozkład termiczny ciał stałych (DECOMP): ΔrG(T) < 0 z danych bazy; ciepło rozkładu pobierane z naczynia
+  decompose(h, ev) {
+    const T = this.T;
+    for (const z of this.zones) for (const o of [z.sed, z.s]) for (const k in o) {
+      const D = DECOMP[k]; if (!D) continue; const g = dGat(D.rx, T); if (g === null || g >= 0) continue;
+      const r = rxn(D.rx), tsw = r.dH / r.dS - 273.15, kk = Math.min(2, 0.03 * Math.exp(Math.min(5, (T - tsw) / 20))), dn = o[k] * Math.min(1, kk * h), x = dn / D.per;
+      addN(o, k, -dn); for (const [p, f] of Object.entries(D.out)) addN(z.sed, p, dn * f);
+      if (D.gas.CO2) { ev.gasMol.CO2 += dn * D.gas.CO2; ev.gas += dn * D.gas.CO2; this.total.CO2 += dn * D.gas.CO2; }
+      if (D.gas.H2O) ev.vapor += dn * D.gas.H2O * 0.018;
+      ev.react[D.key] = (ev.react[D.key] || 0) + dn; this.heatJ(-x * r.dH);
+    }
   }
   // gaz wprowadzony rurką pod powierzchnię: CO₂ częściowo się rozpuszcza (w zasadzie prawie całkowicie)
   absorb(kind, mol) {
@@ -409,7 +460,13 @@ export const EQUATIONS = {
   'Pb(OH)2': { eq: 'Pb²⁺ + 2 OH⁻ → Pb(OH)₂↓', name: 'strącanie wodorotlenku ołowiu(II)', nameEn: 'precipitation of lead(II) hydroxide' },
   Ag2O: { eq: '2 Ag⁺ + 2 OH⁻ → Ag₂O↓ + H₂O', name: 'strącanie tlenku srebra', nameEn: 'precipitation of silver oxide' },
 };
-export const NEUTRAL = { eq: 'H⁺ + OH⁻ → H₂O', name: 'zobojętnianie', nameEn: 'neutralisation', dH: -55.8 };
+EQUATIONS.NaHCO3dec = { eq: '2 NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑', name: 'rozkład termiczny sody oczyszczonej', nameEn: 'thermal decomposition of baking soda' };
+// ΔH w panelu — z bazy substancji (kJ na mol substancji z pierwszej pozycji klucza)
+{ const DB = { H2O2cat: ['H2O2(aq) -> H2O(l) + 0.5 O2(g)'], H2O2: ['H2O2(aq) -> H2O(l) + 0.5 O2(g)'], Mg: ['Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)'], CO2: ['HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)'], CuO: ['Cu(OH)2(s) -> CuO(s) + H2O(l)'], NaHCO3dec: ['NaHCO3(s) -> 0.5 Na2CO3(s) + 0.5 H2O(g) + 0.5 CO2(g)'] };
+  for (const k in DB) EQUATIONS[k].dH = +(rxn(DB[k][0]).dH / 1000).toFixed(1);
+  for (const k in SOLIDS) if (SOLIDS[k].dHdis && EQUATIONS[k]) EQUATIONS[k].dH = +(-SOLIDS[k].dHdis / 1000).toFixed(1); }
+export const NEUTRAL = { eq: 'H⁺ + OH⁻ → H₂O', name: 'zobojętnianie', nameEn: 'neutralisation', dH: +(rxn('H+(aq) + OH-(aq) -> H2O(l)').dH / 1000).toFixed(1) };
+void SUBST;
 export const FESCN = { eq: 'Fe³⁺ + SCN⁻ ⇄ [Fe(SCN)]²⁺', name: 'krwistoczerwony kompleks żelaza(III)', nameEn: 'blood-red iron(III) complex' };
 // objętość gazu (m³) z moli w temperaturze T (°C) pod ciśnieniem 1 atm
 export const gasVolume = (mol, T = 20) => mol * RG * (T + 273.15) / P0;
