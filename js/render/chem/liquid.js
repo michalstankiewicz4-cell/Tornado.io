@@ -193,7 +193,7 @@ export function createVesselVisual(glass) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
   // stan: V (m³), up (wektor „do góry” w układzie naczynia), look { A: strefa główna, B: świeża, frac }, solids, gasRate (m³/s),
-  // boil, foamV (m³ piany w naczyniu), stir, dt
+  // boil, foamV (m³ piany w naczyniu), stir, bubbleAt / bubbleAtFrac (pęcherzyki z kawałków metalu), dt
   function update(dt, s) {
     t += dt;
     nLoc.copy(s.up || UP);
@@ -216,7 +216,10 @@ export function createVesselVisual(glass) {
     const gas = Math.max(0, s.gasRate || 0), rate = Math.min(2500, gas * 1.5e8 + (s.boil ? 900 : 0) + (s.hot || 0) * 30);   // drobne pęcherzyki ~1 mm: ok. 1,5·10⁸ na m³ gazu
     const nb = V > 2e-7 ? rate * dt : 0; let spawnN = Math.floor(nb) + (rnd() < nb % 1 ? 1 : 0);
     while (spawnN-- > 0 && B.length < NB) {
-      const src = s.bubbleSrc === 'ribbon' && ribbon.visible ? randIn(0.001, 0.004, 0.5) : s.boil && rnd() < 0.7 ? randIn(0.0008, 0.002, 0.9) : randIn(0.001, Math.max(0.002, d * 0.8), 0.85);
+      // pęcherzyki z powierzchni kawałka metalu (bubbleAt: [{ x, y, z, r, w }] w układzie cieczy) — udział bubbleAtFrac
+      let src = null;
+      if (s.bubbleAt && s.bubbleAt.length && rnd() < (s.bubbleAtFrac || 0)) { let W = 0; for (const b of s.bubbleAt) W += b.w; let u = rnd() * W, b = s.bubbleAt[0]; for (const q of s.bubbleAt) { u -= q.w; if (u <= 0) { b = q; break; } } const a = rnd() * 6.2832; src = new THREE.Vector3(b.x + Math.cos(a) * b.r * 0.9, b.y + (rnd() - 0.3) * b.r, b.z + Math.sin(a) * b.r * 0.9); }
+      if (!src) src = s.bubbleSrc === 'ribbon' && ribbon.visible ? randIn(0.001, 0.004, 0.5) : s.boil && rnd() < 0.7 ? randIn(0.0008, 0.002, 0.9) : randIn(0.001, Math.max(0.002, d * 0.8), 0.85);
       const big = s.boil ? 0.0015 + rnd() * 0.0035 : 0.0004 + rnd() ** 2 * 0.0016;
       B.push({ p: src, r: big * 0.4, R: big, v: 0, w: rnd() * 6.28 });
     }

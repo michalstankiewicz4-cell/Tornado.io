@@ -14,6 +14,9 @@ a obraz — z jego stanu.
 | Chemia | `js/behaviors/chem/chem.js` | jony w molach, pH z bilansu ładunków, osady z iloczynów rozpuszczalności, reakcje, ciepło, wrzenie, mieszanie stref, barwa z prawa Lamberta–Beera |
 | Ciecz | `js/render/chem/liquid.js` | bryła cieczy przecięta poziomą płaszczyzną (przy przechyleniu), menisk, materiał z załamaniem i pochłanianiem, smugi świeżego roztworu, bąble, zawiesina, osad, piana w naczyniu, wstążka Mg, proszek |
 | Efekty | `js/render/chem/effects.js` | piana wypływająca z szyjki (łańcuch kulek z dynamiką), para, krople i proszek |
+| Metale | `js/behaviors/chem/metals.js` | lit, sód, potas, gal, rtęć: kawałki z masą, temperaturą i udziałem fazy ciekłej, pływanie i tonięcie, reakcja z wodą i etanolem, ciepło, zapłon, wybuch, spalanie na sucho, tlenki, parowanie rtęci, przechłodzony gal |
+| Obraz metali | `js/render/chem/metal-pieces.js` | kawałek (odcięta kostka), kulka, kałuża albo metal wypełniający dno (menisk), nalot, żarzenie, płomień, tlenki na dnie; zawartość słoików z półki |
+| Pierwiastki (AtomKit) | `js/models/atoms/` | kopia z GameLaboratory: masa molowa, gęstość, temperatury topnienia i wrzenia |
 
 ## Sprzęt
 
@@ -41,6 +44,52 @@ ze słoika i miesza ręcznie.
 Stół (naczynia z zawartością, statywy, termometry, korki, palnik) zapisuje się w przeglądarce co kilka sekund
 i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” zastępują zapis.
 
+## Pierwiastki
+
+Na górnej półce przezroczyste słoiki: lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
+po oleju i wystaje), sztabka galu, rtęć w grubościennej butelce. Okno **Pierwiastki**: wybór metalu, źródła (słoik
+albo naczynie, w którym metal już jest), naczynia docelowego i masy; litowce i stały gal przekłada pęseta (kawałek
+o zadanej masie — w rzeczywistości odcięty nożem na płytce i osuszony z oleju bibułą), ciekłą rtęć i stopiony gal —
+pipeta Pasteura (można wziąć część). Kawałek, który reaguje albo płonie, nie da się chwycić; za duży nie wejdzie
+w otwór probówki. Przelanie całej cieczy przenosi też metal; „Wylej” zostawia metal w naczyniu. Woda i **etanol 96 %**
+z półki (okno Naczynie) — z butelki albo kroplami z zakraplacza (0,05 ml na kroplę, np. kropla wody na sód w suchej
+probówce), grzanie jak każde naczynie: trójnóg nad palnikiem, łapa statywu nad płomieniem, płyta
+mieszadła.
+
+| Metal | Gęstość | Topnienie / wrzenie | Z wodą | Z etanolem | Na sucho, grzany |
+| --- | --- | --- | --- | --- | --- |
+| Li | 0,534 | 180,5 / 1330 °C | pływa, spokojnie musuje, nie topi się | pływa, bardzo wolno | topi się, zapala ok. 190 °C (karminowy płomień), Li₂O |
+| Na | 0,968 | 97,8 / 883 °C | topi się w kulkę, krąży, przy ścianie albo duży — zapala się (żółty), ponad ok. 1 g wybucha | tonie, wolno; pęcherzyki podnoszą go do powierzchni | topi się, zapala ok. 125 °C, Na₂O₂ |
+| K | 0,862 | 63,5 / 759 °C | od razu zapala się (fioletowy), ponad ok. 0,5 g wybucha | tonie, reaguje wyraźnie | topi się, zapala ok. 70 °C, KO₂ |
+| Ga | 5,91 (ciecz 6,095) | 29,8 / 2400 °C | nie reaguje | nie reaguje | topi się; ciekły się przechładza |
+| Hg | 13,53 | −38,8 / 356,7 °C | tonie, nie reaguje | tonie, nie reaguje | paruje (opary trujące), wrze w 356,7 °C |
+
+- **Reakcja** 2 M + 2 H₂O → 2 MOH + H₂ (Li −222,6, Na −184, K −196,5 kJ/mol) albo z etanolem → etanolan + H₂ (ok.
+  −135…−150 kJ/mol; etanolan w modelu to kation i bilans ładunków, jak wodorotlenek): szybkość = k · zwilżona
+  powierzchnia; k z temperatury cieczy (Ea ≈ 20 kJ/mol), stopiony metal ×2; z mieszaniną woda–etanol k = k_w·φ_w² +
+  k_e·(1 − φ_w). Pływający kawałek styka się z wodą częścią zanurzoną (na poduszce wodoru — połową), tonący całym.
+  Produkty: kationy do roztworu (pH, fenoloftaleina), H₂ do naczynia (bąble z kawałka pod cieczą, gaz nad cieczą,
+  łuczywko), woda albo etanol ubywa.
+- **Ciepło kawałka**: 15 % ciepła reakcji zostaje w pływającym kawałku (8 % w zanurzonym), reszta w cieczy;
+  chłodzenie h·A·ΔT (h 2500–4000 W/(m²·K) × √(3 mm / r) — małe kawałki chłodzą się lepiej, przyciśnięty do ścianki —
+  ok. dwa razy gorzej). Topnienie z ciepłem topnienia w temperaturze topnienia. Zapłon nad wodą, gdy kawałek jest tak
+  gorący, że prężność par metalu sięga ok. 100 Pa (K 330 °C, Na 440 °C, Li 640 °C). Płonący kawałek większy niż
+  próg (Na 1 g, K 0,5 g) wybucha: reszta metalu reaguje naraz, ćwierć cieczy rozpryskuje się.
+- **Ruch**: gęstość kawałka z przyczepionymi pęcherzykami (pod cieczą 0,3 s wydzielania, na powierzchni się
+  odrywają) względem gęstości cieczy; pływający kawałek pchany wodorem krąży i odbija się od ścianek.
+- **Na sucho**: ciepło od szkła (styk i powietrze w naczyniu); puste szkło grzane palnikiem oddaje ciepło konwekcją
+  i promieniowaniem (dochodzi do kilkuset °C). Stopiony litowiec zapala się w powietrzu, gdy tlenu nad nim jest
+  ponad 8 %; spalanie zużywa tlen z gazu nad metalem (gaśnie poniżej 5 %), gorące naczynie wymienia gaz szybciej —
+  w probówce metal pali się błyskami. Tlenki z wodą: Na₂O₂ → NaOH + H₂O₂, KO₂ → KOH + H₂O₂ + O₂, Li₂O → LiOH.
+  Na powietrzu litowce matowieją (K w kilkanaście sekund, Na w ok. minutę, Li — powoli).
+- **Rtęć**: prężność par log₁₀ p = 10,122 − 3190 / T (0,17 Pa w 20 °C); parowanie z dyfuzji par (D/δ ≈ 2,8·10⁻³ m/s)
+  z otwartej powierzchni, pod cieczą — wcale; powyżej 356,7 °C wrze. W oknie Naczynie: ile miligramów uszło.
+- **Gal**: przechłodzona ciecz krzepnie dopiero po zarodkowaniu (losowo, tym szybciej, im zimniej; od razu przy styku
+  ze stałym galem) — wtedy oddaje ciepło topnienia i ogrzewa się do 29,8 °C.
+- **Kałuża**: stopiony metal na dnie to kropla spłaszczona do grubości z napięcia powierzchniowego (Hg 3,6 mm,
+  Ga 5 mm, litowce 6 mm); gdy sięga ścianek, wypełnia dno kształtem naczynia (rtęć — wypukły menisk). Krople tego
+  samego metalu na dnie zlewają się.
+
 ## Chemia
 
 - **pH**: bilans ładunków mocnych jonów (Na⁺, K⁺, Cl⁻, NO₃⁻, SO₄²⁻, …) oraz słabych układów: kwasu octowego
@@ -54,7 +103,11 @@ i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” za
   (powierzchnia wstążki), soda z kwasem (CO₂ z przesycenia), Cu(OH)₂ → CuO na gorąco, CuO w kwasie,
   Fe³⁺ + SCN⁻ ⇄ [Fe(SCN)]²⁺ (K = 138), zobojętnianie (55,8 kJ/mol z ubytku wolnych protonów i OH⁻).
 - **Ciepło**: palnik (do 1,5 kW, do naczynia trafia 18–45 % zależnie od powietrza), straty do otoczenia, parowanie,
-  wrzenie w 100 °C.
+  wrzenie.
+- **Etanol** (drugi rozpuszczalnik, cząsteczki EtOH w molach): objętość = woda + etanol, pojemność cieplna z obu
+  (etanol 2440 J/(kg·K)), parowanie z prężności par i aktywności (van Laar dla woda–etanol), wrzenie w temperaturze
+  pęcherzyka mieszaniny (woda 100 °C, etanol 78,3 °C, azeotrop ok. 78,2 °C), para bogatsza w etanol — destylat
+  w chłodnicy niesie etanol. pH w roztworze głównie etanolowym jest orientacyjne (bilans ładunków jak w wodzie).
 - **Mieszanie**: świeżo wlana porcja to osobna strefa, wymieniająca się z resztą (szybciej przy mieszaniu i bąblach);
   reakcje biegną w każdej strefie — osad rodzi się tam, gdzie spotkały się roztwory.
 - **Barwa**: ε w trzech pasmach (R, G, B), droga światła = średnica naczynia; wskaźniki: fenoloftaleina (pKa 9,4),
@@ -80,9 +133,13 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `flameTest(sól)`, `stir(id)`, `speed(x)`, `busy()`, `wait(sekundy)`, `state(id)`, `view(target, dist, yaw, pitch)`,
 `stand(x, z, [{ kind, h, yaw }])`, `burette(x, z)`, `hold(stand, i, id)`, `att(stand, i, { h, yaw })`, `thermo(id)`,
 `reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
-`funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`.
+`funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`,
+`metal(id, 'Li' | 'Na' | 'K' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
+masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci).
 
 ## Do zrobienia (propozycje)
 
 - Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem.
-- Rozdzielacz (ekstrakcja dwóch cieczy), etanol i destylacja frakcyjna.
+- Rozdzielacz (ekstrakcja dwóch cieczy), destylacja frakcyjna (kolumna).
+- Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
+  pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.

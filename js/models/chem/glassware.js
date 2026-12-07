@@ -1,6 +1,6 @@
 // Szkło laboratoryjne (ChemKit): zlewki z dzióbkiem (100, 250, 600 ml), kolby stożkowe Erlenmeyera (250, 500 ml),
 // cylinder miarowy (menzurka) 100 ml na sześciokątnej stopce, probówka 16 × 160 mm, butelki na odczynniki
-// (szkło bezbarwne i oranżowe, korek), butelka-wkraplacz z pipetą, słoik. Wymiary jak w katalogach szkła borokrzemowego
+// (szkło bezbarwne i oranżowe, korek), butelka-wkraplacz z pipetą, słoiki (250 i 100 ml), grubościenna butelka 30 ml (rtęć). Wymiary jak w katalogach szkła borokrzemowego
 // 3.3; ścianka 1,2–1,8 mm. Bryła to obrót przekroju ścianki (wewnątrz, krawędź z zaokrągleniem, na zewnątrz), dzióbek —
 // wygięcie krawędzi w stronę +x (tam naczynie się przechyla przy przelewaniu). Podziałka z białej emalii (kreski
 // i liczby na wysokości wyliczonej z objętości wnętrza), napis producenta.
@@ -21,6 +21,8 @@ export const GLASS = {
   tube: { kind: 'tube', cap: 20, name: 'Probówka 16 × 160 mm', nameEn: 'Test tube 16 × 160 mm', D: 0.016, H: 0.16, t: 0.0008, grad: null },
   bottle: { kind: 'bottle', cap: 250, name: 'Butelka na odczynniki 250 ml', nameEn: 'Reagent bottle 250 ml', D: 0.068, H: 0.135, neck: 0.026, neckH: 0.022, t: 0.002, grad: null },
   dropper: { kind: 'dropper', cap: 50, name: 'Butelka-wkraplacz 50 ml', nameEn: 'Dropper bottle 50 ml', D: 0.040, H: 0.078, neck: 0.018, neckH: 0.014, t: 0.0016, grad: null },
+  jarS: { kind: 'jar', cap: 100, name: 'Słoik 100 ml', nameEn: 'Jar 100 ml', D: 0.052, H: 0.07, neck: 0.044, neckH: 0.01, t: 0.0018, grad: null },
+  vial: { kind: 'jar', cap: 30, name: 'Butelka grubościenna 30 ml', nameEn: 'Thick-walled bottle 30 ml', D: 0.036, H: 0.052, neck: 0.022, neckH: 0.012, t: 0.003, grad: null },
   jar: { kind: 'jar', cap: 250, name: 'Słoik', nameEn: 'Jar', D: 0.072, H: 0.085, neck: 0.062, neckH: 0.012, t: 0.002, grad: null },
 };
 
@@ -182,7 +184,7 @@ export function glassware(id, { amber = false } = {}) {
   }
   const kind = amber ? 'amber' : 'clear';
   const back = new THREE.Mesh(lathe, glassMat(kind, THREE.BackSide)), front = new THREE.Mesh(lathe, glassMat(kind, THREE.FrontSide));
-  back.renderOrder = 10; front.renderOrder = 14; back.userData.doctorOk = front.userData.doctorOk = ['clash', 'seethrough'];
+  back.renderOrder = 10; front.renderOrder = 14; back.userData.doctorOk = front.userData.doctorOk = ['clash', 'seethrough', 'zfight'];   // tylne i przednie ścianki to ta sama bryła (dwa przebiegi rysowania)
   front.userData.pickGlass = back.userData.pickGlass = true;
   group.add(back, front);
   // stopka cylindra: sześciokąt ze szkła
@@ -225,7 +227,7 @@ export function stopper(g, kind = 'glass') {
 }
 
 /* ---------------- etykieta odczynnika ---------------- */
-const HAZ = { corr: 'Żrący', ox: 'Utleniający', tox: 'Toksyczny', env: 'Szkodliwy dla środowiska' };
+const HAZ = { corr: 'Żrący', ox: 'Utleniający', tox: 'Toksyczny', env: 'Szkodliwy dla środowiska', flam: 'Łatwopalny', water: 'Z wodą: gaz palny' };
 export function labelTex({ title, formula, sub, hazard, band = '#2d5ea8' }) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d');
   g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 512, 320); g.fillStyle = band; g.fillRect(0, 0, 512, 46);
@@ -236,7 +238,7 @@ export function labelTex({ title, formula, sub, hazard, band = '#2d5ea8' }) {
   if (sub) { g.font = '400 22px "IBM Plex Mono", monospace'; g.fillStyle = '#545a60'; g.fillText(sub, 18, 296); }
   if (hazard) { // piktogram GHS: czerwony romb z symbolem
     g.save(); g.translate(428, 210); g.rotate(Math.PI / 4); g.fillStyle = '#fff'; g.strokeStyle = '#d0141c'; g.lineWidth = 9; g.fillRect(-50, -50, 100, 100); g.strokeRect(-50, -50, 100, 100); g.restore();
-    g.fillStyle = '#111'; g.font = '700 54px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText({ corr: '⚗', ox: '◯', tox: '☠', env: '♣' }[hazard] || '!', 428, 230); g.textAlign = 'start';
+    g.fillStyle = '#111'; g.font = '700 54px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText({ corr: '⚗', ox: '◯', tox: '☠', env: '♣', flam: '🔥', water: '🔥' }[hazard] || '!', 428, 230); g.textAlign = 'start';
     g.font = '500 16px "Space Grotesk", sans-serif'; g.fillStyle = '#d0141c'; g.fillText(HAZ[hazard] || '', 372, 300);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;

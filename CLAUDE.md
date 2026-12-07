@@ -35,6 +35,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   XPBD `js/behaviors/mech/rigid.js` (sworznie, hitboksy z tarciem o grunt), wiatr `js/behaviors/mech/strandbeest.js`,
   laboratorium `labs/strandbeest.html` (opis `docs/labs/strandbeest.md`). Ruch tylko z sił i więzów — bez ustawiania
   kątów i bez wyliczania kroku z geometrii.
+- Pierwiastki w laboratorium chemicznym (2026-12-07): Li, Na, K, Ga, Hg — model `js/behaviors/chem/metals.js`
+  (dane z AtomKit `js/models/atoms/`, kopia z GameLaboratory), obraz `js/render/chem/metal-pieces.js`, etanol jako
+  drugi rozpuszczalnik w `chem.js`, okno Pierwiastki w `labs/chemistry.html` (opis `docs/labs/chemistry.md`).
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył
   `js/behaviors/mech/pascaline.js` (rysik w ręce, ręka skryptowa), laboratorium `labs/pascaline.html` (opis
   `docs/labs/pascaline.md`). `rigid.js` ma styk kapsuł między bryłami, sprężyny w sworzniach i uchwyt punktu.

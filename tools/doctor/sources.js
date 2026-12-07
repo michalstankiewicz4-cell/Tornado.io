@@ -2,7 +2,8 @@
 // sygnalizatory, latarnie, znaki, słupki, barierki, ekrany, pikietaż, parkingi, wiadukty, tunele, rampy, kładki,
 // przejście podziemne), HouseKit (budynki z części DestructKit, każda część jako osobna siatka) i MechKit (przedmioty
 // laboratorium mechaniki z katalogu js/labs/mechanics/items.js — ustawienia domyślne i warianty skrajne), beczka JunkKit
-// z laboratorium deformacji (każdy wariant, obie wersje szczegółów).
+// z laboratorium deformacji (każdy wariant, obie wersje szczegółów), słoiki z metalami, pęseta i pipeta laboratorium
+// chemicznego.
 // Każdy model: { id, label, family, build() → { root, measured, opts } }.
 import * as THREE from '../../vendor/three/three.module.js';
 import { countDraw } from './common.js';
@@ -16,6 +17,9 @@ import * as SB from '../../js/models/mech/linkage/strandbeest.js';
 import * as SB_MESH from '../../js/models/mech/linkage/strandbeest-mesh.js';
 import * as PAS from '../../js/models/mech/pascaline/pascaline.js';
 import * as PAS_MESH from '../../js/models/mech/pascaline/pascaline-mesh.js';
+import { glassware } from '../../js/models/chem/glassware.js';
+import { tweezers, pasteur } from '../../js/models/chem/instruments.js';
+import { jarContents } from '../../js/render/chem/metal-pieces.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -124,3 +128,11 @@ models.push({ id: 'pascaline/column', label: 'Pascaline: kolumna jednostek z zap
   for (const k of ['col0', 'det0', 'lev0', 'pawl0']) g.add(groups[k]);
   return done(g, { planeEps: 0.0002 });
 } });
+
+// laboratorium chemiczne — pierwiastki: słoiki z metalami (litowce pod olejem, gal, rtęć w grubościennej butelce),
+// pęseta i pipeta Pasteura
+for (const [sym, gid] of [['Li', 'jarS'], ['Na', 'jarS'], ['K', 'jarS'], ['Ga', 'jarS'], ['Hg', 'vial']]) models.push({ id: 'chem/metal-' + sym, label: `Chemia: słoik z metalem ${sym}`, family: 'chem', build: () => {
+  const g = glassware(gid); g.group.add(jarContents(g, sym)); return done(G(g.group), { ground: 0, planeEps: 0.0002 });
+} });
+models.push({ id: 'chem/tweezers', label: 'Chemia: pęseta', family: 'chem', build: () => done(G(tweezers()), { planeEps: 0.0001 }) });
+models.push({ id: 'chem/pasteur', label: 'Chemia: pipeta Pasteura', family: 'chem', build: () => done(G(pasteur()), { planeEps: 0.0001 }) });

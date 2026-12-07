@@ -1,5 +1,23 @@
 # Zmiany
 
+## 0.50.0 — 2026-12-07
+- **Laboratorium chemiczne 0.4.0 — pierwiastki** (okno Pierwiastki): przezroczyste słoiki z litem, sodem i potasem
+  pod olejem parafinowym, sztabką galu i rtęcią w grubościennej butelce; przekładanie pęsetą (kawałki o zadanej masie)
+  albo pipetą Pasteura (ciekła rtęć, stopiony gal) do probówek i innych naczyń, także z naczynia do naczynia.
+  Zachowanie z modelu (`js/behaviors/chem/metals.js`): pływanie i tonięcie z gęstości (z pęcherzykami wodoru),
+  reakcja z wodą i etanolem z powierzchni (kationy do roztworu — pH, fenoloftaleina; wodór do bąbli, gazu nad cieczą
+  i łuczywka), ciepło kawałka i chłodzenie przez ciecz — sód topi się w kulkę i krąży, potas się zapala, lit musuje
+  spokojnie, za duży płonący kawałek wybucha; na sucho topnienie, zapłon w powietrzu, spalanie zużywające tlen nad
+  metalem i tlenki (Na₂O₂, KO₂, Li₂O), które z wodą dają wodorotlenek; parowanie rtęci (opary w oknie Naczynie),
+  przechłodzony gal krzepnący po zarodkowaniu. Obraz: odcięta kostka matowiejąca na powietrzu, kulka, kałuża
+  z meniskiem, żarzenie, płomień w barwie pierwiastka, nalot tlenków (`js/render/chem/metal-pieces.js`).
+- **Etanol 96 %** na półce, woda i etanol także w butelkach-zakraplaczach (krople po 0,05 ml); etanol jako drugi rozpuszczalnik w `chem.js`: pojemność cieplna, parowanie i wrzenie
+  mieszaniny woda–etanol (van Laar, temperatura pęcherzyka, para bogatsza w etanol), destylat z etanolem.
+- Puste naczynie grzane palnikiem: bilans ciepła z konwekcją i promieniowaniem (wcześniej rosło bez ograniczenia).
+- AtomKit (`js/models/atoms/`) skopiowany z GameLaboratory — dane pierwiastków metali.
+- Pęseta i pipeta Pasteura (`instruments.js`), słoik 100 ml i butelka grubościenna 30 ml (`glassware.js`).
+- Doktor modeli: `chem/metal-*`, `chem/tweezers`, `chem/pasteur` — czysto.
+
 ## 0.49.0 — 2026-12-07
 - **Laboratorium Pascaline 0.1.0** (`labs/pascaline.html`): uproszczona maszyna Pascala z trzema kolumnami —
   rysik prowadzony myszą pcha szprychy, ogranicznik zatrzymuje go po n działkach, zapadki z rolkami ustalają cyfry,

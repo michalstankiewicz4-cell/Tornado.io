@@ -3,7 +3,9 @@
 //   z czerwonym barwionym alkoholem, mleczna płytka ze skalą; słupek ustawia się z odczytu;
 // - kurek biurety (PTFE, niebieski, z kluczykiem obracanym o 90°) i wylot biurety (zwężony kapilarny);
 // - korki gumowe dopasowane do szyjki (stożek 1 : 10), z otworem na rurkę; rurka odprowadzająca ze szkła
-//   (Ø 6 mm) wygięta po torze: w górę z korka, poziomo, w dół do drugiego naczynia.
+//   (Ø 6 mm) wygięta po torze: w górę z korka, poziomo, w dół do drugiego naczynia;
+// - pęseta ze stali nierdzewnej (120 mm, ramiona z blachy 0,8 mm, karbowane końce) i pipeta Pasteura (szkło, 150 mm,
+//   kapilara Ø 1,6 mm, gumowa gruszka) — do przekładania metali.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { glassMat } from './glassware.js';
 
@@ -86,6 +88,37 @@ export function spatula() {
   const bt = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 16, 8).scale(1, 0.6, 0.12), steel); g.add(bt);
   const spoon = new THREE.Mesh(new THREE.SphereGeometry(0.007, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.35, 1.4).rotateX(Math.PI / 2), steel); spoon.position.y = 0.176; spoon.material = steel.clone(); spoon.material.side = THREE.DoubleSide; g.add(spoon);   // łyżeczka z blachy: widać ją z obu stron
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.doctorOk = 'clash'; } });
+  return g;
+}
+
+/* ---------------- pęseta i pipeta Pasteura ---------------- */
+// pęseta: końce w (0, 0, 0), rękojeść w górę (+y); open(f) — rozwarcie 0…1 (końce do ok. 12 mm)
+export function tweezers() {
+  const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0xd2d6d9, metalness: 1, roughness: 0.3 }), arms = [];
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Group(), L = 0.12;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.0008, L, 0.005).translate(0, L / 2, 0), steel);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.035, 0.0062).translate(sx * 0.0004, 0.06, 0), steel);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.0014, 0.008, 0.0028).translate(-sx * 0.0003, 0.004, 0), steel);
+    arm.add(blade, grip, tip); arm.position.set(0, 0.12, 0); blade.position.y = grip.position.y = tip.position.y = -0.12;
+    arm.userData.sx = sx; arms.push(arm); g.add(arm);
+  }
+  const joint = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.006, 0.0058), steel); joint.position.y = 0.118; g.add(joint);
+  g.userData.open = (f) => { for (const a of arms) a.rotation.z = -a.userData.sx * (0.004 + f * 0.05); };
+  g.userData.open(0.3);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.doctorOk = 'clash'; } });
+  return g;
+}
+// pipeta Pasteura: koniec kapilary w (0, 0, 0); fill(h, col) — słupek cieczy w kapilarze od końca (m)
+export function pasteur() {
+  const g = new THREE.Group(), pts = [[0.0008, 0], [0.0009, 0.045], [0.0034, 0.06], [0.0034, 0.15]];
+  const prof = pts.map(([r, y]) => new THREE.Vector2(r, y)).concat(pts.slice().reverse().map(([r, y]) => new THREE.Vector2(Math.max(1e-4, r - 0.0006), y)));
+  const geo = new THREE.LatheGeometry(prof, 20), back = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), front = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); back.renderOrder = 10; front.renderOrder = 14;
+  back.userData.doctorOk = front.userData.doctorOk = ['clash', 'seethrough', 'zfight', 'sliver'];   // dwa przebiegi tej samej bryły; kapilara z długich trójkątów
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 20, 14).scale(1, 1.7, 1), new THREE.MeshStandardMaterial({ color: 0x8a3b26, roughness: 0.6 })); bulb.position.y = 0.158; bulb.castShadow = true; bulb.userData.doctorOk = 'clash';
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 1, 10).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: 0xdcdfe2, metalness: 1, roughness: 0.1 })); liq.visible = false; liq.renderOrder = 12; liq.userData.doctorOk = 'clash';
+  g.add(back, front, bulb, liq);
+  g.userData.fill = (h, col) => { liq.visible = h > 1e-4; liq.scale.y = Math.max(1e-4, Math.min(0.045, h)); if (col) liq.material.color.setRGB(...col); };
   return g;
 }
 
