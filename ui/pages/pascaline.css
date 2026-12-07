@@ -1,0 +1,8 @@
+/* Laboratorium Pascaline: pasek narzędzi, kursor rysika */
+.bar .speed { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+.bar .speed input { inline-size: 120px; }
+.bar .speed output { font-family: var(--mono); min-inline-size: 42px; color: var(--text); }
+.bar .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; }
+.bar button.on { border-color: var(--accent); color: var(--accent); }
+#view canvas.stylus { cursor: crosshair; }
+#view canvas.writing { cursor: grabbing; }

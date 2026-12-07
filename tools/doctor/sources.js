@@ -14,6 +14,8 @@ import { ITEMS } from '../../js/labs/mechanics/items.js';
 import * as BARREL from '../../js/models/junkyard/items/barrel.js';
 import * as SB from '../../js/models/mech/linkage/strandbeest.js';
 import * as SB_MESH from '../../js/models/mech/linkage/strandbeest-mesh.js';
+import * as PAS from '../../js/models/mech/pascaline/pascaline.js';
+import * as PAS_MESH from '../../js/models/mech/pascaline/pascaline-mesh.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -111,4 +113,14 @@ models.push({ id: 'linkage/strandbeest-leg', label: 'Strandbeest: noga (6 brył)
   const m = SB.buildStrandbeest({ scale: 1.5 }), { root, groups, hitboxes } = SB_MESH.buildStrandbeestMeshes(m); root.remove(hitboxes);
   const g = new THREE.Group(); for (const p of m.parts) if (p.leg === 0) g.add(groups[p.key]);
   return done(g, { ground: 0, planeEps: 0.0005 });
+} });
+
+// laboratorium Pascaline: cała maszyna (skrzynka, kolumny, zapadki, dźwignie przeniesienia, rysik) i jedna kolumna
+models.push({ id: 'pascaline/machine', label: 'Pascaline (3 kolumny)', family: 'pascaline', build: () => {
+  const { root, hitboxes } = PAS_MESH.buildPascalineMeshes(PAS.buildPascaline()); root.remove(hitboxes); return done(root, { ground: -0.006, planeEps: 0.0002 });
+} });
+models.push({ id: 'pascaline/column', label: 'Pascaline: kolumna jednostek z zapadką i dźwignią przeniesienia', family: 'pascaline', build: () => {
+  const m = PAS.buildPascaline(), { groups } = PAS_MESH.buildPascalineMeshes(m), g = new THREE.Group();
+  for (const k of ['col0', 'det0', 'lev0', 'pawl0']) g.add(groups[k]);
+  return done(g, { planeEps: 0.0002 });
 } });

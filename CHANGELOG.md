@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.49.0 — 2026-12-07
+- **Laboratorium Pascaline 0.1.0** (`labs/pascaline.html`): uproszczona maszyna Pascala z trzema kolumnami —
+  rysik prowadzony myszą pcha szprychy, ogranicznik zatrzymuje go po n działkach, zapadki z rolkami ustalają cyfry,
+  dźwignia z zapadką przenosi dziesiątki (także kaskadowo, 999 + 1 → 000); dodawanie, odejmowanie przez dopełnienie
+  do 9 (przesuwany pasek okienek), zerowanie jak u Pascala (ręka skryptowa: każda kolumna do 9, potem +1). Ruch
+  wyłącznie ze styku brył. Skrzynka z orzecha z regulowaną przezroczystością, podgląd kapsuł. Opis: `docs/labs/pascaline.md`.
+- `js/behaviors/mech/rigid.js`: styk kapsuła–kapsuła między bryłami (nacisk, tarcie statyczne i kinetyczne),
+  sprężyny skrętne w sworzniach, miękki uchwyt punktu (ręka); grunt opcjonalny.
+- Doktor modeli: `pascaline/machine`, `pascaline/column` i scena `--scene labs/pascaline.html` — czysto (także w ruchu).
+
 ## 0.48.1 — 2026-12-07
 - Laboratorium Strandbeest 0.1.1:
   - wał korbowy jak w silniku — czopy główne tylko między wykorbieniami, ramiona korby i czop korbowy; ciągły wał

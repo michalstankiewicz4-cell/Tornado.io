@@ -71,6 +71,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#3a3426", "#14120d"], "svg": "<path d=\"M60 54H140\" stroke=\"#e6d7a2\" stroke-width=\"5\"/><path d=\"M70 54L56 96M90 54L104 96M110 54L96 96M130 54L144 96\" stroke=\"#e6d7a2\" stroke-width=\"4\"/><circle cx=\"100\" cy=\"34\" r=\"16\" fill=\"none\" stroke=\"#c9cdd1\" stroke-width=\"4\"/>" }
     },
     {
+      "file": "labs/pascaline.html",
+      "cat": "mech",
+      "name": "Pascaline lab",
+      "namePl": "Laboratorium Pascaline",
+      "doc": "docs/labs/pascaline.md",
+      "desc": "A simplified Pascal's calculator with three columns: a stylus pushes the spokes, roller detents hold the digits, a lever with a pawl carries the tens; addition, subtraction by nines' complement, zeroing. Motion comes only from rigid bodies touching each other.",
+      "descPl": "Uproszczona maszyna Pascala z trzema kolumnami: rysik pcha szprychy, zapadki z rolkami ustalają cyfry, dźwignia z zapadką przenosi dziesiątki; dodawanie, odejmowanie przez dopełnienie do 9, zerowanie. Ruch wyłącznie ze styku brył sztywnych.",
+      "kind": "lab",
+      "kit": "MechKit (Pascaline), XPBD",
+      "phrases": ["pascaline", "kalkulator mechaniczny", "przeniesienie", "zapadka", "bryły sztywne"],
+      "saved": ["tornado.pascaline."],
+      "art": { "bg": ["#2f2618", "#120e08"], "svg": "<rect x=\"36\" y=\"40\" width=\"128\" height=\"56\" rx=\"4\" fill=\"#6b4428\"/><circle cx=\"66\" cy=\"62\" r=\"14\" fill=\"none\" stroke=\"#c8a24e\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"62\" r=\"14\" fill=\"none\" stroke=\"#c8a24e\" stroke-width=\"3\"/><circle cx=\"134\" cy=\"62\" r=\"14\" fill=\"none\" stroke=\"#c8a24e\" stroke-width=\"3\"/>" }
+    },
+    {
       "file": "labs/building.html",
       "cat": "matter",
       "name": "Building materials lab",
@@ -114,5 +128,5 @@ window.GameLabCatalog =
     }
   ],
   "tools": [],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates" }
+  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates" }
 }/*END*/;

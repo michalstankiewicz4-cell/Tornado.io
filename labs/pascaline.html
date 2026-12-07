@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Laboratorium Pascaline — kalkulator mechaniczny na bryłach sztywnych | Tornado.io</title>
+<meta name="description" content="Tornado.io: uproszczona Pascaline z trzema kolumnami — rysik pcha szprychy, zapadki z rolkami ustalają cyfry, dźwignia z zapadką przenosi dziesiątki; dodawanie, odejmowanie przez dopełnienie do 9, zerowanie. Ruch wyłącznie ze styku brył.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/pascaline.css">
+</head>
+<!-- Laboratorium Pascaline (js/labs/pascaline/): model js/models/mech/pascaline/, fizyka js/behaviors/mech/rigid.js i pascaline.js. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <div class="seg" id="mode"><button type="button" data-mode="add" title="Pasek zasłania dolny rząd — okienka pokazują wynik dodawania">Dodawanie</button><button type="button" data-mode="sub" title="Pasek zasłania górny rząd — okienka pokazują dopełnienie do 9 (odejmowanie)">Odejmowanie</button></div>
+  <button type="button" id="zero" title="Zerowanie jak u Pascala: każda kolumna do 9, potem +1 w jednostkach — przeniesienia dają 000 (Z)">Zeruj</button>
+  <label class="speed" title="Przezroczystość skrzynki i płyty — widać mechanizm w środku">Skrzynka <input type="range" id="alpha" min="0.1" max="1" step="0.05" aria-label="Przezroczystość skrzynki"><output id="alphaV"></output></label>
+  <label class="chk" title="Pokaż hitboksy: kapsuły styku każdej bryły (zielony — rysik)"><input type="checkbox" id="debug"> Hitboksy</label>
+  <button type="button" id="pause" title="Zatrzymaj / wznów symulację (spacja)">Pauza</button>
+  <button type="button" id="reset" title="Maszyna od nowa, wszystko na zero (R)">Od nowa</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Pascaline</h2>
+  <p class="stdText">Uproszczona maszyna Pascala z trzema kolumnami (0–999). Włóż rysik między szprychy koła przy cyfrze, którą chcesz dodać, i obróć koło zgodnie ze wskazówkami zegara do ogranicznika — okienko pokazuje sumę. Po 9 kolumna przeskakuje na 0, a następna o jeden (przeniesienie).</p>
+  <div class="stats" id="bStats"></div>
+  <h3>Odejmowanie A − B</h3>
+  <p class="note">Zeruj i przełącz pasek na „Odejmowanie” — okienka pokazują 999. W każdej kolumnie wpisz rysikiem dopełnienie cyfry A do 9 (dla A = 572: 4, 2, 7) — okienka pokażą A. Potem wpisz zwyczajnie B — okienka pokażą A − B. Koła kręcą się tylko w jedną stronę, więc odejmowanie to dodawanie dopełnienia, jak u Pascala.</p>
+  <h3>Jak to liczy</h3>
+  <p class="note">Każda część to bryła sztywna z masą: 3 kolumny, 3 zapadki, 2 dźwignie przeniesienia z zapadkami i rysik. Ruch wynika tylko ze styku kapsuł: rysik w ręce (siła do ok. 8 N) pcha szprychę, rolka zapadki dociskana sprężyną wchodzi między kołki i ustala cyfrę, czop jednostek przy 9 → 0 kopie dźwignię, a jej zapadka pcha kołek dziesiątek o działkę. W drodze powrotnej zapadka przeskakuje po kołku. Metoda: XPBD dla brył, 40 podkroków na klatkę.</p>
+</aside>
+<aside class="panel" data-std="camera">
+  <div class="btns" id="cams"></div>
+  <p class="note">Lewy przycisk na kole — rysik między szprychy, przeciągnij po kole. Przeciągnij poza kołami albo prawym przyciskiem — obrót kamery, kółko — odległość, W A S D — przesuwanie.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/pascaline/pascaline.js"></script>
+</body>
+</html>
