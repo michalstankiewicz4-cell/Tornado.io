@@ -23,6 +23,7 @@
   <label class="ctl" title="Pokaz: przygotowuje stół do ciekawej reakcji" data-title-en="Demonstration: sets the bench up for an interesting reaction"><span data-en="Demo">Pokaz</span> <select id="demo" aria-label="Pokaz" data-aria-en="Demo"></select></label>
   <button type="button" id="prep" title="Ustawia naczynia i odczynniki pokazu" data-title-en="Sets out the glassware and reagents of the demo" data-en="Prepare">Przygotuj</button>
   <label class="ctl" title="Upływ czasu chemii (ogrzewanie, stygnięcie, osadzanie)" data-title-en="Time flow of the chemistry (heating, cooling, settling)"><span data-en="Time">Czas</span> <select id="speed" aria-label="Upływ czasu" data-aria-en="Time flow"><option value="1">× 1</option><option value="5">× 5</option><option value="20">× 20</option><option value="60" data-en="× 60 (1 s = 1 min)">× 60 (1 s = 1 min)</option></select><output id="clock"></output></label>
+  <label class="ctl" title="Kamera termowizyjna: barwy z temperatury obiektów" data-title-en="Thermal camera: colours from the temperature of objects"><span data-en="Thermal">Termowizja</span> <select id="thermo" aria-label="Kamera termowizyjna" data-aria-en="Thermal camera"><option value="" data-en="off">wył.</option><option value="10,110">10–110 °C</option><option value="0,400">0–400 °C</option><option value="0,1500">0–1500 °C</option></select></label>
   <button type="button" id="clear" title="Zabiera wszystkie naczynia ze stołu" data-title-en="Takes all the glassware off the bench" data-en="Clear bench">Wyczyść stół</button>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
@@ -46,6 +47,7 @@
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>
 </aside>
+<div class="chemThermoLegend" id="thermoLegend" hidden><span id="thermoMin"></span><i id="thermoBar"></i><span id="thermoMax"></span></div>
 <div class="foot">
   <span id="fps"></span>
   <span class="sp"></span>

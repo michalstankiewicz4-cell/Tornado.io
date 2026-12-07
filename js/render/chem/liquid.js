@@ -233,7 +233,7 @@ export function createVesselVisual(glass) {
     bub.count = nbOut; bub.instanceMatrix.needsUpdate = true;
     // zawiesina: liczba cząstek z ilości (pierwiastek — dużo osadu nie daje tysięcy płatków), ruch: opadanie i wir
     const want = { matte: [], glit: [] };
-    for (const so of s.solids || []) { if (so.metal || so.k === 'Mg' || so.k === 'NaHCO3') continue; const n = Math.min(380, Math.round(Math.sqrt(so.susp * 1e7) * (so.glitter ? 4.5 : 1.3))); (so.glitter ? want.glit : want.matte).push([so, n]); }
+    for (const so of s.solids || []) { if (so.metal || so.heap || so.foam || so.k === 'Mg' || so.k === 'NaHCO3') continue; const n = Math.min(380, Math.round(Math.sqrt(so.susp * 1e7) * (so.glitter ? 4.5 : 1.3))); (so.glitter ? want.glit : want.matte).push([so, n]); }
     const agit = Math.min(1, (s.stir || 0) + gas * 3000 + (s.boil ? 0.8 : 0));
     for (const kind of ['matte', 'glit']) {
       const arr = P[kind], mesh = kind === 'matte' ? matte : glit;
@@ -262,7 +262,7 @@ export function createVesselVisual(glass) {
     }
     // osad na dnie: wysokość z objętości nasypowej (porowatość ~70 %), barwa ważona
     let sv = 0; const sc3 = [0, 0, 0];
-    for (const so of s.solids || []) { if (so.k === 'Mg') continue; const v = so.sedVol / 0.3 * (so.gel ? 3 : 1); sv += v; for (let i = 0; i < 3; i++) sc3[i] += so.col[i] * v; }
+    for (const so of s.solids || []) { if (so.k === 'Mg' || so.heap) continue; const v = so.sedVol / 0.3 * (so.gel ? 3 : 1); sv += v; for (let i = 0; i < 3; i++) sc3[i] += so.col[i] * v; }
     const sh = sv > 1e-9 ? glass.yAt(sv) : 0, sk = sh.toFixed(4);
     if (sk !== sedKey) { sedKey = sk; sed.visible = sh > 0.0002; if (sed.visible) { sed.geometry.dispose(); sed.geometry = band(glass.inner, 0.0001, Math.max(0.0004, sh), 0.0005); } }
     if (sed.visible) sedMat.color.setRGB(...sc3.map((v) => v / sv));
@@ -274,8 +274,10 @@ export function createVesselVisual(glass) {
     const mg = (s.solids || []).find((so) => so.k === 'Mg'), len = mg ? Math.min(0.1, mg.g / 0.1 * 0.096) : 0, rk = len.toFixed(3);
     if (rk !== ribKey) { ribKey = rk; ribbon.visible = len > 0.002; if (ribbon.visible) { ribbon.geometry.dispose(); ribbon.geometry = ribbonGeo(len); } }
     // proszek (soda) na dnie
-    const sd = (s.solids || []).find((so) => so.k === 'NaHCO3');
-    powder.visible = !!sd && sd.g > 0.05; if (powder.visible) { const vol = sd.g / 1000 / (2200 * 0.55), R = Math.min(Rmax * 0.8, Math.cbrt(vol * 3 / Math.PI * 4)), Hh = Math.max(0.001, vol * 3 / (Math.PI * R * R)); powder.scale.set(R, Hh, R); powder.position.y = Hh / 2; }
+    // kopczyk ciała stałego na dnie (soda, cukier): objętość nasypowa z masy, barwa z substancji
+    const heaps = (s.solids || []).filter((so) => so.k === 'NaHCO3' || so.heap), hg = heaps.reduce((a, so) => a + so.g, 0), sd = { g: hg };
+    if (heaps.length) { const c = [0, 0, 0]; for (const so of heaps) for (let i = 0; i < 3; i++) c[i] += so.col[i] * so.g / Math.max(1e-9, hg); powder.material.color.setRGB(...c); }
+    powder.visible = hg > 0.05; if (powder.visible) { const vol = sd.g / 1000 / (2200 * 0.55), R = Math.min(Rmax * 0.8, Math.cbrt(vol * 3 / Math.PI * 4)), Hh = Math.max(0.001, vol * 3 / (Math.PI * R * R)); powder.scale.set(R, Hh, R); powder.position.y = Hh / 2; }
     void e; void tmpQ;
     return { d, surfY };
   }

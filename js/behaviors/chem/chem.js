@@ -50,6 +50,8 @@ export const SPECIES = {
   'H2O2': { z: 0, M: 34.01, f: 'H₂O₂', name: 'nadtlenek wodoru', nameEn: 'hydrogen peroxide' },
   'Ac': { z: 0, M: 60.05, f: 'CH₃COOH / CH₃COO⁻', name: 'kwas octowy i octany', nameEn: 'acetic acid and acetate', weak: true },
   'C': { z: 0, M: 61.02, f: 'CO₂ / HCO₃⁻ / CO₃²⁻', name: 'CO₂ i węglany', nameEn: 'CO₂ and carbonates', weak: true },
+  'H2SO4': { z: 0, M: 98.08, f: 'H₂SO₄', name: 'kwas siarkowy(VI) — niezdysocjowany (stężony)', nameEn: 'sulfuric acid — undissociated (concentrated)', solvent: true },
+  'Suc': { z: 0, M: 342.3, f: 'C₁₂H₂₂O₁₁', name: 'sacharoza (rozpuszczona)', nameEn: 'sucrose (dissolved)' },
   'surf': { z: 0, M: 300, f: 'SDS…', name: 'detergent (płyn do naczyń)', nameEn: 'detergent (washing-up liquid)' },
   'dyeR': { z: 0, M: 496, f: 'E129', name: 'barwnik czerwony (czerwień Allura)', nameEn: 'red dye (Allura red)', eps: [200, 25000, 12000] },
   'dyeB': { z: 0, M: 793, f: 'E133', name: 'barwnik niebieski (błękit brylantowy)', nameEn: 'blue dye (brilliant blue)', eps: [100000, 15000, 2000] },
@@ -91,6 +93,11 @@ export const SOLIDS = {
   Al2O3: { M: 101.96, rho: 3950, col: [0.96, 0.96, 0.96], settle: 0.005, f: 'Al₂O₃', name: 'tlenek glinu (biały)', nameEn: 'aluminium oxide (white)' },
   Ga2O3: { M: 187.44, rho: 5880, col: [0.95, 0.95, 0.95], settle: 0.005, f: 'Ga₂O₃', name: 'tlenek galu (biały)', nameEn: 'gallium oxide (white)' },
   Na2CO3: { M: 105.99, rho: 2540, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'Na₂CO₃', name: 'węglan sodu (soda kalcynowana)', nameEn: 'sodium carbonate (soda ash)' },
+  // cukier, karmel (częściowo odwodniony) i węgiel z odwodnienia — porowata „gąbka” (gęstość pozorna szkieletu 100 kg/m³,
+  // z porowatością osadu ok. 30 kg/m³ — jak węglowy wąż z cukru)
+  C12H22O11: { M: 342.3, rho: 1590, col: [0.97, 0.97, 0.96], settle: 0.03, heap: true, f: 'C₁₂H₂₂O₁₁', name: 'cukier (sacharoza)', nameEn: 'sugar (sucrose)' },
+  caramel: { M: 270.2, rho: 1500, col: [0.42, 0.2, 0.05], settle: 0.02, f: 'C₁₂H₁₄O₇…', name: 'karmel — cukier częściowo odwodniony (brunatny)', nameEn: 'caramel — partly dehydrated sugar (brown)' },
+  C: { M: 12.01, rho: 100, col: [0.035, 0.033, 0.03], settle: 0, foam: true, f: 'C', name: 'węgiel (porowata czarna masa)', nameEn: 'carbon (porous black mass)' },
   Mg: { M: 24.31, rho: 1740, col: [0.78, 0.79, 0.8], settle: 0.05, metal: true, f: 'Mg', name: 'magnez (wstążka)', nameEn: 'magnesium (ribbon)' },
 };
 export const PPT = Object.keys(SOLIDS).filter((k) => SOLIDS[k].ions);
@@ -100,6 +107,7 @@ const kspAt = (s, T) => (s.dHdis ? kAt(s.Ksp, s.dHdis, T) : s.Ksp);
 // ciepła reakcji z bazy (J/mol)
 const QH = {
   H2O2: -rxn('H2O2(aq) -> H2O(l) + 0.5 O2(g)').dH, Mg: -rxn('Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)').dH, NaHCO3: rxn('NaHCO3(s) -> Na+(aq) + HCO3-(aq)').dH,
+  H2SO4: -rxn('H2SO4(l) -> 2 H+(aq) + SO42-(aq)').dH, Suc: rxn('C12H22O11(s) -> C12H22O11(aq)').dH, Dehyd: -rxn('C12H22O11(s) -> 12 C(s) + 11 H2O(l)').dH, Cox: rxn('C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)').dH,
   CO2: rxn('HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)').dH, NEUT: -rxn('H+(aq) + OH-(aq) -> H2O(l)').dH, Na2CO3: rxn('Na2CO3(s) -> 2 Na+(aq) + CO32-(aq)').dH,
 };
 // rozkład termiczny ciał stałych: zachodzi, gdy ΔrG(T) < 0, szybkość rośnie z nadwyżką temperatury
@@ -110,6 +118,8 @@ export const DECOMP = {
 // odczynniki z półki: skład w mol/L (roztwory) albo ciało stałe (g); gęstość kg/L; barwa butelki; krople (wkraplacz)
 export const REAGENTS = {
   water: { name: 'Woda destylowana', nameEn: 'Distilled water', f: 'H₂O', comp: {}, rho: 1.0 },
+  // 96 % (18 mol/dm³): woda na 4 % objętości dysocjuje tylko część kwasu (ok. 3 cząsteczki wody na jedną cząsteczkę)
+  H2SO4c: { name: 'Kwas siarkowy(VI) 96 %', nameEn: 'Sulfuric acid 96 %', f: 'H₂SO₄', comp: { H2SO4: 17.243, 'SO42-': 0.757 }, rho: 1.84, hazard: 'corr' },
   ethanol: { name: 'Etanol 96 %', nameEn: 'Ethanol 96 %', f: 'C₂H₅OH', comp: { EtOH: 16.44 }, rho: 0.807, hazard: 'flam' },
   HCl: { name: 'Kwas solny 1 mol/dm³', nameEn: 'Hydrochloric acid 1 mol/dm³', f: 'HCl', comp: { 'Cl-': 1 }, rho: 1.016, hazard: 'corr' },
   NaOH: { name: 'Wodorotlenek sodu 1 mol/dm³', nameEn: 'Sodium hydroxide 1 mol/dm³', f: 'NaOH', comp: { 'Na+': 1 }, rho: 1.04, hazard: 'corr' },
@@ -138,6 +148,7 @@ export const REAGENTS = {
   yeast: { name: 'Drożdże suszone', nameEn: 'Dried yeast', f: '—', solid: 'yeast' },
   soda: { name: 'Soda oczyszczona (NaHCO₃)', nameEn: 'Baking soda (NaHCO₃)', f: 'NaHCO₃', solid: 'NaHCO3' },
   Mg: { name: 'Magnez — wstążka', nameEn: 'Magnesium — ribbon', f: 'Mg', solid: 'Mg' },
+  sugar: { name: 'Cukier (sacharoza)', nameEn: 'Sugar (sucrose)', f: 'C₁₂H₂₂O₁₁', solid: 'C12H22O11', max: 60 },
 };
 
 // próba płomieniowa: barwa płomienia (liniowe RGB) i długość fali
@@ -155,6 +166,10 @@ export const FLAME_SALTS = {
 // etanol: 0,789 kg/L → 17,13 mol/L, cp 2440 J/(kg·K), parowanie 38,6 kJ/mol; woda: 40,7 kJ/mol (prężność par wody liczona
 // jak dotąd wzorem dopasowanym do tego laboratorium, etanolu — z Clausiusa–Clapeyrona od wrzenia 351,4 K)
 export const ETOH = { molL: 17.13, M: 0.04607, cp: 2440, Lv: 38600, Tb: 351.44 };
+// kwas siarkowy(VI) stężony: 1,84 kg/L → 0,0533 L/mol, cp 138,9 J/(mol·K)
+export const H2SO4L = { molV: 0.0533, cp: 138.9 };
+// pojemność cieplna cieczy (J/K): woda + etanol + niezdysocjowany kwas siarkowy (V w L, n w molach)
+function capOf(V, n) { const nE = n.EtOH || 0, nS = n.H2SO4 || 0, Vw = Math.max(0, V - Math.min(V, nE / ETOH.molL) - nS * H2SO4L.molV); return Vw * 4180 + nE * ETOH.M * ETOH.cp + nS * H2SO4L.cp; }
 const LV_W = 40700;
 export const psW = (T) => Math.exp(LV_W / RG * (1 / 373.15 - 1 / (T + 273.15)));   // atm
 export const psE = (T) => Math.exp(ETOH.Lv / RG * (1 / ETOH.Tb - 1 / (T + 273.15)));   // atm
@@ -241,7 +256,7 @@ export class Mixture {
   }
   pourIn(p) {
     if (!p || p.V <= 0 && !Object.keys(p.s || {}).length) return;
-    const nE = (p.n && p.n.EtOH) || 0, Ve = Math.min(p.V, nE / ETOH.molL), C0 = this.heatCap(), C1 = (p.V - Ve) * 4180 + nE * ETOH.M * ETOH.cp;
+    const C0 = this.heatCap(), C1 = capOf(p.V, p.n || {});
     this.T = (this.T * C0 + p.T * C1) / Math.max(1e-9, C0 + C1);
     if (this.main.V < 1e-7 && !this.fresh) { mergeInto(this.main, { ...p, n: { ...p.n }, s: { ...p.s }, sed: {} }); solveH(this.main, this.T); this.main.inv = inventory(this.main); return; }
     if (!this.fresh) { this.zones.push(zone()); this.mixAge = 0; }
@@ -255,8 +270,9 @@ export class Mixture {
   empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = 20; }
   // etanol w naczyniu (mol), jego objętość (L) i ułamek molowy w cieczy
   etoh() { let n = 0; for (const z of this.zones) n += z.n.EtOH || 0; return n; }
-  solvent() { const V = this.V, nE = this.etoh(), Ve = Math.min(V, nE / ETOH.molL), Vw = Math.max(0, V - Ve), nW = Vw / 0.018015; return { V, Vw, Ve, nE, nW, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
-  heatCap() { const s = this.solvent(); return s.Vw * 4180 + s.nE * ETOH.M * ETOH.cp + this.glassKg * 840; }   // J/K
+  acid() { let n = 0; for (const z of this.zones) n += z.n.H2SO4 || 0; return n; }
+  solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, nE / ETOH.molL), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV), nW = Vw / 0.018015; return { V, Vw, Ve, nE, nW, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
+  heatCap() { const t = this.totals().n; return capOf(this.V, t) + this.glassKg * 840; }   // J/K
   // jony i cząsteczki dodane wprost (produkty reakcji metali): do głównej strefy
   addSpecies(o) { const z = this.main; for (const k in o) addN(z.n, k, o[k]); if (z.V > 0) solveH(z, this.T); }
   addSolid(k, n) { addN(this.main.sed, k, n); }
@@ -346,6 +362,33 @@ export class Mixture {
       // soda: rozpuszczanie (ΔH = +17 kJ/mol)
       const nb = (z.sed.NaHCO3 || 0) + (z.s.NaHCO3 || 0);
       if (nb > 0) { const dn = nb * Math.min(1, h / (4 / (1 + stir * 3 + bubbling * 2))); const fs = (z.sed.NaHCO3 || 0) / nb; addN(z.sed, 'NaHCO3', -dn * fs); addN(z.s, 'NaHCO3', -dn * (1 - fs)); addN(z.n, 'Na+', dn); addN(z.n, 'C', dn); Qr -= dn * QH.NaHCO3; solveH(z, T); }
+      // kwas siarkowy(VI): cząsteczki dysocjują, gdy jest woda (ok. 3 cząsteczki wody na cząsteczkę kwasu); ciepło
+      // rozcieńczania z bazy (−95,3 kJ/mol) — dolewanie wody do stężonego kwasu grzeje
+      const zVw = Math.max(0, z.V - (z.n.EtOH || 0) / ETOH.molL - (z.n.H2SO4 || 0) * H2SO4L.molV), zW = zVw / 0.018015;
+      if (z.n.H2SO4) {
+        // woda poza objętością kwasu (cząsteczek i już zdysocjowanego — objętość roztworu się nie zmienia)
+        const tot = z.n.H2SO4 + (z.n['SO42-'] || 0), wA = Math.max(0, z.V - (z.n.EtOH || 0) / ETOH.molL - tot * H2SO4L.molV) / 0.018015;
+        const target = tot * (1 - Math.min(1, wA / (3 * tot))), ex = z.n.H2SO4 - target;
+        if (ex > 1e-12) { const dn = ex * Math.min(1, h / 0.5); addN(z.n, 'H2SO4', -dn); addN(z.n, 'SO42-', dn); Qr += dn * QH.H2SO4; react('H2SO4dil', dn); solveH(z, T); }
+      }
+      // cukier: w wodzie rozpuszcza się (+5,8 kJ/mol), stężony kwas siarkowy go odwadnia (dwa etapy: karmel, węgiel; woda
+      // z odwodnienia rozcieńcza kwas — reakcja sama się grzeje i przyspiesza, a w rozcieńczonym kwasie staje)
+      const acidX = z.n.H2SO4 ? z.n.H2SO4 / (z.n.H2SO4 + zW) : 0, arrD = Math.min(40, Math.exp(-80000 / RG * (1 / TK - 1 / 293.15)));   // powyżej ok. 50 °C szybkość ogranicza wnikanie kwasu w cukier
+      for (const o of [z.sed, z.s]) {
+        if (o.C12H22O11) {
+          const dis = acidX < 0.3 && zW > 1e-3 ? o.C12H22O11 * Math.min(1, h / (8 / (1 + stir * 3))) * Math.min(1, zW * 0.018 / (o.C12H22O11 * 0.342 / 2)) : 0;
+          if (dis > 0) { addN(o, 'C12H22O11', -dis); addN(z.n, 'Suc', dis); Qr -= dis * QH.Suc; }
+          const r1 = o.C12H22O11 ? Math.min(o.C12H22O11, o.C12H22O11 * 0.0015 * acidX * acidX * arrD * h) : 0;
+          if (r1 > 0) { addN(o, 'C12H22O11', -r1); addN(z.sed, 'caramel', r1); z.V += r1 * 4 * 0.018015; Qr += r1 * QH.Dehyd * 4 / 11; react('sugarDehyd', r1); }
+        }
+        if (o.caramel) { const r2 = Math.min(o.caramel, o.caramel * 0.004 * acidX * arrD * h); if (r2 > 0) { addN(o, 'caramel', -r2); addN(z.sed, 'C', 12 * r2); z.V += r2 * 7 * 0.018015; Qr += r2 * QH.Dehyd * 7 / 11; react('sugarDehyd', 0); } }
+      }
+      // gorący węgiel ze stężonym kwasem: C + 2 H₂SO₄ → CO₂ + 2 SO₂ + 2 H₂O (gazy pompują porowatą masę)
+      const nC = z.sed.C || 0;
+      if (nC > 0 && z.n.H2SO4 > 0 && T > 80) {
+        const r3 = Math.min(nC, z.n.H2SO4 / 2, nC * 0.004 * acidX * Math.exp(-100000 / RG * (1 / TK - 1 / 393.15)) * h);
+        if (r3 > 0) { addN(z.sed, 'C', -r3); addN(z.n, 'H2SO4', -2 * r3); z.V += r3 * (2 * 0.018015 - 2 * H2SO4L.molV); ev.gasMol.CO2 += r3; ev.gasMol.SO2 = (ev.gasMol.SO2 || 0) + 2 * r3; ev.gas += 3 * r3; this.total.CO2 += r3; this.total.SO2 = (this.total.SO2 || 0) + 2 * r3; Qr -= r3 * QH.Cox; react('Cox', r3); }
+      }
       // soda kalcynowana (z rozkładu NaHCO₃) rozpuszcza się łatwo
       const nc = (z.sed.Na2CO3 || 0) + (z.s.Na2CO3 || 0);
       if (nc > 0) { const dn = nc * Math.min(1, h / (3 / (1 + stir * 3))); const fs = (z.sed.Na2CO3 || 0) / nc; addN(z.sed, 'Na2CO3', -dn * fs); addN(z.s, 'Na2CO3', -dn * (1 - fs)); addN(z.n, 'Na+', 2 * dn); addN(z.n, 'C', dn); Qr -= dn * QH.Na2CO3; solveH(z, T); }
@@ -377,8 +420,8 @@ export class Mixture {
       }
       // opadanie zawiesiny i podnoszenie osadu przy mieszaniu i bąblach
       const Hl = Math.max(0.01, V / 1000 / Math.max(1e-4, this.area0 || 0.003)), agit = Math.min(1, stir + bubbling * 0.6);
-      for (const k in z.s) { const d = z.s[k] * Math.min(1, SOLIDS[k].settle * (1 - agit * 0.9) / Hl * h); addN(z.s, k, -d); addN(z.sed, k, d); }
-      if (agit > 0.05) for (const k in z.sed) { if (k === 'Mg') continue; const d = z.sed[k] * Math.min(1, agit * 0.25 * h); addN(z.sed, k, -d); addN(z.s, k, d); }
+      for (const k in z.s) { if (SOLIDS[k].foam) continue; const d = z.s[k] * Math.min(1, SOLIDS[k].settle * (1 - agit * 0.9) / Hl * h); addN(z.s, k, -d); addN(z.sed, k, d); }
+      if (agit > 0.05) for (const k in z.sed) { if (k === 'Mg' || SOLIDS[k].foam) continue; const d = z.sed[k] * Math.min(1, agit * 0.25 * h); addN(z.sed, k, -d); addN(z.s, k, d); }
       z.inv = inventory(z);
     }
     // ciepło: palnik, reakcje, straty (konwekcja), parowanie i wrzenie
@@ -460,9 +503,12 @@ export const EQUATIONS = {
   'Pb(OH)2': { eq: 'Pb²⁺ + 2 OH⁻ → Pb(OH)₂↓', name: 'strącanie wodorotlenku ołowiu(II)', nameEn: 'precipitation of lead(II) hydroxide' },
   Ag2O: { eq: '2 Ag⁺ + 2 OH⁻ → Ag₂O↓ + H₂O', name: 'strącanie tlenku srebra', nameEn: 'precipitation of silver oxide' },
 };
+EQUATIONS.H2SO4dil = { eq: 'H₂SO₄ → 2 H⁺ + SO₄²⁻', name: 'rozcieńczanie kwasu siarkowego — silnie grzeje', nameEn: 'diluting sulfuric acid — strongly exothermic' };
+EQUATIONS.sugarDehyd = { eq: 'C₁₂H₂₂O₁₁ → 12 C + 11 H₂O', cat: 'H₂SO₄', name: 'odwodnienie cukru stężonym kwasem siarkowym (karmel, potem węgiel)', nameEn: 'sugar dehydrated by concentrated sulfuric acid (caramel, then carbon)' };
+EQUATIONS.Cox = { eq: 'C + 2 H₂SO₄ → CO₂↑ + 2 SO₂↑ + 2 H₂O', name: 'gorący węgiel utleniany kwasem — gazy pompują masę', nameEn: 'hot carbon oxidised by the acid — gases puff up the mass' };
 EQUATIONS.NaHCO3dec = { eq: '2 NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑', name: 'rozkład termiczny sody oczyszczonej', nameEn: 'thermal decomposition of baking soda' };
 // ΔH w panelu — z bazy substancji (kJ na mol substancji z pierwszej pozycji klucza)
-{ const DB = { H2O2cat: ['H2O2(aq) -> H2O(l) + 0.5 O2(g)'], H2O2: ['H2O2(aq) -> H2O(l) + 0.5 O2(g)'], Mg: ['Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)'], CO2: ['HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)'], CuO: ['Cu(OH)2(s) -> CuO(s) + H2O(l)'], NaHCO3dec: ['NaHCO3(s) -> 0.5 Na2CO3(s) + 0.5 H2O(g) + 0.5 CO2(g)'] };
+{ const DB = { H2O2cat: ['H2O2(aq) -> H2O(l) + 0.5 O2(g)'], H2O2: ['H2O2(aq) -> H2O(l) + 0.5 O2(g)'], Mg: ['Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)'], CO2: ['HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)'], CuO: ['Cu(OH)2(s) -> CuO(s) + H2O(l)'], NaHCO3dec: ['NaHCO3(s) -> 0.5 Na2CO3(s) + 0.5 H2O(g) + 0.5 CO2(g)'], H2SO4dil: ['H2SO4(l) -> 2 H+(aq) + SO42-(aq)'], sugarDehyd: ['C12H22O11(s) -> 12 C(s) + 11 H2O(l)'], Cox: ['C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)'] };
   for (const k in DB) EQUATIONS[k].dH = +(rxn(DB[k][0]).dH / 1000).toFixed(1);
   for (const k in SOLIDS) if (SOLIDS[k].dHdis && EQUATIONS[k]) EQUATIONS[k].dH = +(-SOLIDS[k].dHdis / 1000).toFixed(1); }
 export const NEUTRAL = { eq: 'H⁺ + OH⁻ → H₂O', name: 'zobojętnianie', nameEn: 'neutralisation', dH: +(rxn('H+(aq) + OH-(aq) -> H2O(l)').dH / 1000).toFixed(1) };

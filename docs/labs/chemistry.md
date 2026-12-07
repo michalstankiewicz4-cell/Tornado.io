@@ -76,6 +76,24 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
 - **Rozkład termiczny**: ciało stałe rozkłada się, gdy ΔrG(T) < 0 — np. soda oczyszczona grzana na sucho daje
   Na₂CO₃, CO₂ i parę.
 
+## Kwas siarkowy i cukier, kamera termowizyjna
+
+- **Kwas siarkowy(VI) 96 %** (18 mol/dm³; niezdysocjowane cząsteczki H₂SO₄ mają własną objętość i ciepło molowe):
+  dysocjuje, gdy jest woda — ok. 3 cząsteczki wody na cząsteczkę kwasu; ciepło rozcieńczania z bazy (−95,3 kJ/mol), więc
+  10 ml kwasu wlane do 100 ml wody grzeje ją do ok. 50 °C.
+- **Cukier** (słoik na półce, do 60 g): w wodzie się rozpuszcza; ze stężonym kwasem — odwodnienie w dwóch etapach
+  (karmel — brunatny, potem porowaty węgiel), ciepło z bazy (C₁₂H₂₂O₁₁ → 12 C + 11 H₂O, −918 kJ/mol, dzielone na etapy
+  według wody). Woda z reakcji rozcieńcza kwas (ciepło rozcieńczania), reakcja sama się grzeje i przyspiesza
+  (Arrhenius; powyżej ok. 50 °C ogranicza ją wnikanie kwasu) — po ok. pół minuty cukier żółknie i brązowieje, potem
+  czernieje i rośnie. Gorący węgiel częściowo utlenia się kwasem: C + 2 H₂SO₄ → CO₂ + 2 SO₂ + 2 H₂O. Węgiel to
+  porowata masa (ok. 30 kg/m³ — z 50 g cukru ok. 0,6 l): wypełnia naczynie, wsysa kwas, a nadmiar wychodzi z otworu
+  sztywnym słupem — ten sam efekt co piana ze słonia, z parametrem sztywności (nie płynie, nie opada, nie znika).
+  Temperatura zatrzymuje się na wrzeniu wody (model nie podnosi temperatury wrzenia przez kwas).
+- **Kamera termowizyjna** (pasek: Termowizja, zakres 10–110, 0–400, 0–1500 °C): barwy z temperatury obiektów (paleta
+  „iron”), skala na ekranie. Szkło w podczerwieni jest nieprzezroczyste — widać temperaturę ścianki (≈ zawartości);
+  kawałki metalu i płomienie mają własną temperaturę, siatka palnika żarzy się, para jest pominięta. Materiały
+  podmieniane tylko na czas rysowania klatki (`js/render/chem/thermal.js`).
+
 ## Pierwiastki
 
 Na górnej półce przezroczyste słoiki: wapń, magnez, glin, cynk, żelazo, miedź (kawałki), lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
@@ -173,7 +191,7 @@ masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci
 
 - Wskaźnik z czerwonej kapusty, reakcja zegarowa z jodem.
 - Rozdzielacz (ekstrakcja dwóch cieczy), destylacja frakcyjna (kolumna).
-- Cukier z kwasem siarkowym (odwodnienie, węglowy „wąż”) z rozbudowanym efektem piany (sztywność, zanik, barwa).
-- Kamera termowizyjna (widok temperatur).
+- Podwyższenie temperatury wrzenia przez kwas siarkowy (wąż z cukru byłby gorętszy niż 100 °C); SO₂ w gazie nad cieczą.
+- Pokaz „węglowy wąż” (gotowe naczynie z cukrem i kwasem).
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.

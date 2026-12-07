@@ -2,7 +2,8 @@
 // - piana wypływająca z naczynia (pasta do zębów dla słonia, wulkan): łańcuch kulek piany wytłaczany z szyjki z prędkością
 //   z wydatku (Q / πr²), dynamika na pozycjach (Verlet + więzy odległości), grawitacja, zderzenia z blatem, naczyniami
 //   i samą sobą (siatka przestrzenna) — kolumna piany rośnie, przechyla się i układa w zwoje na blacie; piana powoli
-//   opada (zanik pęcherzyków);
+//   opada (zanik pęcherzyków); sztywna piana (opt.stiff — porowaty węgiel z cukru) nie płynie i nie znika: kolejne kulki
+//   wypychają słup prosto z otworu, lekko się wyginający;
 // - para nad gorącą cieczą: miękkie cząstki rosnące i znikające;
 // - krople z wkraplacza i proszek z łopatki: spadają do naczynia.
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -21,8 +22,21 @@ export function createFoam(max = 1600) {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), g = new THREE.Vector3(0, -9.81, 0);
   // wytłaczanie: key — źródło (naczynie), origin — środek wylotu (świat), r — promień kulki, Q — wydatek piany (m³/s), col — barwa
-  function emit(key, origin, r, Q, col, dt) {
-    let s = sources.get(key); if (!s) { s = { acc: 0, last: null }; sources.set(key, s); }
+  function emit(key, origin, r, Q, col, dt, opt = {}) {
+    let s = sources.get(key); if (!s) { s = { acc: 0, last: null, nodes: [], lean: new THREE.Vector3() }; sources.set(key, s); }
+    if (opt.stiff) {
+      // sztywny słup: nowa porcja u wylotu, starsze przesuwają się w górę o grubość warstwy (z lekkim wygięciem)
+      if (Q <= 0) return;
+      const seg = r * 0.5, vol = Math.PI * r * r * seg; s.acc += Q * dt;
+      while (s.acc > vol && N.length < max) {
+        s.acc -= vol; s.lean.x += rnd() * 0.0012; s.lean.z += rnd() * 0.0012;
+        for (const n of s.nodes) { n.p.y += seg; n.p.x += s.lean.x * 0.15; n.p.z += s.lean.z * 0.15; n.prev.copy(n.p); }
+        const n = { p: origin.clone().add(new THREE.Vector3(rnd() * r * 0.1, 0, rnd() * r * 0.1)), prev: origin.clone(), r: r * (0.95 + rnd() * 0.15), col: col.slice(), prevNode: s.nodes[s.nodes.length - 1] || null, pin: true, stiff: true, age: 0, rot: Math.random() * 6 };
+        if (n.prevNode) n.prevNode.prevNode = n.prevNode.prevNode || null;
+        N.push(n); s.nodes.push(n);
+      }
+      return;
+    }
     if (Q <= 0) { if (s.last) { s.last.pin = false; s.last = null; } return; }
     const seg = r * 0.55, vol = Math.PI * r * r * seg, v = Math.min(2.5, Q / (Math.PI * r * r));
     s.acc += Q * dt;
@@ -60,7 +74,7 @@ export function createFoam(max = 1600) {
     }
     // zanik piany (pęcherzyki pękają) — kulki powoli maleją
     let o = 0;
-    for (let i = N.length - 1; i >= 0; i--) { const n = N[i]; n.age += dt; if (n.age > 30) n.r *= 1 - dt / 900; if (n.r < 0.003) { for (const x of N) if (x.prevNode === n) x.prevNode = null; N.splice(i, 1); } }
+    for (let i = N.length - 1; i >= 0; i--) { const n = N[i]; n.age += dt; if (n.stiff) continue; if (n.age > 30) n.r *= 1 - dt / 900; if (n.r < 0.003) { for (const x of N) if (x.prevNode === n) x.prevNode = null; N.splice(i, 1); } }
     const dir = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), qr = new THREE.Quaternion();
     for (const n of N) {
       // kulka wydłużona wzdłuż łańcucha (wałek piany zamiast koralików), obrócona losowo wokół osi

@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.52.0 — 2026-12-07
+- **Laboratorium chemiczne 0.6.0**:
+  - **kwas siarkowy(VI) 96 %** na półce: dysocjacja zależna od ilości wody, ciepło rozcieńczania z bazy (dolewanie
+    wody do kwasu grzeje);
+  - **cukier** na półce: rozpuszcza się w wodzie, stężony kwas go odwadnia (karmel, potem porowaty węgiel; reakcja
+    sama się grzeje, woda z niej rozcieńcza kwas), gorący węgiel wydziela z kwasem CO₂ i SO₂; nowa klasa reakcji
+    w `chem.js`, dane (sacharoza, H₂SO₄, SO₂) w bazie substancji;
+  - **sztywna piana** w `effects.js` (`emit(…, { stiff: 1 })`): kolumna nie płynie, nie opada i nie znika — węglowy
+    „wąż” z cukru wychodzi z naczynia, gdy porowaty węgiel przekroczy jego pojemność;
+  - kopczyk ciała stałego na dnie dla każdej substancji z flagą `heap` (soda, cukier), w jej barwie;
+  - **kamera termowizyjna** (pasek: Termowizja, trzy zakresy, skala na ekranie; `js/render/chem/thermal.js`).
+- Pokazy sprawdzone: wyniki bez zmian względem 0.51.0.
+
 ## 0.51.0 — 2026-12-07
 - **Laboratorium chemiczne 0.5.0 — reakcje z danych i reguł**:
   - **tablica pierwiastków** (nowe okno): 118 pierwiastków barwionych według kategorii, stanu skupienia w zadanej

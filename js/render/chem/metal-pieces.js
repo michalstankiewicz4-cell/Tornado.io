@@ -67,7 +67,7 @@ export function createMetalVisual(glass) {
       const c = D.col.map((v, i) => { const t = v + ((D.tarnish ? D.tarnish[i] : v) - v) * p.ox; return cc ? t + (cc[i] - t) * k : t; });
       o.mat.color.setRGB(...c); o.mat.roughness = Math.min(0.95, 0.1 + p.ox * 0.75 + k * 0.6 + (liquid ? -0.04 : 0)); o.mat.metalness = Math.max(0.2, 1 - p.ox * 0.75 - k * 0.5);
       const gl = glow(p.T), fl = p.burn ? D.flame || [1, 0.6, 0.2] : null; o.mat.emissive.setRGB(...gl.map((v, i) => v + (fl ? fl[i] * 1.2 : 0)));
-      o.solid.visible = o.ball.visible = o.pool.visible = false;
+      o.solid.visible = o.ball.visible = o.pool.visible = false; o.solid.userData.T = o.ball.userData.T = o.pool.userData.T = p.T;   // dla kamery termowizyjnej
       const bottom = p.state === 'sunk' || p.state === 'dry';
       if (!liquid) {
         // kostka o objętości kawałka (bok a: a³ ≈ V)
@@ -93,7 +93,7 @@ export function createMetalVisual(glass) {
       if (p.burn) {
         if (!o.flame) { o.flame = { a: new THREE.Sprite(flameMat(1)), b: new THREE.Sprite(flameMat(0.8)) }; o.flame.a.renderOrder = o.flame.b.renderOrder = 16; o.flame.a.userData.doctorOk = o.flame.b.userData.doctorOk = 'clash'; group.add(o.flame.a, o.flame.b); }
         const s = Math.max(0.025, rad * 8) * (1 + 0.18 * Math.sin(t * 23 + p.id) + 0.1 * Math.sin(t * 37)), top = (o.ball.visible ? o.ball.position.y : o.solid.visible ? o.solid.position.y : 0.002) + rad;
-        o.flame.a.visible = o.flame.b.visible = true; o.flame.a.material.color.setRGB(...(D.flame || [1, 0.6, 0.2]).map((c) => c * 4)); o.flame.a.scale.set(s * 0.55, s, 1); o.flame.a.position.set(p.x, top + s * 0.4, p.z);
+        o.flame.a.visible = o.flame.b.visible = true; o.flame.a.userData.T = o.flame.b.userData.T = D.burnT || 1000; o.flame.a.material.color.setRGB(...(D.flame || [1, 0.6, 0.2]).map((c) => c * 4)); o.flame.a.scale.set(s * 0.55, s, 1); o.flame.a.position.set(p.x, top + s * 0.4, p.z);
         o.flame.b.material.color.setRGB(1, 0.95, 0.85); o.flame.b.scale.set(s * 0.22, s * 0.4, 1); o.flame.b.position.set(p.x, top + s * 0.15, p.z);
         flame += s; if (!at || s > flame - s) { at = new THREE.Vector3(p.x, top + s * 0.3, p.z); col = D.flame; }
       } else if (o.flame) o.flame.a.visible = o.flame.b.visible = false;

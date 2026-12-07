@@ -55,6 +55,10 @@ export const SUBST = {
   'O2(g)': D(0, 0, 205.15, { cp: 29.4, name: 'tlen', nameEn: 'oxygen' }),
   'N2(g)': D(0, 0, 191.6, { cp: 29.1, name: 'azot', nameEn: 'nitrogen' }),
   'CO2(g)': D(-393.51, -394.36, 213.79, { cp: 37.1, name: 'dwutlenek węgla', nameEn: 'carbon dioxide' }),
+  'H2SO4(l)': D(-814.0, -690.0, 156.9, { cp: 138.9, name: 'kwas siarkowy(VI) (stężony)', nameEn: 'sulfuric acid (concentrated)' }),
+  'SO2(g)': D(-296.8, -300.1, 248.2, { cp: 39.9, name: 'dwutlenek siarki', nameEn: 'sulfur dioxide' }),
+  'C12H22O11(s)': D(-2226.1, -1544.3, 360.2, { cp: 425, name: 'sacharoza (cukier)', nameEn: 'sucrose (sugar)', col: [0.97, 0.97, 0.96] }),
+  'C12H22O11(aq)': D(-2220.3, null, null, { name: 'sacharoza (rozpuszczona)', nameEn: 'sucrose (dissolved)' }),
   'CH4(g)': D(-74.6, -50.5, 186.3, { cp: 35.7, name: 'metan', nameEn: 'methane' }),
   'Hg(g)': D(61.4, 31.8, 175.0, { cp: 20.8, name: 'pary rtęci', nameEn: 'mercury vapour' }),
   // metale (substancje proste)
