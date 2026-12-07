@@ -91,8 +91,11 @@ export function createBurner() {
 }
 
 // wąż gazowy (guma, pomarańczowy) od króćca do zaworu na stole: rura po krzywej z lekkim zwisem
+// zaokrąglone końce rury (bez nich widać wnętrze otwartego węża)
+const END = new THREE.SphereGeometry(1, 12, 8);
+const capEnds = (m, curve, r) => { for (const t of [0, 1]) { const s = new THREE.Mesh(END, m.material); s.scale.setScalar(r); s.position.copy(curve.getPoint(t)); s.userData.doctorOk = 'clash'; m.add(s); } return m; };
 export function hose(a, b, r = 0.0045) {
   const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = Math.min(a.y, b.y) - 0.01;
   const curve = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(-0.03, 0, 0)), mid, b.clone().add(new THREE.Vector3(0, -0.02, 0.02)), b]);
-  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 12, false), new THREE.MeshStandardMaterial({ color: 0xc8571e, roughness: 0.55 })); m.castShadow = true; m.userData.doctorOk = 'clash'; return m;
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 12, false), new THREE.MeshStandardMaterial({ color: 0xc8571e, roughness: 0.55 })); m.castShadow = true; m.userData.doctorOk = 'clash'; return capEnds(m, curve, r);
 }

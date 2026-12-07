@@ -1,0 +1,9 @@
+/* Laboratorium modeli sprzętu chemicznego: pasek, lista modeli, ustawienia */
+.bar .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; }
+.bar button.on { border-color: var(--accent); color: var(--accent); }
+.modelList { flex-wrap: wrap; }
+.modelList button { text-align: start; }
+.modelList button.on { border-color: var(--accent); color: var(--accent); }
+#modelSet .row { display: grid; grid-template-columns: 9em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; }
+#modelSet .row output { font-family: var(--mono); min-inline-size: 4em; text-align: end; }
+#modelSet .chk { display: flex; align-items: center; gap: 6px; margin-block-end: 6px; }

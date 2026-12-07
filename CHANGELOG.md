@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.56.0 — 2026-12-07
+- **Laboratorium modeli sprzętu chemicznego 0.1.0** (`labs/chem-models.html`): każdy model z laboratorium
+  chemicznego osobno z ustawieniami (szkło brunatne, zamknięcia, odczynnik na etykiecie, metal w słoiku, płomień
+  palnika, uchwyt statywu, mieszadło, chłodnica, materiał elektrody…), wymiarami, danymi i badaniem doktora modeli —
+  albo wszystkie naraz na stole. Katalog `js/labs/chem-models/catalog.js` czyta też doktor (82 warianty, bez uwag).
+- Poprawki modeli z doktora: zaokrąglone końce węży i przewodów (palnik, chłodnica, elektrochemia), podwójne przebiegi
+  szkła oznaczone jak w zlewkach (termometr, kranik, rurka, chłodnica, korek szklany).
+
 ## 0.55.0 — 2026-12-07
 - Laboratorium chemiczne 0.9.0:
   - **krystalizacja przy studzeniu** z rozpuszczalności z tablic (CuSO₄·5H₂O, KNO₃ na półce; hydrat zabiera wodę,

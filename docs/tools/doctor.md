@@ -21,7 +21,9 @@ Modeli nie poprawiamy ręcznie pod doktora — poprawka idzie do budującego kod
 
 `tools/doctor/sources.js`: ulice (`streets/…`), budynki HouseKit (`houses/…`), przedmioty laboratorium mechaniki
 (`mech/…` — z katalogu `js/labs/mechanics/items.js`, ustawienia domyślne i warianty skrajne z `MECH_VARIANTS`) i beczka
-z laboratorium deformacji (`deform/…`). Przedmioty w skali milimetrów mają `planeEps: 0.0002` (domyślne 0,01 m jest dla
+z laboratorium deformacji (`deform/…`) oraz cały sprzęt laboratorium chemicznego (`chem/…` — z katalogu
+`js/labs/chem-models/catalog.js`, ustawienia domyślne i każdy wariant pól wyboru do 12 wartości; ten sam katalog
+pokazuje laboratorium modeli `labs/chem-models.html`, które ma przycisk badania doktorem). Przedmioty w skali milimetrów mają `planeEps: 0.0002` (domyślne 0,01 m jest dla
 ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mech/`.
 
 ## Złożenie — „clash” (do przeniesienia do GameLaboratory)

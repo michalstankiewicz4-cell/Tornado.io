@@ -69,8 +69,11 @@ export function bridge(a, b, depth) {
   return g;
 }
 // przewód: rurka po krzywej (z lekkim zwisem)
+// zaokrąglone końce rury (bez nich widać wnętrze otwartego węża)
+const END = new THREE.SphereGeometry(1, 12, 8);
+const capEnds = (m, curve, r) => { for (const t of [0, 1]) { const s = new THREE.Mesh(END, m.material); s.scale.setScalar(r); s.position.copy(curve.getPoint(t)); s.userData.doctorOk = 'clash'; m.add(s); } return m; };
 export function wire(points, color = 0xc0201a, floorY = -Infinity) {
   const pts = []; for (let i = 0; i < points.length - 1; i++) { const a = points[i], b = points[i + 1], m = a.clone().lerp(b, 0.5); m.y = Math.max(floorY + 0.003, Math.min(a.y, b.y) - 0.02 - a.distanceTo(b) * 0.12); pts.push(a, m); } pts.push(points[points.length - 1]);
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.0016, 8, false), std({ color, roughness: 0.55 })); mesh.castShadow = true; mesh.userData.doctorOk = 'clash';
-  return mesh;
+  const curve = new THREE.CatmullRomCurve3(pts), mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.0016, 8, false), std({ color, roughness: 0.55 })); mesh.castShadow = true; mesh.userData.doctorOk = 'clash';
+  return capEnds(mesh, curve, 0.0016);
 }

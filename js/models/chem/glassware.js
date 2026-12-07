@@ -191,7 +191,7 @@ export function glassware(id, { amber = false } = {}) {
   if (d.kind === 'cylinder') {
     const sh = new THREE.Shape(); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + Math.PI / 6, r = 0.036; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const fg = new THREE.ExtrudeGeometry(sh, { depth: base - 0.002, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, 0.001, 0);
-    const fb = new THREE.Mesh(fg, glassMat('clear', THREE.BackSide)), ff = new THREE.Mesh(fg, glassMat('clear', THREE.FrontSide)); fb.renderOrder = 10; ff.renderOrder = 14; fb.userData.doctorOk = ff.userData.doctorOk = ['clash', 'seethrough']; group.add(fb, ff);
+    const fb = new THREE.Mesh(fg, glassMat('clear', THREE.BackSide)), ff = new THREE.Mesh(fg, glassMat('clear', THREE.FrontSide)); fb.renderOrder = 10; ff.renderOrder = 14; fb.userData.doctorOk = ff.userData.doctorOk = ['clash', 'seethrough', 'zfight']; group.add(fb, ff);
   }
   const tab = volTable(inner, H);
   if (d.grad) group.add(gradDecal(d, inner, y0, tab, outerR));
@@ -222,7 +222,7 @@ export function stopper(g, kind = 'glass') {
     const pts = [new THREE.Vector2(1e-4, -0.016), new THREE.Vector2(rim.r * 0.86, -0.016), new THREE.Vector2(rim.r * 1.02, 0.001), new THREE.Vector2(rim.r * 1.25, 0.004), new THREE.Vector2(rim.r * 1.25, 0.009), new THREE.Vector2(rim.r * 0.5, 0.012), new THREE.Vector2(rim.r * 0.55, 0.02), new THREE.Vector2(rim.r * 1.1, 0.024), new THREE.Vector2(rim.r * 1.1, 0.03), new THREE.Vector2(1e-4, 0.031)];
     const geo = new THREE.LatheGeometry(pts, 40), b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 10; f.renderOrder = 14; grp.add(b, f);
   }
-  grp.position.y = rim.y; grp.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough']; });
+  grp.position.y = rim.y; grp.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough', 'zfight']; });   // korek szklany: dwa przebiegi tej samej bryły
   return grp;
 }
 

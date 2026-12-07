@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Chemistry equipment models lab — glassware, bottles, burner, stand, instruments, electrodes | Tornado.io">Laboratorium modeli sprzętu chemicznego — szkło, butelki, palnik, statyw, przyrządy, elektrody | Tornado.io</title>
+<meta name="description" content="Tornado.io: modele z laboratorium chemicznego osobno, z ustawieniami — zlewki, kolby, probówka, cylinder miarowy, biureta, lejek, butelki z odczynnikami, metale w słoikach, termometr, korki, palnik Bunsena, statyw, mieszadło, chłodnica, elektrody, multimetr, zasilacz; wymiary, dane i doktor modeli.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/chem-models.css">
+</head>
+<!-- Laboratorium modeli sprzętu chemicznego (js/labs/chem-models/): katalog catalog.js (ChemKit — js/models/chem/), doktor modeli tools/doctor/. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <div class="seg" id="modes"><button type="button" data-mode="one" title="Jeden model na obrotowym talerzu, z ustawieniami" data-title-en="One model on a turntable, with settings" data-en="One model">Jeden model</button><button type="button" data-mode="all" title="Wszystkie modele naraz na stole (kliknij model, by obejrzeć go osobno)" data-title-en="All models at once on the bench (click a model to view it on its own)" data-en="All">Wszystkie</button></div>
+  <label class="chk" title="Talerz powoli obraca model" data-title-en="The turntable slowly turns the model"><input type="checkbox" id="spin"> <span data-en="Turn">Obracaj</span></label>
+  <button type="button" id="fit" title="Kamera na cały model" data-title-en="Camera on the whole model" data-en="Fit view">Cały model</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Chemistry models">Modele chemiczne</h2>
+  <p class="stdText" data-en="Every piece of equipment from the chemistry lab on its own: glassware, reagent bottles, metals in jars, instruments, the burner, the stand, the stirrer, the condenser and the electrochemistry kit. Real dimensions; settings change the model.">Każdy sprzęt z laboratorium chemicznego osobno: szkło, butelki z odczynnikami, metale w słoikach, przyrządy, palnik, statyw, mieszadło, chłodnica i zestaw do elektrochemii. Prawdziwe wymiary; ustawienia zmieniają model.</p>
+  <div id="modelInfo"></div>
+</aside>
+<aside class="panel" data-window="models" data-title="Models" data-title-pl="Modele" data-side="left"><div id="modelList"></div></aside>
+<aside class="panel" data-window="settings" data-title="Settings" data-title-pl="Ustawienia" data-side="left"><div id="modelSet"></div></aside>
+<aside class="panel" data-std="camera">
+  <p class="note" data-en="Drag — rotate the camera, wheel — distance, W A S D — move.">Przeciągnij — obrót kamery, kółko — odległość, W A S D — przesuwanie.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/chem-models/chem-models.js"></script>
+</body>
+</html>

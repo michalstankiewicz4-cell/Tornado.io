@@ -17,10 +17,7 @@ import * as SB from '../../js/models/mech/linkage/strandbeest.js';
 import * as SB_MESH from '../../js/models/mech/linkage/strandbeest-mesh.js';
 import * as PAS from '../../js/models/mech/pascaline/pascaline.js';
 import * as PAS_MESH from '../../js/models/mech/pascaline/pascaline-mesh.js';
-import { glassware } from '../../js/models/chem/glassware.js';
-import { tweezers, pasteur } from '../../js/models/chem/instruments.js';
-import { electrode, meter, supply, bridge } from '../../js/models/chem/electro.js';
-import { jarContents } from '../../js/render/chem/metal-pieces.js';
+import { MODELS as CHEM_MODELS, defaults as chemDefaults } from '../../js/labs/chem-models/catalog.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -130,15 +127,10 @@ models.push({ id: 'pascaline/column', label: 'Pascaline: kolumna jednostek z zap
   return done(g, { planeEps: 0.0002 });
 } });
 
-// laboratorium chemiczne — pierwiastki: słoiki z metalami (litowce pod olejem, gal, rtęć w grubościennej butelce),
-// pęseta i pipeta Pasteura
-for (const [sym, gid] of [['Li', 'jarS'], ['Na', 'jarS'], ['K', 'jarS'], ['Ca', 'jarS'], ['Mg', 'jarS'], ['Al', 'jarS'], ['Zn', 'jarS'], ['Fe', 'jarS'], ['Cu', 'jarS'], ['Ga', 'jarS'], ['Hg', 'vial']]) models.push({ id: 'chem/metal-' + sym, label: `Chemia: słoik z metalem ${sym}`, family: 'chem', build: () => {
-  const g = glassware(gid); g.group.add(jarContents(g, sym)); return done(G(g.group), { ground: 0, planeEps: 0.0002 });
-} });
-models.push({ id: 'chem/tweezers', label: 'Chemia: pęseta', family: 'chem', build: () => done(G(tweezers()), { planeEps: 0.0001 }) });
-models.push({ id: 'chem/electrode-zn', label: 'Chemia: elektroda cynkowa', family: 'chem', build: () => done(G(electrode('Zn', [0.72, 0.74, 0.76]).group), { planeEps: 0.0001 }) });
-models.push({ id: 'chem/electrode-c', label: 'Chemia: elektroda grafitowa', family: 'chem', build: () => done(G(electrode('C', null).group), { planeEps: 0.0001 }) });
-models.push({ id: 'chem/meter', label: 'Chemia: multimetr', family: 'chem', build: () => done(G(meter().group), { planeEps: 0.0001 }) });
-models.push({ id: 'chem/supply', label: 'Chemia: zasilacz laboratoryjny', family: 'chem', build: () => done(G(supply().group), { planeEps: 0.0001 }) });
-models.push({ id: 'chem/bridge', label: 'Chemia: klucz elektrolityczny', family: 'chem', build: () => done(G(bridge(new THREE.Vector3(-0.08, 0.06, 0), new THREE.Vector3(0.08, 0.06, 0), 0.05)), { planeEps: 0.0001 }) });
-models.push({ id: 'chem/pasteur', label: 'Chemia: pipeta Pasteura', family: 'chem', build: () => done(G(pasteur()), { planeEps: 0.0001 }) });
+// laboratorium chemiczne — wszystkie modele z katalogu laboratorium modeli (js/labs/chem-models/catalog.js): ustawienia
+// domyślne i każdy wariant pól wyboru (do 12 wartości — np. każdy metal w słoiku, każda elektroda, każde zamknięcie)
+for (const m of CHEM_MODELS) {
+  const base = chemDefaults(m), vars = [[m.id, base]];
+  for (const q of m.opts || []) if (q.type === 'select' && q.values.length <= 12) for (const [v] of q.values) if (v !== q.def) vars.push([`${m.id}/${q.key}=${v}`, { ...base, [q.key]: v }]);
+  for (const [id, o] of vars) models.push({ id: 'chem/' + id, label: `Chemia: ${m.name}${id === m.id ? '' : ' — ' + id.slice(m.id.length + 1)}`, family: 'chem', build: () => { const b = m.build(o); const box = new THREE.Box3().setFromObject(b.root); return done(G(b.root), { ground: box.min.y, planeEps: 0.0002 }); } });
+}

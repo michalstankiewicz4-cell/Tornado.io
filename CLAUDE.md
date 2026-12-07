@@ -42,6 +42,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   ciepła reakcji i stałe równowagi), właściwości pierwiastków `js/models/atoms/elements-chem.js` (generator
   `tools/atoms/build-elements-chem.mjs`) i `props.js`, tablica pierwiastków w laboratorium chemicznym. Nowe reakcje
   dopisuje się jako klasę (reguła + dane), nie jako parę substancji; liczby z tablic, nie dobierane do efektu.
+- Laboratorium modeli sprzętu chemicznego (2026-12-07): `labs/chem-models.html`, katalog `js/labs/chem-models/catalog.js`
+  (każdy model ChemKit z ustawieniami; ten sam katalog czyta doktor modeli — nowy model chemiczny dopisuje się tam).
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył
   `js/behaviors/mech/pascaline.js` (rysik w ręce, ręka skryptowa), laboratorium `labs/pascaline.html` (opis
   `docs/labs/pascaline.md`). `rigid.js` ma styk kapsuł między bryłami, sprężyny w sworzniach i uchwyt punktu.

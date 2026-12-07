@@ -16,7 +16,7 @@ export function thermometer() {
   const tube = new THREE.CylinderGeometry(r, r, THERMO.L - 0.012, 20).translate(0, (THERMO.L - 0.012) / 2 + 0.012, 0);
   const cap = new THREE.SphereGeometry(r, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, THERMO.L, 0);
   const bulbG = new THREE.CapsuleGeometry(0.0028, 0.008, 6, 16).translate(0, 0.007, 0);
-  for (const geo of [tube, cap]) { const b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 16; f.renderOrder = 18; b.userData.doctorOk = f.userData.doctorOk = ['clash', 'seethrough']; group.add(b, f); }
+  for (const geo of [tube, cap]) { const b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 16; f.renderOrder = 18; b.userData.doctorOk = f.userData.doctorOk = ['clash', 'seethrough', 'zfight']; group.add(b, f); }
   const red = new THREE.MeshStandardMaterial({ color: 0xc8141e, roughness: 0.25, emissive: 0x300000 });
   const bulb = new THREE.Mesh(bulbG, red); bulb.renderOrder = 17; group.add(bulb);
   // płytka ze skalą (mleczne szkło za kapilarą)
@@ -39,7 +39,7 @@ export function thermometer() {
 /* ---------------- kurek i wylot biurety ---------------- */
 export function stopcock() {
   const group = new THREE.Group(), g = glassMat('clear', THREE.FrontSide), gb = glassMat('clear', THREE.BackSide);
-  const add = (geo, y) => { const b = new THREE.Mesh(geo, gb), f = new THREE.Mesh(geo, g); b.position.y = f.position.y = y; b.renderOrder = 10; f.renderOrder = 14; b.userData.doctorOk = f.userData.doctorOk = ['clash', 'seethrough']; group.add(b, f); };
+  const add = (geo, y) => { const b = new THREE.Mesh(geo, gb), f = new THREE.Mesh(geo, g); b.position.y = f.position.y = y; b.renderOrder = 10; f.renderOrder = 14; b.userData.doctorOk = f.userData.doctorOk = ['clash', 'seethrough', 'zfight']; group.add(b, f); };
   add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.025, 16), -0.0125);                 // szyjka pod rurą
   add(new THREE.CylinderGeometry(0.007, 0.006, 0.026, 20).rotateZ(Math.PI / 2), -0.03);  // obudowa kurka (poprzecznie)
   add(new THREE.CylinderGeometry(0.003, 0.0012, 0.07, 14), -0.07);                       // wylot zwężony
@@ -75,7 +75,7 @@ export function bentTube(points) {
   }
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0), geo = new THREE.TubeGeometry(curve, Math.max(24, pts.length * 4), 0.003, 12, false);
   const g = new THREE.Group(), b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 10; f.renderOrder = 14;
-  b.userData.doctorOk = f.userData.doctorOk = ['clash', 'seethrough']; g.add(b, f);
+  b.userData.doctorOk = f.userData.doctorOk = ['clash', 'seethrough', 'zfight']; g.add(b, f);
   return g;
 }
 
