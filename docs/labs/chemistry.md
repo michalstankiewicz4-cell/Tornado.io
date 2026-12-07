@@ -116,6 +116,26 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
 - **Reakcja zegarowa** (Harcourt–Esson, r = k·[H⁺][H₂O₂][I⁻]): tiosiarczan natychmiast redukuje jod, więc roztwór ze
   skrobią jest bezbarwny, dopóki tiosiarczan się nie skończy — potem nagle granatowieje. Pokaz „Reakcja zegarowa”.
 
+## Kryształy, prażenie, drzewka, iskry
+
+- **Krystalizacja z rozpuszczalności z tablic** (`sol` w `SOLIDS`, `solubility(S, T)`): g soli bezwodnej na 100 g wody
+  w funkcji temperatury (CuSO₄, KNO₃ — CRC). Nadmiar ponad rozpuszczalność krystalizuje (na zarodkach szybko, bez nich
+  dopiero przy ok. 8 % przesycenia), hydrat zabiera wodę krystalizacyjną z roztworu; kryształy rozpuszczają się, gdy
+  roztwór jest nienasycony. Ciepło rozpuszczania z bazy (KNO₃ +34,8 kJ/mol — rozpuszczanie wyraźnie chłodzi).
+  Gorący nasycony roztwór CuSO₄ po ostygnięciu wydziela niebieskie kryształy, KNO₃ — bezbarwne igły. Na półce:
+  CuSO₄·5H₂O i KNO₃ (słoiki). Zawieszone kryształki pływają i opadają, osiadłe tworzą kopczyk.
+- **Prażenie CuSO₄·5H₂O** (klasa `DECOMP`): rozkład, gdy ΔrG(T) < 0 (z bazy: powyżej ok. 124 °C) — niebieskie
+  kryształy bieleją (CuSO₄ bezwodny), para wodna uchodzi. Biały proszek z wodą przyłącza 5 cząsteczek wody
+  (hydratacja, −79 kJ/mol — grzeje) i znów niebieszczeje.
+- **Drzewka krystaliczne**: srebro na miedzi (AgNO₃) i ołów na cynku (Pb(NO₃)₂) — gdy powierzchnia kawałka jest już
+  pokryta, wypierany metal rośnie na zewnątrz: srebro igłami (dendryty, gałęzie pod 60°), ołów błyszczącymi blaszkami.
+  Szkielet drzewka z ziarna, odcinki odsłaniane od nasady według objętości osadzonego metalu (dendryt ok. 10 % metalu);
+  kruche kryształy odłamują się (więcej przy mieszaniu) i opadają na dno.
+- **Iskry z opiłków żelaza** (okno Palnik, `js/render/chem/sparks.js`): ziarna 30–300 µm z rozkładu
+  logarytmiczno-normalnego; gaz płomienia grzeje je konwekcyjnie i unosi (opór Stokesa), powyżej ok. 700 °C zapalają
+  się i płoną (prawo d²) do Fe₃O₄, świecąc barwą żaru; drobne lecą w górę, grube spadają, w świecącym płomieniu
+  zapala się ich mniej.
+
 ## Pierwiastki
 
 Na górnej półce przezroczyste słoiki: wapń, magnez, glin, cynk, żelazo, miedź (kawałki), lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
@@ -207,7 +227,7 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
 `funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`,
 `metal(id, 'Li' | 'Na' | 'K' | 'Ca' | 'Mg' | 'Al' | 'Zn' | 'Fe' | 'Cu' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
-masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod).
+masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące).
 
 ## Do zrobienia (propozycje)
 

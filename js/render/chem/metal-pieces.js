@@ -8,7 +8,8 @@
 // rtęć w grubościennej butelce.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { METALS, volOf, radOf, ashColor } from '../../behaviors/chem/metals.js';
-import { SUBST } from '../../behaviors/chem/substances.js';
+import { SUBST, formulaMass } from '../../behaviors/chem/substances.js';
+const composition_M = (k) => formulaMass(k) / 1000;   // kg/mol
 
 const SPHERE = new THREE.SphereGeometry(1, 28, 18);
 const emptyGeo = () => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([], 3));
@@ -42,6 +43,31 @@ function poolGeo(glass, h, dome) {
   const g = new THREE.LatheGeometry(pts, 48); g.computeVertexNormals(); return g;
 }
 
+// drzewko krystaliczne (srebro na miedzi, ołów na cynku): szkielet gałęzi z ziarna — główne pędy od powierzchni
+// kawałka, boczne odgałęzienia pod 60°; odcinki odsłaniane po kolei (od nasady) według objętości osadzonego metalu
+const NEEDLE = new THREE.OctahedronGeometry(1, 0).scale(0.5, 0.5, 0.5).applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 1));
+const PLATE = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
+const TREE_MAX = 600;
+function treeSkel(seed, kind, a) {
+  let x = seed * 9301 + 49297; const rnd = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  const L = kind === 'plate' ? 0.0016 : 0.0026, W = kind === 'plate' ? 0.0016 : 0.00028, T0 = kind === 'plate' ? 0.0001 : W, segs = [];
+  const V3 = (x_, y_, z_) => new THREE.Vector3(x_, y_, z_), q = new THREE.Quaternion(), up = V3(0, 1, 0);
+  const grow = (pos, dir, len, depth, dist) => {
+    if (segs.length >= TREE_MAX * 1.6) return;
+    const c = pos.clone().addScaledVector(dir, len / 2), vol = kind === 'plate' ? len * len * T0 * 0.65 : len * W * W * 0.5 * (len / L);
+    segs.push({ c, d: dir.clone(), len, vol, dist: dist + len / 2, depth });
+    const end = pos.clone().addScaledVector(dir, len);
+    if (depth > 3 || len < L * 0.3) return;
+    const nd = dir.clone().add(V3(rnd() - 0.5, rnd() - 0.4, rnd() - 0.5).multiplyScalar(0.35)).normalize();
+    grow(end, nd, len * 0.92, depth + (rnd() < 0.18 ? 1 : 0), dist + len);
+    const perp = V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(dir).normalize();
+    for (const sg of [1, -1]) if (rnd() < 0.75) { q.setFromAxisAngle(perp, sg * Math.PI / 3); grow(end, dir.clone().applyQuaternion(q), len * 0.55, depth + 1, dist + len); }
+  };
+  for (let i = 0; i < 14; i++) { const u = rnd() * 2 - 0.6, ph = rnd() * 6.283, r = Math.sqrt(Math.max(0, 1 - u * u)), d = V3(r * Math.cos(ph), u, r * Math.sin(ph)); grow(d.clone().multiplyScalar(a * 0.5), d.add(up.clone().multiplyScalar(0.3)).normalize(), L, 0, 0); }
+  segs.sort((p_, q_) => p_.dist - q_.dist); let cum = 0; for (const g of segs) { cum += g.vol; g.cum = cum; }
+  return segs.slice(0, TREE_MAX);
+}
+
 export function createMetalVisual(glass) {
   const group = new THREE.Group(); group.position.y = glass.y0;
   const meshes = new Map();
@@ -55,9 +81,15 @@ export function createMetalVisual(glass) {
     for (const m of [o.solid, o.ball, o.pool]) { m.castShadow = true; m.renderOrder = 9; m.userData.doctorOk = 'clash'; m.visible = false; group.add(m); }
     meshes.set(p.id, o); return o;
   }
+  function makeTree(p, o) {
+    const sym = Object.keys(p.tree)[0], col = SUBST[sym + '(s)'] ? SUBST[sym + '(s)'].col : [0.7, 0.7, 0.7];
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(...col), metalness: 1, roughness: p.treeK === 'plate' ? 0.18 : 0.32, envMapIntensity: 1.8 });
+    o.tree = new THREE.InstancedMesh(p.treeK === 'plate' ? PLATE : NEEDLE, mat, TREE_MAX); o.tree.count = 0; o.tree.renderOrder = 9; o.tree.userData.doctorOk = 'clash'; o.tree.castShadow = true;
+    o.skel = treeSkel(p.id % 997 + 1, p.treeK, Math.cbrt(volOf({ ...p, m: p.mi || p.m }))); group.add(o.tree);
+  }
   function update(dt, { pieces = [], ash: A = {}, d = 0 } = {}) {
     t += dt;
-    for (const [id, o] of meshes) if (!pieces.some((p) => p.id === id)) { for (const m of [o.solid, o.ball, o.pool]) { group.remove(m); if (m !== o.ball) m.geometry.dispose(); } o.mat.dispose(); if (o.flame) { group.remove(o.flame.a, o.flame.b); } meshes.delete(id); }
+    for (const [id, o] of meshes) if (!pieces.some((p) => p.id === id)) { for (const m of [o.solid, o.ball, o.pool]) { group.remove(m); if (m !== o.ball) m.geometry.dispose(); } o.mat.dispose(); if (o.flame) { group.remove(o.flame.a, o.flame.b); } if (o.tree) { group.remove(o.tree); o.tree.material.dispose(); } meshes.delete(id); }
     let flame = 0, at = null, col = null;
     for (const p of pieces) {
       const D = METALS[p.sym], o = meshes.get(p.id) || make(p), rad = radOf(p), V = volOf(p), liquid = p.liq > 0.5;
@@ -89,6 +121,20 @@ export function createMetalVisual(glass) {
           o.pool.visible = true; o.pool.position.set(0, 0, 0);
         }
       }
+      // drzewko krystaliczne: tyle odcinków szkieletu, ile mieści objętość osadzonego metalu (ostatni częściowo)
+      const tm = p.tree ? Object.entries(p.tree).reduce((a_, [k, n]) => a_ + n * (SUBST[k + '(s)'] ? composition_M(k) : 0.1) / (k === 'Pb' ? 11340 : k === 'Ag' ? 10490 : 8960), 0) / 0.1 : 0;   // dendryty są puszyste: ok. 10 % objętości to metal
+      if (tm > 0 && !liquid) {
+        if (!o.tree) makeTree(p, o);
+        let n = 0; const base = o.solid.position, m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3();
+        for (const g of o.skel) {
+          const f = g.cum <= tm ? 1 : Math.max(0, 1 - (g.cum - tm) / g.vol); if (f <= 0) break;
+          qq.setFromUnitVectors(Y, g.d); const k = 0.35 + 0.65 * f;
+          if (p.treeK === 'plate') sc.set(g.len * k, 0.0001, g.len * k * 0.8); else sc.set(0.00028 * k * g.len / 0.0026, g.len * k, 0.00028 * k * g.len / 0.0026);
+          pos.copy(g.c).sub(g.d.clone().multiplyScalar(g.len * (1 - k) / 2)).add(base); pos.y = Math.max(0.0002, pos.y);
+          m4.compose(pos, qq, sc); o.tree.setMatrixAt(n++, m4);
+        }
+        o.tree.count = n; o.tree.instanceMatrix.needsUpdate = true; o.tree.visible = n > 0;
+      } else if (o.tree) o.tree.visible = false;
       // płomień nad płonącym metalem: barwny płaszcz i jasny rdzeń, migotanie
       if (p.burn) {
         if (!o.flame) { o.flame = { a: new THREE.Sprite(flameMat(1)), b: new THREE.Sprite(flameMat(0.8)) }; o.flame.a.renderOrder = o.flame.b.renderOrder = 16; o.flame.a.userData.doctorOk = o.flame.b.userData.doctorOk = 'clash'; group.add(o.flame.a, o.flame.b); }

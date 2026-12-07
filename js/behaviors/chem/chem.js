@@ -109,11 +109,23 @@ export const SOLIDS = {
   C12H22O11: { M: 342.3, rho: 1590, col: [0.97, 0.97, 0.96], settle: 0.03, heap: true, f: 'C₁₂H₂₂O₁₁', name: 'cukier (sacharoza)', nameEn: 'sugar (sucrose)' },
   caramel: { M: 270.2, rho: 1500, col: [0.42, 0.2, 0.05], settle: 0.02, f: 'C₁₂H₁₄O₇…', name: 'karmel — cukier częściowo odwodniony (brunatny)', nameEn: 'caramel — partly dehydrated sugar (brown)' },
   C: { M: 12.01, rho: 100, col: [0.035, 0.033, 0.03], settle: 0, foam: true, f: 'C', name: 'węgiel (porowata czarna masa)', nameEn: 'carbon (porous black mass)' },
+  // sole dobrze rozpuszczalne: rozpuszczalność z tablic (g soli bezwodnej na 100 g wody) zależna od temperatury —
+  // nadmiar krystalizuje (hydrat zabiera wodę z roztworu), niedobór rozpuszcza kryształy; bez zarodków roztwór może być
+  // lekko przesycony. Ciepło rozpuszczania z bazy.
+  'CuSO4·5H2O': { db: 'CuSO4·5H2O(s) -> Cu2+(aq) + SO42-(aq) + 5 H2O(l)', sol: { ions: { 'Cu2+': 1, 'SO42-': 1 }, hyd: 5, Ma: 159.61, tab: [[0, 14.3], [10, 17.4], [20, 20.7], [30, 25.0], [40, 28.5], [50, 33.3], [60, 40.0], [80, 55.0], [100, 75.4]] },
+    M: 249.69, rho: 2286, col: [0.12, 0.36, 0.86], settle: 0.02, glitter: true, heap: true, f: 'CuSO₄·5H₂O', name: 'siarczan(VI) miedzi(II) pięciowodny (niebieskie kryształy)', nameEn: 'copper(II) sulfate pentahydrate (blue crystals)' },
+  // bezwodny (biały, z prażenia hydratu): z wodą od razu przyłącza 5 cząsteczek i niebieszczeje (ciepło hydratacji z bazy)
+  CuSO4: { hyd: { to: 'CuSO4·5H2O', n: 5, db: 'CuSO4(s) + 5 H2O(l) -> CuSO4·5H2O(s)' }, M: 159.61, rho: 3600, col: [0.93, 0.94, 0.91], settle: 0.02, heap: true, f: 'CuSO₄', name: 'siarczan(VI) miedzi(II) bezwodny (biały proszek)', nameEn: 'anhydrous copper(II) sulfate (white powder)' },
+  KNO3: { db: 'KNO3(s) -> K+(aq) + NO3-(aq)', sol: { ions: { 'K+': 1, 'NO3-': 1 }, hyd: 0, Ma: 101.10, tab: [[0, 13.3], [10, 20.9], [20, 31.6], [30, 45.8], [40, 63.9], [50, 85.5], [60, 110], [70, 138], [80, 169], [90, 202], [100, 246]] },
+    M: 101.10, rho: 2109, col: [0.97, 0.97, 0.97], settle: 0.02, glitter: true, heap: true, f: 'KNO₃', name: 'azotan(V) potasu (bezbarwne igły)', nameEn: 'potassium nitrate (colourless needles)' },
   Mg: { M: 24.31, rho: 1740, col: [0.78, 0.79, 0.8], settle: 0.05, metal: true, f: 'Mg', name: 'magnez (wstążka)', nameEn: 'magnesium (ribbon)' },
 };
 export const PPT = Object.keys(SOLIDS).filter((k) => SOLIDS[k].ions);
 // ciepło rozpuszczania osadu (J/mol) z bazy i Ksp(T) z van ’t Hoffa
-for (const k in SOLIDS) { const S = SOLIDS[k]; if (S.db) S.dHdis = rxn(S.db).dH; }
+for (const k in SOLIDS) { const S = SOLIDS[k]; if (S.db) S.dHdis = rxn(S.db).dH; if (S.hyd) S.hyd.dH = rxn(S.hyd.db).dH; }
+export const SOLUB = Object.keys(SOLIDS).filter((k) => SOLIDS[k].sol);
+// rozpuszczalność (mol soli na kg wody) w temperaturze T — interpolacja tablicy
+export function solubility(S, T) { const t = S.sol.tab; let g = t[t.length - 1][1]; if (T <= t[0][0]) g = t[0][1]; else for (let i = 1; i < t.length; i++) if (T <= t[i][0]) { const [a, ga] = t[i - 1], [b, gb] = t[i]; g = ga + (gb - ga) * (T - a) / (b - a); break; } return g * 10 / S.sol.Ma; }
 const kspAt = (s, T) => (s.dHdis ? kAt(s.Ksp, s.dHdis, T) : s.Ksp);
 // ciepła reakcji z bazy (J/mol)
 const QH = {
@@ -124,6 +136,7 @@ const QH = {
 // rozkład termiczny ciał stałych: zachodzi, gdy ΔrG(T) < 0, szybkość rośnie z nadwyżką temperatury
 export const DECOMP = {
   NaHCO3: { rx: '2 NaHCO3(s) -> Na2CO3(s) + H2O(g) + CO2(g)', per: 2, out: { Na2CO3: 0.5 }, gas: { CO2: 0.5, H2O: 0.5 }, key: 'NaHCO3dec' },
+  'CuSO4·5H2O': { rx: 'CuSO4·5H2O(s) -> CuSO4(s) + 5 H2O(g)', per: 1, out: { CuSO4: 1 }, gas: { H2O: 5 }, key: 'CuSO4dehyd' },
 };
 
 // odczynniki z półki: skład w mol/L (roztwory) albo ciało stałe (g); gęstość kg/L; barwa butelki; krople (wkraplacz)
@@ -167,6 +180,8 @@ export const REAGENTS = {
   yeast: { name: 'Drożdże suszone', nameEn: 'Dried yeast', f: '—', solid: 'yeast' },
   soda: { name: 'Soda oczyszczona (NaHCO₃)', nameEn: 'Baking soda (NaHCO₃)', f: 'NaHCO₃', solid: 'NaHCO3' },
   Mg: { name: 'Magnez — wstążka', nameEn: 'Magnesium — ribbon', f: 'Mg', solid: 'Mg' },
+  cuso4s: { name: 'Siarczan(VI) miedzi(II) pięciowodny (kryształy)', nameEn: 'Copper(II) sulfate pentahydrate (crystals)', f: 'CuSO₄·5H₂O', solid: 'CuSO4·5H2O', max: 60, hazard: 'env' },
+  kno3: { name: 'Azotan(V) potasu (saletra potasowa)', nameEn: 'Potassium nitrate (saltpetre)', f: 'KNO₃', solid: 'KNO3', max: 60, hazard: 'ox' },
   sugar: { name: 'Cukier (sacharoza)', nameEn: 'Sugar (sucrose)', f: 'C₁₂H₂₂O₁₁', solid: 'C12H22O11', max: 60 },
 };
 
@@ -503,6 +518,23 @@ export class Mixture {
           react(k, -d); Qr -= d * (S.dHdis || 0); solveH(z, T);
         }
       }
+      // sole dobrze rozpuszczalne: krystalizacja i rozpuszczanie do rozpuszczalności z tablic (woda w krysztale hydratu
+      // zabiera wodę z roztworu albo ją oddaje)
+      {
+        const wKg = zVw;   // ≈ kg wody
+        for (const k of SOLUB) {
+          const S = SOLIDS[k], q = S.sol; let nd = Infinity; for (const ion in q.ions) nd = Math.min(nd, (z.n[ion] || 0) / q.ions[ion]);
+          const sk = solubility(S, T), w = q.hyd * 0.018015 * sk, solid = (z.s[k] || 0) + (z.sed[k] || 0), ex = (nd - sk * wKg) / Math.max(0.05, 1 - w);
+          let d = 0;
+          if (ex > 1e-12 && (solid > 1e-9 || nd > 1.08 * sk * wKg)) d = ex * Math.min(1, h / (solid > 1e-9 ? 4 / (1 + stir * 2) : 15));   // bez zarodków — lekkie przesycenie
+          else if (ex < 0 && solid > 0) d = -Math.min(solid, -ex * Math.min(1, h / (6 / (1 + stir * 4))));
+          if (d > 0) { for (const ion in q.ions) addN(z.n, ion, -d * q.ions[ion]); addN(z.s, k, d); }
+          else if (d < 0) { const fs = (z.s[k] || 0) / solid; addN(z.s, k, d * fs); addN(z.sed, k, d * (1 - fs)); for (const ion in q.ions) addN(z.n, ion, -d * q.ions[ion]); }
+          if (d) { z.V = Math.max(0, z.V - d * q.hyd * 0.018015); Qr += d * S.dHdis; react(k + 'cr', d); solveH(z, T); }
+        }
+        // sól bezwodna z wodą: przyłącza wodę krystalizacyjną (CuSO₄ + 5 H₂O → CuSO₄·5H₂O)
+        for (const k in SOLIDS) { const H = SOLIDS[k].hyd; if (!H) continue; for (const o of [z.s, z.sed]) if (o[k] && wKg > 1e-6) { const d = Math.min(o[k] * Math.min(1, h / 1.5), wKg / 0.018015 / H.n * 0.5); addN(o, k, -d); addN(o, H.to, d); z.V = Math.max(0, z.V - d * H.n * 0.018015); Qr -= d * H.dH; react(k + 'hyd', d); } }
+      }
       // opadanie zawiesiny i podnoszenie osadu przy mieszaniu i bąblach
       const Hl = Math.max(0.01, V / 1000 / Math.max(1e-4, this.area0 || 0.003)), agit = Math.min(1, stir + bubbling * 0.6);
       for (const k in z.s) { if (SOLIDS[k].foam) continue; const d = z.s[k] * Math.min(1, SOLIDS[k].settle * (1 - agit * 0.9) / Hl * h); addN(z.s, k, -d); addN(z.sed, k, d); }
@@ -589,6 +621,10 @@ export const EQUATIONS = {
   Ag2O: { eq: '2 Ag⁺ + 2 OH⁻ → Ag₂O↓ + H₂O', name: 'strącanie tlenku srebra', nameEn: 'precipitation of silver oxide' },
 };
 EQUATIONS.IOX = { eq: 'H₂O₂ + 2 H⁺ + 3 I⁻ → I₃⁻ + 2 H₂O', name: 'utlenianie jodku w kwasie (Harcourt–Esson)', nameEn: 'iodide oxidised in acid (Harcourt–Esson)', dH: +(rxn('H2O2(aq) + 2 H+(aq) + 3 I-(aq) -> I3-(aq) + 2 H2O(l)').dH / 1000).toFixed(1) };
+EQUATIONS['CuSO4·5H2Ocr'] = { eq: 'Cu²⁺ + SO₄²⁻ + 5 H₂O → CuSO₄·5H₂O↓', name: 'krystalizacja (rozpuszczalność z tablic)', nameEn: 'crystallisation (solubility from tables)', dH: +(-SOLIDS['CuSO4·5H2O'].dHdis / 1000).toFixed(1) };
+EQUATIONS.KNO3cr = { eq: 'K⁺ + NO₃⁻ → KNO₃↓', name: 'krystalizacja (rozpuszczalność z tablic)', nameEn: 'crystallisation (solubility from tables)', dH: +(-SOLIDS.KNO3.dHdis / 1000).toFixed(1) };
+EQUATIONS.CuSO4hyd = { eq: 'CuSO₄ + 5 H₂O → CuSO₄·5H₂O', name: 'hydratacja — biały proszek niebieszczeje', nameEn: 'hydration — white powder turns blue', dH: +(SOLIDS.CuSO4.hyd.dH / 1000).toFixed(1) };
+EQUATIONS.CuSO4dehyd = { eq: 'CuSO₄·5H₂O → CuSO₄ + 5 H₂O↑', name: 'prażenie — utrata wody krystalizacyjnej', nameEn: 'roasting — loss of water of crystallisation', dH: +(rxn(DECOMP['CuSO4·5H2O'].rx).dH / 1000).toFixed(1) };
 EQUATIONS.H2SO4dil = { eq: 'H₂SO₄ → 2 H⁺ + SO₄²⁻', name: 'rozcieńczanie kwasu siarkowego — silnie grzeje', nameEn: 'diluting sulfuric acid — strongly exothermic' };
 EQUATIONS.sugarDehyd = { eq: 'C₁₂H₂₂O₁₁ → 12 C + 11 H₂O', cat: 'H₂SO₄', name: 'odwodnienie cukru stężonym kwasem siarkowym (karmel, potem węgiel)', nameEn: 'sugar dehydrated by concentrated sulfuric acid (caramel, then carbon)' };
 EQUATIONS.Cox = { eq: 'C + 2 H₂SO₄ → CO₂↑ + 2 SO₂↑ + 2 H₂O', name: 'gorący węgiel utleniany kwasem — gazy pompują masę', nameEn: 'hot carbon oxidised by the acid — gases puff up the mass' };

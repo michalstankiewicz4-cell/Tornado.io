@@ -180,6 +180,7 @@ export function createVesselVisual(glass) {
   // wstążka magnezu (zwinięta) i kopczyk proszku
   const ribbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.95, roughness: 0.28, side: THREE.DoubleSide })); ribbon.visible = false; ribbon.userData.doctorOk = 'clash'; group.add(ribbon);
   const powder = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24, 1), new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 })); powder.visible = false; powder.userData.doctorOk = 'clash'; group.add(powder);
+  const fill = new THREE.Mesh(new THREE.BufferGeometry(), powder.material); fill.visible = false; fill.userData.doctorOk = 'clash'; group.add(fill); let fillKey = '';
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), e = new THREE.Euler(), nLoc = new THREE.Vector3(0, 1, 0), tmpQ = new THREE.Quaternion();
   let lastKey = '', d = 0, t = 0, sedKey = '', foamKey = '', ribKey = '', seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -233,7 +234,7 @@ export function createVesselVisual(glass) {
     bub.count = nbOut; bub.instanceMatrix.needsUpdate = true;
     // zawiesina: liczba cząstek z ilości (pierwiastek — dużo osadu nie daje tysięcy płatków), ruch: opadanie i wir
     const want = { matte: [], glit: [] };
-    for (const so of s.solids || []) { if (so.metal || so.heap || so.foam || so.k === 'Mg' || so.k === 'NaHCO3') continue; const n = Math.min(380, Math.round(Math.sqrt(so.susp * 1e7) * (so.glitter ? 4.5 : 1.3))); (so.glitter ? want.glit : want.matte).push([so, n]); }
+    for (const so of s.solids || []) { if (so.metal || so.foam || so.k === 'Mg' || so.k === 'NaHCO3') continue;   /* kopczyk (heap) — tylko to, co osiadło; zawieszone kryształki pływają */ const n = Math.min(380, Math.round(Math.sqrt(so.susp * 1e7) * (so.glitter ? 4.5 : 1.3))); (so.glitter ? want.glit : want.matte).push([so, n]); }
     const agit = Math.min(1, (s.stir || 0) + gas * 3000 + (s.boil ? 0.8 : 0));
     for (const kind of ['matte', 'glit']) {
       const arr = P[kind], mesh = kind === 'matte' ? matte : glit;
@@ -275,9 +276,17 @@ export function createVesselVisual(glass) {
     if (rk !== ribKey) { ribKey = rk; ribbon.visible = len > 0.002; if (ribbon.visible) { ribbon.geometry.dispose(); ribbon.geometry = ribbonGeo(len); } }
     // proszek (soda) na dnie
     // kopczyk ciała stałego na dnie (soda, cukier): objętość nasypowa z masy, barwa z substancji
-    const heaps = (s.solids || []).filter((so) => so.k === 'NaHCO3' || so.heap), hg = heaps.reduce((a, so) => a + so.g, 0), sd = { g: hg };
-    if (heaps.length) { const c = [0, 0, 0]; for (const so of heaps) for (let i = 0; i < 3; i++) c[i] += so.col[i] * so.g / Math.max(1e-9, hg); powder.material.color.setRGB(...c); }
-    powder.visible = hg > 0.05; if (powder.visible) { const vol = sd.g / 1000 / (2200 * 0.55), R = Math.min(Rmax * 0.8, Math.cbrt(vol * 3 / Math.PI * 4)), Hh = Math.max(0.001, vol * 3 / (Math.PI * R * R)); powder.scale.set(R, Hh, R); powder.position.y = Hh / 2; }
+    const heaps = (s.solids || []).filter((so) => so.k === 'NaHCO3' || so.heap), hg = heaps.reduce((a, so) => a + (so.sedG ?? so.g), 0), sd = { g: hg };
+    if (heaps.length) { const c = [0, 0, 0]; for (const so of heaps) for (let i = 0; i < 3; i++) c[i] += so.col[i] * (so.sedG ?? so.g) / Math.max(1e-9, hg); powder.material.color.setRGB(...c); }
+    // stożek usypowy (kąt ok. 37°); w wąskim naczyniu (probówka) nadmiar wypełnia przekrój, stożek tylko na wierzchu
+    powder.visible = hg > 0.05; let hF = 0;
+    if (powder.visible) {
+      const vol = sd.g / 1000 / (2200 * 0.55), Rc = Math.min(Rmax * 0.85, Math.cbrt(vol * 3 / Math.PI * 4)), cone = Math.PI * Rc * Rc * Rc * 0.75 / 3;
+      if (vol <= cone) { const Hh = Math.max(0.001, vol * 3 / (Math.PI * Rc * Rc)); powder.scale.set(Rc, Hh, Rc); powder.position.y = Hh / 2; }
+      else { hF = glass.yAt(vol - cone); const Hh = Rc * 0.75; powder.scale.set(Rc, Hh, Rc); powder.position.y = hF + Hh / 2; }
+    }
+    const pk = hF.toFixed(4); if (pk !== fillKey) { fillKey = pk; fill.visible = hF > 0.0005; if (fill.visible) { fill.geometry.dispose(); fill.geometry = band(glass.inner, 0.0001, hF, 0.0005); } }
+    fill.visible = powder.visible && hF > 0.0005;
     void e; void tmpQ;
     return { d, surfY };
   }

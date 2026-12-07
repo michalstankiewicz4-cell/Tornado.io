@@ -29,6 +29,7 @@ import { SPECIES as SP0 } from '../../behaviors/chem/chem.js';
 import { createMetalVisual, jarContents } from '../../render/chem/metal-pieces.js';
 import { drawPeriodicTable } from '../../render/atoms/table.js';
 import { createThermal, THERMAL_CSS } from '../../render/chem/thermal.js';
+import { createSparks } from '../../render/chem/sparks.js';
 import { electrode as makeElectrode, meter as makeMeter, supply as makeSupply, bridge as makeBridge, wire as makeWire } from '../../models/chem/electro.js';
 import { stepCell, ELECTRODES, electrodeMass0, restPotential } from '../../behaviors/chem/electro.js';
 import { SUBST } from '../../behaviors/chem/substances.js';
@@ -63,6 +64,23 @@ const burner = createBurner(), BURNER_POS = new THREE.Vector3(0.62, TOP, 0.06);
 burner.group.position.copy(BURNER_POS); scene.add(burner.group);
 scene.add(hose(BURNER_POS.clone().add(burner.nozzle), bench.tap));
 const TRIPOD = BURNER_POS.clone().setY(TOP + burner.tripodTop);
+// iskry z opiłków żelaza: pole płomienia — w stożku gaz ok. 1500 °C (otwarte powietrze; świecący płomień chłodniejszy)
+// i 2–3 m/s w górę, nad płomieniem słabnący pióropusz gorącego powietrza
+const sparks = createSparks(scene);
+function flameGas(p) {
+  const on = burnerOn, lum = Math.max(0, 1 - S.air / 0.35), H = 0.06 + S.gas * 0.06 + lum * 0.07, R0 = 0.009 * (0.75 + S.gas * 0.35) * (1 + lum * 0.15);
+  const y = p.y - (TOP + 0.1365), r = Math.hypot(p.x - BURNER_POS.x, p.z - BURNER_POS.z);
+  if (!on || y < 0) return { T: 20, vy: 0 };
+  const Tf = 1500 - 500 * lum, inR = R0 * Math.sqrt(Math.max(0, 1 - y / H));
+  if (y < H && r < inR) return { T: Tf, vy: 1.5 + S.gas * 1.5 };
+  const yy = Math.max(0, y - H * 0.7), f = Math.exp(-yy / 0.06) * Math.exp(-((r / (R0 + yy * 0.25)) ** 2));
+  return { T: 20 + (Tf - 20) * 0.6 * f, vy: (1 + S.gas) * f };
+}
+function sprinkleFilings(grams = 0.3) {
+  if (!burnerOn) { burnerOn = true; burnerUI(); }
+  const lum = Math.max(0, 1 - S.air / 0.35), H = 0.06 + S.gas * 0.06 + lum * 0.07;
+  sparks.sprinkle(new THREE.Vector3(BURNER_POS.x - 0.004, TOP + 0.1365 + H * 0.75, BURNER_POS.z), grams);
+}
 let burnerOn = false, flameTest = 0, flameSalt = null;
 
 /* ---------------- naczynia ---------------- */
@@ -637,6 +655,9 @@ function burnerUI() {
   const ft = el('button', { type: 'button', textContent: T('Wprowadź do płomienia', 'Put into the flame') }); ft.onclick = () => doFlameTest(ss.value);
   kids.push(el('div', { className: 'chemRow' }, ss), el('div', { className: 'btns' }, ft));
   kids.push(el('p', { className: 'note', textContent: T('Druciki z niklochromu zwilżone kwasem solnym i zanurzone w soli: w płomieniu elektrony atomów metalu przechodzą na wyższe poziomy i wracając, świecą barwą charakterystyczną dla pierwiastka.', 'A nichrome wire loop moistened with hydrochloric acid and dipped in the salt: in the flame the metal atoms’ electrons jump to higher levels and, falling back, glow in the colour of the element.') }));
+  kids.push(el('h3', { className: 'chemH', textContent: T('Opiłki żelaza', 'Iron filings') }));
+  const fb = el('button', { type: 'button', textContent: T('Sypnij szczyptę w płomień', 'Sprinkle a pinch into the flame') }); fb.onclick = () => sprinkleFilings(0.3);
+  kids.push(el('div', { className: 'btns' }, fb), el('p', { className: 'note', textContent: T('Ziarna (ok. 30–300 µm) nagrzewają się w gorącym gazie w setne części sekundy i powyżej ok. 700 °C zapalają: 3 Fe + 2 O₂ → Fe₃O₄. Drobne płoną krótko i gaz płomienia unosi je w górę, grube spadają. Smugi świecą barwą żaru (ok. 2000 °C). W chłodnym, świecącym płomieniu (zamknięte powietrze) zapala się ich mniej.', 'The grains (about 30–300 µm) heat up in the hot gas within hundredths of a second and ignite above about 700 °C: 3 Fe + 2 O₂ → Fe₃O₄. Fine grains burn briefly and are carried upwards by the flame gas, coarse ones fall. The streaks glow with the colour of the heat (about 2000 °C). In the cooler, luminous flame (air closed) fewer of them ignite.') }));
   kids.push(el('h3', { className: 'chemH', textContent: T('Łuczywko', 'Wooden splint') }), el('div', { id: 'splintBox' }));
   $('burnerBox').replaceChildren(...kids); splintUI();
 }
@@ -1034,7 +1055,7 @@ function simStep(dt) {
     // obraz cieczy
     qInv.copy(v.quat).invert(); const upL = tmpV.copy(UP).applyQuaternion(qInv).normalize();
     const fr = v.mix.fresh, look = { A: lk, B: fr ? v.mix.look(fr) : null, frac: fr ? fr.V / Math.max(1e-9, V) : 0, age: v.mix.mixAge };
-    const rep = v.mix.totals(), solids = Object.keys({ ...rep.s, ...rep.sed }).map((k) => { const s = SOLIDS[k]; return { k, susp: rep.s[k] || 0, sedVol: (rep.sed[k] || 0) * s.M / 1000 / s.rho, g: ((rep.s[k] || 0) + (rep.sed[k] || 0)) * s.M, col: s.col, gel: s.gel, glitter: s.glitter, settle: s.settle, metal: s.metal, heap: s.heap, foam: s.foam }; });
+    const rep = v.mix.totals(), solids = Object.keys({ ...rep.s, ...rep.sed }).map((k) => { const s = SOLIDS[k]; return { k, susp: rep.s[k] || 0, sedVol: (rep.sed[k] || 0) * s.M / 1000 / s.rho, g: ((rep.s[k] || 0) + (rep.sed[k] || 0)) * s.M, sedG: (rep.sed[k] || 0) * s.M, col: s.col, gel: s.gel, glitter: s.glitter, settle: s.settle, metal: s.metal, heap: s.heap, foam: s.foam }; });
     const mV = v.metals && V > 0 ? metalBottomVol(v) : 0, mg = ev.metalGas ? gasVolume(ev.metalGas, T0) : 0;
     let fvV = 0; for (const so of solids) if (so.foam) fvV += so.sedVol / 0.3;   // ciecz wsiąka w porowaty węgiel
     const vr = v.vis.update(dt, { V: Math.max(0, V / 1000 + mV - fvV), bubbleAt: v.bubbleAt, bubbleAtFrac: gasV > 0 ? mg / gasV : 0, up: upL, look, solids, gasRate: gasV + (v.extGas || 0), boil: ev.boil, hot: T0 > 85 ? (T0 - 85) / 15 : 0, foamV: v.foamV, foamCol: fcol, stir: v.stir, vortex: v.vortex, bubbleSrc: ev.gasMol && ev.gasMol.H2 > 0 ? 'ribbon' : null });
@@ -1071,6 +1092,7 @@ function simStep(dt) {
   loop.visible = flameTest > 0; if (loop.visible) { const k = Math.min(1, (5 - flameTest) * 2, flameTest * 2); loop.position.set(BURNER_POS.x + 0.004 - 0.12 * (1 - k), TOP + 0.175, BURNER_POS.z); }
   bench.lever.rotation.y = burnerOn ? -Math.PI / 2 : 0;
   // efekty
+  { const r = sparks.update(dt, flameGas, TOP, (p) => p.y > TRIPOD.y - 0.002 && Math.hypot(p.x - TRIPOD.x, p.z - TRIPOD.z) < 0.055); S.sparks = r; }
   foam.update(dt, TOP, vessels.filter((v) => !v.reagent).map((v) => ({ c: v.pos, r: radiusOf(v), h: v.g.rim.y })).concat([{ c: BURNER_POS, r: 0.09, h: burner.tripodTop }]));
   steam.update(dt, stage.size().h);
   falling.update(dt);
@@ -1224,6 +1246,8 @@ const api = window.ChemApi = {
   heat: (id, on = true) => { toBurner(byId(id), on); return true; },
   burner: (o = {}) => { if ('on' in o) burnerOn = o.on; if ('gas' in o) S.gas = o.gas; if ('air' in o) S.air = o.air; burnerUI(); return { on: burnerOn, W: heatW() }; },
   flameTest: (k) => { doFlameTest(k); return true; },
+  filings: (g = 0.3) => { sprinkleFilings(g); return true; },
+  sparks: () => S.sparks || null,
   stir: (id) => { stir(byId(id)); return true; },
   speed: (x) => { S.speed = x; $('speed').value = String(x); return x; },
   busy: () => busy() || falling.busy,
@@ -1254,7 +1278,7 @@ const api = window.ChemApi = {
   stirTop: (id) => { const m = stirrers.find((x) => x.id === id); return [m.pos.x, m.pos.y + STIRRER.top, m.pos.z]; },
   // metale: przełożenie (z półki albo z naczynia from), stan kawałków
   metal: (vid, sym, grams, from = null) => moveMetal(from ? byId(from) : metalJar(sym), byId(vid), sym, grams),
-  metals: (vid) => { const v = byId(vid); return { pieces: v.metals.map((p) => ({ sym: p.sym, g: +(p.m * 1000).toFixed(4), T: +p.T.toFixed(1), liq: +p.liq.toFixed(2), state: p.state, burn: p.burn, gas: p.gas, ox: +p.ox.toFixed(2), y: p.y })), ash: v.ash, hgVap: v.hgVap || 0, head: v.head }; },
+  metals: (vid) => { const v = byId(vid); return { pieces: v.metals.map((p) => ({ sym: p.sym, g: +(p.m * 1000).toFixed(4), T: +p.T.toFixed(1), liq: +p.liq.toFixed(2), state: p.state, burn: p.burn, gas: p.gas, ox: +p.ox.toFixed(2), y: p.y, coat: p.coat, tree: p.tree })), ash: v.ash, hgVap: v.hgVap || 0, head: v.head }; },
   electro: (o = {}) => { Object.assign(ecfg, o); buildCell(); return !!cell; },
   cell: () => (cell && cell.last ? { I: cell.last.I, U: cell.last.U, emf: cell.last.emf, Q: cell.Q, cath: cell.last.cath && cell.last.cath.r.label, anode: cell.last.anode && cell.last.anode.r.label, els: cellEls().map((e) => ({ kind: e.kind, mass: e.mass, dep: e.deposit })) } : null),
   thermal: (r = null) => { $('thermo').value = r ? r.join(',') : ''; $('thermo').onchange(); return thermal.on; },

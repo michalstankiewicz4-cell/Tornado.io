@@ -61,10 +61,11 @@ export const SHELF = ['Li', 'Na', 'K', 'Ca', 'Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ga',
 const reactive = (D) => !!(D.kw || D.kA || D.kd || D.ke);
 // utleniacze w roztworze dla wypierania: jon (klucz SPECIES), elektrony, E° pary (V, z tablicy pierwiastków), produkt
 export const OXIDANTS = [
-  { ion: 'Ag+', ne: 1, E: props('Ag').redox.E, solid: 'Ag', db: 'Ag+(aq)', prod: 'Ag(s)' },
+  // tree — kryształy rosnące na pokrytej już powierzchni („drzewko”): srebro igłami (dendryty), ołów błyszczącymi blaszkami
+  { ion: 'Ag+', ne: 1, E: props('Ag').redox.E, solid: 'Ag', db: 'Ag+(aq)', prod: 'Ag(s)', tree: 'needle' },
   { ion: 'Cu2+', ne: 2, E: props('Cu').redox.E, solid: 'Cu', db: 'Cu2+(aq)', prod: 'Cu(s)' },
   { ion: 'Fe3+', ne: 1, E: 0.77, aq: 'Fe2+', db: 'Fe3+(aq)', prod: 'Fe2+(aq)' },
-  { ion: 'Pb2+', ne: 2, E: props('Pb').redox.E, solid: 'Pb', db: 'Pb2+(aq)', prod: 'Pb(s)' },
+  { ion: 'Pb2+', ne: 2, E: props('Pb').redox.E, solid: 'Pb', db: 'Pb2+(aq)', prod: 'Pb(s)', tree: 'plate' },
   { ion: 'Fe2+', ne: 2, E: props('Fe').redox.E, solid: 'Fe', db: 'Fe2+(aq)', prod: 'Fe(s)' },
   { ion: 'Zn2+', ne: 2, E: props('Zn').redox.E, solid: 'Zn', db: 'Zn2+(aq)', prod: 'Zn(s)' },
 ];
@@ -213,7 +214,11 @@ export function stepMetals(S, dt) {
             for (const [X, d, r] of dl) {
               const x = dn * r / rT, nx = x * d.k; P += x * -d.dH; tot[X.ion] = Math.max(0, (tot[X.ion] || 0) - nx);
               mix.addSpecies({ [X.ion]: -nx, ...(X.aq ? { [X.aq]: nx } : {}) });
-              if (X.solid) { mix.addSolid(X.solid, nx); p.coat = Math.min(1, p.coat + nx / (As * 0.004)); p.coatCol = X.solid; }
+              if (X.solid) {
+                // najpierw cienka warstwa na powierzchni, potem kryształy rosną na zewnątrz (drzewko) albo opadają jako osad
+                if (X.tree && p.coat >= 1) { (p.tree = p.tree || {})[X.solid] = (p.tree[X.solid] || 0) + nx; p.treeK = X.tree; } else mix.addSolid(X.solid, nx);
+                p.coat = Math.min(1, p.coat + nx / (As * 0.004)); p.coatCol = X.solid;
+              }
               rxnAdd(`${p.sym}_d_${X.ion}`, x);
             }
             const fp = p.state === 'float' ? 0.15 : 0.08; heat(p, fp * P); mix.heatJ((1 - fp) * P);
@@ -222,6 +227,8 @@ export function stepMetals(S, dt) {
             if (!D.alkali) p.ox = Math.max(0, p.ox - h * 0.05);   // trawiona powierzchnia
           }
         }
+        // kruche drzewko: kryształy odłamują się (więcej przy mieszaniu i bąblach wodoru) i opadają na dno
+        if (p.tree) for (const k in p.tree) { const f = Math.min(1, (0.0003 + 0.01 * (S.stir || 0) + 0.2 * Math.min(1, (p.gas || 0) * 50)) * h), d = p.tree[k] * f; if (d > 0) { p.tree[k] -= d; mix.addSolid(k, d); } }
         // chłodzenie przez ciecz (przez parę i wodór przy dużym wydzielaniu — gorzej); małe kawałki chłodzą się lepiej
         const hh = (p.state === 'float' ? 2500 : 4000) * Math.sqrt(0.003 / Math.max(5e-4, rad)) * (p.pinned > 0.3 ? 0.45 : 1), C = p.m * D.cp;
         const Al = p.state === 'float' ? As * sub : As, q = hh * Al * (p.T - Tl) * h, qq = Math.sign(q) * Math.min(Math.abs(q), Math.abs(p.T - Tl) * C * 0.9);

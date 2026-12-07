@@ -120,6 +120,7 @@ export const SUBST = {
   'Na2CO3(s)': D(-1130.7, -1044.4, 135.0, { name: 'węglan sodu', nameEn: 'sodium carbonate' }),
   'NaCl(s)': D(-411.2, -384.1, 72.1, { name: 'chlorek sodu', nameEn: 'sodium chloride' }),
   'CuSO4(s)': D(-771.4, -662.2, 109.2, { name: 'siarczan(VI) miedzi(II) bezwodny', nameEn: 'anhydrous copper(II) sulfate', col: [0.92, 0.93, 0.9] }),
+  'KNO3(s)': D(-494.6, -394.9, 133.1, { name: 'azotan(V) potasu', nameEn: 'potassium nitrate', col: [0.97, 0.97, 0.97] }),
   'CuSO4·5H2O(s)': D(-2279.7, -1879.7, 300.4, { name: 'siarczan(VI) miedzi(II) — pięciowodny', nameEn: 'copper(II) sulfate pentahydrate', col: [0.15, 0.4, 0.85] }),
 };
 

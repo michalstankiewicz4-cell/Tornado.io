@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.55.0 — 2026-12-07
+- Laboratorium chemiczne 0.9.0:
+  - **krystalizacja przy studzeniu** z rozpuszczalności z tablic (CuSO₄·5H₂O, KNO₃ na półce; hydrat zabiera wodę,
+    ciepło rozpuszczania z bazy — KNO₃ chłodzi wodę);
+  - **prażenie CuSO₄·5H₂O** — kryształy bieleją powyżej ok. 124 °C (ΔG z bazy), biały proszek z wodą znów niebieszczeje;
+  - **drzewka srebra i ołowiu** rosnące na miedzi i cynku (igły i blaszki, odłamują się przy mieszaniu);
+  - **iskry z opiłków żelaza** w płomieniu (nagrzewanie, zapłon i spalanie ziaren z fizyki).
+
 ## 0.54.0 — 2026-12-07
 - Laboratorium chemiczne 0.8.0:
   - **elektrochemia** (okno Elektrochemia): ogniwo galwaniczne z kluczem elektrolitycznym i multimetrem (obwód
