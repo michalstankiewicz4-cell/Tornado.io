@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.50.1 — 2026-12-07
+- Laboratorium chemiczne 0.4.1: listy w oknie Naczynie (chłodnica, dolewanie, przelewanie, korek) zamykały się zaraz
+  po rozwinięciu — okno przebudowywało się co 0,4 s. Teraz odświeżanie czeka, póki lista albo suwak są w użyciu
+  (po wyborze rusza od razu), a wybrany cel przelewania, ilość, odbieralnik i rurka korka są pamiętane w naczyniu
+  (wcześniej wracały do pierwszej pozycji); w oknie Pierwiastki pamiętane naczynie docelowe.
+
 ## 0.50.0 — 2026-12-07
 - **Laboratorium chemiczne 0.4.0 — pierwiastki** (okno Pierwiastki): przezroczyste słoiki z litem, sodem i potasem
   pod olejem parafinowym, sztabką galu i rtęcią w grubościennej butelce; przekładanie pęsetą (kawałki o zadanej masie)

@@ -469,6 +469,13 @@ function standUI() {
 const fmtC = (c) => (c >= 0.1 ? `${num(c, 2)} M` : c >= 1e-3 ? `${num(c * 1000, 1)} mM` : `${num(c * 1e6, 0)} µM`);
 const swatch = (rgb) => { const s = el('span', { className: 'chemSwatch' }); s.style.background = `rgb(${rgb.map((v) => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(',')})`; return s; };
 let uiT = 0;
+// okno odświeżane co 0,4 s nie przebudowuje się, gdy użytkownik obsługuje w nim listę albo suwak (inaczej rozwinięta
+// lista zamyka się przy przebudowie); po wyborze z listy fokus wraca do strony i odświeżanie rusza
+let uiPress = null;
+addEventListener('pointerdown', (e) => { uiPress = e.target.closest && e.target.closest('aside') ? e.target.closest('aside') : null; }, true);
+addEventListener('pointerup', () => { uiPress = null; }, true);
+const uiInUse = (sel) => { const box = $(sel.slice(1)), a = document.activeElement; return !!box && ((a && box.contains(a) && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)) || (uiPress && uiPress.contains(box))); };
+addEventListener('change', (e) => { const t = e.target; if (t && (t.tagName === 'SELECT' || t.type === 'range') && t.closest('aside')) t.blur(); }, true);
 function vesselUI(full = true) {
   const box = $('vessel'), v = selected;
   if (!v) { box.replaceChildren(el('p', { className: 'note', textContent: T('Kliknij naczynie na stole albo dodaj nowe w oknie Szkło.', 'Click a vessel on the bench or add one in the Glassware window.') })); return; }
@@ -494,9 +501,9 @@ function vesselUI(full = true) {
   if (full && (v.g.def.kind === 'round' || v.g.def.kind === 'flask')) {
     kids.push(el('h3', { className: 'chemH', textContent: T('Chłodnica', 'Condenser') }));
     const cm = el('select', {}); cm.append(opt('', T('bez chłodnicy', 'no condenser')), opt('distill', T('destylacja (nasadka + chłodnica Liebiga)', 'distillation (still head + Liebig condenser)')), opt('reflux', T('chłodnica zwrotna (pionowo)', 'reflux condenser (upright)'))); cm.value = v.cond ? v.cond.mode : '';
-    const ct = el('select', {}); ct.append(opt('', T('— odbieralnik —', '— receiver —')), ...glassOf().filter((o) => o !== v && !o.burette && o.g.def.kind !== 'funnel').map((o) => opt(o.id, `${o.name} #${o.id}`))); ct.value = v.cond && v.cond.to ? String(v.cond.to) : '';
+    const ct = el('select', {}); ct.append(opt('', T('— odbieralnik —', '— receiver —')), ...glassOf().filter((o) => o !== v && !o.burette && o.g.def.kind !== 'funnel').map((o) => opt(o.id, `${o.name} #${o.id}`))); ct.value = v.cond ? (v.cond.to ? String(v.cond.to) : '') : v.condTo ? String(v.condTo) : '';
     cm.onchange = () => { setCondenser(v, cm.value || null, ct.value ? +ct.value : null); vesselUI(); };
-    ct.onchange = () => { if (v.cond) { v.cond.to = ct.value ? +ct.value : null; v.cond.key = ''; } };
+    ct.onchange = () => { v.condTo = ct.value ? +ct.value : null; if (v.cond) { v.cond.to = ct.value ? +ct.value : null; v.cond.key = ''; } };
     kids.push(el('div', { className: 'chemRow' }, cm));
     if (v.cond) {
       const wb = el('button', { type: 'button', textContent: v.cond.water ? T('Zakręć wodę chłodzącą', 'Turn the cooling water off') : T('Odkręć wodę chłodzącą', 'Turn the cooling water on') }); wb.onclick = () => { v.cond.water = !v.cond.water; v.cond.key = ''; vesselUI(); };
@@ -559,8 +566,9 @@ function vesselUI(full = true) {
     const others = glassOf().filter((o) => o !== v);
     if (others.length && ml > 0.5) {
       kids.push(el('h3', { className: 'chemH', textContent: T('Przelej do', 'Pour into') }));
-      const ts = el('select', {}); ts.append(...others.map((o) => opt(o.id, `${o.name} #${o.id}`)));
-      const pa = el('input', { type: 'range', min: 1, max: Math.max(1, Math.ceil(ml)), step: 1, value: Math.ceil(ml) }), po = el('output', { textContent: `${Math.ceil(ml)} ml` }); pa.oninput = () => { po.textContent = +pa.value >= Math.ceil(ml) ? T('wszystko', 'all') : `${pa.value} ml`; };
+      // wybór celu i ilości pamiętany w naczyniu (okno odświeża się co chwilę)
+      const ts = el('select', {}); ts.append(...others.map((o) => opt(o.id, `${o.name} #${o.id}`))); if (others.some((o) => o.id === v.pourTo)) ts.value = String(v.pourTo); ts.onchange = () => { v.pourTo = +ts.value; };
+      const pv = Math.min(Math.ceil(ml), v.pourMl || Math.ceil(ml)), pa = el('input', { type: 'range', min: 1, max: Math.max(1, Math.ceil(ml)), step: 1, value: pv }), po = el('output', { textContent: pv >= Math.ceil(ml) ? T('wszystko', 'all') : `${pv} ml` }); pa.oninput = () => { v.pourMl = +pa.value >= Math.ceil(ml) ? 0 : +pa.value; po.textContent = +pa.value >= Math.ceil(ml) ? T('wszystko', 'all') : `${pa.value} ml`; };
       const pb = el('button', { type: 'button', textContent: T('Przelej', 'Pour') }); pb.onclick = () => pour(v, byId(+ts.value), +pa.value >= Math.ceil(ml) ? Infinity : +pa.value);
       kids.push(el('div', { className: 'chemRow' }, ts), el('div', { className: 'chemRow' }, pa, po, pb));
     }
@@ -570,9 +578,9 @@ function vesselUI(full = true) {
     tb.onclick = () => { if (th) rigs.lay(th); else { const free = rigs.thermos.find((o) => !o.in) || rigs.addThermo(freeSpot(0.03)); rigs.insert(free, v); } vesselUI(); };
     const noStop = v.cond || v.g.def.kind === 'funnel';
     const sk = el('select', {}); sk.disabled = !!noStop; sk.append(opt('', T('bez korka', 'no stopper')), opt('plug', T('korek gumowy (szczelny)', 'rubber stopper (sealed)')), opt('tube', T('korek z rurką odprowadzającą', 'stopper with a delivery tube'))); sk.value = v.stopper ? v.stopper.kind : '';
-    const tt = el('select', {}); tt.append(opt('', T('rurka do powietrza', 'tube to the air')), ...glassOf().filter((o) => o !== v && !o.burette).map((o) => opt(o.id, `→ ${o.name} #${o.id}`))); tt.value = v.stopper && v.stopper.to ? String(v.stopper.to) : '';
+    const tt = el('select', {}); tt.append(opt('', T('rurka do powietrza', 'tube to the air')), ...glassOf().filter((o) => o !== v && !o.burette).map((o) => opt(o.id, `→ ${o.name} #${o.id}`))); tt.value = v.stopper ? (v.stopper.to ? String(v.stopper.to) : '') : v.tubeTo ? String(v.tubeTo) : '';
     sk.onchange = () => { if (!v.anim) rigs.setStopper(v, sk.value || null, tt.value ? +tt.value : null); vesselUI(); };
-    tt.onchange = () => { if (v.stopper) { v.stopper.to = tt.value ? +tt.value : null; v.stopper.key = ''; } };
+    tt.onchange = () => { v.tubeTo = tt.value ? +tt.value : null; if (v.stopper) { v.stopper.to = tt.value ? +tt.value : null; v.stopper.key = ''; } };
     kids.push(el('div', { className: 'btns' }, tb), el('div', { className: 'chemRow' }, el('span', { textContent: T('Korek', 'Stopper') }), sk), el('div', { className: 'chemRow' }, el('span', { textContent: T('Rurka', 'Tube') }), tt));
     if (v.heldBy) { const hb = el('button', { type: 'button', textContent: T('Wyjmij z uchwytu statywu', 'Take out of the stand clamp') }); hb.onclick = () => { rigs.release(v); flight(v, freeSpot(radiusOf(v)), new THREE.Quaternion(), 0.9); vesselUI(); standUI(); }; kids.push(el('div', { className: 'btns' }, hb)); }
     // czynności
@@ -758,7 +766,7 @@ $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('
 $('clear').onclick = () => { if (!busy()) { clearBench(); demoObj = null; demoUI(); } };
 
 function select(v) {
-  selected = v; ring.visible = !!v && !v.reagent && !v.heldBy && !v.burette; vesselUI(); elemUI();
+  selected = v; ring.visible = !!v && !v.reagent && !v.heldBy && !v.burette; elemSel.dst = null; vesselUI(); elemUI();
 }
 
 /* ---------------- okno Pierwiastki ---------------- */
@@ -773,7 +781,7 @@ function elemUI() {
   const srcs = vessels.filter((v) => v.metals && v.metals.some((p) => p.sym === sym));
   const ss = el('select', {}); ss.append(opt('', T('z półki (słoik)', 'from the shelf (jar)')), ...srcs.map((v) => opt(v.id, `${T('z', 'from')} ${v.name} #${v.id}`))); ss.value = srcs.some((v) => String(v.id) === elemSel.src) ? elemSel.src : ''; ss.onchange = () => { elemSel.src = ss.value; elemUI(); };
   const dsts = glassOf().filter((v) => !v.burette && v.g.def.kind !== 'funnel' && String(v.id) !== ss.value);
-  const ds = el('select', {}); ds.append(...dsts.map((v) => opt(v.id, `${T('do', 'into')} ${v.name} #${v.id}`))); if (selected && dsts.includes(selected)) ds.value = String(selected.id);
+  const ds = el('select', {}); ds.append(...dsts.map((v) => opt(v.id, `${T('do', 'into')} ${v.name} #${v.id}`))); const dk = dsts.find((v) => v.id === elemSel.dst) || (selected && dsts.includes(selected) ? selected : null); if (dk) ds.value = String(dk.id); ds.onchange = () => { elemSel.dst = +ds.value; };
   const [lo, hi, step, def] = GR[sym], am = el('input', { type: 'range', min: lo, max: hi, step, value: elemSel.g[sym] ?? def }), ao = el('output', { textContent: `${num(+am.value, step < 0.1 ? 2 : 1)} g` });
   am.oninput = () => { elemSel.g[sym] = +am.value; ao.textContent = `${num(+am.value, step < 0.1 ? 2 : 1)} g`; };
   const go = el('button', { type: 'button', textContent: D.alkali || sym === 'Ga' && !ss.value ? T('Przełóż pęsetą', 'Move with tweezers') : T('Przenieś (pęseta / pipeta)', 'Move (tweezers / pipette)') });
@@ -982,7 +990,7 @@ function loopFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   simStep(dt);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
-  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected) vesselUI(!document.activeElement || !document.activeElement.closest('#vessel')); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
+  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected && !uiInUse('#vessel')) vesselUI(); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
   moveKeys(dt);
   const c = Math.cos(orbit.pitch);
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);
