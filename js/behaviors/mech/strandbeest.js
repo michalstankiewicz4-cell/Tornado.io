@@ -24,14 +24,14 @@ export function createStrandbeest({ ground, model, substeps = 40 }) {
     b.tubes = (p.segs || []).map(([a, c, s]) => ({ a: loc(a), b: loc(c), d: s && s.D ? s.D : 0.032 }));
     byKey[p.key] = b;
   }
-  for (const pn of model.pins) world.addPin(byKey[pn.a], byKey[pn.b], pn.p, pn.axis, { half: pn.half, damping: pn.damping });
+  for (const pn of model.pins) world.addPin(byKey[pn.a], byKey[pn.b], pn.p, pn.axis, { half: pn.half, damping: pn.damping, points: pn.points });
 
   // paski łopat w układzie wału: środek, normalna ku stronie wklęsłej, pole
   const crank = byKey.crank, strips = [];
   for (const bk of model.parts.find((q) => q.kind === 'crank').buckets) {
     for (const s of bk.segs) {
       const a = (s.a0 + s.a1) / 2, ax = bk.cx + bk.rb * Math.cos(a), ay = bk.rb * Math.sin(a);   // względem osi wału (x0, axisY)
-      const pw = [crank.part.segs[0][0][0] + ax, crank.part.segs[0][0][1] + ay, bk.zc];
+      const pw = [crank.part.axisPt[0] + ax, crank.part.axisPt[1] + ay, bk.zc];
       strips.push({ p: [pw[0] - crank.x[0], pw[1] - crank.x[1], pw[2] - crank.x[2]], n: [-Math.cos(a), -Math.sin(a), 0], A: bk.rb * (s.a1 - s.a0) * bk.w });
     }
   }

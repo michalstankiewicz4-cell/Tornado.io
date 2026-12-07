@@ -42,6 +42,9 @@ const SHAFT = { rho: 7850, D: 0.025, t: 0.002 };         // wał korbowy i czopy
 const tubeMass = (len, s = PVC) => s.rho * Math.PI * (s.D - s.t) * s.t * len;
 export const FOOT = { r: 0.06, mu: 0.7 };                 // stopa: gumowa nakładka Ø 120 mm; piasek μ ≈ 0,7
 export const TUBE_R = PVC.D / 2;
+// warstwy nogi wzdłuż z od płaszczyzny czopu (rura Ø 32 + podkładka 4 mm): j (0) i k (1) na czopie korbowym, za nimi
+// ramię korby (WEB od środka wykorbienia), dalej trójkąty (2) i pręty c, f (3); odstęp 2–1 robi miejsce na ramię
+export const LAYER_Z = [0, 0.036, 0.100, 0.136], WEB = 0.1025;
 
 // bryła z rur: odcinki [p, q] (świat, m) → masa, środek, tensor (główne osie przybliżone osiami świata — rury leżą
 // w płaszczyźnach x-y i wzdłuż z, więc tensor jest prawie diagonalny)
@@ -72,12 +75,17 @@ export function buildStrandbeest({ scale = 1.5, ground = () => 0, x0 = 0, z0 = 0
 
   // --- wał korbowy z wirnikami (jedna bryła) ---
   const shaftHalf = (zs[N - 1] - zs[0]) / 2 + 0.55, rotorW = 0.9 * scale / 1.5, rotorR = 0.62 * scale / 1.5;
-  const crankSegs = [[[x0, axisY, z0 - shaftHalf - rotorW], [x0, axisY, z0 + shaftHalf + rotorW], SHAFT]];
-  const crankPts = [];
+  // wał korbowy jak w silniku: czopy główne tylko między wykorbieniami (w płaszczyznach prętów j i k nie ma wału — pręty
+  // przechodzą tam przez oś A), ramiona korby w ±WEB od środka wykorbienia, czop korbowy między ramionami
+  const crankSegs = [], crankPts = [], webZ = (z) => [z - WEB, z + WEB], ends = [z0 - shaftHalf - rotorW, z0 + shaftHalf + rotorW];
+  const journal = (za, zb) => crankSegs.push([[x0, axisY, za], [x0, axisY, zb], SHAFT]);
+  journal(ends[0], zs[0] - WEB);
   zs.forEach((z, i) => {
     const C2 = [L.m * Math.cos(phases[i]), L.m * Math.sin(phases[i])], Cw = W(C2, 1, z);
-    crankSegs.push([[x0, axisY, z - 0.105], [Cw[0], Cw[1], z - 0.105], SHAFT], [[x0, axisY, z + 0.105], [Cw[0], Cw[1], z + 0.105], SHAFT], [[Cw[0], Cw[1], z - 0.105], [Cw[0], Cw[1], z + 0.105], SHAFT]);
+    for (const zw of webZ(z)) crankSegs.push([[x0, axisY, zw], [Cw[0], Cw[1], zw], SHAFT, 'web']);
+    crankSegs.push([[Cw[0], Cw[1], z - WEB], [Cw[0], Cw[1], z + WEB], SHAFT, 'pin']);
     crankPts.push(Cw);
+    journal(z + WEB, i < N - 1 ? zs[i + 1] - WEB : ends[1]);
   });
   // wirnik Savoniusa: 2 łopaty półwalcowe z blachy Al 0,8 mm, tarcze czołowe ze sklejki 6 mm
   const buckets = [], rotorParts = [];
@@ -97,33 +105,33 @@ export function buildStrandbeest({ scale = 1.5, ground = () => 0, x0 = 0, z0 = 0
     rotorParts.push({ p: [x0, axisY - rotorR, zc + rotorW / 2], q: [x0, axisY + rotorR, zc + rotorW / 2], m: 600 * 0.006 * Math.PI * rotorR * rotorR / 2 });
   }
   const cb = tubesBody(crankSegs, rotorParts);
-  const crank = { key: 'crank', kind: 'crank', m: cb.m, I: cb.I, x: cb.c, segs: crankSegs, buckets, rotorR, rotorW,
+  const crank = { key: 'crank', kind: 'crank', axisPt: [x0, axisY, z0], m: cb.m, I: cb.I, x: cb.c, segs: crankSegs, buckets, rotorR, rotorW,
     colliders: [...crankPts.map((p) => ({ p, r: 0.035, mu: 0.5 })), ...[-1, 1].flatMap((s) => [0, 1, 2, 3].map((q) => ({ p: [x0 + rotorR * Math.cos(q * Math.PI / 2), axisY + rotorR * Math.sin(q * Math.PI / 2), z0 + s * (shaftHalf + rotorW / 2)], r: 0.03, mu: 0.4 })))] };
   parts.push(crank);
 
   // --- rama: dwie stalowe osie B wzdłuż z (na nich obracają się trójkąty górne i pręty c), ramy czołowe z rur PCV
-  //     na końcach (trójkąt B przód – łożysko A – B tył) i poprzeczka w środku; nad wałem nic nie biegnie — tam chodzą nogi
+  //     na końcach (trójkąt B przód – łożysko A – B tył); między nogami i nad wałem nic nie biegnie — tam chodzą nogi
   const Bf = (z) => W([-L.a, -L.l], 1, z), Bb = (z) => W([-L.a, -L.l], -1, z), zE = shaftHalf - 0.05, Az = (z) => [x0, axisY, z];
+  const toward = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); return [a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l, a[2] + (b[2] - a[2]) * d / l]; };
   const frameSegs = [
     [Bf(z0 - zE), Bf(z0 + zE), SHAFT], [Bb(z0 - zE), Bb(z0 + zE), SHAFT],
-    ...[z0 - zE, z0 + zE].flatMap((z) => [[Bf(z), Az(z), FRAME], [Bb(z), Az(z), FRAME], [Bf(z), Bb(z), FRAME]]),
-    [Bf(z0), Bb(z0), FRAME],
+    // rury ram czołowych kończą się na oprawie łożyska (5 cm przed osią), nie wchodzą w wał
+    ...[z0 - zE, z0 + zE].flatMap((z) => [[Bf(z), toward(Az(z), Bf(z), 0.05), FRAME], [Bb(z), toward(Az(z), Bb(z), 0.05), FRAME], [Bf(z), Bb(z), FRAME]]),
   ];
   const fb = tubesBody(frameSegs, [0, 1].map((i) => ({ p: Az(z0 + (i ? zE : -zE)), q: Az(z0 + (i ? zE : -zE)), m: 2.5 })));   // oprawy łożysk UCP z osprzętem
-  const frame = { key: 'frame', kind: 'frame', m: fb.m, I: fb.I, x: fb.c, segs: frameSegs, zE, bearings: [z0 - zE, z0 + zE], axis: [x0, axisY],
+  const frame = { key: 'frame', kind: 'frame', m: fb.m, I: fb.I, x: fb.c, segs: frameSegs, zE, bearings: [z0 - zE, z0 + zE], axisPt: [x0, axisY, z0],
     colliders: [Bf(z0 - zE), Bf(z0 + zE), Bb(z0 - zE), Bb(z0 + zE)].map((p) => ({ p, r: 0.03, mu: 0.6 })) };
   parts.push(frame);
   // łożyska wału: sworznie w oprawach na ramach czołowych
   for (const z of [z0 - zE, z0 + zE]) pins.push({ a: 'frame', b: 'crank', p: Az(z), axis: [0, 0, 1], half: 0.03, damping: 0.8 });
 
   // --- nogi ---
-  const LAY = 0.036;   // odstęp warstw (rura Ø 32 mm + podkładka 4 mm) — części nogi leżą w kolejnych płaszczyznach
   let li = 0;
   zs.forEach((z, i) => {
     for (const side of [1, -1]) {
       const th = side === 1 ? phases[i] : Math.PI - phases[i];   // lustro: czop w tym samym miejscu świata
       const pose = legPose(th), w = (n) => W(pose[n], side, z), zp = z + side * 0.035;   // płaszczyzna nogi (przednia z jednej strony czopu)
-      const at = (n, dz) => { const p = w(n); return [p[0], p[1], zp + side * dz * LAY]; };
+      const at = (n, lay) => { const p = w(n); return [p[0], p[1], zp + side * LAYER_Z[lay]]; };
       const key = (n) => `leg${li}.${n}`;
       // warstwy: j, k przy czopie (0); trójkąt górny i c (1, 2); f (3); trójkąt dolny (2)
       const defs = [
@@ -139,7 +147,14 @@ export function buildStrandbeest({ scale = 1.5, ground = () => 0, x0 = 0, z0 = 0
         const col = pts.map((p, q) => (d.n === 'low' && q === 2 ? { p, r: FOOT.r, mu: FOOT.mu, foot: true } : { p, r: 0.025, mu: 0.6 }));
         parts.push({ key: key(d.n), kind: 'leg', leg: li, n: d.n, m: tb.m, I: tb.I, x: tb.c, segs, joints: d.pts, jointPts: pts, colliders: col });
       }
-      const pin = (a, b, n) => pins.push({ a: a === 'frame' || a === 'crank' ? a : key(a), b: key(b), p: [w(n)[0], w(n)[1], zp], axis: [0, 0, 1], half: 0.045, damping: 0.15 });
+      // sworzeń styka się z bryłami w ich tulejkach: punkty styku na osi w warstwach obu brył (rama i wał — w tulejce nogi
+      // ±15 mm); punkty z dala od pręta dawałyby więzom długie ramię i rozkręcały lekkie pręty wokół własnej osi
+      const LAYOF = { j: 0, k: 1, up: 2, c: 3, f: 3, low: 2 }, EYE_H = 0.015;
+      const pin = (a, b, n) => {
+        const P0 = w(n), zb = zp + side * LAYER_Z[LAYOF[b]], fixed = a === 'frame' || a === 'crank';
+        const points = fixed ? [[P0[0], P0[1], zb - EYE_H], [P0[0], P0[1], zb + EYE_H]] : [[P0[0], P0[1], zp + side * LAYER_Z[LAYOF[a]]], [P0[0], P0[1], zb]];
+        pins.push({ a: fixed ? a : key(a), b: key(b), p: [P0[0], P0[1], zp], axis: [0, 0, 1], points, damping: 0.15 });
+      };
       pin('crank', 'j', 'C'); pin('crank', 'k', 'C'); pin('j', 'up', 'D'); pin('frame', 'up', 'B'); pin('frame', 'c', 'B');
       pin('k', 'c', 'F'); pin('c', 'low', 'F'); pin('up', 'f', 'E'); pin('f', 'low', 'G');
       li++;
@@ -150,11 +165,11 @@ export function buildStrandbeest({ scale = 1.5, ground = () => 0, x0 = 0, z0 = 0
   for (const p of parts) for (const c of p.colliders) lift = Math.max(lift, ground(c.p[0], c.p[2]) + c.r + 0.01 - c.p[1]);
   const seen = new Set(), shift = (v) => { if (seen.has(v)) return; seen.add(v); v[1] += lift; };   // punkty bywają wspólne (stawy, hitboksy, rury)
   for (const p of parts) {
-    shift(p.x); for (const c of p.colliders) shift(c.p);
+    shift(p.x); if (p.axisPt) shift(p.axisPt); for (const c of p.colliders) shift(c.p);
     for (const sg of p.segs || []) { shift(sg[0]); shift(sg[1]); }
     for (const q of p.jointPts || []) shift(q);
   }
-  for (const pn of pins) shift(pn.p);
+  for (const pn of pins) { shift(pn.p); for (const q of pn.points || []) shift(q); }
   const mass = parts.reduce((a, p) => a + p.m, 0);
   return { parts, pins, info: { legs: li, mass, axisY: axisY + lift, foot, scale, stride: 0.68 * scale, duty: 0.4, phases, zs, shaftHalf, rotorR, rotorW } };
 }

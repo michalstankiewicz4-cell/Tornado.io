@@ -10,7 +10,7 @@
 //
 // createRigid({ gravity, substeps, ground }) → świat:
 //   addBody({ m, I: [Ixx, Iyy, Izz] (w układzie bryły), x, q, colliders: [{ p, r, mu }] (p w układzie bryły), name })
-//   addPin(a, b, worldPoint, worldAxis, { half, damping }) — sworzeń: 2 punkty styku ±half wzdłuż osi
+//   addPin(a, b, worldPoint, worldAxis, { half, damping, points }) — sworzeń: 2 punkty styku na osi (±half albo podane)
 //   addForce(body, worldPoint, F) — siła na ten krok (zerowana po kroku)
 //   step(dt) — dt dzielone na podkroki; stats: { contacts, gap (największy rozjazd sworznia, m), fn (suma nacisku, N) }
 // ground: { height(x, z) → y, normal(x, z, out) — wektor jednostkowy }
@@ -40,9 +40,11 @@ export function createRigid({ gravity = 9.81, substeps = 30, ground }) {
   }
   // punkt świata → układ bryły
   function local(b, p) { return rotInv(b.q, [p[0] - b.x[0], p[1] - b.x[1], p[2] - b.x[2]], v3()); }
-  function addPin(a, b, p, axis, { half = 0.04, damping = 0 } = {}) {
+  // points — punkty styku na osi (świat), np. środki tulejek obu brył; bez nich: ±half wzdłuż osi od p
+  function addPin(a, b, p, axis, { half = 0.04, damping = 0, points = null } = {}) {
     const pin = { a, b, pts: [], axisA: rotInv(a.q, axis, v3()), damping, lam: 0 };
-    for (const s of [-half, half]) { const w = [p[0] + axis[0] * s, p[1] + axis[1] * s, p[2] + axis[2] * s]; pin.pts.push({ ra: local(a, w), rb: local(b, w) }); }
+    const pts = points || [-half, half].map((s) => [p[0] + axis[0] * s, p[1] + axis[1] * s, p[2] + axis[2] * s]);
+    for (const w of pts) pin.pts.push({ ra: local(a, w), rb: local(b, w) });
     pins.push(pin); return pin;
   }
   function addForce(b, p, F) {

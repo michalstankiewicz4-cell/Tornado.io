@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.48.1 — 2026-12-07
+- Laboratorium Strandbeest 0.1.1:
+  - wał korbowy jak w silniku — czopy główne tylko między wykorbieniami, ramiona korby i czop korbowy; ciągły wał
+    przechodził przez pręty j i k (w ich ruchu przez oś wału), warstwy nogi rozsunięte pod ramię korby, rury ram
+    czołowych kończą się na oprawach łożysk, bez środkowej poprzeczki ramy (wchodziła w pręty c);
+  - sworznie stykają się z bryłami w ich tulejkach (wcześniej w płaszczyźnie czopu — długie ramię rozkręcało lekkie
+    pręty i przy silnym wietrze symulacja się rozsypywała); `addPin(…, { points })` w `rigid.js`.
+- Doktor modeli: `userData.clashWith` — część może wchodzić tylko we wskazane modele (sworzeń w otworze), każde inne
+  przecięcie jest zgłaszane; `doctorOk = 'clash'` chował prawdziwe przecięcia (do przeniesienia do GameLaboratory).
+
 ## 0.48.0 — 2026-12-07
 - **Laboratorium Strandbeest 0.1.0** (`labs/strandbeest.html`): maszyna krocząca Theo Jansena w skali plażowej na lekko
   nierównym piasku — 12 nóg z 11 prętów (liczby Jansena × 1,5), wał korbowy z 6 wykorbieniami i dwoma wirnikami

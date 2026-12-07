@@ -31,5 +31,9 @@ ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mec
 - Kolizja: wierzchołek części jednego modelu leży w zamkniętej bryle innego modelu i zostaje w niej po przesunięciu
   o `clashDepth` (domyślnie 0,3 mm) w ±x, ±y, ±z — styk powierzchni i pasowanie (wał w otworze) nie są kolizją. Wynik
   podaje głębokość (≥ …) i miejsce. Pasowanie zamierzone: `userData.doctorOk = 'clash'` na części (trzpień śruby).
+- `userData.clashWith = ['.j', 'crank']` na części (albo przodku): część może wchodzić tylko w modele sceny, których
+  nazwa kończy się jednym z podanych (sworzeń w tulejkach swojego stawu, czop korby w korbowodach) — kolizja z każdym
+  innym modelem jest zgłaszana. `doctorOk = 'clash'` zwalnia część ze sprawdzenia całkiem, więc chował też prawdziwe
+  przecięcia (Strandbeest: ciągły wał korbowy przechodził przez pręty j i k).
 - Ogólne poprawki MechKit przy okazji: faza wyciągnięć do środka (`bevelOffset = −bevelSize`, obrys i otwory nominalne),
   faza ograniczona do 0,3 średniego odcinka obrysu (drobne zęby).

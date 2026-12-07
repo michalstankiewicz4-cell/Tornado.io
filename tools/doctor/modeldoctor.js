@@ -46,7 +46,8 @@
 //   opts.colliders   [{ at: [x,y,z], half: [hx,hy,hz], rot?: [rx,ry,rz], name? }] — the model's collider boxes in its
 //                    own frame, for "pierce"; opts.pierceOk(a, b) → true for crossings that are meant
 //   opts.components  [Object3D] — the separate models of an assembly (scene) for "clash"; a piece belongs to the nearest
-//                    listed ancestor; opts.clashDepth (default 0.3 mm), opts.clashOk(compA, compB) → true when meant
+//                    listed ancestor; opts.clashDepth (default 0.3 mm), opts.clashOk(compA, compB) → true when meant;
+//                    userData.clashWith = [name suffixes] on a part — it may enter only those models (a pin in a bore)
 import * as THREE from '../../vendor/three/three.module.js';
 
 export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'hidden', 'speck', 'sliver'];
@@ -633,6 +634,9 @@ export function examine(root, opts = {}) {
     const wb = (m) => m.box.clone().applyMatrix4(root.matrixWorld);
     const boxes = new Map(list.map((x) => [x.m, wb(x.m)]));
     const nameOf = (c) => c.name || (c.userData && c.userData.part) || 'model';
+    // userData.clashWith = ['.j', 'crank'] on a part (or an ancestor): it may enter only models whose name ends with one
+    // of these — e.g. a crank pin in the rods' bushings; a clash with any other model is still reported
+    const fitsInto = (o, comp) => { const n = nameOf(comp); for (let p = o; p && p !== comp; p = p.parent) { const w = p.userData && p.userData.clashWith; if (w && w.some((s) => n.endsWith(s))) return true; } return false; };
     const seen = new Set();
     for (const A of list) for (const B of list) {
       if (A.c === B.c || !closedShape(B.m.g)) continue;
@@ -640,6 +644,7 @@ export function examine(root, opts = {}) {
       const ba = boxes.get(A.m), bb = boxes.get(B.m);
       if (!ba.clone().expandByScalar(-depth).intersectsBox(bb)) continue;
       if (opts.clashOk && opts.clashOk(A.c, B.c)) continue;
+      if (!opts.ignoreAllow && (fitsInto(A.m.o, B.c) || fitsInto(B.m.o, A.c))) continue;   // a pin in the bore of the named model
       const key = A.m.o.id + ':' + B.m.o.id; if (seen.has(key)) continue; seen.add(key);
       const nv = A.m.W.length / 3, step = Math.max(1, Math.floor(nv / 48));
       let worst = 0; const at = new THREE.Vector3();

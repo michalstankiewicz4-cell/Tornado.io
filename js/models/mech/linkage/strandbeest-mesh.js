@@ -54,20 +54,25 @@ export function buildStrandbeestMeshes(model) {
         const e = zCyl(loc(q), EYE, EYE_L, M.pvc); e.name = `${p.key} tulejka`; g.add(e);
       });
     } else if (p.kind === 'frame') {
-      for (const [a, b, s] of p.segs) { const t = tube(loc(a), loc(b), s.D / 2, s.D < 0.03 ? M.steel : M.frame); if (t) { t.name = s.D < 0.03 ? 'oś B' : 'rama'; if (s.D < 0.03) t.userData.doctorOk = 'clash'; g.add(t); } }
+      for (const [a, b, s] of p.segs) { const t = tube(loc(a), loc(b), s.D / 2, s.D < 0.03 ? M.steel : M.frame); if (t) { t.name = s.D < 0.03 ? 'oś B' : 'rama'; if (s.D < 0.03) t.userData.clashWith = ['.up', '.c']; g.add(t); } }   // oś B: na niej obracają się trójkąty górne i pręty c
       for (const z of p.bearings) {   // oprawy łożysk UCP na ramach czołowych
-        const hb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.07, 0.04), M.steel); hb.position.set(p.axis[0] - p.x[0], p.axis[1] - p.x[1], z - p.x[2]);
-        hb.name = 'oprawa łożyska'; hb.userData.doctorOk = 'clash'; hb.castShadow = true; g.add(hb);
+        const hb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.07, 0.04), M.steel); hb.position.set(p.axisPt[0] - p.x[0], p.axisPt[1] - p.x[1], z - p.x[2]);
+        hb.name = 'oprawa łożyska'; hb.userData.clashWith = ['crank']; hb.castShadow = true; g.add(hb);
       }
     } else if (p.kind === 'crank') {
-      for (const [a, b, s] of p.segs) { const t = tube(loc(a), loc(b), s.D / 2, M.steel); if (t) { t.name = 'wał korbowy'; t.userData.doctorOk = 'clash'; g.add(t); } }
-      const ax = p.segs[0][0];
+      for (const [a, b, s, kind] of p.segs) {
+        const t = tube(loc(a), loc(b), s.D / 2, M.steel); if (!t) continue;
+        t.name = kind === 'pin' ? 'czop korbowy' : kind === 'web' ? 'ramię korby' : 'czop główny wału';
+        if (kind === 'pin') t.userData.clashWith = ['.j', '.k'];   // pręty j i k obracają się na czopie
+        g.add(t);
+      }
+      const ax = p.axisPt;
       for (const bk of p.buckets) {   // łopata: półwalec z blachy; θ walca Three.js → kąt w płaszczyźnie x-y: θ − π/2
         const a0 = bk.segs[0].a0, geo = new THREE.CylinderGeometry(bk.rb, bk.rb, bk.w, 24, 1, true, a0 + Math.PI / 2, Math.PI).rotateX(Math.PI / 2);
         const m = new THREE.Mesh(geo, M.alu); m.position.set(ax[0] + bk.cx - p.x[0], ax[1] - p.x[1], bk.zc - p.x[2]); m.castShadow = m.receiveShadow = true; m.name = 'łopata wirnika'; g.add(m);
       }
       for (const zc of [...new Set(p.buckets.map((b) => b.zc))]) for (const s of [-1, 1]) {
-        const d = zCyl([ax[0] - p.x[0], ax[1] - p.x[1], zc + s * (p.rotorW / 2 + 0.003) - p.x[2]], p.rotorR, 0.006, M.ply, 40); d.name = 'tarcza wirnika'; d.userData.doctorOk = 'clash'; g.add(d);
+        const d = zCyl([ax[0] - p.x[0], ax[1] - p.x[1], zc + s * (p.rotorW / 2 + 0.003) - p.x[2]], p.rotorR, 0.006, M.ply, 40); d.name = 'tarcza wirnika'; g.add(d);
       }
     }
     // hitboksy (podgląd)
@@ -83,14 +88,14 @@ export function buildStrandbeestMeshes(model) {
   const joints = new Map();
   for (const pn of model.pins) {
     if (pn.a === 'frame' || pn.a === 'crank') continue;
-    const k = `${byKey[pn.b].leg}:${pn.p[0].toFixed(4)}:${pn.p[1].toFixed(4)}`, j = joints.get(k) || { p: pn.p, host: pn.b, zs: [] };
-    for (const key of [pn.a, pn.b]) { const z = jz(byKey[key], pn.p); if (z != null) j.zs.push(z); }
+    const k = `${byKey[pn.b].leg}:${pn.p[0].toFixed(4)}:${pn.p[1].toFixed(4)}`, j = joints.get(k) || { p: pn.p, host: pn.b, zs: [], keys: new Set() };
+    for (const key of [pn.a, pn.b]) { const z = jz(byKey[key], pn.p); if (z != null) j.zs.push(z); j.keys.add(key); }
     joints.set(k, j);
   }
   for (const j of joints.values()) {
     const host = byKey[j.host], z0 = Math.min(...j.zs) - EYE_L / 2 - 0.006, z1 = Math.max(...j.zs) + EYE_L / 2 + 0.006;
     const b = zCyl([j.p[0] - host.x[0], j.p[1] - host.x[1], (z0 + z1) / 2 - host.x[2]], 0.006, z1 - z0, M.steel, 10);
-    b.name = 'sworzeń'; b.userData.doctorOk = 'clash'; groups[j.host].add(b);
+    b.name = 'sworzeń'; b.userData.clashWith = [...j.keys]; groups[j.host].add(b);   // przechodzi tylko przez tulejki brył tego stawu
   }
   root.add(hitboxes);
   return { root, groups, hitboxes };
