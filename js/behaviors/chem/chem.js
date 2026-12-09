@@ -70,7 +70,10 @@ export const SPECIES = {
   'Suc': { z: 0, M: 342.3, f: 'C₁₂H₂₂O₁₁', name: 'sacharoza (rozpuszczona)', nameEn: 'sucrose (dissolved)' },
   'surf': { z: 0, M: 300, f: 'SDS…', name: 'detergent (płyn do naczyń)', nameEn: 'detergent (washing-up liquid)' },
   // produkty zmydlania oleju: oleinian (mydło — środek powierzchniowo czynny) i glicerol; vol — objętość molowa w roztworze (L/mol)
-  'Ole-': { z: -1, M: 281.45, f: 'C₁₇H₃₃COO⁻', name: 'anion oleinianowy (mydło)', nameEn: 'oleate ion (soap)', surf: true, vol: 0.31 },
+  // oleinian: zasada sprzężona kwasu oleinowego (eq — w bilansie ładunków z równowagi, KOLE); niezdysocjowany kwas
+  // praktycznie nie rozpuszcza się w wodzie i wydziela się jako oleista warstwa (ORG.HOle)
+  'Ole-': { z: -1, eq: true, M: 281.45, f: 'C₁₇H₃₃COO⁻', name: 'anion oleinianowy (mydło)', nameEn: 'oleate ion (soap)', surf: true, vol: 0.31 },
+  'DCM': { z: 0, M: 84.93, f: 'CH₂Cl₂', name: 'dichlorometan (rozpuszczony)', nameEn: 'dichloromethane (dissolved)', vol: 0.0641 },
   'Gly': { z: 0, M: 92.09, f: 'C₃H₅(OH)₃', name: 'glicerol', nameEn: 'glycerol', vol: 0.0731 },
   'dyeR': { z: 0, M: 496, f: 'E129', name: 'barwnik czerwony (czerwień Allura)', nameEn: 'red dye (Allura red)', eps: [200, 25000, 12000] },
   'dyeB': { z: 0, M: 793, f: 'E133', name: 'barwnik niebieski (błękit brylantowy)', nameEn: 'blue dye (brilliant blue)', eps: [100000, 15000, 2000] },
@@ -166,6 +169,8 @@ export const GASES = { CO2: { kH: 0.034, vH: 2400 } };
 // przy mocnym mieszaniu (Lestari i in., kinetyka zmydlania oleju), zależność od temperatury: Ea ≈ 41 kJ/mol (zmydlanie
 // octanu etylu); kontakt — emulsja (wstrząśnięcie, mieszanie) albo spokojna granica faz (pole powierzchni względem
 // emulsji o kroplach ok. 0,1 mm — szacunek). Ciepło na grupę estrową — z danych zmydlania octanu etylu (wzorcowy ester)
+// kwas oleinowy (pojedyncze cząsteczki): Ka = 1,26·10⁻⁵ — długołańcuchowy kwas tłuszczowy (kwas mirystynowy, Robb 1966)
+export const KOLE = 1.26e-5;
 export const SAPONIFY = {
   TG: { n: 3, out: { Gly: 1, 'Ole-': 3 }, k60: 0.0125 / 60, Ea: 41000, key: 'sap', dH: 3 * rxn('CH3COOC2H5(l) + OH-(aq) -> CH3COO-(aq) + C2H5OH(l)').dH },
 };
@@ -186,10 +191,12 @@ export const VOLATILE = [
   { k: 'N', air: 'NH3', M: 0.01703, rx: 'NH3(g) -> NH3(aq)', act: (z, V) => (z.n.N || 0) / V * KN / (KN + (z.h || 1e-7)), avail: (z) => z.n.N || 0 },
   { k: 'Ac', air: 'AcOH', M: 0.06005, rx: 'CH3COOH(g) -> CH3COOH(aq)', act: (z) => z.hac || 0, avail: (z) => z.n.Ac || 0 },
   { k: 'I2', air: 'I2', M: 0.2538, rx: 'I2(g) -> I2(aq)', act: (z, V) => (z.n.I2 || 0) / V, avail: (z) => z.n.I2 || 0 },
+  // rozpuszczony dichlorometan: prężność proporcjonalna do nasycenia, p = (c / c_nas)·p°(T) (nasycony roztwór ma prężność
+  // czystej cieczy — obie fazy w równowadze)
+  { k: 'DCM', air: 'DCM', M: 0.08493, org: 'CH2Cl2', avail: (z) => z.n.DCM || 0 },
 ];
-for (const X of VOLATILE) X.dHv = -rxn(X.rx).dH;
 // prężność lotnej substancji nad strefą (atm; K z bazy jest na 1 bar)
-const volP = (X, z, T) => { const V = z.V; if (V <= 1e-8) return 0; const a = X.act(z, V); return a > 0 ? a / Kdb(X.rx, T) / 1.01325 : 0; };
+const volP = (X, z, T) => { const V = z.V; if (V <= 1e-8) return 0; if (X.org) { const o = ORG[X.org]; return (z.n[X.k] || 0) / V / o.sw * psOrg(X.org, T); } const a = X.act(z, V); return a > 0 ? a / Kdb(X.rx, T) / 1.01325 : 0; };
 // ciepła reakcji z bazy (J/mol)
 const QH = {
   H2O2: -rxn('H2O2(aq) -> H2O(l) + 0.5 O2(g)').dH, Mg: -rxn('Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)').dH, NaHCO3: rxn('NaHCO3(s) -> Na+(aq) + HCO3-(aq)').dH,
@@ -301,12 +308,16 @@ export const ORG = {
   PAR: { name: 'olej parafinowy', nameEn: 'paraffin oil', f: 'CₙH₂ₙ₊₂ (C₁₆–C₂₀)', M: 0.24, rho: 0.850, cp: 0.24 * 2200, nonvol: true, kd: 17.3 * 0.850 / 0.34 },
   // olej roślinny — model: trioleinian glicerolu (C₅₇H₁₀₄O₆), gęstość 0,915, cp ≈ 1,97 kJ/(kg·K); nielotny; brak danych
   // o rozpuszczalności jodu (jod przyłącza się do wiązań podwójnych) — bez podziału jodu; barwa jasnożółta (szacunek)
-  TG: { name: 'olej roślinny (trioleinian glicerolu)', nameEn: 'vegetable oil (glyceryl trioleate)', f: 'C₅₇H₁₀₄O₆', M: 0.8854, rho: 0.915, cp: 0.8854 * 1970, nonvol: true, kd: 0, A: [0.002, 0.012, 0.09] },
+  TG: { name: 'olej roślinny (trioleinian glicerolu)', nameEn: 'vegetable oil (glyceryl trioleate)', f: 'C₅₇H₁₀₄O₆', M: 0.8854, rho: 0.915, cp: 0.8854 * 1970, nonvol: true, kd: 0, A: [0.002, 0.012, 0.09], fuel: 'TG' },
   // dichlorometan: cięższy od wody (warstwa pod wodą), wrze w 39,6 °C; jod 58,6 g/L
-  CH2Cl2: { name: 'dichlorometan', nameEn: 'dichloromethane', f: 'CH₂Cl₂', M: 0.08493, rho: 1.326, cp: 101.2, Tb: 312.8, Lv: 28060, D: 0.101, kd: 58.6 / 0.34, air: 'DCM' },
+  // dichlorometan rozpuszcza się w wodzie: 13 g/L (sw — mol/L; temperatura pominięta), rozpuszczony — gatunek DCM
+  CH2Cl2: { name: 'dichlorometan', nameEn: 'dichloromethane', f: 'CH₂Cl₂', M: 0.08493, rho: 1.326, cp: 101.2, Tb: 312.8, Lv: 28060, D: 0.101, kd: 58.6 / 0.34, air: 'DCM', sw: 13 / 84.93, aq: 'DCM' },
+  // kwas oleinowy (z mydła i kwasu): gęstość 0,89, topnieje w 13–14 °C, w wodzie praktycznie nierozpuszczalny; nielotny
+  HOle: { name: 'kwas oleinowy', nameEn: 'oleic acid', f: 'C₁₇H₃₃COOH', M: 0.28246, rho: 0.89, cp: 577, nonvol: true, kd: 0 },
 };
 for (const k in ORG) { const o = ORG[k]; o.molL = o.rho / o.M; o.Lp = o.nonvol ? 0 : o.ps25 ? RG * Math.log(P0 / o.ps25) / (1 / 298.15 - 1 / o.Tb) : o.Lv; }
 // prężność par czystej cieczy (atm)
+for (const X of VOLATILE) X.dHv = X.org ? ORG[X.org].Lv : -rxn(X.rx).dH;
 export const psOrg = (k, T) => { const o = ORG[k]; return o.nonvol ? 0 : Math.exp(o.Lp / RG * (1 / o.Tb - 1 / (T + 273.15))); };
 const orgMolV = (b) => { let V = 0; for (const k in b.n) if (ORG[k]) V += b.n[k] / ORG[k].molL; return V; };
 export const orgRho = (b) => { let m = 0; for (const k in b.n) if (ORG[k]) m += b.n[k] * ORG[k].M; return b.V > 0 ? m / b.V : 1; };
@@ -337,6 +348,11 @@ export const reagentCat = (k) => (REAGENTS[k] && REAGENTS[k].solid ? 'solid' : C
 export const FUELS = {
   EtOH: { name: 'etanol', nameEn: 'ethanol', lfl: 0.033, m: 0.015, kb: Infinity, M: 0.04607, Lv: 38600, rx: 'C2H5OH(l) + 3 O2(g) -> 2 CO2(g) + 3 H2O(l)', o2: 3, co2: 2, flame: [0.35, 0.5, 1.0] },
   C6H14: { name: 'heksan', nameEn: 'hexane', lfl: 0.011, m: 0.074, kb: 1.9, M: 0.08618, Lv: 28850, rx: 'C6H14(l) + 9.5 O2(g) -> 6 CO2(g) + 7 H2O(l)', o2: 9.5, co2: 6, flame: [1.0, 0.62, 0.22] },
+  // olej roślinny: pary palne dopiero od temperatury zapłonu (olej sojowy 282 °C), sam zapala się w 445 °C (samozapłon;
+  // NOAA CAMEO, USCG 1999); pali się 0,014 kg/(m²·s) (NIST: 39 g oleju kukurydzianego w patelni 20 cm w 87 s);
+  // ciepło spalania trioleinianu 35 100 kJ/mol (NIST). Pary oleju to w dużej części produkty rozkładu — prężności
+  // nie liczymy: poniżej temperatury zapłonu par palnych nie ma, powyżej — wystarcza do palenia (lfl umowne)
+  TG: { name: 'olej roślinny', nameEn: 'vegetable oil', lfl: 0.01, fp: 282, ait: 445, Lg: 1.5e6, m: 0.014, kb: Infinity, M: 0.8854, dHc: 35099.6e3, rx: 'C57H104O6(l) + 80 O2(g) -> 57 CO2(g) + 52 H2O(l)', o2: 80, co2: 57, flame: [1.0, 0.55, 0.18] },
   // nafta: 0,039 kg/(m²·s), kβ = 3,5 m⁻¹ (Babrauskas), granica wybuchowości n-dodekanu 0,6 %
   C12H26: { name: 'nafta', nameEn: 'kerosene', lfl: 0.006, m: 0.039, kb: 3.5, M: 0.17034, Lv: 61500, rx: 'C12H26(l) + 18.5 O2(g) -> 12 CO2(g) + 13 H2O(l)', o2: 18.5, co2: 12, flame: [1.0, 0.58, 0.2] },
 };
@@ -379,13 +395,14 @@ function solveH(z, T) {
   let lo = -16, hi = 1.5;
   for (let i = 0; i < 46; i++) {
     const m = (lo + hi) / 2, h = 10 ** m;
-    const f = h + D + c('N') * h / (h + KN) - Kw / h - eto(Kw / h) - Ac * KA / (KA + h) - C * (K1 * h + 2 * K1 * K2) / (h * h + K1 * h + K1 * K2);
+    const f = h + D + c('N') * h / (h + KN) - Kw / h - eto(Kw / h) - c('Ole-') * KOLE / (KOLE + h) - Ac * KA / (KA + h) - C * (K1 * h + 2 * K1 * K2) / (h * h + K1 * h + K1 * K2);
     if (f > 0) hi = m; else lo = m;
   }
   const h = 10 ** ((lo + hi) / 2);
   z.h = h; z.oh = Kw / h; z.pH = -Math.log10(h); z.eto = eto(Kw / h);
   z.a0 = h * h / (h * h + K1 * h + K1 * K2);   // udział CO₂(aq) w węglanach
   z.hac = Ac * h / (KA + h);                   // niezdysocjowany kwas octowy
+  z.hole = c('Ole-') * h / (KOLE + h);         // niezdysocjowany kwas oleinowy (wydziela się z wody)
   z.a2 = K1 * K2 / (h * h + K1 * h + K1 * K2);   // udział CO₃²⁻
   return h;
 }
@@ -548,6 +565,8 @@ export class Mixture {
   waterP() { if (this.V < 1e-7 || this.layers().top) return 0; const sv = this.solvent(), g = gammas(sv.xe); return Math.min(1.2, psAnt(this.T)) * (1 - sv.xe) * g.w * (1 - sv.xs); }
   // woda wracająca do cieczy (skropliny ze ścianek): do głównej strefy, w temperaturze T; Q — dodatkowe ciepło (J)
   addWater(kg, T, Q = 0) { if (kg <= 0 && !Q) return; const C0 = this.heatCap(); if (kg > 0) { this.main.V += kg; this.T = (this.T * C0 + T * kg * 4180) / (C0 + kg * 4180); } if (Q) this.heatJ(Q); }
+  // etanol wracający do cieczy (skropliny): mol, w temperaturze T
+  addEthanol(mol, T) { if (mol <= 0) return; const C0 = this.heatCap(), c1 = mol * 112; this.main.n.EtOH = (this.main.n.EtOH || 0) + mol; this.main.V += mol / ETOH.molL; this.T = (this.T * C0 + T * c1) / (C0 + c1); }
   // etanol → etanolan (metal z etanolem): ta sama objętość, cząsteczki przechodzą w aniony w głównej strefie
   ethoxideFrom(mol) { const z = this.main, d = Math.min(mol, z.n.EtOH || 0); if (d <= 0) return 0; addN(z.n, 'EtOH', -d); addN(z.n, 'EtO-', d); return d; }
   heatJ(Q) { const C = this.heatCap(); if (C > 0) this.T += Q / C; this.ev.heat += Q; }
@@ -585,7 +604,7 @@ export class Mixture {
   // par (reguła Le Chateliera); warstwa heksanu przykrywa wodę z etanolem
   fuelVapour() {
     const f = {}, top = this.layers().top || (this.V < 1e-7 ? this.orgs[0] : null);
-    if (top) { const P = orgP(top, this.T); for (const k in P) if (ORG[k].fuel) f[ORG[k].fuel] = Math.min(1, P[k]); }
+    if (top) { const P = orgP(top, this.T); for (const k in P) if (ORG[k].fuel) f[ORG[k].fuel] = Math.min(1, P[k]); for (const k in top.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (F && F.fp != null && this.T >= F.fp && top.n[k] > 0) f[ORG[k].fuel] = F.lfl * (top.n[k] / Math.max(1e-12, orgX(top))); } }
     else { const sv = this.solvent(); if (sv.nE > 0 && sv.V > 1e-7) f.EtOH = Math.min(1, psE(this.T) * sv.xe * gammas(sv.xe).e * (1 - sv.xs)); }
     let x = 0, inv = 0; for (const k in f) x += f[k]; for (const k in f) inv += f[k] / x / FUELS[k].lfl;
     return { x, lfl: x > 0 ? 1 / inv : 1, f };
@@ -599,7 +618,7 @@ export class Mixture {
     const k = Object.keys(fv.f).sort((a, b) => fv.f[b] - fv.f[a])[0], F = FUELS[k], kg = F.m * (F.kb === Infinity ? 1 : 1 - Math.exp(-F.kb * D)) * this.area0 * h;
     const top = k === 'EtOH' ? null : this.layers().top || this.orgs[0], avail = top ? (top.n[k] || 0) : this.etoh(), mol = Math.min(avail, kg / F.M); if (mol <= 0) return null;
     if (top) this.removeOrg(top, k, mol); else this.removeEtOH(mol);
-    const dHc = -rxn(F.rx).dH; this.heatJ(0.02 * mol * dHc);   // ciepło wracające do powierzchni idzie na odparowanie paliwa
+    const dHc = F.dHc || -rxn(F.rx).dH; this.heatJ(0.02 * mol * dHc);   // ciepło wracające do powierzchni idzie na odparowanie paliwa
     return { fuel: k, mol, kW: mol * dHc / h / 1000, o2: mol * F.o2, co2: mol * F.co2, x: fv.x, lfl: fv.lfl };
   }
   // warstwy organiczne: przepuszczalność (jod — fioletowy, barwa własna oleju) na drodze path (cm)
@@ -805,6 +824,20 @@ export class Mixture {
         zm.V += r * solV(X.out); Qr -= r * X.dH; react(X.key, r); solveH(zm, T);
       }
     }
+    // kwas oleinowy: niezdysocjowany (z mydła i kwasu) wydziela się z wody jako oleista warstwa (szybko — szacunek 1 s);
+    // kwas oleinowy z warstwy w kontakcie z ługiem przechodzi w mydło (wymiana przez granicę faz jak przy jodzie)
+    if (zm.V > 1e-8) {
+      for (const z of this.zones) { const d = (z.hole || 0) * z.V * Math.min(1, h); if (d > 1e-14) { addN(z.n, 'Ole-', -d); this.addOrg('HOle', d); react('oleic', d); solveH(z, T); } }
+      for (const O of this.orgs) { const n = O.n.HOle || 0; if (n <= 1e-14 || (zm.oh || 0) < 1e-5) continue; const d = Math.min(n, zm.oh * zm.V * 0.5) * Math.min(1, (0.004 + 3 * this.emul + stir * 0.05) * h); if (d > 1e-15) { this.removeOrg(O, 'HOle', d); addN(zm.n, 'Ole-', d); zm.V += d * SPECIES['Ole-'].vol; solveH(zm, T); } }
+    }
+    // rozpuszczalność cieczy organicznych w wodzie (ORG.sw): woda nasyca się do sw·x (x — udział molowy w warstwie);
+    // nadmiar ponad rozpuszczalność wydziela się jako kropelki (nowa warstwa)
+    for (const [k, o] of Object.entries(ORG)) {
+      if (!o.sw || zm.V <= 1e-8) continue;
+      const kk = Math.min(1, (0.004 + 3 * this.emul + stir * 0.05) * h);
+      for (const O of this.orgs) { const n = O.n[k] || 0; if (n <= 0) continue; const ceq = o.sw * n / Math.max(1e-12, orgX(O)), d = (ceq - (zm.n[o.aq] || 0) / zm.V) * zm.V * kk; if (d > 0) { const dd = Math.min(d, n); this.removeOrg(O, k, dd); addN(zm.n, o.aq, dd); zm.V += dd * SPECIES[o.aq].vol; } else if (d < 0) { addN(zm.n, o.aq, d); zm.V += d * SPECIES[o.aq].vol; addN(O.n, k, -d); O.V = orgMolV(O); } }
+      for (const z of this.zones) { const ex = (z.n[o.aq] || 0) - o.sw * Math.max(0, z.V); if (ex > 1e-12 && !this.orgs.some((O) => O.n[k] > 0)) { const d = ex * Math.min(1, h); addN(z.n, o.aq, -d); z.V -= d * SPECIES[o.aq].vol; this.addOrg(k, d); } }
+    }
     // ciepło: palnik, reakcje, straty (konwekcja), parowanie i wrzenie
     const C = this.heatCap(); let Q = heatW * h + Qr - 10 * this.area * (this.T - tAir) * h;
     // parowanie z powierzchni: paruje tylko warstwa na wierzchu. Strumień molowy na jednostkę prężności jak dla pary wodnej
@@ -825,6 +858,9 @@ export class Mixture {
     // lotne substancje rozpuszczone z powierzchni: ten sam współczynnik wymiany (mol/(s·atm)) co para wodna
     if (!covered && this.area0) Q -= this.volatilize(this.area0 * KW * h, 0, ev);
     this.T += Q / Math.max(1e-6, C); ev.heat += Qr;
+    // nielotna ciecz palna (olej) nie grzeje się ponad temperaturę samozapłonu: nadmiar ciepła rozkłada ją na gazy palne
+    // (ciepło zgazowania Lg ≈ 1,5 MJ/kg — szacunek dla ciężkich olejów); gazy idą nad ciecz (płomień, dym)
+    for (const O of this.orgs) for (const k in O.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (!F || !F.Lg || this.T <= F.ait || O.n[k] <= 0) continue; const mol = Math.min(O.n[k], (this.T - F.ait) * C / (F.Lg * ORG[k].M)); this.T = F.ait; this.removeOrg(O, k, mol); ev.vapO[k] = (ev.vapO[k] || 0) + mol; this.total['vO' + k] = (this.total['vO' + k] || 0) + mol; }
     // wrzenie: ciecze niemieszające się wrzą, gdy suma prężności stykających się warstw osiągnie 1 atm (para nad granicą
     // faz — heksan z wodą ok. 62 °C, dichlorometan z wodą ok. 38 °C); woda z etanolem — temperatura pęcherzyka.
     // Nadmiar ciepła odparowuje ciecz o składzie pary (udziały = prężności cząstkowe)
@@ -846,10 +882,21 @@ export class Mixture {
       if (nE > 0) { this.removeEtOH(nE); this.total.vaporE = (this.total.vaporE || 0) + nE; }
       if (w > 0) { this.removeWater(w); this.total.vapor += w; this.total.vaporW = (this.total.vaporW || 0) + w; }
       ev.vapor += w + nE * ETOH.M; ev.vapW += w; ev.vapE += nE; if (w > 0 || nE > 0) ev.boil = true;
-      for (const k in po) { const mol = Math.min(best.O.n[k] || 0, nv * po[k] / Pt); if (mol <= 0) continue; this.removeOrg(best.O, k, mol); ev.vapor += mol * ORG[k].M; ev.vapO[k] = (ev.vapO[k] || 0) + mol; this.total['vO' + k] = (this.total['vO' + k] || 0) + mol; ev.boil = true; }
+      let used = w / 0.018015 * LV_W + nE * ETOH.Lv;
+      for (const k in po) { const mol = Math.min(best.O.n[k] || 0, nv * po[k] / Pt); if (mol <= 0) continue; used += mol * ORG[k].Lv; this.removeOrg(best.O, k, mol); ev.vapor += mol * ORG[k].M; ev.vapO[k] = (ev.vapO[k] || 0) + mol; this.total['vO' + k] = (this.total['vO' + k] || 0) + mol; ev.boil = true; }
+      // gdy zabrakło cieczy do odparowania (np. kropla wody w gorącym oleju), reszta ciepła zostaje w naczyniu
+      if (ex - used > 1e-6) this.T += (ex - used) / Math.max(1e-6, this.heatCap());
       // z wrzącej wody lotne substancje uchodzą z parą: na mol pary rozpuszczalnika p_i / (1 atm − Σp_i)
       if (aqOn) { const Qv = this.volatilize(0, w / 0.018015 + nE, ev); if (Qv) this.T -= Qv / C; }
       if (this.V < 2e-6 && aqOn) ev.dried = true;
+      // wyrzut (boil-over): woda wrząca pod warstwą organiczną — para musi przejść przez nią i tworzy pianę z cieczy
+      // i pary. Pęcherze wypływają z prędkością ok. 0,25 m/s, więc w pianie jest para z czasu H_warstwy/0,25 s; co nie
+      // mieści się w naczyniu (wolna objętość nad wodą), wylatuje razem z cieczą organiczną (geometria, bez dopasowania)
+      const topB = Lyr.top; if (topB && aqOn && w > 0 && this.Vmax > 0) {
+        const Vs = w / 0.018015 * RG * (best.Tb + 273.15) / P0 * 1000, Ht = topB.V / 1000 / Math.max(1e-6, this.area0 || 1e-3), held = Math.min(Vs, Vs / h * Ht / 0.25);   // L
+        const free = this.Vmax - this.V - topB.V, over = topB.V + held - free;
+        if (over > 0) { const f = Math.min(1, over / (topB.V + held)), out = { V: topB.V * f, n: {}, T: this.T }; for (const k in topB.n) { out.n[k] = topB.n[k] * f; topB.n[k] *= 1 - f; } topB.V *= 1 - f; this.orgs = this.orgs.filter((b) => b.V > 1e-9); ev.eject = ev.eject ? { ...ev.eject, V: ev.eject.V + out.V } : out; }
+      }
     }
     ev.gasRate = (ev.gas + ev.vapor * 30) > 0 ? 1 : 0;
   }
@@ -889,6 +936,8 @@ export class Mixture {
     if (kind !== 'CO2' || this.V < 1e-6 || mol <= 0) return 0;
     const z = this.main; solveH(z, this.T); const f = z.pH > 9 ? 0.9 : z.pH > 7 ? 0.5 : 0.12, d = mol * f; addN(z.n, 'C', d); return d;
   }
+  // nowa ciecz organiczna (wydzielona z wody) — dołącza do stykającej się warstwy
+  addOrg(k, mol) { if (mol <= 0) return; this.orgs.push({ V: mol / ORG[k].molL, n: { [k]: mol } }); this.normalize(); }
   // ubytek rozpuszczalnika z warstwy (parowanie, spalanie); pusta warstwa zostawia jod jako kryształy
   removeOrg(b, k, mol) { const n = b.n[k] || 0; if (n <= 0) return; const d = Math.min(n, mol); b.n[k] = n - d; if (b.n[k] < 1e-15) delete b.n[k]; b.V = orgMolV(b); if (b.V < 1e-9) { const I = b.n.I2 || 0; this.orgs = this.orgs.filter((x) => x !== b); if (I > 0) addN(this.main.sed, 'I2', I); } }
   removeWater(kg) { const V = this.V; if (V <= 0) return; const f = Math.min(1, kg / V); for (const z of this.zones) z.V *= 1 - f; }

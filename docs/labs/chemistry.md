@@ -178,7 +178,22 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   z danych zmydlania octanu etylu (−54 kJ/mol). Olej ubywa, w wodzie przybywa mydła i glicerolu (z ich objętością
   molową), OH⁻ ubywa z bilansu ładunków; mydło pieni się przy mieszaniu jak płyn do naczyń. 5 ml oleju z 1 M NaOH:
   w 60 °C z mieszaniem ok. 70 % w 2 h, w 20 °C bez mieszania prawie nic.
-  Uproszczenia: wzajemna rozpuszczalność (dichlorometan w wodzie 13 g/L) pominięta; dolewana ciecz organiczna od razu
+- **Kwas oleinowy z mydła**: oleinian to zasada sprzężona kwasu oleinowego (Ka = 1,26·10⁻⁵ — długołańcuchowy kwas
+  tłuszczowy, Robb 1966) w bilansie ładunków; niezdysocjowany kwas praktycznie nie rozpuszcza się w wodzie i wydziela
+  się jako oleista warstwa (gęstość 0,89) — mydło z kwasem solnym; z ługiem kwas z warstwy wraca do roztworu jako mydło.
+- **Płonący olej**: olej roślinny ma pary palne dopiero od temperatury zapłonu 282 °C, zapala się sam w 445 °C
+  (samozapłon; NOAA CAMEO), pali się 0,014 kg/(m²·s) (NIST, olej kukurydziany w patelni), ciepło spalania z danych NIST.
+  Powyżej 445 °C nie grzeje się dalej — nadmiar ciepła rozkłada olej na gazy palne (ciepło zgazowania 1,5 MJ/kg —
+  szacunek). Woda wlana pod gorący olej odparowuje natychmiast (ciecze w kontakcie wrzą od ok. 100 °C); para musi
+  przejść przez olej i tworzy pianę — co nie mieści się w naczyniu, wylatuje (wyrzut); krople gorącego oleju powyżej
+  temperatury zapłonu zapalają się od płomienia w pobliżu (kula ognia, CO₂ do powietrza pracowni).
+- **Dichlorometan w wodzie**: rozpuszcza się do 13 g/L (udział molowy w warstwie × rozpuszczalność); nadmiar wydziela się
+  kroplami; rozpuszczony paruje z wody z prężnością p = (c/c_nas)·p° — ucieka z otwartego naczynia i destyluje z parą.
+- **Skropliny etanolu**: na ściankach i przykryciu skrapla się woda i etanol (prawo Raoulta w kroplach); emisja etanolu
+  do pracowni — to, co ucieka z naczynia.
+- **Bilans ciepła przy wrzeniu**: gdy brakuje cieczy do odparowania (kropla wody w gorącym oleju, gotowanie do sucha),
+  reszta ciepła zostaje w naczyniu.
+  Uproszczenia: rozpuszczalność dichlorometanu nie zależy od temperatury, woda w dichlorometanie pominięta; dolewana ciecz organiczna od razu
   trafia do swojej warstwy (bez mieszania się po drodze).
 - **Kategorie odczynników**: listy wyboru i półki pogrupowane (rozpuszczalniki, kwasy, zasady, sole, utleniacze
   i reduktory, wskaźniki i barwniki, ciała stałe, inne — `REAGENT_CATS`).
@@ -356,6 +371,10 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące), `sep()` (statyw z rozdzielaczem), `shake(id)`, `drain(id, tylkoWoda)`, `rack(x, z, n)` (stojak z n probówkami), `hood({ fan, sash })`, `air()` (stężenia w pracowni).
 
 ## Do zrobienia (propozycje)
+
+- Laboratorium naukowe (osobne): tylko substancje i reakcje zgodne z rzeczywistością, wyliczenia krok po kroku,
+  jedno doświadczenie z podglądem reakcji i obliczeniami. Przedtem: badanie, czy mieszanki pierwiastków i związków
+  (pierwiastek–związek, pierwiastek–pierwiastek, związek–związek) dają prawidłowe reakcje i produkty.
 
 - Wskaźnik z czerwonej kapusty.
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci

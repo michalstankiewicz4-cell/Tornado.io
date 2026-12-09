@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.64.0 — 2026-12-09
+- Laboratorium chemiczne 0.17.0:
+  - kwas oleinowy wydziela się z mydła po dodaniu kwasu (oleista warstwa), z ługiem wraca do mydła;
+  - olej roślinny: zapłon od 282 °C, samozapłon w 445 °C, palenie; woda pod gorącym olejem — wyrzut oleju, przy
+    płomieniu kula ognia;
+  - dichlorometan rozpuszcza się w wodzie (13 g/L), wydziela nadmiar kroplami i paruje z roztworu;
+  - na ściankach i przykryciu skrapla się też etanol;
+  - poprawka: przy wrzeniu ciepło nie znika, gdy brakuje cieczy do odparowania.
+
 ## 0.63.0 — 2026-12-09
 - Laboratorium chemiczne 0.16.0 — skraplanie pary wodnej: na ściankach nad cieczą (szkło ma własną temperaturę,
   ogrzewa się ciepłem skraplania i obsycha), na szkiełku zegarkowym (nowe przykrycie) i korku, na zimnym dnie nad
