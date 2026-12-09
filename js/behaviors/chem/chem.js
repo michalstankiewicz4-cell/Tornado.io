@@ -69,6 +69,9 @@ export const SPECIES = {
   'H2SO4': { z: 0, M: 98.08, f: 'H₂SO₄', name: 'kwas siarkowy(VI) — niezdysocjowany (stężony)', nameEn: 'sulfuric acid — undissociated (concentrated)', solvent: true },
   'Suc': { z: 0, M: 342.3, f: 'C₁₂H₂₂O₁₁', name: 'sacharoza (rozpuszczona)', nameEn: 'sucrose (dissolved)' },
   'surf': { z: 0, M: 300, f: 'SDS…', name: 'detergent (płyn do naczyń)', nameEn: 'detergent (washing-up liquid)' },
+  // produkty zmydlania oleju: oleinian (mydło — środek powierzchniowo czynny) i glicerol; vol — objętość molowa w roztworze (L/mol)
+  'Ole-': { z: -1, M: 281.45, f: 'C₁₇H₃₃COO⁻', name: 'anion oleinianowy (mydło)', nameEn: 'oleate ion (soap)', surf: true, vol: 0.31 },
+  'Gly': { z: 0, M: 92.09, f: 'C₃H₅(OH)₃', name: 'glicerol', nameEn: 'glycerol', vol: 0.0731 },
   'dyeR': { z: 0, M: 496, f: 'E129', name: 'barwnik czerwony (czerwień Allura)', nameEn: 'red dye (Allura red)', eps: [200, 25000, 12000] },
   'dyeB': { z: 0, M: 793, f: 'E133', name: 'barwnik niebieski (błękit brylantowy)', nameEn: 'blue dye (brilliant blue)', eps: [100000, 15000, 2000] },
   'dyeG': { z: 0, M: 808, f: 'E143', name: 'barwnik zielony (zieleń trwała)', nameEn: 'green dye (fast green)', eps: [60000, 3000, 25000] },
@@ -158,6 +161,14 @@ export const DEHYDRATE = {
 export const OXACID = { C: { rx: 'C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)', acid: 2, water: 2, gas: { CO2: 1, SO2: 2 }, k: 0.004, Ea: 100000, Tmin: 80, key: 'Cox' } };
 // gazy rozpuszczone: prawo Henry’ego (k_H w mol/(dm³·atm) w 25 °C, d ln k_H / d(1/T) w K — Sander 2015)
 export const GASES = { CO2: { kH: 0.034, vH: 2400 } };
+// zmydlanie estrów z warstwy organicznej jonami OH⁻ z wody (reakcja na granicy faz): ester + n OH⁻ → produkty w wodzie.
+// Szybkość r = k(T)·[ester]·[OH⁻]·(objętość obu cieczy)·kontakt; k — olej spożywczy z NaOH w 60 °C, 0,0125 dm³/(mol·min)
+// przy mocnym mieszaniu (Lestari i in., kinetyka zmydlania oleju), zależność od temperatury: Ea ≈ 41 kJ/mol (zmydlanie
+// octanu etylu); kontakt — emulsja (wstrząśnięcie, mieszanie) albo spokojna granica faz (pole powierzchni względem
+// emulsji o kroplach ok. 0,1 mm — szacunek). Ciepło na grupę estrową — z danych zmydlania octanu etylu (wzorcowy ester)
+export const SAPONIFY = {
+  TG: { n: 3, out: { Gly: 1, 'Ole-': 3 }, k60: 0.0125 / 60, Ea: 41000, key: 'sap', dH: 3 * rxn('CH3COOC2H5(l) + OH-(aq) -> CH3COO-(aq) + C2H5OH(l)').dH },
+};
 // lotne substancje rozpuszczone: prężność nad roztworem p = a / K(T), K — stała rozpuszczania gazu z bazy (ΔrG, ΔrH:
 // van ’t Hoff), a — aktywność postaci lotnej: wolny NH₃ (zależny od pH), niezdysocjowany kwas octowy, jod I₂ (bez I₃⁻),
 // chlorowodór z iloczynu [H⁺][Cl⁻]·γ±² (γ± z tablicy HCl — Hamer i Wu 1972, 25 °C; stąd azeotrop kwasu solnego).
@@ -266,6 +277,8 @@ export const ETOH = { molL: 17.13, M: 0.04607, cp: 2440, Lv: 38600, Tb: 351.44 }
 // etanolan, po dolaniu wody przechodzi w wodorotlenek i etanol
 export const ETO = { K: 0.65 };
 const nEt = (o) => (o.EtOH || 0) + (o['EtO-'] || 0);   // etanol razem z etanolanem (objętość)
+// objętość substancji rozpuszczonych o znanej objętości molowej (mydło, glicerol) — nie jest wodą
+const solV = (o) => { let v = 0; for (const k in o) { const sp = SPECIES[k]; if (sp && sp.vol) v += o[k] * sp.vol; } return v; };
 // kwas siarkowy(VI) stężony: 1,84 kg/L → 0,0533 L/mol, cp 138,9 J/(mol·K)
 export const H2SO4L = { molV: 0.0533, cp: 138.9 };
 // heksan — druga, niemieszająca się z wodą ciecz (warstwa organiczna na wodzie): gęstość 655 kg/m³, M = 86,18 g/mol,
@@ -329,7 +342,7 @@ export const FUELS = {
 };
 export const psHex = (T) => Math.exp(HEX.Lv / RG * (1 / HEX.Tb - 1 / (T + 273.15)));   // atm
 // pojemność cieplna cieczy (J/K): woda + etanol + niezdysocjowany kwas siarkowy (V w L, n w molach)
-function capOf(V, n) { const nE = nEt(n), nS = n.H2SO4 || 0, Vw = Math.max(0, V - Math.min(V, nE / ETOH.molL) - nS * H2SO4L.molV); return Vw * 4180 + nE * ETOH.M * ETOH.cp + nS * H2SO4L.cp; }
+function capOf(V, n) { const nE = nEt(n), nS = n.H2SO4 || 0, Vw = Math.max(0, V - Math.min(V, nE / ETOH.molL) - nS * H2SO4L.molV - solV(n)); return Vw * 4180 + nE * ETOH.M * ETOH.cp + nS * H2SO4L.cp; }
 const LV_W = 40700;
 export const psW = (T) => Math.exp(LV_W / RG * (1 / 373.15 - 1 / (T + 273.15)));   // atm
 export const psE = (T) => Math.exp(ETOH.Lv / RG * (1 / ETOH.Tb - 1 / (T + 273.15)));   // atm
@@ -359,7 +372,7 @@ function solveH(z, T) {
   let D = 0; for (const k in z.n) { const s = SPECIES[k]; if (s && s.z && !s.eq) D += s.z * z.n[k] / V; }
   const Ac = c('Ac'), C = c('C'), Kw = kw(T);
   // etanol jako bardzo słaby kwas: [EtO⁻] = E·K·[OH⁻]/([H₂O] + K·[OH⁻]) (ETO), E — etanol z etanolanem
-  const E = nEt(z.n) / V, cW = Math.max(0.01, Math.max(0, z.V - nEt(z.n) / ETOH.molL - (z.n.H2SO4 || 0) * H2SO4L.molV) / 0.018015 / V), eto = (oh) => (E > 0 ? E * ETO.K * oh / (cW + ETO.K * oh) : 0);
+  const E = nEt(z.n) / V, cW = Math.max(0.01, Math.max(0, z.V - nEt(z.n) / ETOH.molL - (z.n.H2SO4 || 0) * H2SO4L.molV - solV(z.n)) / 0.018015 / V), eto = (oh) => (E > 0 ? E * ETO.K * oh / (cW + ETO.K * oh) : 0);
   let lo = -16, hi = 1.5;
   for (let i = 0; i < 46; i++) {
     const m = (lo + hi) / 2, h = 10 ** m;
@@ -521,7 +534,7 @@ export class Mixture {
   etoh() { let n = 0; for (const z of this.zones) n += z.n.EtOH || 0; return n; }
   acid() { let n = 0; for (const z of this.zones) n += z.n.H2SO4 || 0; return n; }
   etVol() { let n = 0; for (const z of this.zones) n += nEt(z.n); return n / ETOH.molL; }   // L etanolu (z etanolanem)
-  solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, this.etVol()), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV), nW = Vw / 0.018015; let nX = 0; for (const z of this.zones) for (const k in z.n) if (k !== 'EtOH') nX += z.n[k];   // cząstki substancji rozpuszczonych
+  solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, this.etVol()), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV - solV(this.totals().n)), nW = Vw / 0.018015; let nX = 0; for (const z of this.zones) for (const k in z.n) if (k !== 'EtOH') nX += z.n[k];   // cząstki substancji rozpuszczonych
     return { V, Vw, Ve, nE, nW, xs: nW + nE + nX > 0 ? nX / (nW + nE + nX) : 0, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
   heatCap() { const t = this.totals().n; let c = capOf(this.V, t) + this.glassKg * 840; for (const b of this.orgs) c += orgCap(b); return c; }   // J/K
   // jony i cząsteczki dodane wprost (produkty reakcji metali): do głównej strefy
@@ -663,10 +676,10 @@ export class Mixture {
       for (const [ck, C] of Object.entries(CATALYSTS)) if (C.dead && T > C.Tden + 5) for (const o of [z.s, z.sed]) if (o[ck]) { const d = o[ck] * Math.min(1, 0.02 * Math.exp((T - C.Tden - 10) / 4) * h); addN(o, ck, -d); addN(o, C.dead, d); }
       // kwas siarkowy(VI): cząsteczki dysocjują, gdy jest woda (ok. 3 cząsteczki wody na cząsteczkę kwasu); ciepło
       // rozcieńczania z bazy (−95,3 kJ/mol) — dolewanie wody do stężonego kwasu grzeje
-      const zVw = Math.max(0, z.V - nEt(z.n) / ETOH.molL - (z.n.H2SO4 || 0) * H2SO4L.molV), zW = zVw / 0.018015;
+      const zVw = Math.max(0, z.V - nEt(z.n) / ETOH.molL - (z.n.H2SO4 || 0) * H2SO4L.molV - solV(z.n)), zW = zVw / 0.018015;
       if (z.n.H2SO4) {
         // woda poza objętością kwasu (cząsteczek i już zdysocjowanego — objętość roztworu się nie zmienia)
-        const tot = z.n.H2SO4 + (z.n['SO42-'] || 0), wA = Math.max(0, z.V - nEt(z.n) / ETOH.molL - tot * H2SO4L.molV) / 0.018015;
+        const tot = z.n.H2SO4 + (z.n['SO42-'] || 0), wA = Math.max(0, z.V - nEt(z.n) / ETOH.molL - tot * H2SO4L.molV - solV(z.n)) / 0.018015;
         const target = tot * (1 - Math.min(1, wA / (3 * tot))), ex = z.n.H2SO4 - target;
         if (ex > 1e-12) { const dn = ex * Math.min(1, h / 0.5); addN(z.n, 'H2SO4', -dn); addN(z.n, 'SO42-', dn); Qr += dn * QH.H2SO4; react('H2SO4dil', dn); solveH(z, T); }
       }
@@ -772,6 +785,17 @@ export class Mixture {
         }
         const sI = (zm.s.I2 || 0) + (zm.sed.I2 || 0), cap = KD * Kdb('I2(s) -> I2(aq)', T) * O.V - (O.n.I2 || 0);
         if (sI > 0 && cap > 0) { const d = Math.min(sI, cap, sI * Math.min(1, h * (0.05 + 2 * this.emul + stir))); const fs = (zm.s.I2 || 0) / sI; addN(zm.s, 'I2', -d * fs); addN(zm.sed, 'I2', -d * (1 - fs)); addN(O.n, 'I2', d); }
+      }
+    }
+    // zmydlanie (SAPONIFY): ester z warstwy organicznej z OH⁻ z wody
+    if (this.orgs.length && zm.V > 1e-7 && (zm.oh || 0) > 1e-4) {
+      for (const O of this.orgs) for (const [ek, X] of Object.entries(SAPONIFY)) {
+        const ne = O.n[ek] || 0; if (ne <= 1e-12) continue;
+        const Vt = zm.V + O.V, flat = (this.area0 || 0.003) * 1e-4 / (6 * O.V / 1000), contact = Math.min(1, Math.max(this.emul, stir) + flat);
+        const k = X.k60 * Math.exp(-X.Ea / RG * (1 / TK - 1 / 333.15)), r = Math.min(ne, zm.oh * zm.V / X.n * 0.5, k * (ne / Vt) * zm.oh * Vt * contact * h);
+        if (r <= 1e-15) continue;
+        this.removeOrg(O, ek, r); for (const [pk, f] of Object.entries(X.out)) addN(zm.n, pk, r * f);
+        zm.V += r * solV(X.out); Qr -= r * X.dH; react(X.key, r); solveH(zm, T);
       }
     }
     // ciepło: palnik, reakcje, straty (konwekcja), parowanie i wrzenie
@@ -916,6 +940,7 @@ export const EQUATIONS = {
   'Pb(OH)2': { eq: 'Pb²⁺ + 2 OH⁻ → Pb(OH)₂↓', name: 'strącanie wodorotlenku ołowiu(II)', nameEn: 'precipitation of lead(II) hydroxide' },
   Ag2O: { eq: '2 Ag⁺ + 2 OH⁻ → Ag₂O↓ + H₂O', name: 'strącanie tlenku srebra', nameEn: 'precipitation of silver oxide' },
 };
+EQUATIONS.sap = { eq: 'C₃H₅(OOCC₁₇H₃₃)₃ + 3 OH⁻ → C₃H₅(OH)₃ + 3 C₁₇H₃₃COO⁻', name: 'zmydlanie oleju (mydło i glicerol)', nameEn: 'saponification of oil (soap and glycerol)', dH: +(SAPONIFY.TG.dH / 1000).toFixed(1) };
 EQUATIONS.IOX = { eq: 'H₂O₂ + 2 H⁺ + 3 I⁻ → I₃⁻ + 2 H₂O', name: 'utlenianie jodku w kwasie (Harcourt–Esson)', nameEn: 'iodide oxidised in acid (Harcourt–Esson)', dH: +(rxn('H2O2(aq) + 2 H+(aq) + 3 I-(aq) -> I3-(aq) + 2 H2O(l)').dH / 1000).toFixed(1) };
 EQUATIONS['CuSO4·5H2Ocr'] = { eq: 'Cu²⁺ + SO₄²⁻ + 5 H₂O → CuSO₄·5H₂O↓', name: 'krystalizacja (rozpuszczalność z tablic)', nameEn: 'crystallisation (solubility from tables)', dH: +(-SOLIDS['CuSO4·5H2O'].dHdis / 1000).toFixed(1) };
 EQUATIONS.KNO3cr = { eq: 'K⁺ + NO₃⁻ → KNO₃↓', name: 'krystalizacja (rozpuszczalność z tablic)', nameEn: 'crystallisation (solubility from tables)', dH: +(-SOLIDS.KNO3.dHdis / 1000).toFixed(1) };

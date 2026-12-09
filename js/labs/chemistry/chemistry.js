@@ -1204,7 +1204,7 @@ function simStep(dt) {
     if (!v.reagent) stepHead(v, cdt);
     // gaz → piana albo bąble
     const ev = v.ev || { gasMol: {}, gas: 0, vapor: 0 }, T0 = v.mix.T, gasV = gasVolume(ev.gas || 0, T0), vapV = (ev.vapor || 0) / 18.015e-3 * gasVolume(1, 100) * 0.02;
-    const n = v.mix.totals().n, surf = V > 0 ? (n.surf || 0) / V : 0, foamy = surf > 3e-4;
+    const n = v.mix.totals().n, surf = V > 0 ? ((n.surf || 0) + (n['Ole-'] || 0)) / V : 0, foamy = surf > 3e-4;   // detergent albo mydło (oleinian)
     const gen = (gasV + vapV * (foamy ? 1 : 0)) * (foamy ? 1.1 : 0.04), tau = foamy ? 140 : 1.5;
     v.foamV += gen * cdt - v.foamV * Math.min(1, cdt / tau);
     const free = Math.max(0, v.g.volMax - V / 1000);

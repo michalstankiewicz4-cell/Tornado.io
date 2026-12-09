@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.62.0 — 2026-12-09
+- Laboratorium chemiczne 0.15.0 — zmydlanie oleju ługiem: olej z warstwy reaguje z OH⁻ na granicy faz (szybko
+  w emulsji i na gorąco, prawie wcale w spokoju), powstaje mydło (oleinian — pieni się) i glicerol; szybkość z pomiaru
+  dla oleju z NaOH, ciepło z danych dla wzorcowego estru.
+
 ## 0.61.0 — 2026-12-09
 - Laboratorium chemiczne 0.14.0 — metal w warstwach cieczy: kawałek zatrzymuje się na granicy z pierwszą cieczą
   cięższą od siebie (z pęcherzykami wodoru), reaguje tylko częścią stykającą się z wodą — sód między olejem a wodą

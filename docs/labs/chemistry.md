@@ -171,6 +171,13 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   0,039 kg/(m²·s)); oleje są nielotne. Powietrze: dichlorometan (NDS 88 mg/m³), nafta (100 mg/m³). Rozdzielacz
   (statyw z rozdzielaczem w oknie Sprzęt): kurek spuszcza najpierw dolną warstwę; „Spuść dolną warstwę” zamyka go,
   gdy ta warstwa wypłynie (woda albo dichlorometan). Pokaz „Ekstrakcja jodu heksanem”.
+- **Zmydlanie** (`SAPONIFY`): olej (trioleinian glicerolu) z warstwy organicznej reaguje z jonami OH⁻ z wody na
+  granicy faz: C₃H₅(OOCC₁₇H₃₃)₃ + 3 OH⁻ → glicerol + 3 oleiniany (mydło). r = k·[olej]·[OH⁻]·V·kontakt; k z pomiaru dla
+  oleju spożywczego z NaOH w 60 °C (0,0125 dm³/(mol·min), mocne mieszanie), Ea ≈ 41 kJ/mol (octan etylu); kontakt —
+  emulsja (wstrząśnięcie, mieszadło) albo spokojna granica faz (kilka promili szybkości). Ciepło na grupę estrową
+  z danych zmydlania octanu etylu (−54 kJ/mol). Olej ubywa, w wodzie przybywa mydła i glicerolu (z ich objętością
+  molową), OH⁻ ubywa z bilansu ładunków; mydło pieni się przy mieszaniu jak płyn do naczyń. 5 ml oleju z 1 M NaOH:
+  w 60 °C z mieszaniem ok. 70 % w 2 h, w 20 °C bez mieszania prawie nic.
   Uproszczenia: wzajemna rozpuszczalność (dichlorometan w wodzie 13 g/L) pominięta; dolewana ciecz organiczna od razu
   trafia do swojej warstwy (bez mieszania się po drodze).
 - **Kategorie odczynników**: listy wyboru i półki pogrupowane (rozpuszczalniki, kwasy, zasady, sole, utleniacze

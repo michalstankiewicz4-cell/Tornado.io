@@ -56,6 +56,8 @@ export const SUBST = {
   'I2(s)': D(0, 0, 116.1, { name: 'jod (kryształy)', nameEn: 'iodine (crystals)', col: [0.18, 0.12, 0.22] }),
   // n-heksan: ΔfH i S° z tablic, ΔfG z nich i entropii pierwiastków z bazy (6 C + 7 H₂)
   'C6H14(l)': D(-198.7, -3.7, 295, { cp: 195.6, name: 'heksan', nameEn: 'hexane' }),
+  // octan etylu — wzorcowy ester: z jego zmydlania ciepło na grupę estrową (klasa SAPONIFY w chem.js)
+  'CH3COOC2H5(l)': D(-479.3, -332.7, 257.7, { cp: 170.7, name: 'octan etylu', nameEn: 'ethyl acetate' }),
   // n-dodekan (model nafty): ΔfH i S° z tablic (NIST), ΔfG z nich i entropii pierwiastków (12 C + 13 H₂)
   'C12H26(l)': D(-350.9, 29.9, 490.66, { cp: 375.8, name: 'n-dodekan', nameEn: 'n-dodecane' }),
   'S2O32-(aq)': D(-648.5, -522.5, 67.0, { name: 'anion tiosiarczanowy', nameEn: 'thiosulfate ion' }),
