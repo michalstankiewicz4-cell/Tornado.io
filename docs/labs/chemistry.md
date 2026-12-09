@@ -359,6 +359,20 @@ krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie
 tęcza wskaźnika uniwersalnego, reakcja zegarowa, ekstrakcja jodu heksanem, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
 miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
+## Warunki w pracowni: temperatura i ciśnienie
+
+- Suwaki „Pracownia” (w trybie gry — szuflada Czas i widok): temperatura powietrza −50…100 °C, ciśnienie 0,05…10 atm
+  (skala logarytmiczna); obok — temperatura wrzenia wody przy tym ciśnieniu. Wartości w `js/behaviors/chem/env.js`
+  (`ENV.T`, `ENV.P`), zapisane z ustawieniami laboratorium.
+- Temperatura: nowe ciecze i kawałki metali mają temperaturę pracowni, naczynia, termometry, płyty mieszadeł
+  i skropliny dochodzą do niej (stygnięcie i ogrzewanie przez ścianki); butelki na półkach przyjmują ją od razu.
+  Szybkość i równowagi reakcji zależą od temperatury roztworu (jak dotąd), więc pośrednio od pracowni.
+- Ciśnienie: wrzenie, gdy suma prężności par stykających się cieczy osiągnie ciśnienie pracowni (woda: ok. 69 °C przy
+  0,3 atm, 121 °C przy 2 atm, 179 °C przy 10 atm); parowanie z powierzchni ∝ p_s/p (dyfuzja par w powietrzu);
+  objętość gazów (bąble, piana, wydzielony gaz) z równania stanu przy ciśnieniu pracowni; CO₂ uchodzi z roztworu, gdy
+  przesycenie przekroczy rozpuszczalność przy tym ciśnieniu; ułamek molowy par palnych = p/p_pracowni (granice
+  wybuchowości); para w przestrzeni nad cieczą wypycha powietrze dopiero powyżej ciśnienia pracowni.
+
 ## Lampa UV i fluorescencja
 
 - Wybór „Lampa UV” (pasek u góry; w trybie gry — szuflada Czas i widok): UV-A 365 nm (latarka) albo UV-C 254 nm

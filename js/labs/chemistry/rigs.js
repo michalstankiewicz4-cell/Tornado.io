@@ -9,6 +9,7 @@
 //   rozpuszcza, w zasadzie prawie całkowicie);
 // - biureta: kurek otwierany od kropli do strugi; wydatek z wysokości słupa, krople po 0,05 ml spadają do naczynia
 //   pod wylotem; odczyt od zera na górze.
+import { ENV } from '../../behaviors/chem/env.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStand, attachment, ATTACH, ROD } from '../../models/chem/stand.js';
 import { thermometer, stopcock, rubberStopper, bentTube } from '../../models/chem/instruments.js';
@@ -99,7 +100,7 @@ export function createRigs(ctx) {
 
   /* ---------------- termometry ---------------- */
   function addThermo(pos) {
-    const o = thermometer(), th = { id: nextT++, in: null, pos: pos.clone(), group: o.group, set: o.set, T: 20 };
+    const o = thermometer(), th = { id: nextT++, in: null, pos: pos.clone(), group: o.group, set: o.set, T: ENV.T };
     o.group.traverse((m) => { if (m.isMesh) m.userData.thermoId = th.id; });
     root.add(o.group); thermos.push(th); lay(th); return th;
   }
@@ -148,7 +149,7 @@ export function createRigs(ctx) {
       const dst = s.to ? byId(s.to) : null;
       if (dst && dst.mix.V > 1e-6 && s.outlet && dst.surfW !== undefined && s.outlet.y < dst.surfW) {
         const co2 = (ev.gasMol && ev.gasMol.CO2) || 0; if (co2 > 0) dst.mix.absorb('CO2', co2 * cdt);
-        dst.extGas = (dst.extGas || 0) + gasVolume(gasMol, 20); dst.extSrc = s.outlet;
+        dst.extGas = (dst.extGas || 0) + gasVolume(gasMol); dst.extSrc = s.outlet;
       }
     }
     void dt;
@@ -201,7 +202,7 @@ export function createRigs(ctx) {
     for (const v of vessels) if (v.stopper && v.stopper.kind === 'tube') updateTube(v);
     for (const th of thermos) {
       const v = th.in ? byId(th.in) : null, inLiq = v && v.mix.V > (v.g.volAt ? v.g.volAt(0.012) * 1000 : 0);
-      const env = inLiq ? v.mix.T : 20, tau = inLiq ? 6 : 60; th.T += (env - th.T) * Math.min(1, dt / tau); th.set(th.T);
+      const env = inLiq ? v.mix.T : ENV.T, tau = inLiq ? 6 : 60; th.T += (env - th.T) * Math.min(1, dt / tau); th.set(th.T);
       if (th.in && !v) lay(th);
     }
     stepLoose(dt);

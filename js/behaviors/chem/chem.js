@@ -20,6 +20,7 @@
 //   i ich zależność od temperatury (van ’t Hoff z ΔrH rozpuszczania — „złoty deszcz” PbI₂ wynika z danych), ciepło
 //   strącania osadu, rozkład termiczny ciał stałych tam, gdzie ΔrG(T) < 0 (np. NaHCO₃ powyżej ok. 127 °C).
 // Mixture — zawartość naczynia; Mixture.step(dt, { heatW, stir }) → zdarzenia (gazy, ciepło, reakcje).
+import { ENV } from './env.js';
 import { rxn, kAt, dGat, SUBST, K as Kdb } from './substances.js';
 
 const RG = 8.314, P0 = 101325;
@@ -387,10 +388,9 @@ export function gammas(xe) {
 // o setki stopni; woda z reakcji ją obniża)
 export function bubble(xe, xs = 0) {
   const k = 1 - Math.min(0.999, Math.max(0, xs));
-  if (xe <= 1e-6 && xs <= 1e-9) return { T: 100, ye: 0 };
-  const g = gammas(xe); let lo = 60, hi = 400;
-  for (let i = 0; i < 44; i++) { const m = (lo + hi) / 2, P = k * ((1 - xe) * g.w * psW(m) + xe * g.e * psE(m)); if (P > 1) hi = m; else lo = m; }
-  const T = (lo + hi) / 2; return { T, ye: Math.min(1, k * xe * g.e * psE(T)) };
+  const g = gammas(xe); let lo = -60, hi = 400;   // ciśnienie pracowni ENV.P (atm)
+  for (let i = 0; i < 46; i++) { const m = (lo + hi) / 2, P = k * ((1 - xe) * g.w * psW(m) + xe * g.e * psE(m)); if (P > ENV.P) hi = m; else lo = m; }
+  const T = (lo + hi) / 2; return { T, ye: Math.min(1, k * xe * g.e * psE(T) / ENV.P) };
 }
 
 /* ---------------- równowagi ---------------- */
@@ -490,7 +490,7 @@ function mergeInto(a, b, f = 1) {   // przenosi ułamek f strefy b do a
 
 export class Mixture {
   constructor({ glassKg = 0.1, area = 0.02, path = 5 } = {}) {
-    this.zones = [zone()]; this.T = 20; this.glassKg = glassKg; this.area = area; this.path = path;   // path — droga światła (cm)
+    this.zones = [zone()]; this.T = ENV.T; this.glassKg = glassKg; this.area = area; this.path = path;   // path — droga światła (cm)
     this.mgN0 = 0; this.total = { CO2: 0, O2: 0, H2: 0, vapor: 0 }; this.ev = { gas: 0, vapor: 0, heat: 0, react: {} };
     this.stirT = 0; this.mixAge = 0;
     this.orgs = []; this.emul = 0;   // warstwy organiczne { V (L), n: { rozpuszczalniki, I2 } }; emul — emulsja po wstrząśnięciu (0–1)
@@ -501,7 +501,7 @@ export class Mixture {
   // wszystko razem (mol)
   totals() { const n = {}, s = {}, sed = {}; for (const z of this.zones) { for (const k in z.n) addN(n, k, z.n[k]); for (const k in z.s) addN(s, k, z.s[k]); for (const k in z.sed) addN(sed, k, z.sed[k]); } return { n, s, sed }; }
   // dolanie odczynnika: objętość w L albo masa ciała stałego w g; T — temperatura dolewanego
-  add(key, amount, T = 20) {
+  add(key, amount, T = ENV.T) {
     const R = REAGENTS[key]; if (!R) return;
     if (R.solid) { const s = SOLIDS[R.solid], n = amount / s.M, z = this.main; addN(z.sed, R.solid, n); if (R.solid === 'Mg') this.mgN0 = Math.max(this.mgN0, (z.sed.Mg || 0)); this.T = (this.T * this.heatCap() + T * amount / 1000 * 900) / (this.heatCap() + amount / 1000 * 900); return; }
     const p = { V: R.org ? 0 : amount, n: {}, s: {}, sed: {}, T };
@@ -546,7 +546,7 @@ export class Mixture {
     f.inv = after; this.heatJ(w * QH.NEUT);
     this.mixAge = Math.min(this.mixAge, 0.5);
   }
-  empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = 20; this.orgs = []; this.emul = 0; }
+  empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = ENV.T; this.orgs = []; this.emul = 0; }
   get orgV() { let V = 0; for (const b of this.orgs) V += b.V; return V; }
   get Vtot() { return this.V + this.orgV; }
   // gęstość warstwy wodnej (kg/L): woda, etanol i substancje rozpuszczone
@@ -595,7 +595,7 @@ export class Mixture {
     return { T: A.map((a) => 10 ** -Math.min(a, 8)), turb: Math.min(1, turb), tcol: turb > 0 ? tc : [1, 1, 1] };
   }
   // krok czasu: heatW — moc grzania (W), stir — mieszanie bagietką (0–1); zwraca zdarzenia
-  step(dt, { heatW = 0, stir = 0, tAir = 20 } = {}) {
+  step(dt, { heatW = 0, stir = 0, tAir = ENV.T } = {}) {
     const ev = this.ev = { gas: 0, gasMol: { CO2: 0, O2: 0, H2: 0 }, vapor: 0, vapW: 0, vapE: 0, vapS: {}, vapO: {}, heat: 0, react: {}, boil: false, dried: false };
     // puste naczynie: szkło grzane palnikiem, oddaje ciepło konwekcją i promieniowaniem (ε ≈ 0,9) — w płomieniu dochodzi do
     // kilkuset °C
@@ -615,8 +615,8 @@ export class Mixture {
   // par (reguła Le Chateliera); warstwa heksanu przykrywa wodę z etanolem
   fuelVapour() {
     const f = {}, top = this.layers().top || (this.V < 1e-7 ? this.orgs[0] : null);
-    if (top) { const P = orgP(top, this.T); for (const k in P) if (ORG[k].fuel) f[ORG[k].fuel] = Math.min(1, P[k]); for (const k in top.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (F && F.fp != null && this.T >= F.fp && top.n[k] > 0) f[ORG[k].fuel] = F.lfl * (top.n[k] / Math.max(1e-12, orgX(top))); } }
-    else { const sv = this.solvent(); if (sv.nE > 0 && sv.V > 1e-7) f.EtOH = Math.min(1, psE(this.T) * sv.xe * gammas(sv.xe).e * (1 - sv.xs)); }
+    if (top) { const P = orgP(top, this.T); for (const k in P) if (ORG[k].fuel) f[ORG[k].fuel] = Math.min(1, P[k] / ENV.P); /* ułamek molowy par pod ciśnieniem pracowni */ for (const k in top.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (F && F.fp != null && this.T >= F.fp && top.n[k] > 0) f[ORG[k].fuel] = F.lfl * (top.n[k] / Math.max(1e-12, orgX(top))); } }
+    else { const sv = this.solvent(); if (sv.nE > 0 && sv.V > 1e-7) f.EtOH = Math.min(1, psE(this.T) * sv.xe * gammas(sv.xe).e * (1 - sv.xs) / ENV.P); }
     let x = 0, inv = 0; for (const k in f) x += f[k]; for (const k in f) inv += f[k] / x / FUELS[k].lfl;
     return { x, lfl: x > 0 ? 1 / inv : 1, f };
   }
@@ -753,7 +753,7 @@ export class Mixture {
       // CO₂ w roztworze: rozpuszczalność z prawa Henry’ego (GASES: k_H i jego zależność od temperatury), nadmiar uchodzi
       // bąblami (szybkość odgazowania — szacunek)
       if (z.n.C) {
-        const G = GASES.CO2, co2 = c('C') * z.a0, sat = G.kH * Math.exp(G.vH * (1 / TK - 1 / 298.15)), r = V * (3 * Math.max(0, co2 - sat * 1.05) + 0.004 * co2), dn = Math.min(z.n.C * z.a0, r * h);
+        const G = GASES.CO2, co2 = c('C') * z.a0, sat = G.kH * Math.exp(G.vH * (1 / TK - 1 / 298.15)), r = V * (3 * Math.max(0, co2 - sat * 1.05 * ENV.P) + 0.004 * co2), dn = Math.min(z.n.C * z.a0, r * h);
         if (dn > 0) { addN(z.n, 'C', -dn); ev.gasMol.CO2 += dn; ev.gas += dn; this.total.CO2 += dn; Qr -= dn * QH.CO2; if (co2 > sat) react('CO2', dn); solveH(z, T); }
       }
       // wodorotlenki → tlenki (dehyd): gdy ΔrG(T) < 0, z szybkością Arrheniusa (Cu(OH)₂ czernieje na gorąco)
@@ -858,16 +858,16 @@ export class Mixture {
     if (topO && this.area0) {
       const P = orgP(topO, this.T);
       for (const k in P) {
-        const o = ORG[k], mol = Math.min((topO.n[k] || 0) * 0.9, this.area0 * KW * (o.D / 0.25) ** (2 / 3) * Math.min(1.2, P[k]) * h);
+        const o = ORG[k], mol = Math.min((topO.n[k] || 0) * 0.9, this.area0 * KW * (o.D / 0.25) ** (2 / 3) * Math.min(1.2 * ENV.P, P[k]) / ENV.P * h);   // dyfuzja par w powietrzu ∝ 1/p
         if (mol > 0) { Q -= mol * o.Lv; this.removeOrg(topO, k, mol); ev.vapor += mol * o.M * 0.3; ev.vapO[k] = (ev.vapO[k] || 0) + mol; this.total['vO' + k] = (this.total['vO' + k] || 0) + mol; }
       }
     }
-    const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(1, psAnt(this.T)) * (1 - sv.xe) * g.w * (1 - sv.xs);
+    const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(ENV.P, psAnt(this.T)) / ENV.P * (1 - sv.xe) * g.w * (1 - sv.xs);   // strumień ∝ p_s/p (dyfuzja w powietrzu)
     // ev.vapW, vapE, vapO, vapS — cała odparowana masa (do chłodnicy i powietrza); ev.vapor — tylko do obrazu pary
     const evap = covered ? 0 : Math.min(sv.Vw * 0.9, this.area0 ? this.area0 * 1.2e-3 * ps * h : 0); if (evap > 0) { Q -= evap * 2.257e6; this.removeWater(evap); ev.vapor += evap * 0.3; ev.vapW += evap; this.total.vaporW = (this.total.vaporW || 0) + evap; }
-    if (sv.nE > 0 && this.area0 && !covered) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2, psE(this.T)) * sv.xe * g.e * (1 - sv.xs) * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol; this.total.vaporE = (this.total.vaporE || 0) + mol; } }
+    if (sv.nE > 0 && this.area0 && !covered) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2 * ENV.P, psE(this.T)) / ENV.P * sv.xe * g.e * (1 - sv.xs) * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol; this.total.vaporE = (this.total.vaporE || 0) + mol; } }
     // lotne substancje rozpuszczone z powierzchni: ten sam współczynnik wymiany (mol/(s·atm)) co para wodna
-    if (!covered && this.area0) Q -= this.volatilize(this.area0 * KW * h, 0, ev);
+    if (!covered && this.area0) Q -= this.volatilize(this.area0 * KW * h / ENV.P, 0, ev);
     this.T += Q / Math.max(1e-6, C); ev.heat += Qr;
     // nielotna ciecz palna (olej) nie grzeje się ponad temperaturę samozapłonu: nadmiar ciepła rozkłada ją na gazy palne
     // (ciepło zgazowania Lg ≈ 1,5 MJ/kg — szacunek dla ciężkich olejów); gazy idą nad ciecz (płomień, dym)
@@ -881,7 +881,7 @@ export class Mixture {
     let best = null;
     for (const O of sys) {
       const Pt = (t) => { const a = pAq(t); let P = a.w + a.e; if (O) { const po = orgP(O, t); for (const k in po) P += po[k]; } return P; };
-      if (Pt(400) < 1) continue; let lo = -30, hi = 400; for (let i = 0; i < 44; i++) { const m = (lo + hi) / 2; if (Pt(m) > 1) hi = m; else lo = m; }
+      if (Pt(400) < ENV.P) continue; let lo = -60, hi = 400; for (let i = 0; i < 46; i++) { const m = (lo + hi) / 2; if (Pt(m) > ENV.P) hi = m; else lo = m; }   // wrze, gdy Σp = ciśnienie pracowni
       const Tb = (lo + hi) / 2; if (!best || Tb < best.Tb) best = { Tb, O };
     }
     if (best && this.T > best.Tb) {
@@ -904,7 +904,7 @@ export class Mixture {
       // i pary. Pęcherze wypływają z prędkością ok. 0,25 m/s, więc w pianie jest para z czasu H_warstwy/0,25 s; co nie
       // mieści się w naczyniu (wolna objętość nad wodą), wylatuje razem z cieczą organiczną (geometria, bez dopasowania)
       const topB = Lyr.top; if (topB && aqOn && w > 0 && this.Vmax > 0) {
-        const Vs = w / 0.018015 * RG * (best.Tb + 273.15) / P0 * 1000, Ht = topB.V / 1000 / Math.max(1e-6, this.area0 || 1e-3), held = Math.min(Vs, Vs / h * Ht / 0.25);   // L
+        const Vs = w / 0.018015 * RG * (best.Tb + 273.15) / (P0 * ENV.P) * 1000, Ht = topB.V / 1000 / Math.max(1e-6, this.area0 || 1e-3), held = Math.min(Vs, Vs / h * Ht / 0.25);   // L
         const free = this.Vmax - this.V - topB.V, over = topB.V + held - free;
         if (over > 0) { const f = Math.min(1, over / (topB.V + held)), out = { V: topB.V * f, n: {}, T: this.T }; for (const k in topB.n) { out.n[k] = topB.n[k] * f; topB.n[k] *= 1 - f; } topB.V *= 1 - f; this.orgs = this.orgs.filter((b) => b.V > 1e-9); ev.eject = ev.eject ? { ...ev.eject, V: ev.eject.V + out.V } : out; }
       }
@@ -917,7 +917,7 @@ export class Mixture {
     const V = this.V; if (V <= 1e-8 || (kS <= 0 && nB <= 0)) return 0; let Q = 0;
     const ps = this.zones.map((z) => VOLATILE.map((X) => (z.V > 1e-8 ? volP(X, z, this.T) : 0)));
     let sp = 0; this.zones.forEach((z, i) => ps[i].forEach((p) => { sp += p * z.V / V; }));
-    const boilF = nB > 0 ? nB / Math.max(0.1, 1 - sp) : 0;
+    const boilF = nB > 0 ? nB / Math.max(0.1 * ENV.P, ENV.P - sp) : 0;
     this.zones.forEach((z, i) => {
       if (z.V <= 1e-8) return; let ch = false;
       VOLATILE.forEach((X, j) => {
@@ -1032,4 +1032,4 @@ export const NEUTRAL = { eq: 'H⁺ + OH⁻ → H₂O', name: 'zobojętnianie', n
 void SUBST;
 export const FESCN = { eq: 'Fe³⁺ + SCN⁻ ⇄ [Fe(SCN)]²⁺', name: 'krwistoczerwony kompleks żelaza(III)', nameEn: 'blood-red iron(III) complex' };
 // objętość gazu (m³) z moli w temperaturze T (°C) pod ciśnieniem 1 atm
-export const gasVolume = (mol, T = 20) => mol * RG * (T + 273.15) / P0;
+export const gasVolume = (mol, T = ENV.T) => mol * RG * (T + 273.15) / (P0 * ENV.P);   // objętość przy ciśnieniu pracowni

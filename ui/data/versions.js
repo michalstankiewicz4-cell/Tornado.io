@@ -3,16 +3,16 @@
 (function () {
   "use strict";
   const V = {
-    app: "0.68.0",
+    app: "0.69.0",
     labs: {
       "labs/destruction.html": "0.3.3",
       "labs/deformation.html": "0.4.1",
       "labs/mechanics.html": "0.28.0",
       "labs/streets.html": "0.10.2",
       "labs/building.html": "0.2.1",
-      "labs/chemistry.html": "0.20.0",
+      "labs/chemistry.html": "0.21.0",
       "labs/chem-models.html": "0.3.0",
-      "labs/chem-play.html": "0.4.0",
+      "labs/chem-play.html": "0.5.0",
       "labs/strandbeest.html": "0.1.1",
       "labs/pascaline.html": "0.1.0",
     },

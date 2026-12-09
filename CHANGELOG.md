@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.69.0 — 2026-12-09
+- Laboratorium chemiczne 0.21.0 i tryb gry 0.5.0 — warunki w pracowni: temperatura powietrza (−50…100 °C)
+  i ciśnienie (0,05…10 atm). Temperatura: nowe ciecze i metale, stygnięcie naczyń, termometry, płyty mieszadeł,
+  skraplanie. Ciśnienie: temperatura wrzenia (woda 69 °C przy 0,3 atm, 179 °C przy 10 atm), parowanie, objętość gazów,
+  uchodzenie CO₂, palność par.
+
 ## 0.68.0 — 2026-12-09
 - Laboratorium chemiczne 0.20.0 i tryb gry 0.4.0 — przycisk „Wyczyść wszystko” (obok „Wyczyść stół”; w trybie gry
   w szufladzie Czas i widok): stół i sprzęt jak przy czyszczeniu stołu, a do tego pełne butelki i słoiki z metalami,

@@ -140,10 +140,10 @@ export function stirrer() {
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.0025, 10, 8), new THREE.MeshStandardMaterial({ color: 0x331100, emissive: 0xff5a10, emissiveIntensity: 0 })); lamp.position.set(0, 0.068, 0.165); g.add(lamp);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   let tPlate = 20;
-  // speed, heat 0…1; zwraca temperaturę płyty (°C)
-  function set(dt, speed, heat) {
+  // speed, heat 0…1, tAir — temperatura pracowni; zwraca temperaturę płyty (°C)
+  function set(dt, speed, heat, tAir = 20) {
     knobs[0].rotation.z = -speed * 4.7; knobs[1].rotation.z = -heat * 4.7;
-    tPlate += (20 + heat * 320 - tPlate) * Math.min(1, dt / 60); lamp.material.emissiveIntensity = heat > 0.01 ? 2 : 0;
+    tPlate += (tAir + heat * 320 - tPlate) * Math.min(1, dt / 60); lamp.material.emissiveIntensity = heat > 0.01 ? 2 : 0;
     plate.material.emissiveIntensity = Math.max(0, (tPlate - 250) / 90) * 0.4; return tPlate;
   }
   return { group: g, set, plateT: () => tPlate };

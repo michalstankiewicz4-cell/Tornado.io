@@ -17,6 +17,7 @@
 // otworem (wymiana z powietrzem pracowni w czasie tau; pod szkiełkiem 10 razy wolniej, pod szczelnym korkiem wcale).
 // createCondense() → stan; stepCondense(c, o, dt) → { back: { w (kg), e (mol) }, Q (J do cieczy), out: { w, e } (mol do pracowni) }
 
+import { ENV } from './env.js';
 import { psAnt, psE } from './chem.js';
 
 const RG = 8.314, P0 = 101325;
@@ -30,7 +31,7 @@ export const psatW = SP.w.ps;
 export const FLUE_H2O = 2 / (1 + 9.52 * 1.5);   // ułamek molowy pary wodnej w spalinach metanu przy λ = 1,5
 
 const zero = () => ({ w: 0, e: 0 });
-export function createCondense(Tair = 20) { return { nv: zero(), Tw: Tair, Tc: Tair, mW: zero(), mC: zero(), mO: 0, hadCover: false }; }
+export function createCondense(Tair = ENV.T) { return { nv: zero(), Tw: Tair, Tc: Tair, mW: zero(), mC: zero(), mO: 0, hadCover: false }; }
 // masa skroplin (kg)
 export const massOf = (m) => m.w + m.e;
 
@@ -61,7 +62,7 @@ export function stepCondense(c, o, dt) {
   for (let i = 0; i < n; i++) {
     for (const s of KEYS) c.nv[s] += ((o.evap && o.evap[s]) || 0) * h;
     let p = pv(); const P = p.w + p.e;
-    if (P > 1) { const f = 1 - 1 / P; for (const s of KEYS) { const ex = c.nv[s] * f; c.nv[s] -= ex; out.out[s] += ex; } p = pv(); }   // nadmiar wypycha powietrze
+    if (P > ENV.P) { const f = 1 - ENV.P / P; for (const s of KEYS) { const ex = c.nv[s] * f; c.nv[s] -= ex; out.out[s] += ex; } p = pv(); }   // nadmiar wypycha powietrze
     // para wraca do cieczy (razem z parowaniem z cieczy: strumień netto k·A·(p_c − p))
     if (o.As > 0) for (const s of KEYS) { const d = Math.min(c.nv[s] * 0.5, SP[s].k * o.As * p[s] * h); c.nv[s] -= d; out.back[s] += s === 'w' ? d * SP.w.M : d; out.Q += d * SP[s].L; }
     // ścianka nad cieczą
