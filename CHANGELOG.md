@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.65.0 — 2026-12-09
+- Laboratorium chemiczne — tryb gry 0.1.0 (`labs/chem-play.html`, nowe; zwykłe laboratorium zostaje): bez bocznych
+  okien i dolnego paska, sama gra z nakładką — kliknięcie zaznacza dowolny obiekt (naczynie, butelkę, palnik, statyw,
+  mieszadło, statyw na probówki, dygestorium), właściwości w karcie w rogu; przytrzymanie przenosi obiekt, a duch na
+  stole pokazuje, gdzie stanie (zielony — można, czerwony — nie, z nazwą celu: trójnóg, mieszadło, statyw, łapa);
+  naczynie albo butelkę z półki upuszcza się na inne naczynie — okienko z ilością i przelanie; pierścień czynności
+  wokół zaznaczonego naczynia (palnik, mieszanie, szkiełko, korek, termometr, wylanie, odłożenie); pasek ikon
+  z szufladami (sprzęt, odczynniki, pierwiastki, tablica, elektrochemia, pokazy, czas i widok), menu pod prawym
+  przyciskiem; własny zapis stanu.
+
 ## 0.64.0 — 2026-12-09
 - Laboratorium chemiczne 0.17.0:
   - kwas oleinowy wydziela się z mydła po dodaniu kwasu (oleista warstwa), z ługiem wraca do mydła;

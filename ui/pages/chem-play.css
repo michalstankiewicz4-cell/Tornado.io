@@ -1,0 +1,76 @@
+/* Laboratorium chemiczne — tryb gry (labs/chem-play.html): sama scena pod paskiem menu, nakładka (js/labs/chemistry/play.js):
+   karta właściwości w rogu, pierścień czynności przy obiekcie, podpis przy kursorze, okienko ilości, menu PPM, szuflady
+   i pasek ikon na dole, dymek komunikatów. Bez .bar i .foot — scena zajmuje cały ekran pod paskiem menu. */
+body.chemPlay #view { position: fixed; inset: var(--menuH) 0 0 0; }
+.chemPlay #playUi { position: fixed; inset: var(--menuH) 0 0 0; pointer-events: none; z-index: 20; }
+.chemPlay #playUi > * { pointer-events: auto; }
+.chemPlay .pIcon { block-size: 26px; min-inline-size: 26px; padding: 0 6px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--field); color: var(--text); cursor: pointer; }
+.chemPlay .pIcon:hover { color: var(--head); border-color: var(--line2); }
+
+/* karta właściwości */
+.pCard { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; inline-size: min(360px, 36vw); max-block-size: calc(100% - 96px); display: flex; flex-direction: column;
+  background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); }
+.pCard header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-block-end: 1px solid var(--line); }
+.pCard header b { flex: 1; color: var(--accent); font-size: 13px; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pCardBody { overflow: auto; padding: 4px 12px 12px; }
+.pCard.folded .pCardBody { display: none; }
+.pCard.folded header { border-block-end: 0; }
+.pCard.empty { inline-size: min(300px, 32vw); }
+
+/* pierścień czynności — przyciski na okręgu wokół punktu (--a: kąt) */
+.pRing { position: absolute; inline-size: 0; block-size: 0; }
+.pRing[hidden] { display: none; }
+.pAct { position: absolute; inset-inline-start: 0; inset-block-start: 0; inline-size: 36px; block-size: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
+  border: 1px solid var(--line2); background: var(--glass); color: var(--head); font-size: 16px; line-height: 1; cursor: pointer;
+  transform: rotate(var(--a)) translate(74px) rotate(calc(-1 * var(--a))); transition: border-color 0.15s, color 0.15s, transform 0.15s; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.pAct:hover { border-color: var(--accent); color: var(--accent); transform: rotate(var(--a)) translate(74px) rotate(calc(-1 * var(--a))) scale(1.12); }
+.pAct.on { border-color: var(--accent); color: var(--accent); }
+.pAct:disabled { opacity: 0.35; cursor: default; }
+
+/* podpis przy kursorze (cel ducha, naczynie pod kursorem) */
+.pTip { position: fixed; padding: 4px 8px; border-radius: var(--r2); background: rgba(10, 12, 14, 0.85); border: 1px solid var(--ok); color: var(--head); font-size: 12px; pointer-events: none; white-space: nowrap; z-index: 40; }
+.pTip.bad { border-color: var(--err); color: #ffd6d6; }
+.pTip.pour { border-color: #6fb6ff; }
+.pTip.hover { border-color: var(--line2); color: var(--text); }
+.pTip[hidden] { display: none; }
+
+/* okienko ilości (przelewanie) i menu PPM */
+.pPop, .pMenu { position: absolute; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); z-index: 30; }
+.pPop { inline-size: 250px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.pPop b { color: var(--accent); font-size: 12.5px; }
+.pPop input[type="number"] { flex: 1; min-inline-size: 0; block-size: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--field); color: var(--head); font-family: var(--mono); }
+.pPop .btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.pMenu { min-inline-size: 220px; padding: 4px; display: flex; flex-direction: column; }
+.pMenu button { text-align: start; padding: 6px 10px; border: 0; border-radius: var(--r2); background: none; color: var(--text); font: 13px var(--font); cursor: pointer; white-space: nowrap; }
+.pMenu button:hover { background: var(--field); color: var(--head); }
+.pPop[hidden], .pMenu[hidden], .pDrawer[hidden] { display: none; }
+
+/* szuflada nad paskiem ikon */
+.pDrawer { position: absolute; inset-block-end: 66px; inset-inline-start: 50%; transform: translateX(-50%); inline-size: min(620px, 92vw); max-block-size: min(58vh, calc(100% - 90px));
+  display: flex; flex-direction: column; background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(6px); }
+.pDrawer header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-block-end: 1px solid var(--line); }
+.pDrawer header b { flex: 1; color: var(--accent); font-size: 13px; letter-spacing: 0.04em; }
+.pDrawerBody { overflow: auto; padding: 4px 12px 12px; }
+.pDrawerBody [hidden] { display: none; }
+
+/* pasek ikon */
+.pBar { position: absolute; inset-block-end: 10px; inset-inline-start: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 5px;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); }
+.pBar button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-inline-size: 64px; padding: 5px 6px 4px; border: 1px solid transparent; border-radius: 10px;
+  background: none; color: var(--text); cursor: pointer; font: 10.5px var(--font); }
+.pBar button i { font-style: normal; font-size: 18px; line-height: 1.1; }
+.pBar button:hover { background: var(--field); color: var(--head); }
+.pBar button.on { border-color: var(--accent); color: var(--accent); }
+.pBar .pSep { inline-size: 1px; align-self: stretch; margin-inline: 4px; background: var(--line); }
+
+/* komunikat i zegar */
+.pToast { position: absolute; inset-block-end: 76px; inset-inline-start: 50%; transform: translateX(-50%); max-inline-size: min(720px, 90vw); padding: 7px 12px; border-radius: var(--r);
+  background: rgba(10, 12, 14, 0.85); border: 1px solid var(--line2); color: var(--head); font-size: 13px; text-align: center; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.pToast.show { opacity: 1; }
+.pDrawer:not([hidden]) ~ .pToast { inset-block-end: calc(66px + min(58vh, 100% - 90px) + 8px); }
+.pClock { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; padding: 4px 9px; border-radius: var(--r2); background: rgba(10, 12, 14, 0.7); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 12px; color: var(--text); pointer-events: none; }
+.chemPlay .chemThermoLegend { inset-block-end: 76px; }
+
+/* nazwa naczynia jest już w nagłówku karty */
+.pCard #vessel > .chemH:first-child { display: none; }

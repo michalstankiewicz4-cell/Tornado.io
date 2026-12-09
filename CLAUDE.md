@@ -44,6 +44,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   dopisuje się jako klasę (reguła + dane), nie jako parę substancji; liczby z tablic, nie dobierane do efektu.
 - Warstwy cieczy i skraplanie (2026-12-09): ciecze niemieszające się z wodą `ORG` w `chem.js` (warstwy nad i pod wodą,
   zmydlanie `SAPONIFY`), metal w stosie warstw (`metals.js`), skraplanie pary wodnej `js/behaviors/chem/condense.js`.
+- Tryb gry laboratorium chemicznego (2026-12-09): `labs/chem-play.html` — to samo laboratorium bez bocznych okien,
+  nakładka `js/labs/chemistry/play.js` (zaznaczanie, duch przy przenoszeniu, przelewanie przeciąganiem, pierścień
+  czynności, szuflady, menu PPM), wygląd `ui/pages/chem-play.css`, opis `docs/labs/chem-play.md`.
 - Laboratorium modeli sprzętu chemicznego (2026-12-07): `labs/chem-models.html`, katalog `js/labs/chem-models/catalog.js`
   (każdy model ChemKit z ustawieniami; ten sam katalog czyta doktor modeli — nowy model chemiczny dopisuje się tam).
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył

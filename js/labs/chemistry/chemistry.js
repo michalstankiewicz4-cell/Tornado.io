@@ -48,7 +48,10 @@ import { T, num, translateDom } from '../building/lang.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
-const KEY = 'tornado.chemistry.v1';
+// tryb gry (labs/chem-play.html): sama scena z nakładką (play.js) zamiast okien; osobny zapis stołu i ustawień
+const PLAY = document.body.classList.contains('chemPlay');
+const hooks = {};   // play.js: placed(v) — nowe naczynie z szuflady trafia na stół jako duch za kursorem
+const KEY = PLAY ? 'tornado.chemistry.play.v1' : 'tornado.chemistry.v1';
 const S = loadState(KEY, { speed: 1, demo: 'elephant', gas: 0.7, air: 0.8, salt: 'NaCl' },
   { speed: [1, 5, 20, 60], demo: (v) => typeof v === 'string', gas: (v) => v >= 0 && v <= 1, air: (v) => v >= 0 && v <= 1, salt: (v) => typeof v === 'string' });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
@@ -473,12 +476,14 @@ function benchPoint() { const p = new THREE.Vector3(); return ray.ray.intersectP
 let drag = null;
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => {
+  if (PLAY) return;   // tryb gry: obsługa myszy w play.js
   cv.setPointerCapture(e.pointerId); pointer(e);
   const v = e.button === 0 ? pickVessel() : null, o = e.button === 0 && !v ? pickStand() : null, rk = e.button === 0 && !v && !o ? pickRack() : null;
   drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, v, st: o && o.st, m: o && o.m, rk, moved: false };
   if (v) select(v); else if (o && o.st) selectStand(o.st); else if (o && o.th && o.th.in) select(byId(o.th.in));
 });
 cv.addEventListener('pointermove', (e) => {
+  if (PLAY) return;
   pointer(e); if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
@@ -512,6 +517,7 @@ cv.addEventListener('pointermove', (e) => {
   orbit.yaw -= dx * 0.005; orbit.pitch = Math.max(0.02, Math.min(1.45, orbit.pitch + dy * 0.004));
 });
 cv.addEventListener('pointerup', () => {
+  if (PLAY) return;
   // naczynie upuszczone przy wolnym uchwycie statywu — chwyta je
   const d = drag; drag = null;
   if (d && d.v && d.moved && d.v.g.def.kind === 'funnel') { const o = glassOf().find((x) => x !== d.v && !x.burette && x.g.def.kind !== 'funnel' && Math.hypot(x.pos.x - d.v.pos.x, x.pos.z - d.v.pos.z) < x.g.rim.r + 0.02); if (o) { rigs.release(d.v); d.v.onV = o.id; vesselUI(); return; } }
@@ -543,7 +549,7 @@ function glassUI() {
   const btn = (t, fn) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = fn; return b; };
   $('glassCat').replaceChildren(
     el('h3', { className: 'chemH', textContent: T('Szkło', 'Glassware') }),
-    el('div', { className: 'chemGrid' }, ...ids.map((k) => btn(T(GLASS[k].name, GLASS[k].nameEn), () => { const spot = freeSpot(GLASS[k].D / 2), v = addGlass(k, spot); fromCupboard(v, spot); }))),
+    el('div', { className: 'chemGrid' }, ...ids.map((k) => btn(T(GLASS[k].name, GLASS[k].nameEn), () => { const spot = freeSpot(GLASS[k].D / 2), v = addGlass(k, spot); if (hooks.placed) hooks.placed(v); else fromCupboard(v, spot); }))),
     el('h3', { className: 'chemH', textContent: T('Stojaki na probówki', 'Test-tube racks') }),
     el('div', { className: 'chemGrid' }, btn(T('Stojak na probówki (2 × 6)', 'Test-tube rack (2 × 6)'), () => addRack(freeSpot(0.1))), btn(T('Stojak z 6 probówkami', 'Rack with 6 test tubes'), () => addRack(freeSpot(0.1), 6))),
     el('h3', { className: 'chemH', textContent: T('Statywy i uchwyty', 'Stands and clamps') }),
@@ -1585,3 +1591,12 @@ standUI(); stirUI(); elemUI(); ptUI(); elecUI(); hoodUI();
 if (!restore()) prepDemo(DEMOS[S.demo] ? S.demo : 'elephant');
 addEventListener('pagehide', () => persist(true));
 requestAnimationFrame(loopFrame);
+// tryb gry: nakładka na scenę (zaznaczanie, przenoszenie z duchem, przelewanie przeciąganiem, pierścień czynności)
+if (PLAY) import('./play.js').then((m) => m.mountPlay({
+  THREE, scene, camera, cv, ray, mouse, pointer, orbit, TOP, UP, hooks, T, num, el, $, status,
+  vessels, shelfV, byId, glassOf, racks, stirrers, rigs, burner, BURNER_POS, TRIPOD, STIRRER, HOOD, CAB,
+  get selected() { return selected; }, get selStand() { return selStand; }, get burnerOn() { return burnerOn; }, set burnerOn(on) { burnerOn = on; burnerUI(); vesselUI(); },
+  select, selectStand, vesselUI, burnerUI, stirUI, standUI, hoodUI, pickVessel, pickStand, pickRack, benchPoint, onSurface, radiusOf,
+  freeSlotNear, putInRack, slotPos, onStirrer, busy, flight, pour, addReagent, moveMetal, toBurner, stir, setCover, removeVessel, shakeSep,
+  REAGENTS, reagentGroups, GLASS, ATTACH, METALS, setCam, CAMS,
+}));

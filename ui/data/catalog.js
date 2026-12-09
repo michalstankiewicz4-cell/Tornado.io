@@ -127,6 +127,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#d0402c\"/><circle cx=\"96\" cy=\"78\" r=\"3\" fill=\"#f0d0c0\"/><circle cx=\"106\" cy=\"70\" r=\"2\" fill=\"#f0d0c0\"/>" }
     },
     {
+      "file": "labs/chem-play.html",
+      "cat": "matter",
+      "name": "Chemistry lab — play mode",
+      "namePl": "Laboratorium chemiczne — tryb gry",
+      "doc": "docs/labs/chem-play.md",
+      "desc": "The same chemistry lab without side windows — just the game: click any object to see its properties in a corner card, hold and drag to move it with a ghost showing where it will stand, drop a vessel or a reagent bottle onto another vessel to pour, an action ring around the selected object, an icon bar with drawers and a right-click menu.",
+      "descPl": "To samo laboratorium chemiczne bez bocznych okien — sama gra: kliknięcie dowolnego obiektu pokazuje jego właściwości w karcie w rogu, przytrzymanie i przeciąganie przenosi go z duchem pokazującym, gdzie stanie, naczynie albo butelkę z odczynnikiem upuszcza się na inne naczynie, żeby przelać, pierścień czynności wokół zaznaczonego obiektu, pasek ikon z szufladami i menu pod prawym przyciskiem.",
+      "kind": "lab",
+      "kit": "ChemKit",
+      "phrases": ["chemia", "tryb gry", "przeciąganie", "przelewanie", "duch", "nakładka"],
+      "saved": ["tornado.chemistry.play."],
+      "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#5fd0a0\" opacity=\".7\"/><circle cx=\"100\" cy=\"70\" r=\"38\" fill=\"none\" stroke=\"#e0b04a\" stroke-width=\"2\" stroke-dasharray=\"6 8\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

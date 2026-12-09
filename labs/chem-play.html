@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Chemistry lab — play mode | Tornado.io">Pracownia chemiczna — tryb gry | Tornado.io</title>
+<meta name="description" content="Tornado.io: laboratorium chemiczne w trybie gry — sama scena z nakładką: kliknięcie zaznacza, przytrzymanie przenosi (duch pokazuje, gdzie stanie), naczynie upuszczone na inne przelewa, pierścień czynności, karta właściwości, szuflady ze sprzętem i odczynnikami.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/chemistry.css">
+<link rel="stylesheet" href="../ui/pages/chem-play.css">
+</head>
+<!-- Laboratorium chemiczne w trybie gry: ta sama scena i chemia co labs/chemistry.html (js/labs/chemistry/chemistry.js),
+     zamiast okien nakładka js/labs/chemistry/play.js. -->
+<body class="lab chemPlay">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div id="playUi" class="labUi">
+  <!-- karta właściwości zaznaczonego obiektu (róg ekranu) -->
+  <section class="pCard" id="pCard">
+    <header><b id="pCardTitle" data-en="Nothing selected">Nic nie zaznaczono</b><button type="button" id="pCardFold" class="pIcon" title="Zwiń" data-title-en="Fold">▾</button></header>
+    <div class="pCardBody" id="pCardBody">
+      <div id="vessel" data-for="vessel"></div>
+      <div id="burnerBox" data-for="burner"></div>
+      <div id="standBox" data-for="stand"></div>
+      <div id="stirBox" data-for="stirrer"></div>
+      <div id="hoodBox" data-for="hood"></div>
+      <p class="note" data-for="none" data-en="Click any object — its properties appear here. Hold the left button and drag to move it: the ghost shows where it will stand (green — free, red — it will not fit). Drop a vessel or a bottle onto another vessel to pour. Right button — menu, drag on the room — turn the camera, wheel — zoom.">Kliknij dowolny obiekt — tu pojawią się jego właściwości. Przytrzymaj lewy przycisk i przeciągnij, żeby go przenieść: duch pokazuje, gdzie stanie (zielony — wolne, czerwony — nie zmieści się). Naczynie albo butelkę upuść na inne naczynie, żeby przelać. Prawy przycisk — menu, przeciąganie po pracowni — obrót kamery, kółko — przybliżenie.</p>
+    </div>
+  </section>
+  <div class="pRing" id="pRing"></div>
+  <div class="pTip" id="pTip" hidden></div>
+  <div class="pPop" id="pPop" hidden></div>
+  <div class="pMenu" id="pMenu" hidden></div>
+  <!-- szuflady paska ikon -->
+  <section class="pDrawer" id="pDrawer" hidden>
+    <header><b id="pDrawerTitle"></b><button type="button" id="pDrawerClose" class="pIcon" title="Zamknij" data-title-en="Close">×</button></header>
+    <div class="pDrawerBody">
+      <div data-d="glass"><div id="glassCat"></div></div>
+      <div data-d="reag"><div id="pReag"></div></div>
+      <div data-d="elem"><div id="elemBox"></div></div>
+      <div data-d="pt"><div id="ptBox"></div></div>
+      <div data-d="elec"><div id="elecBox"></div></div>
+      <div data-d="demo">
+        <div class="chemRow"><select id="demo" aria-label="Pokaz" data-aria-en="Demo"></select><button type="button" id="prep" class="btn" data-en="Prepare">Przygotuj</button></div>
+        <div id="demoBox"></div>
+      </div>
+      <div data-d="view">
+        <div class="chemRow"><span data-en="Time">Czas</span><select id="speed" aria-label="Upływ czasu" data-aria-en="Time flow"><option value="1">× 1</option><option value="5">× 5</option><option value="20">× 20</option><option value="60" data-en="× 60 (1 s = 1 min)">× 60 (1 s = 1 min)</option></select></div>
+        <div class="chemRow"><span data-en="Thermal">Termowizja</span><select id="thermo" aria-label="Kamera termowizyjna" data-aria-en="Thermal camera"><option value="" data-en="off">wył.</option><option value="10,110">10–110 °C</option><option value="0,400">0–400 °C</option><option value="0,1500">0–1500 °C</option></select></div>
+        <h3 class="chemH" data-en="Camera">Kamera</h3>
+        <div class="btns" id="cams"></div>
+        <div class="btns"><button type="button" id="clear" data-en="Clear bench">Wyczyść stół</button></div>
+      </div>
+    </div>
+  </section>
+  <nav class="pBar" id="pBar" aria-label="Pasek ikon" data-aria-en="Icon bar"></nav>
+  <div class="pToast" id="pToast"><span id="status"></span></div>
+  <output class="pClock" id="clock"></output>
+</div>
+<div class="chemThermoLegend" id="thermoLegend" hidden><span id="thermoMin"></span><i id="thermoBar"></i><span id="thermoMax"></span></div>
+<script type="module" src="../js/labs/chemistry/chemistry.js"></script>
+</body>
+</html>
