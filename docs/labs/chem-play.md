@@ -20,6 +20,13 @@ bocznych okien i dolnego paska: sama scena z nakładką. Zwykłe laboratorium zo
   kamery; kółko — przybliżenie.
 - **Pasek ikon** u dołu: szuflady Sprzęt (nowe szkło — stawia się kliknięciem na stole), Odczynniki (do zaznaczonego
   naczynia), Pierwiastki, Tablica, Elektrochemia, Pokazy, Czas i widok; szybkie przyciski palnika i dygestorium.
+- **Czas i widok**: upływ czasu, temperatura i ciśnienie pracowni, lampa UV (365 / 254 nm — latarka świeci w stronę
+  kursora), termowizja, kamery, „Wyczyść stół” i „Wyczyść wszystko”.
+- **Karta naczynia**: te same panele co w zwykłym laboratorium, w tym „Pipeta → mikroskop” (kropla z powierzchni,
+  ze środka albo z dna). Karta palnika — z termostatem.
+- **Mikroskop** na lewym końcu stołu: kliknięcie mikroskopu, szkiełka albo pipety otwiera okno okularu (obiektywy,
+  ostrość, oświetlenie, olejek immersyjny, kropla z pipety, szkiełko nakrywkowe, stolik; przeciąganie obrazu przesuwa
+  stolik).
 - **Esc** — przerywa przenoszenie, zamyka okienko, menu albo szufladę.
 
 ## Budowa
@@ -30,3 +37,6 @@ bocznych okien i dolnego paska: sama scena z nakładką. Zwykłe laboratorium zo
   stawiania, czynności).
 - `play.js`: wybór obiektu, karta (te same panele co w zwykłym laboratorium), duch (kopie widocznych siatek), reguły
   stawiania jak w zwykłym przeciąganiu, przelewanie, pierścień, menu, szuflady.
+- Wspólne z laboratorium klasycznym (ten sam `chemistry.js`): lampa UV i fluorescencja, warunki pracowni, zamarzanie,
+  termostat, gradient temperatury, mikroskop (`scope.js`, okno w `ui/pages/chem-scope.css`), ekran ładowania,
+  optymalizacje rysowania — opis w `docs/labs/chemistry.md`.

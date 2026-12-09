@@ -20,13 +20,21 @@ a obraz — z jego stanu.
 | Właściwości chemiczne | `js/models/atoms/elements-chem.js`, `props.js` | generowane przez `tools/atoms/build-elements-chem.mjs`: ciepło molowe, energie jonizacji, powinowactwo elektronowe, promień, stopnie utlenienia, para redoks i E°, wygląd i barwa; `phaseAt(e, T)` |
 | Baza substancji | `js/behaviors/chem/substances.js` | ok. 100 jonów, cząsteczek, metali, tlenków, wodorotlenków i soli: ΔfH°, ΔfG°, S°, Cp, Ksp, barwa; `rxn('…')` → ΔrH, ΔrG, ΔrS; `kAt` (van ’t Hoff), `tSwitch` (temperatura zmiany znaku ΔrG), masy molowe ze wzoru |
 | Tablica (rysunek) | `js/render/atoms/table.js` | kopia z GameLaboratory |
+| Fluorescencja | `js/behaviors/chem/fluo.js` | lampy UV 365/254 nm, fluorofory (fluoresceina, chinina, rodamina B, rozjaśniacz) i warstwy organiczne: jasność z ε, wydajności kwantowej form z pH, wygaszania Sterna–Volmera; barwa pasma emisji |
+| Luminescencja jonów | `js/models/atoms/fluorescence.js` | emisja jonów pod UV (lantanowce, uranyl, Mn²⁺, Cr³⁺, Cu⁺, Tl⁺) — wiersz „Pod UV” w tablicy pierwiastków |
+| Warunki pracowni | `js/behaviors/chem/env.js` | `ENV.T` (°C), `ENV.P` (atm) — czytają je chemia, skraplanie, sprzęt |
+| Skraplanie | `js/behaviors/chem/condense.js` | para wodna i etanolu nad cieczą, ścianki, przykrycie, zimne dno nad płomieniem |
+| Pokrój kryształów | `js/behaviors/chem/crystals.js` | kształt i typowy rozmiar cząstek osadów, jednostki koloidów, lepkość wody, D Stokesa–Einsteina, stała koagulacji |
+| Mikroskop | `js/labs/chemistry/scope.js`, `scope-field.js` | pipeta, szkiełko, okno okularu; pole cząstek kropli (zlepianie, pierścień, pokrój, druzy, front krystalizacji) |
+| Termowizja | `js/render/chem/thermal.js` | materiały z barwą temperatury, gradient pionowy w cieczy grzanej od dołu |
+| Scalanie siatek | `js/render/merge-static.js` | nieruchome części mebli w jedną siatkę na materiał |
 
 ## Sprzęt
 
 | Część | Plik | Co robi |
 | --- | --- | --- |
 | Statyw i uchwyty | `js/models/chem/stand.js` | podstawa, pręt, łącznik krzyżowy, łapa uniwersalna, łapa do biuret, pierścień z siatką |
-| Przyrządy | `js/models/chem/instruments.js` | termometr (słupek z odczytu), kurek i wylot biurety, korki gumowe, rurka odprowadzająca, szpatułka, mieszadło magnetyczne z grzaniem i mieszadełko |
+| Przyrządy | `js/models/chem/instruments.js` | termometr (słupek z odczytu), kurek i wylot biurety, korki gumowe, rurka odprowadzająca, szpatułka, pipeta Pasteura, mieszadło magnetyczne z grzaniem i mieszadełko, mikroskop (obiektywy 4×–100×), szkiełko podstawowe z nakrywkowym |
 | Destylacja i drobny sprzęt | `js/models/chem/distill.js` | podstawka korkowa, nasadka i chłodnica Liebiga (destylacja, chłodnica zwrotna), sączek, łuczywko |
 | Układy | `js/labs/chemistry/rigs.js` | trzymanie naczyń w uchwytach, termometry w naczyniach, ciśnienie pod korkiem i wystrzał, gaz przez rurkę do drugiego naczynia, wypływ z biurety (krople/struga), odczyty |
 
@@ -45,7 +53,23 @@ powierzchni), płyta grzeje do zadanej temperatury (ciepło przez dno z różnic
 ze słoika i miesza ręcznie.
 
 Stół (naczynia z zawartością, statywy, termometry, korki, palnik) zapisuje się w przeglądarce co kilka sekund
-i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” zastępują zapis.
+i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” zastępują zapis. „Wyczyść wszystko” czyści całą
+pracownię: stół i sprzęt, a do tego pełne butelki i słoiki, czyste powietrze, zgaszony ogień, łuczywko, szkiełko
+i pipetę, lampę UV i termowizję wyłączone, czas × 1 od zera, dygestorium i szafę jak na początku (warunki pracowni
+zostają).
+
+Start: karta ładowania (`ui/shell/loader.js`) do czasu skompilowania shaderów (`renderer.compileAsync`)
+i ustabilizowania się klatek; to samo przy pierwszym włączeniu lampy UV.
+
+## Wydajność
+
+- Butelki na półkach (ok. 60) liczą chemię tylko przez 5 s po ruchu albo uzupełnieniu (zakorkowane, ustalone).
+- Szkło butelek i słoików z półek i szafy rysowane jako instancje (`shelfGlass`): oryginały zostają w grupach naczyń
+  na warstwie 1 (nierysowane, ale wybierane promieniem), instancje idą za nimi.
+- Nieruchome części mebli scalone (`mergeStatic`; ruchome części mają `userData.moves`).
+- Mapy cieni liczą się tylko po zmianie (`shadowWatch` — podpis położeń, widoczności i kształtów rzucających cień).
+- Bąble gazu ruszają się w shaderze wierzchołków (procesor zapisuje tylko nowe).
+- Butelki, wkraplacze i słoiki mają 40 kolumn szkła zamiast 72 i ciecz 32 × 20.
 
 ## Tablica pierwiastków, baza substancji, reguły
 
@@ -161,7 +185,7 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   wstrząśnięciu olej rozpuszcza się w dichlorometanie i mieszanina (1,12 g/cm³) opada pod wodę. Dane z tablic (CRC,
   NIST): gęstość, ciepło molowe, temperatura wrzenia, ciepło parowania, prężność par (nafta: 18 Pa w 25 °C), dyfuzja
   par w powietrzu. Paruje tylko warstwa na wierzchu (Raoult w warstwie; strumień ∝ D^(2/3) jak dla wody) — woda pod
-  olejem i dichlorometan pod wodą nie parują. Wrzenie: suma prężności stykających się warstw = 1 atm (heksan z wodą
+  olejem i dichlorometan pod wodą nie parują. Wrzenie: suma prężności stykających się warstw = ciśnienie pracowni (przy 1 atm: heksan z wodą
   ok. 61 °C, dichlorometan z wodą ok. 38 °C — rzeczywiste azeotropy heterogeniczne 61,6 i 38,1 °C); para ma skład
   z prężności cząstkowych i skrapla się w chłodnicy jako osobna warstwa destylatu. Emulsja rozwarstwia się tym wolniej,
   im mniejsza różnica gęstości (prawo Stokesa). Jod: I₂ + I⁻ ⇌ I₃⁻ (stała z bazy, ok. 700), rozpuszczalność w wodzie
@@ -311,7 +335,7 @@ mieszadła.
   wrzenie.
 - **Etanol** (drugi rozpuszczalnik, cząsteczki EtOH w molach): objętość = woda + etanol, pojemność cieplna z obu
   (etanol 2440 J/(kg·K)), parowanie z prężności par i aktywności (van Laar dla woda–etanol), wrzenie w temperaturze
-  pęcherzyka mieszaniny (woda 100 °C, etanol 78,3 °C, azeotrop ok. 78,2 °C), para bogatsza w etanol — destylat
+  pęcherzyka mieszaniny przy ciśnieniu pracowni (przy 1 atm: woda 100 °C, etanol 78,3 °C, azeotrop ok. 78,2 °C), para bogatsza w etanol — destylat
   w chłodnicy niesie etanol. pH w roztworze głównie etanolowym jest orientacyjne (bilans ładunków jak w wodzie).
 - **Etanolan**: etanol jest bardzo słabym kwasem — C₂H₅OH + OH⁻ ⇄ C₂H₅O⁻ + H₂O, K = 0,65 (stężenia molowe; Ballinger
   i Long 1960, pKa 15,93 względem wody 15,74). W bilansie ładunków zasada rozdziela się na OH⁻ i etanolan; zapisany
@@ -322,7 +346,7 @@ mieszadła.
   Prężność nad roztworem p = a / K(T), K — stała rozpuszczania gazu z bazy (ΔrG, ΔrH; np. NH₃ 59, I₂ 3,3, kwas octowy
   8,8·10³ mol/(dm³·bar), HCl 1,9·10⁶ mol²/(dm⁶·bar)); a — aktywność postaci lotnej: wolny NH₃ i niezdysocjowany kwas
   octowy (z pH), I₂ (bez I₃⁻), chlorowodór [H⁺][Cl⁻]·γ±² (γ± z tablicy HCl, Hamer i Wu 1972). Przy wrzeniu na mol pary
-  wodnej przypada p_i / (1 atm − Σp); z powierzchni — ten sam współczynnik wymiany co para wodna. Wynik: amoniak
+  wodnej przypada p_i / (p_pracowni − Σp); z powierzchni — ten sam współczynnik wymiany co para wodna. Wynik: amoniak
   wygotowuje się w kilka minut, jod przechodzi z parą wodną, kwas solny zatęża się do ok. 5 mol/dm³ (azeotrop
   w rzeczywistości ok. 6 mol/dm³ — γ± z 25 °C) i potem destyluje razem z wodą, kwas octowy częściowo przechodzi do
   destylatu. Zabierają ciepło odparowania (−ΔrH rozpuszczania); trafiają do chłodnicy (destylat, orosienie kolumny)
@@ -456,6 +480,12 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `metal(id, 'Li' | 'Na' | 'K' | 'Ca' | 'Mg' | 'Al' | 'Zn' | 'Fe' | 'Cu' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
 masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące), `sep()` (statyw z rozdzielaczem), `shake(id)`, `drain(id, tylkoWoda)`, `rack(x, z, n)` (stojak z n probówkami), `hood({ fan, sash })`, `air()` (stężenia w pracowni).
 
+Dodane 2026-12-09: `uv(365 | 254 | 0, x, y)` (lampa UV, kursor −1…1), `fluo(id, lam)` (jasność i barwa fluorescencji),
+`env(T, P)` (warunki pracowni; zwraca też temperaturę wrzenia wody), `thermostat(on, T)`, `clearAll()`,
+`scope` (`suck(naczynie, 'top' | 'mid' | 'bottom')`, `drop()`, `cover(on)`, `stage(on)`, `obj(i)`, `focus(0–1)`, `oil(on)`,
+`pan(x, y)`, `run(sekundy)`, `open()`, `close()`, `state()`, `reset()`), `cam(x, y, z, dist, yaw, pitch)`,
+`shadows()` (ile razy liczono cienie), `merged()` (scalanie mebli), `_stage` (renderer, scena — do testów).
+
 ## Do zrobienia (propozycje)
 
 - Laboratorium naukowe (osobne): tylko substancje i reakcje zgodne z rzeczywistością, wyliczenia krok po kroku,
@@ -465,3 +495,6 @@ masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci
 - Wskaźnik z czerwonej kapusty.
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.
+- Aktualizacja Three.js r186 → r187 (najpierw w GameLaboratory).
+- Krzepnięcie cieczy organicznych (kwas oleinowy ok. 13 °C, olej, nafta, olej parafinowy).
+- Wymiana ciepła przez ściankę zależna od mieszania; piana i zawiesina liczone na karcie (stan w teksturze).

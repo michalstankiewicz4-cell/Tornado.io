@@ -50,6 +50,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Lampa UV, warunki pracowni, mikroskop (2026-12-09): fluorescencja `js/behaviors/chem/fluo.js`, temperatura
   i ciśnienie `js/behaviors/chem/env.js` (zamarzanie i termostat w `chem.js`/`chemistry.js`), mikroskop z pipetą
   i szkiełkiem `js/labs/chemistry/scope.js`, pokrój kryształów `js/behaviors/chem/crystals.js`.
+- Laboratorium chemiczne — wydajność (2026-12-09): butelki na półkach bez kroku chemii w spoczynku (`v.calm`), szkło
+  z półek jako instancje (`shelfGlass`, oryginały na warstwie 1 dla promienia wybierania), nieruchome meble scalone
+  (`js/render/merge-static.js`, części ruchome oznaczać `userData.moves`), cienie tylko po zmianie (`shadowWatch`),
+  bąble w shaderze; nowy duży sprzęt — sprawdzić, czy nie psuje tych założeń (np. rzuca cień i rusza się bez zmiany
+  macierzy).
 - Laboratorium modeli sprzętu chemicznego (2026-12-07): `labs/chem-models.html`, katalog `js/labs/chem-models/catalog.js`
   (każdy model ChemKit z ustawieniami; ten sam katalog czyta doktor modeli — nowy model chemiczny dopisuje się tam).
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył

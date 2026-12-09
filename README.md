@@ -5,7 +5,21 @@ nimi w budynki, które rozpadają się tak, jak są zbudowane — szyby pękają
 dachówki odlatują, a dach spada, gdy zabraknie ścian.
 
 - Gra: `index.html` — https://michalstankiewicz4-cell.github.io/Tornado.io/
-- Laboratorium zniszczeń: `labs/destruction.html`
+- Laboratoria (poligon GameLaboratory — tu powstają, potem są przenoszone; opisy w `docs/labs/`):
+  - Laboratorium zniszczeń: `labs/destruction.html`
+  - Laboratorium deformacji: `labs/deformation.html`
+  - Laboratorium mechaniki: `labs/mechanics.html`
+  - Laboratorium Strandbeest: `labs/strandbeest.html`
+  - Laboratorium Pascaline: `labs/pascaline.html`
+  - Laboratorium materiałów budowlanych: `labs/building.html`
+  - Laboratorium modeli sprzętu chemicznego: `labs/chem-models.html`
+  - Laboratorium chemiczne: `labs/chemistry.html`
+  - Laboratorium chemiczne — tryb gry: `labs/chem-play.html`
+  - Laboratorium ulic: `labs/streets.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.
+Laboratorium chemiczne (`docs/labs/chemistry.md`): chemia z danych i reguł (pH z bilansu ładunków, osady z Ksp,
+ciepła reakcji z bazy substancji), pierwiastki, warstwy cieczy, skraplanie, lampa UV z fluorescencją, temperatura
+i ciśnienie pracowni (wrzenie, zamarzanie), mikroskop z pipetą i szkiełkiem; tryb gry z nakładką zamiast okien.
+Wersje: `ui/data/versions.js`, zmiany: `CHANGELOG.md`.
