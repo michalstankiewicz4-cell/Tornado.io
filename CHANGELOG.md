@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.75.2 — 2026-12-09
+- Tryb gry 0.10.2 — strona pod wyszukiwarki i podgląd linków: angielski tytuł i opis, adres kanoniczny, wersje
+  językowe (hreflang z ?lang=en / ?lang=pl), Open Graph i karta Twittera z miniaturą 1200 × 630
+  (`assets/og/chem-play.jpg` — zlewki świecące pod lampą UV), dane strukturalne schema.org (WebApplication).
+
 ## 0.75.1 — 2026-12-09
 - Tryb gry 0.10.1 i laboratorium chemiczne 0.26.1 — poprawka: przy przenoszeniu naczynia z bąblami duch pokazywał
   wielką kulę (siatka bąbli ma kształt z shadera — duch jej teraz nie kopiuje); siatka bąbli nie łapie też kliknięć.

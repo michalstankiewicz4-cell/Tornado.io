@@ -40,3 +40,5 @@ bocznych okien i dolnego paska: sama scena z nakładką. Zwykłe laboratorium zo
 - Wspólne z laboratorium klasycznym (ten sam `chemistry.js`): lampa UV i fluorescencja, warunki pracowni, zamarzanie,
   termostat, gradient temperatury, mikroskop (`scope.js`, okno w `ui/pages/chem-scope.css`), ekran ładowania,
   optymalizacje rysowania — opis w `docs/labs/chemistry.md`.
+- Podgląd linku i wyszukiwarki: meta w `labs/chem-play.html` (opis po angielsku, canonical, hreflang, Open Graph,
+  karta Twittera, JSON-LD), miniatura `assets/og/chem-play.jpg` (1200 × 630, zrzut ze sceny z lampą UV).
