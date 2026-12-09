@@ -27,6 +27,7 @@ bocznych okien i dolnego paska: sama scena z nakładką. Zwykłe laboratorium zo
 - **Mikroskop** na lewym końcu stołu: kliknięcie mikroskopu, szkiełka albo pipety otwiera okno okularu (obiektywy,
   ostrość, oświetlenie, olejek immersyjny, kropla z pipety, szkiełko nakrywkowe, stolik; przeciąganie obrazu przesuwa
   stolik).
+- **WSAD** — przesuwa kamerę (podpowiedź w lewym dolnym rogu).
 - **Esc** — przerywa przenoszenie, zamyka okienko, menu albo szufladę.
 
 ## Budowa

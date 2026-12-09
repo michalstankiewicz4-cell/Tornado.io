@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.75.3 — 2026-12-09
+- Tryb gry 0.10.3 — w lewym dolnym rogu podpowiedź „WSAD — kamera” („WSAD — camera”).
+
 ## 0.75.2 — 2026-12-09
 - Tryb gry 0.10.2 — strona pod wyszukiwarki i podgląd linków: angielski tytuł i opis, adres kanoniczny, wersje
   językowe (hreflang z ?lang=en / ?lang=pl), Open Graph i karta Twittera z miniaturą 1200 × 630
