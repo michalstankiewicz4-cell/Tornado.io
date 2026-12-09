@@ -982,6 +982,21 @@ $('demo').onchange = () => { S.demo = $('demo').value; save(); demoObj = null; d
 $('prep').onclick = () => prepDemo($('demo').value);
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
 $('clear').onclick = () => { if (!busy()) { clearBench(); demoObj = null; demoUI(); } };
+// wyczyść wszystko: stół (jak wyżej), a do tego pełne butelki i słoiki, powietrze pracowni, ogień, rozprysk oleju,
+// łuczywko, lampa UV i termowizja wyłączone, czas × 1 od zera, dygestorium i szafa jak na początku
+function clearAll() {
+  for (const v of vessels) v.anim = null;
+  clearBench(); demoObj = null; demoUI();
+  for (const v of shelfV) { if (v.reagent) refill(v); else if (v.metalJar) v.stockG = METALS[v.metalJar].stock; v.pos.copy(v.home); v.quat.identity(); }
+  for (const f of fires.values()) { scene.remove(f.a, f.b, f.light); f.a.material.dispose(); f.b.material.dispose(); } fires.clear();
+  oilSpray.life.fill(0); falling.clear && falling.clear(); for (const k in air.c) air.c[k] = 0;
+  splState = 'cold'; splintUI && splintUI();
+  setUV(0); if ($('thermo').value) { $('thermo').value = ''; $('thermo').onchange(); }
+  S.speed = 1; $('speed').value = '1'; simT = 0;
+  hoodFan = true; S.hoodFan = true; HOOD.setSash(0.45); S.sash = 0.45; S.cabOpen = false; hoodUI();
+  save(); status(T('Pracownia wyczyszczona — wszystko jak na początku.', 'The lab is cleared — everything as at the start.'));
+}
+$('clearAll').onclick = () => clearAll();
 
 function select(v) {
   selected = v; ring.visible = !!v && !v.reagent && !v.heldBy && !v.burette; elemSel.dst = null; vesselUI(); elemUI();
@@ -1690,6 +1705,7 @@ const api = window.ChemApi = {
   tap: (vid, open) => { byId(vid).burette.open = open; return open; },
   save: () => { persist(true); return localStorage.getItem(SAVE).length; },
   clear: () => { clearBench(); return true; },
+  clearAll: () => { clearAll(); return true; },
   condenser: (vid, mode, to = null) => { setCondenser(byId(vid), mode, to); return true; },
   receiver: (vid) => { receiverUnder(byId(vid)); return true; },
   funnelIn: (fid, vid) => { const f = byId(fid); rigs.release(f); f.onV = vid; return true; },

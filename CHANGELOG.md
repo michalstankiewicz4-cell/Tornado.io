@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.68.0 — 2026-12-09
+- Laboratorium chemiczne 0.20.0 i tryb gry 0.4.0 — przycisk „Wyczyść wszystko” (obok „Wyczyść stół”; w trybie gry
+  w szufladzie Czas i widok): stół i sprzęt jak przy czyszczeniu stołu, a do tego pełne butelki i słoiki z metalami,
+  czyste powietrze pracowni, zgaszony ogień, łuczywko, lampa UV i termowizja wyłączone, czas × 1 od zera, dygestorium
+  i szafa jak na początku.
+
 ## 0.67.0 — 2026-12-09
 - Laboratorium chemiczne 0.19.0 i tryb gry 0.3.0 — ekran ładowania: karta z postępem do czasu skompilowania shaderów
   (asynchronicznie) i ustabilizowania się klatek, więc start nie klatkuje; to samo przy pierwszym włączeniu lampy UV
