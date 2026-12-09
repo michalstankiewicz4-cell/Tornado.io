@@ -56,8 +56,8 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const PLAY = document.body.classList.contains('chemPlay');
 const hooks = {};   // play.js: placed(v) — nowe naczynie z szuflady trafia na stół jako duch za kursorem
 const KEY = PLAY ? 'tornado.chemistry.play.v1' : 'tornado.chemistry.v1';
-const S = loadState(KEY, { speed: 1, demo: 'elephant', gas: 0.7, air: 0.8, salt: 'NaCl', envT: 20, envP: 1 },
-  { speed: [1, 5, 20, 60], demo: (v) => typeof v === 'string', gas: (v) => v >= 0 && v <= 1, air: (v) => v >= 0 && v <= 1, salt: (v) => typeof v === 'string', envT: (v) => v >= -50 && v <= 100, envP: (v) => v >= 0.05 && v <= 10 });
+const S = loadState(KEY, { speed: 1, demo: 'elephant', gas: 0.7, air: 0.8, salt: 'NaCl', envT: 20, envP: 1, tsOn: false, tsT: 80 },
+  { speed: [1, 5, 20, 60], demo: (v) => typeof v === 'string', gas: (v) => v >= 0 && v <= 1, air: (v) => v >= 0 && v <= 1, salt: (v) => typeof v === 'string', envT: (v) => v >= -50 && v <= 100, envP: (v) => v >= 0.05 && v <= 10, tsOn: (v) => typeof v === 'boolean', tsT: (v) => v >= 0 && v <= 500 });
 // warunki w pracowni (temperatura powietrza, ciśnienie) — przed utworzeniem naczyń (nowe ciecze mają temperaturę pracowni)
 ENV.T = S.envT; ENV.P = S.envP;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
@@ -155,7 +155,7 @@ const TRIPOD = BURNER_POS.clone().setY(TOP + burner.tripodTop);
 // i 2–3 m/s w górę, nad płomieniem słabnący pióropusz gorącego powietrza
 const sparks = createSparks(scene);
 function flameGas(p) {
-  const on = burnerOn, lum = Math.max(0, 1 - S.air / 0.35), H = 0.06 + S.gas * 0.06 + lum * 0.07, R0 = 0.009 * (0.75 + S.gas * 0.35) * (1 + lum * 0.15);
+  const on = lit(), lum = Math.max(0, 1 - S.air / 0.35), H = 0.06 + S.gas * 0.06 + lum * 0.07, R0 = 0.009 * (0.75 + S.gas * 0.35) * (1 + lum * 0.15);
   const y = p.y - (TOP + 0.1365), r = Math.hypot(p.x - BURNER_POS.x, p.z - BURNER_POS.z);
   if (!on || y < 0) return { T: ENV.T, vy: 0 };
   const Tf = 1500 - 500 * lum, inR = R0 * Math.sqrt(Math.max(0, 1 - y / H));
@@ -169,6 +169,11 @@ function sprinkleFilings(grams = 0.3) {
   sparks.sprinkle(new THREE.Vector3(BURNER_POS.x - 0.004, TOP + 0.1365 + H * 0.75, BURNER_POS.z), grams);
 }
 let burnerOn = false, flameTest = 0, flameSalt = null;
+// termostat palnika: czujnik w naczyniu na palniku (termometr, jeśli włożony — inaczej temperatura cieczy); przy
+// temperaturze docelowej zawór gazu się zamyka, 1 °C niżej palnik zapala się znowu (zapalarka) — burnerOn to zamiar
+// użytkownika, lit() — czy płomień naprawdę się pali
+let thermoCut = false;
+const lit = () => burnerOn && !thermoCut;
 
 /* ---------------- naczynia ---------------- */
 const vessels = []; let nextId = 1, selected = null;
@@ -828,6 +833,11 @@ function burnerUI() {
   const gs = el('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: S.gas }), go = el('output', { textContent: `${Math.round(S.gas * 150)} l/h` }); gs.oninput = () => { S.gas = +gs.value; go.textContent = `${Math.round(S.gas * 150)} l/h`; save(); };
   const as = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: S.air }), ao = el('output', { textContent: `${Math.round(S.air * 100)} %` }); as.oninput = () => { S.air = +as.value; ao.textContent = `${Math.round(S.air * 100)} %`; save(); };
   kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: T('Gaz', 'Gas') }), gs, go), el('div', { className: 'chemRow' }, el('span', { textContent: T('Powietrze', 'Air') }), as, ao));
+  // termostat
+  const tc = el('input', { type: 'checkbox', checked: S.tsOn }), ts = el('input', { type: 'range', min: 25, max: 400, step: 1, value: S.tsT }), to = el('output', { textContent: `${S.tsT} °C` });
+  tc.onchange = () => { S.tsOn = tc.checked; if (!S.tsOn) thermoCut = false; save(); burnerUI(); }; ts.oninput = () => { S.tsT = +ts.value; to.textContent = `${S.tsT} °C`; save(); };
+  kids.push(el('div', { className: 'chemRow' }, el('label', {}, tc, document.createTextNode(' ' + T('Termostat', 'Thermostat'))), ts, to));
+  if (S.tsOn) kids.push(el('p', { className: 'note', id: 'tsNote', textContent: thermoNote() }));
   kids.push(el('p', { className: 'note', textContent: T('Gaz ziemny (metan) do 150 l/h — ok. 1,5 kW. Otwarte powietrze: płomień niebieski, gorący (ok. 1500 °C), stożek wewnętrzny; zamknięte: żółty, świecący od sadzy, chłodniejszy — do naczynia trafia mniej ciepła.', 'Natural gas (methane) up to 150 l/h — about 1.5 kW. Air open: a hot blue flame (about 1500 °C) with an inner cone; closed: yellow, luminous with soot, cooler — less heat reaches the vessel.') }));
   kids.push(el('h3', { className: 'chemH', textContent: T('Próba płomieniowa', 'Flame test') }));
   const ss = el('select', {}); ss.append(...Object.entries(FLAME_SALTS).map(([k, f]) => opt(k, `${T(f.name, f.nameEn)} (${f.nm} nm)`))); ss.value = FLAME_SALTS[S.salt] ? S.salt : 'NaCl'; ss.onchange = () => { S.salt = ss.value; save(); };
@@ -847,11 +857,24 @@ function doFlameTest(k) {
   const o = vessels.find((v) => v.onBurner); if (o) status(T('Na trójnogu stoi naczynie — próbę płomieniową lepiej robić bez niego (płomień jest pod siatką).', 'There is a vessel on the tripod — the flame test is better without it (the flame is under the gauze).'));
   flameSalt = FLAME_SALTS[k]; flameTest = 5;
 }
-const heatW = () => (burnerOn ? 1500 * S.gas * (0.18 + 0.27 * Math.min(1, S.air / 0.35)) : 0);
+function thermoProbe() {
+  const v = glassOf().find((o) => o.onBurner); if (!v) return null;
+  const th = rigs.thermoIn(v); return { v, T: th ? th.T : v.mix.T, th: !!th };
+}
+function thermoNote() {
+  const p = thermoProbe(); if (!p) return T('Termostat: postaw naczynie na palniku (czujnik — termometr w naczyniu albo sonda w cieczy).', 'Thermostat: put a vessel on the burner (sensor — a thermometer in the vessel or a probe in the liquid).');
+  return T(`Termostat: ${num(p.T, 1)} °C (${p.th ? 'termometr' : 'sonda w cieczy'}) → ${S.tsT} °C — ${!burnerOn ? 'palnik zgaszony' : thermoCut ? 'gaz zamknięty' : 'grzeje'}`, `Thermostat: ${num(p.T, 1)} °C (${p.th ? 'thermometer' : 'probe in the liquid'}) → ${S.tsT} °C — ${!burnerOn ? 'burner off' : thermoCut ? 'gas closed' : 'heating'}`);
+}
+function stepThermostat() {
+  if (!S.tsOn || !burnerOn) { thermoCut = false; return; }
+  const p = thermoProbe(); if (!p) { thermoCut = false; return; }
+  if (!thermoCut && p.T >= S.tsT) thermoCut = true; else if (thermoCut && p.T <= S.tsT - 1) thermoCut = false;
+}
+const heatW = () => (lit() ? 1500 * S.gas * (0.18 + 0.27 * Math.min(1, S.air / 0.35)) : 0);
 // grzanie z położenia: dno naczynia nad wylotem palnika (trójnóg, pierścień ze statywu albo naczynie w łapie)
 const FLAME_Y = TOP + 0.1365;
 function heatFor(v) {
-  if (!burnerOn || v.anim || v.reagent) return 0;
+  if (!lit() || v.anim || v.reagent) return 0;
   const dx = Math.hypot(v.pos.x - BURNER_POS.x, v.pos.z - BURNER_POS.z), dy = v.pos.y - FLAME_Y;
   if (dx > 0.05 || dy < 0.01 || dy > 0.22) return 0;
   const reach = 0.06 + S.gas * 0.06, f = dy < reach + 0.02 ? 1 : Math.max(0.1, 1 - (dy - reach - 0.02) / 0.1);
@@ -1213,7 +1236,7 @@ function stepWet(v, cdt, hw) {
   const rr = v.g.rim.r, seal = v.stopper ? (v.stopper.kind === 'plug' ? 1 : 0.1) : v.cover ? 0.1 : 0;
   const cover = v.cover ? { A: Math.PI * rr * rr, kg: v.cover.userData.kg, cp: 840 } : v.stopper ? { A: Math.PI * rr * rr, kg: 0.01, cp: 1700 } : null;
   const tau = 20 * Math.max(1, (0.02 / Math.max(0.005, rr)) ** 2 * 0.5) / (1 + Math.max(0, v.mix.T - 40) / 60), rB = v.g.rAt(0.001) + v.g.def.t;
-  const flue = hw > 0 && burnerOn ? { A: Math.PI * rB * rB, T: v.mix.T } : null;
+  const flue = hw > 0 && lit() ? { A: Math.PI * rB * rB, T: v.mix.T } : null;
   const r = stepCondense(c, { Tl: v.mix.T, Tair: ENV.T, As: Vl > 0 ? v.mix.area0 || 0 : 0, Vh: v.g.volMax - Vl, Aw, Hw: H - yl, per: 2 * Math.PI * v.g.rAt(Math.min(H, yl + 0.002)), t: v.g.def.t, tau, seal, cover, evap: { w: v.ev ? (v.ev.vapW || 0) / 0.018015 : 0, e: v.ev ? v.ev.vapE || 0 : 0 }, flue }, cdt);
   if (r.back.w > 0 || r.back.e > 0 || r.Q) { v.mix.addWater(r.back.w, (c.Tw + v.mix.T) / 2, r.Q); v.mix.addEthanol(r.back.e, (c.Tw + v.mix.T) / 2); v.mix.total.vaporW = Math.max(0, (v.mix.total.vaporW || 0) - r.back.w); v.mix.total.vaporE = Math.max(0, (v.mix.total.vaporE || 0) - r.back.e); }
   v.wetOutE = (v.wetOutE || 0) + r.out.e;   // etanol, który wyszedł do pracowni (powietrze)
@@ -1286,7 +1309,7 @@ const qInv = new THREE.Quaternion(), tmpV = new THREE.Vector3();
 let simT = 0;
 function simStep(dt) {
   const cdt = dt * S.speed;
-  simT += cdt; lightBest = 0;
+  simT += cdt; lightBest = 0; stepThermostat();
   for (const v of vessels) {
     // butelka z odczynnikiem w spoczynku (zakorkowana na półce, chemia ustalona): bez kroku chemii i obrazu — 5 s po ruchu
     // albo uzupełnieniu liczy się normalnie; wcześniej każda z ~60 butelek liczyła się w każdej klatce
@@ -1365,7 +1388,7 @@ function simStep(dt) {
   // palnik i próba płomieniowa
   flameTest = Math.max(0, flameTest - dt);
   const covered = vessels.some((v) => v.onBurner);
-  burner.update(dt, { gas: burnerOn ? S.gas : 0, air: S.air, salt: flameSalt && flameSalt.col, saltK: Math.min(1, flameTest * 1.5) * (flameTest > 0 ? 1 : 0), covered });
+  burner.update(dt, { gas: lit() ? S.gas : 0, air: S.air, salt: flameSalt && flameSalt.col, saltK: Math.min(1, flameTest * 1.5) * (flameTest > 0 ? 1 : 0), covered });
   loop.visible = flameTest > 0; if (loop.visible) { const k = Math.min(1, (5 - flameTest) * 2, flameTest * 2); loop.position.set(BURNER_POS.x + 0.004 - 0.12 * (1 - k), TOP + 0.175, BURNER_POS.z); }
   bench.lever.rotation.y = burnerOn ? -Math.PI / 2 : 0;
   // efekty
@@ -1406,7 +1429,7 @@ function stepFire(v, cdt, dt) {
     const fvA = v.mix.fuelVapour(), ait = Object.keys(fvA.f).map((k) => FUELS[k].ait).filter((t) => t != null);
     if (v.metals && v.metals.some((p) => p.burn)) ignite(v, T('płonący metal', 'burning metal'));
     else if (ait.length && v.mix.T >= Math.min(...ait)) ignite(v, T(`samozapłon (${num(v.mix.T, 0)} °C — powyżej temperatury samozapłonu ${Math.min(...ait)} °C)`, `autoignition (${num(v.mix.T, 0)} °C — above the autoignition temperature ${Math.min(...ait)} °C)`));
-    else if (burnerOn && v.ev) {
+    else if (lit() && v.ev) {
       let nF = v.ev.vapE || 0; for (const k in v.ev.vapO || {}) if (ORG[k].fuel) nF += v.ev.vapO[k];
       const Qv = nF * gasVolume(1, v.mix.T), fv = v.mix.fuelVapour();
       if (Qv > 0 && fv.x >= fv.lfl) {
@@ -1447,7 +1470,7 @@ function ejectOil(v, out) {
   for (let k = 0; k < nd; k++) { const i = oilSpray.i = (oilSpray.i + 1) % oilSpray.n, a = Math.random() * 6.283, sp = vel * (0.4 + Math.random() * 0.6); oilSpray.pos.set([mouth.x + Math.cos(a) * r * Math.random(), mouth.y, mouth.z + Math.sin(a) * r * Math.random()], i * 3); oilSpray.vel.set([Math.cos(a) * sp * 0.35, sp, Math.sin(a) * sp * 0.35], i * 3); oilSpray.life[i] = 1.5 + Math.random(); }
   oilSpray.pts.visible = true;
   let fuel = null; for (const k in out.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (F && (F.fp == null || out.T >= F.fp)) fuel = F; }
-  const flame = burnerOn || v.fire || vessels.some((o) => o.fire);
+  const flame = lit() || v.fire || vessels.some((o) => o.fire);
   if (fuel && flame) { const kg = Object.entries(out.n).reduce((a, [k, n]) => a + n * ORG[k].M, 0); for (const k in out.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (F) emit(v, 'CO2', out.n[k] * F.co2); } balls.push({ p: mouth.clone().add(new THREE.Vector3(0, 0.15, 0)), t: 0, kg, vis: fireVis({ id: 'ball' + (balls.length % 3) }) });
     status(T(`Woda pod gorącym olejem zamieniła się w parę i wyrzuciła ${num(out.V * 1000, 0)} ml oleju — krople zapaliły się w powietrzu (kula ognia). Płonącego oleju nie gasi się wodą.`, `Water under the hot oil flashed to steam and threw out ${num(out.V * 1000, 0)} ml of oil — the droplets caught fire in the air (fireball). Never put water on burning oil.`)); }
   else if (out.V > 5e-4) status(T(`Woda pod gorącą warstwą (${num(out.T, 0)} °C) zamieniła się w parę — wyrzuciła ${num(out.V * 1000, 0)} ml cieczy z naczynia.`, `Water under the hot layer (${num(out.T, 0)} °C) flashed to steam — it threw ${num(out.V * 1000, 0)} ml of liquid out of the vessel.`));
@@ -1565,7 +1588,7 @@ function tempOf(o) {
     if (x.userData.vid != null) { const v = byId(x.userData.vid); if (v) return v.reagent ? ENV.T : v.mix.T; }
     if (x.userData.stirId) { const m = stirrers.find((q) => q.id === x.userData.stirId); return m ? m.T : ENV.T; }
     if (x.userData.thermoId) { const th = rigs.thermos.find((q) => q.id === x.userData.thermoId); return th ? th.T : ENV.T; }
-    if (x === burner.flame) return burnerOn ? 1400 : null;
+    if (x === burner.flame) return lit() ? 1400 : null;
     if (x === burner.group) { const m = o.material; return m && m.emissive && (m.emissive.r + m.emissive.g) > 0.1 ? ENV.T + burner.glow() * 700 : ENV.T + burner.glow() * 120; }   // siatka z ceramicznym środkiem żarzy się, trójnóg i rura nagrzewają się słabiej
     if (x === splint.group) return splState === 'burning' ? 700 : splState === 'glowing' ? 450 : ENV.T;
   }
@@ -1665,7 +1688,7 @@ function loopFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   simStep(dt);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
-  if ((statT += dt) > 0.4) { statT = 0; if (!uiInUse('#elecBox')) elecStats(); if (!uiInUse('#hoodBox')) airStats(); $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected && !uiInUse('#vessel')) vesselUI(); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
+  if ((statT += dt) > 0.4) { statT = 0; if (!uiInUse('#elecBox')) elecStats(); if (!uiInUse('#hoodBox')) airStats(); if ($('tsNote')) $('tsNote').textContent = thermoNote(); $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected && !uiInUse('#vessel')) vesselUI(); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
   moveKeys(dt);
   const c = Math.cos(orbit.pitch);
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);
@@ -1694,6 +1717,7 @@ const api = window.ChemApi = {
   shake: (id) => { shakeSep(byId(id)); return true; },
   drain: (id, aqOnly = true) => { const v = byId(id); v.burette.open = 1; v.drainAq = aqOnly; v.drainBot = aqOnly && !!v.mix.layers().bot; return true; },
   heat: (id, on = true) => { toBurner(byId(id), on); return true; },
+  thermostat: (on = true, Tset = 80) => { S.tsOn = on; S.tsT = Tset; if (!on) thermoCut = false; burnerUI(); return { on: S.tsOn, T: S.tsT, cut: thermoCut, probe: thermoProbe() && thermoProbe().T }; },
   burner: (o = {}) => { if ('on' in o) burnerOn = o.on; if ('gas' in o) S.gas = o.gas; if ('air' in o) S.air = o.air; burnerUI(); return { on: burnerOn, W: heatW() }; },
   flameTest: (k) => { doFlameTest(k); return true; },
   filings: (g = 0.3) => { sprinkleFilings(g); return true; },

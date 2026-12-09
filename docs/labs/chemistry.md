@@ -372,6 +372,11 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
   objętość gazów (bąble, piana, wydzielony gaz) z równania stanu przy ciśnieniu pracowni; CO₂ uchodzi z roztworu, gdy
   przesycenie przekroczy rozpuszczalność przy tym ciśnieniu; ułamek molowy par palnych = p/p_pracowni (granice
   wybuchowości); para w przestrzeni nad cieczą wypycha powietrze dopiero powyżej ciśnienia pracowni.
+- Termostat palnika (okno palnika / karta palnika): temperatura docelowa 25–400 °C; czujnik to termometr włożony
+  do naczynia na palniku albo, bez termometru, sonda w cieczy. Przy temperaturze docelowej zawór gazu się zamyka,
+  1 °C niżej palnik zapala się znowu (regulacja dwupołożeniowa — temperatura waha się o ok. 1 °C). Zapalenie palnika
+  przez użytkownika jest „zamiarem”; termostat tylko otwiera i zamyka gaz. Temperatury powyżej wrzenia się nie osiąga —
+  ciecz wrze.
 
 ## Lampa UV i fluorescencja
 

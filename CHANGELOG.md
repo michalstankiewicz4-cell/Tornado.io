@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.70.0 — 2026-12-09
+- Laboratorium chemiczne 0.22.0 i tryb gry 0.6.0 — termostat palnika: temperatura docelowa 25–400 °C, czujnik —
+  termometr w naczyniu na palniku albo sonda w cieczy; przy temperaturze docelowej gaz się zamyka, 1 °C niżej palnik
+  zapala się znowu.
+
 ## 0.69.0 — 2026-12-09
 - Laboratorium chemiczne 0.21.0 i tryb gry 0.5.0 — warunki w pracowni: temperatura powietrza (−50…100 °C)
   i ciśnienie (0,05…10 atm). Temperatura: nowe ciecze i metale, stygnięcie naczyń, termometry, płyty mieszadeł,
