@@ -1576,6 +1576,24 @@ function stepUV(dt) {
 if (cv) cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); uv.ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); });
 $('uvLamp').onchange = () => setUV(+$('uvLamp').value);
 
+/* ---------------- cienie tylko po zmianie ---------------- */
+// mapy cieni liczą się na nowo tylko wtedy, gdy coś rzucającego cień się poruszyło, pojawiło, zmieniło kształt albo
+// gdy ruszyło się światło z cieniem (latarka UV); podpis sceny po każdej klatce — różnica: cienie w następnej klatce
+stage.renderer.shadowMap.autoUpdate = false; stage.renderer.shadowMap.needsUpdate = true;
+const shadow = { list: [], t: 0, sig: NaN, n: 0 };
+function shadowWatch(dt) {
+  if ((shadow.t -= dt) <= 0) { shadow.t = 0.25; shadow.list = []; scene.traverse((o) => { if (o.castShadow && (o.isMesh || o.isLight)) shadow.list.push(o); }); }
+  let s = 0, i = 1;
+  for (const o of shadow.list) {
+    let vis = o.visible, p = o; for (; vis && p.parent; p = p.parent) vis = p.parent.visible; vis = vis && p === scene;
+    const m = o.matrixWorld.elements; let k = m[12] * 1.31 + m[13] * 1.77 + m[14] * 2.03 + m[0] * 0.71 + m[1] * 0.29 + m[4] * 0.53 + m[9] * 0.37 + (vis ? 3.1 : 0);
+    if (o.isLight) { if (o.target) { const t = o.target.matrixWorld.elements; k += t[12] * 0.61 + t[13] * 0.83 + t[14] * 0.97; } k += o.intensity * 0.17; }
+    else { const g = o.geometry; k += g.id * 0.013 + (g.attributes.position ? g.attributes.position.version * 0.37 : 0) + (o.isInstancedMesh ? o.count * 0.01 + o.instanceMatrix.version * 0.11 : 0) + (g.drawRange.count === Infinity ? 0 : g.drawRange.count * 0.003); }
+    s += k * (1 + (i++ % 97) * 0.01);
+  }
+  if (s !== shadow.sig) { shadow.sig = s; shadow.n++; stage.renderer.shadowMap.needsUpdate = true; }
+}
+
 /* ---------------- pętla ---------------- */
 let last = performance.now(), statT = 0;
 function loopFrame(now) {
@@ -1591,6 +1609,7 @@ function loopFrame(now) {
   stepUV(dt);
   thermal.update(dt);
   stage.render();
+  shadowWatch(dt);
   thermal.end();
   requestAnimationFrame(loopFrame);
 }
@@ -1616,6 +1635,7 @@ const api = window.ChemApi = {
   stir: (id) => { stir(byId(id)); return true; },
   uv: (lam = 365, x, y) => { setUV(lam); if (x != null) uv.ndc.set(x, y); return uv.lam; },
   fluo: (id, lam = 365) => fluoOf(byId(id).mix, lam),
+  shadows: () => shadow.n,   // ile razy liczono mapy cieni (test)
   speed: (x) => { S.speed = x; $('speed').value = String(x); return x; },
   busy: () => busy() || falling.busy,
   wait(sec, dt = 1 / 30) { const n = Math.ceil(sec / dt); for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return simT; },
