@@ -383,6 +383,12 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
   zatęża się i krzepnie coraz niżej. Lód pływa na wierzchu (mleczna warstwa), topnieje, gdy się ogrzeje. W panelu
   naczynia: masa lodu i temperatura krzepnięcia. W zimnej pracowni ciecz w butelce zamarza — nie da się jej wylać.
   Rtęć (−38,8 °C) i gal (29,8 °C) krzepną i topnieją jak dotąd (metals.js).
+- Gradient temperatury w cieczy grzanej od dołu (palnik, płyta mieszadła): warstwa przy dnie gorętsza o q/(A·h)
+  (h ≈ 800 W/(m²·K) bez mieszania, do ok. 4800 przy mieszaniu — szacunki rzędu wielkości), ale najwyżej o ok. 8 °C
+  ponad wrzenie (wrzenie pęcherzykowe przy dnie — pęcherzyki pojawiają się, zanim zawrze cała ciecz); u góry ciepła
+  ciecz z prądów konwekcyjnych (do ok. 4 °C). Mieszanie wyrównuje temperaturę, po zgaszeniu gradient zanika w kilka
+  sekund; chemia liczy się ze średniej. Kamera termowizyjna pokazuje gradient na ściankach (shader z paletą w
+  `thermal.js`, `tempOf` zwraca `{ T, grad, y0, y1 }`).
 
 ## Lampa UV i fluorescencja
 

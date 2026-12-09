@@ -1328,6 +1328,18 @@ function simStep(dt) {
     else if (v.bar) v.bar.visible = false;
     v.vortex = ms && v.mix.V > 0 ? 0.014 * ms.speed * ms.speed * (v.g.rAt(0.01) / 0.035) : 0;
     if (!v.reagent || v.mix.Vtot > 0) v.ev = v.mix.step(cdt, { heatW: hw, stir: v.stir });
+    // gradient temperatury w cieczy grzanej od dołu (palnik, płyta): przy dnie warstwa przyścienna gorętsza o q/(A·h)
+    // — h ≈ 800 W/(m²·K) w konwekcji swobodnej, do ok. 4800 przy mieszaniu (szacunki rzędu wielkości); dno nie
+    // przegrzewa się ponad wrzenie o więcej niż ok. 8 °C (wrzenie pęcherzykowe — pęcherzyki przy dnie zapadają się
+    // w chłodniejszej cieczy, zanim cała zawrze); u góry zbiera się ciepła ciecz z prądów konwekcyjnych (do ok. 4 °C).
+    // Mieszanie wyrównuje temperaturę; po zgaszeniu gradient zanika w kilka sekund. Średnia = temperatura cieczy.
+    if (!v.reagent) {
+      const g = v.grad || (v.grad = { b: 0, t: 0, tb: 100, tT: 0 });
+      if ((g.tT -= cdt) <= 0 && v.mix.V > 1e-7) { g.tT = 0.5; const sv = v.mix.solvent(); g.tb = bubble(sv.xe, sv.xs).T; }
+      const A = Math.PI * Math.max(0.005, v.g.rAt(0.001)) ** 2, st = Math.min(1, v.stir), on = hw > 0 && v.mix.V > 1e-7;
+      const dB = on ? Math.min(v.mix.T + hw / (A * (800 + 4000 * st)), g.tb + 8) - v.mix.T : 0, dT = on ? Math.min(4, hw / 150) * (1 - st) : 0, k = Math.min(1, cdt / (2 + 6 * (1 - st)));
+      g.b += (Math.max(0, dB) - g.b) * k; g.t += (dT - g.t) * k;
+    }
     if (v.metals && (v.metals.length || Object.keys(v.ash).length)) stepVesselMetals(v, cdt, dt); else if (v.metals) v.bubbleAt = null;
     // gazy z elektrod (elektroliza, ogniwo): do gazu nad cieczą i do bąbli przy elektrodach
     if (v.extGasMol && v.ev) { let s = 0; for (const k in v.extGasMol) { const r = v.extGasMol[k] / Math.max(1e-6, cdt); v.ev.gasMol[k] = (v.ev.gasMol[k] || 0) + r; s += r; v.mix.total[k] = (v.mix.total[k] || 0) + v.extGasMol[k]; } v.ev.gas += s; v.ev.metalGas = (v.ev.metalGas || 0) + s; v.bubbleAt = (v.bubbleAt || []).concat(v.elecBub || []); v.extGasMol = null; }
@@ -1355,7 +1367,7 @@ function simStep(dt) {
     const rep = v.mix.totals(), solids = Object.keys({ ...rep.s, ...rep.sed }).map((k) => { const s = SOLIDS[k]; return { k, susp: rep.s[k] || 0, sedVol: (rep.sed[k] || 0) * s.M / 1000 / s.rho, g: ((rep.s[k] || 0) + (rep.sed[k] || 0)) * s.M, sedG: (rep.sed[k] || 0) * s.M, col: s.col, gel: s.gel, glitter: s.glitter, settle: s.settle, metal: s.metal, heap: s.heap, foam: s.foam }; });
     const mV = v.metals && V > 0 ? metalBottomVol(v) : 0, mg = ev.metalGas ? gasVolume(ev.metalGas, T0) : 0;
     let fvV = 0; for (const so of solids) if (so.foam) fvV += so.sedVol / 0.3;   // ciecz wsiąka w porowaty węgiel
-    const vr = v.vis.update(dt, { ice: v.mix.iceV, fog: v.fog, org: v.mix.lookOrg(), V: Math.max(0, V / 1000 + mV - fvV), bubbleAt: v.bubbleAt, bubbleAtFrac: gasV > 0 ? mg / gasV : 0, up: upL, look, solids, gasRate: gasV + (v.extGas || 0), boil: ev.boil, hot: T0 > 85 ? (T0 - 85) / 15 : 0, foamV: v.foamV, foamCol: fcol, stir: v.stir, vortex: v.vortex, bubbleSrc: ev.gasMol && ev.gasMol.H2 > 0 ? 'ribbon' : null });
+    const vr = v.vis.update(dt, { ice: v.mix.iceV, fog: v.fog, org: v.mix.lookOrg(), V: Math.max(0, V / 1000 + mV - fvV), bubbleAt: v.bubbleAt, bubbleAtFrac: gasV > 0 ? mg / gasV : 0, up: upL, look, solids, gasRate: gasV + (v.extGas || 0), boil: ev.boil, hot: v.grad ? Math.max(0, Math.min(2, (T0 + v.grad.b - (v.grad.tb - 15)) / 15)) : T0 > 85 ? (T0 - 85) / 15 : 0,   /* pęcherzyki przy gorącym dnie — także przed zawrzeniem całej cieczy */ foamV: v.foamV, foamCol: fcol, stir: v.stir, vortex: v.vortex, bubbleSrc: ev.gasMol && ev.gasMol.H2 > 0 ? 'ribbon' : null });
     v.extGas = 0;
     // sztywna piana (porowaty węgiel z cukru): objętość ponad pojemność naczynia rośnie słupem z otworu
     { let fv = 0; for (const so of solids) if (so.foam) fv += so.sedVol / 0.3; const over = fv - v.g.volMax,   /* kwas wsiąka w pory */ Qc = Math.max(0, over - (v.foamOut || 0)) / Math.max(1e-3, dt);
@@ -1587,7 +1599,9 @@ function tempOf(o) {
   if (o.geometry && (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)).radius > 40) return -30;
   for (let x = o; x; x = x.parent) {
     if (x.userData.T != null) return x.userData.T;
-    if (x.userData.vid != null) { const v = byId(x.userData.vid); if (v) return v.reagent ? ENV.T : v.mix.T; }
+    if (x.userData.vid != null) { const v = byId(x.userData.vid); if (v) { if (v.reagent) return ENV.T; const g = v.grad; if (!g || (g.b < 0.3 && g.t < 0.3) || v.mix.V < 1e-7) return v.mix.T;
+      // gradient: dno T + b, środek T − (b + t)/4 (średnia się zgadza w przybliżeniu), wierzch T + t; wysokość w świecie
+      const y0 = v.pos.y + v.g.y0, y1 = y0 + (v.g.yAt(v.mix.Vtot / 1000) || 0.01); return { T: v.mix.T, grad: [v.mix.T + g.b, v.mix.T - (g.b + g.t) / 4, v.mix.T + g.t], y0, y1 }; } }
     if (x.userData.stirId) { const m = stirrers.find((q) => q.id === x.userData.stirId); return m ? m.T : ENV.T; }
     if (x.userData.thermoId) { const th = rigs.thermos.find((q) => q.id === x.userData.thermoId); return th ? th.T : ENV.T; }
     if (x === burner.flame) return lit() ? 1400 : null;

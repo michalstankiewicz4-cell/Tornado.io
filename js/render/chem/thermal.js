@@ -3,7 +3,8 @@
 // zakresie. Szkło w podczerwieni jest nieprzezroczyste — kamera widzi temperaturę ścianki (≈ temperatura zawartości),
 // a nie ciecz za nią; od góry widać powierzchnię cieczy i metal w naczyniu. Para wodna i płomień palnika świecą,
 // powietrze i niebo są zimne.
-// createThermal(scene, tempOf) — tempOf(obj) → °C (null — obiekt niewidoczny w podczerwieni);
+// createThermal(scene, tempOf) — tempOf(obj) → °C (null — obiekt niewidoczny w podczerwieni) albo { T, grad: [dół,
+//   środek, góra] (°C), y0, y1 (wysokości w świecie) } — gradient pionowy (ciecz grzana od dołu);
 //   set(on, [tMin, tMax]); update() przed rysowaniem klatki, end() po nim (nowe siatki dołączane co pół sekundy)
 import * as THREE from '../../../vendor/three/three.module.js';
 
@@ -16,6 +17,26 @@ export function thermalColor(t, out = new THREE.Color()) {
 }
 export const THERMAL_CSS = `linear-gradient(to right, ${PAL.map(([t, r, g, b]) => `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)}) ${Math.round(t * 100)}%`).join(', ')})`;
 
+// paleta w shaderze (te same punkty co PAL, sRGB → liniowe) i gradient temperatury wzdłuż wysokości w świecie
+const GLSL_PAL = `vec3 thPal(float x) { x = clamp(x, 0.0, 1.0);
+  ${PAL.map((p, i) => (i ? `if (x <= ${p[0].toFixed(3)}) return pow(mix(vec3(${PAL[i - 1].slice(1).map((v) => v.toFixed(3)).join(',')}), vec3(${p.slice(1).map((v) => v.toFixed(3)).join(',')}), (x - ${PAL[i - 1][0].toFixed(3)}) / ${(p[0] - PAL[i - 1][0]).toFixed(3)}), vec3(2.2));` : '')).join('\n  ')}
+  return vec3(1.0); }`;
+function gradMaterial() {
+  const m = new THREE.MeshLambertMaterial({ toneMapped: false, side: THREE.DoubleSide, color: 0x000000 });
+  const U = { thOn: { value: 0 }, thT: { value: new THREE.Vector3() }, thY: { value: new THREE.Vector2(0, 1) }, thR: { value: new THREE.Vector2(10, 110) } };
+  m.userData.U = U;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float thWY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nthWY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying float thWY; uniform float thOn; uniform vec3 thT; uniform vec2 thY, thR; ${GLSL_PAL}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (thOn > 0.5) { float f = clamp((thWY - thY.x) / max(1e-4, thY.y - thY.x), 0.0, 1.0); float t = f < 0.5 ? mix(thT.x, thT.y, f * 2.0) : mix(thT.y, thT.z, f * 2.0 - 1.0);
+        vec3 c = thPal((t - thR.x) / (thR.y - thR.x)); totalEmissiveRadiance = c * 0.78; diffuseColor.rgb = c * 0.3; }`);
+  };
+  m.customProgramCacheKey = () => 'thermalGrad';
+  return m;
+}
 export function createThermal(scene, tempOf) {
   let on = false, range = [10, 110], scanT = 0;
   const list = [];   // { o, orig, mat }
@@ -24,14 +45,16 @@ export function createThermal(scene, tempOf) {
     if (o.userData.thermal || !(o.isMesh || o.isPoints || o.isSprite)) return;
     const mat = o.isPoints ? new THREE.PointsMaterial({ size: o.material.size || 0.01, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false })
       : o.isSprite ? new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: o.material.map })
-        : new THREE.MeshLambertMaterial({ toneMapped: false, side: THREE.DoubleSide, color: 0x000000 });   // barwa świecąca + lekkie cieniowanie (kształty czytelne)
+        : gradMaterial();   // barwa świecąca + lekkie cieniowanie (kształty czytelne); opcjonalny gradient pionowy
     o.userData.thermal = { orig: null, vis: true, mat }; list.push(o);
   }
   function scan() { scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isSprite) wrap(o); }); }
   // materiały podmieniane tylko na czas rysowania klatki (update → render → end): kod sceny zawsze widzi swoje materiały
   function apply(o) {
     const th = o.userData.thermal; th.orig = o.material; th.vis = o.visible;
-    const T = tempOf(o); if (T === null) { o.visible = false; return; }
+    const r = tempOf(o); if (r === null) { o.visible = false; return; }
+    const T = typeof r === 'object' ? r.T : r, U = th.mat.userData.U;
+    if (U) { U.thOn.value = typeof r === 'object' && r.grad ? 1 : 0; if (U.thOn.value) { U.thT.value.set(...r.grad); U.thY.value.set(r.y0, r.y1); U.thR.value.set(range[0], range[1]); } }
     thermalColor((T - range[0]) / (range[1] - range[0]), tmp);
     if (th.mat.emissive) { th.mat.emissive.copy(tmp).multiplyScalar(0.78); th.mat.color.copy(tmp).multiplyScalar(0.3); } else th.mat.color.copy(tmp);
     if (o.isInstancedMesh && o.instanceColor) { th.ic = o.instanceColor; o.instanceColor = null; }   // kolor instancji mnożyłby barwę temperatury

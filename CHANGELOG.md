@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.72.0 — 2026-12-09
+- Laboratorium chemiczne 0.24.0 i tryb gry 0.8.0 — gradient temperatury w naczyniu nad płomieniem: gorące dno
+  (do ok. 8 °C ponad wrzenie — pęcherzyki przy dnie, zanim zawrze cała ciecz), ciepła góra z prądów konwekcyjnych;
+  mieszanie wyrównuje temperaturę; kamera termowizyjna pokazuje gradient na ściankach.
+
 ## 0.71.0 — 2026-12-09
 - Laboratorium chemiczne 0.23.0 i tryb gry 0.7.0 — zamarzanie wody: temperatura krzepnięcia z aktywności wody (sól
   i etanol ją obniżają), ciepło krzepnięcia trzyma temperaturę, lód (czysta woda) zatęża roztwór pod sobą, pływa na
