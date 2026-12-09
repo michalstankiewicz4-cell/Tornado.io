@@ -136,6 +136,35 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   się i płoną (prawo d²) do Fe₃O₄, świecąc barwą żaru; drobne lecą w górę, grube spadają, w świecącym płomieniu
   zapala się ich mniej.
 
+## Palność, amalgamat, kolumna, rozdzielacz
+
+- **Palne ciecze** (`FUELS`, `fuelVapour()`, `burn()` w `chem.js`; zapłon i płomień w `chemistry.js`): stężenie par przy
+  powierzchni z prężności i aktywności (etanol z van Laara, heksan czysty); zapłon, gdy osiąga dolną granicę
+  wybuchowości (etanol 3,3 %, heksan 1,1 % obj.) i jest źródło ognia: płonące łuczywko w naczyniu, płonący metal
+  w cieczy albo płomień palnika, do którego sięga obłok par (r = √(Q/(π·u·LFL)), u ≈ 0,2 m/s). Szybkość spalania
+  pożaru powierzchniowego (Babrauskas: etanol 0,015, heksan 0,074 kg/(m²·s), kβ = 1,9 m⁻¹), wysokość płomienia
+  z wzoru Heskestada, ciepło spalania z bazy. Etanol pali się bladoniebieskim płomieniem, heksan żółtym. Gaśnie po
+  założeniu korka (brak tlenu) albo gdy par jest za mało — 96 % etanol pali się, 20 % już nie zapala się w 20 °C.
+- **Amalgamat sodu** (`stepAmalgam` w `metals.js`): sód na ciekłej rtęci rozpuszcza się w niej (ΔH ≈ −79 kJ/mol;
+  kawałek rozgrzewa się, może się zapalić — iskry). Potencjał sodu w amalgamacie z SEM ogniw Na | Na(Hg) (NASA, 1967):
+  ok. −1,84 V zamiast −2,71 V; wodór na rtęci ma ok. 1 V nadnapięcia, a sód dopływa do powierzchni dyfuzją — amalgamat
+  z wodą wydziela wodór powoli. Powyżej ok. 2 % masy sodu amalgamat krzepnie.
+- **Destylacja frakcyjna** (`js/behaviors/chem/column.js`; okno Naczynie → Chłodnica → destylacja frakcyjna): kolumna
+  Vigreux 25 cm ≈ 4 półki teoretyczne w równowadze ciecz–para (rozdzielenie z bilansu materiałowego i ciepła), szkło
+  nagrzewa się i traci ciepło (12 W/(m²·K)) — część par skrapla się i spływa do kolby (orosienie). Termometr w nasadce,
+  skład cieczy na półkach i destylatu. Wolne ogrzewanie: ok. 88 % masowo etanolu przy 78,6 °C; mocne — gorszy
+  rozdział; po wyczerpaniu etanolu temperatura na górze rośnie do 100 °C. Granica — azeotrop.
+- **Rozdzielacz i heksan** (warstwa organiczna `org` w `Mixture`, statyw z rozdzielaczem w oknie Sprzęt): heksan nie
+  miesza się z wodą i pływa na wierzchu (rysowany jako druga ciecz przycięta płaszczyzną powierzchni wody); woda pod
+  nim nie paruje, heksan paruje i wrze w 68,7 °C. Jod: I₂ + I⁻ ⇌ I₃⁻ (stała z bazy, ok. 700), rozpuszczalność w wodzie
+  z bazy (1,3·10⁻³ mol/dm³), podział między heksan i wodę K_D = 26 (J. Chem. Educ. 1978) — szybko po wstrząśnięciu
+  (emulsja rozwarstwia się w kilkanaście sekund), wolno przez spokojną granicę. Kurek spuszcza najpierw dolną warstwę;
+  „Spuść dolną warstwę” zamyka go, gdy woda wypłynie. Na półce: heksan, woda jodowa, jod. Pokaz „Ekstrakcja jodu heksanem”.
+- **Kategorie odczynników**: listy wyboru i półki pogrupowane (rozpuszczalniki, kwasy, zasady, sole, utleniacze
+  i reduktory, wskaźniki i barwniki, ciała stałe, inne — `REAGENT_CATS`).
+- Poprawka: objętość bryły cieczy (`createLiquidGeometry`) liczyła się ok. 3 razy za mała (powierzchnia odejmowała się
+  od ścianek) — ciecz była rysowana za wysoko; teraz poziom zgadza się z pojemnością naczynia.
+
 ## Pierwiastki
 
 Na górnej półce przezroczyste słoiki: wapń, magnez, glin, cynk, żelazo, miedź (kawałki), lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa
@@ -215,7 +244,7 @@ mieszadła.
 
 Pasta do zębów dla słonia (scena startowa), wulkan z sody i octu, złoty deszcz, wodorotlenek i tlenek miedzi,
 krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie solnym, chlorek srebra,
-tęcza wskaźnika uniwersalnego, reakcja zegarowa, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
+tęcza wskaźnika uniwersalnego, reakcja zegarowa, ekstrakcja jodu heksanem, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
 miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
 ## API
@@ -227,11 +256,10 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
 `funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`,
 `metal(id, 'Li' | 'Na' | 'K' | 'Ca' | 'Mg' | 'Al' | 'Zn' | 'Fe' | 'Cu' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
-masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące).
+masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące), `sep()` (statyw z rozdzielaczem), `shake(id)`, `drain(id, tylkoWoda)`.
 
 ## Do zrobienia (propozycje)
 
 - Wskaźnik z czerwonej kapusty.
-- Rozdzielacz (ekstrakcja dwóch cieczy), destylacja frakcyjna (kolumna).
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.

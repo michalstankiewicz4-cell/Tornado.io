@@ -18,6 +18,8 @@ export const GLASS = {
   rbf250: { kind: 'round', cap: 250, name: 'Kolba okrągłodenna 250 ml (szlif NS 29)', nameEn: 'Round-bottom flask 250 ml (NS 29 joint)', D: 0.085, H: 0.125, neck: 0.032, neckH: 0.04, t: 0.0016, grad: null },
   funnel: { kind: 'funnel', cap: 150, name: 'Lejek Ø 100 mm z sączkiem', nameEn: 'Funnel Ø 100 mm with filter paper', D: 0.1, H: 0.157, t: 0.0015, grad: null },
   burette: { kind: 'burette', cap: 50, name: 'Biureta 50 ml', nameEn: 'Burette 50 ml', D: 0.0145, H: 0.62, t: 0.0015, grad: [1, 50, 0.1] },
+  // rozdzielacz gruszkowy: stożkowe dno przechodzi w kurek (jak w biurecie), szyjka na korek szlifowany
+  sep250: { kind: 'sep', cap: 250, name: 'Rozdzielacz gruszkowy 250 ml', nameEn: 'Separatory funnel 250 ml', D: 0.082, H: 0.19, neck: 0.024, neckH: 0.022, t: 0.0016, grad: null },
   tube: { kind: 'tube', cap: 20, name: 'Probówka 16 × 160 mm', nameEn: 'Test tube 16 × 160 mm', D: 0.016, H: 0.16, t: 0.0008, grad: null },
   bottle: { kind: 'bottle', cap: 250, name: 'Butelka na odczynniki 250 ml', nameEn: 'Reagent bottle 250 ml', D: 0.068, H: 0.135, neck: 0.026, neckH: 0.022, t: 0.002, grad: null },
   dropper: { kind: 'dropper', cap: 50, name: 'Butelka-wkraplacz 50 ml', nameEn: 'Dropper bottle 50 ml', D: 0.040, H: 0.078, neck: 0.018, neckH: 0.014, t: 0.0016, grad: null },
@@ -83,6 +85,7 @@ function innerOf(d) {
     for (let k = 0; k <= 18; k++) { const a = -Math.PI / 2 + (Math.PI / 2 + pn) * k / 18; out.push([Rs * Math.cos(a), Rs + Rs * Math.sin(a)]); }
     const yn = out[out.length - 1][1]; out.push([rn, yn + d.neckH]); return out;
   }
+  if (d.kind === 'sep') { const rn = d.neck / 2 - d.t; return rounded([[0, 0], [0.0018, 0], [0.0032, 0.004, 0.002], [R, 0.1, 0.03], [rn, H - d.neckH, 0.014], [rn, H]]); }
   if (d.kind === 'funnel') { const rs = 0.0025, ys = 0.075; return [[0, 0], [rs, 0], [rs, ys], [R, ys + (R - rs) * Math.sqrt(3)]]; }   // nóżka i stożek 60°   // stożek do kurka i rura kalibrowana
   if (d.kind === 'tube') { const out = []; for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI / 2; out.push([R * Math.sin(a), R - R * Math.cos(a)]); } out.push([R, H]); return out; }
   const rn = d.neck / 2 - d.t, hn = H - d.neckH;

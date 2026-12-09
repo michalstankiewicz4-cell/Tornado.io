@@ -27,7 +27,7 @@ function chunkGeo(seed) {
 function glow(T) { if (T < 480) return [0, 0, 0]; const k = Math.min(1, (T - 480) / 900); return [Math.min(4, 0.6 + 3 * k) * k ** 1.5 * 2, (0.08 + 0.9 * k * k) * k ** 1.5 * 2, (0.01 + 0.5 * k ** 3) * k ** 1.5 * 2]; }
 // tekstura płomienia: miękka plama, jaśniejsza u dołu
 let FLAME_TEX = null;
-function flameTex() {
+export function flameTex() {
   if (FLAME_TEX) return FLAME_TEX;
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
   const gr = g.createRadialGradient(32, 92, 2, 32, 80, 60); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');

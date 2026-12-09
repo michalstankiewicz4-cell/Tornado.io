@@ -53,6 +53,9 @@ export const SUBST = {
   'Cr2O72-(aq)': D(-1490.3, -1301.1, 261.9, { name: 'anion dichromianowy(VI)', nameEn: 'dichromate ion' }),
   'Cr3+(aq)': D(-256.0, -215.5, null, { name: 'kation chromu(III)', nameEn: 'chromium(III) ion' }),
   'I2(aq)': D(22.6, 16.4, 137.2, { name: 'jod', nameEn: 'iodine' }),
+  'I2(s)': D(0, 0, 116.1, { name: 'jod (kryształy)', nameEn: 'iodine (crystals)', col: [0.18, 0.12, 0.22] }),
+  // n-heksan: ΔfH i S° z tablic, ΔfG z nich i entropii pierwiastków z bazy (6 C + 7 H₂)
+  'C6H14(l)': D(-198.7, -3.7, 295, { cp: 195.6, name: 'heksan', nameEn: 'hexane' }),
   'S2O32-(aq)': D(-648.5, -522.5, 67.0, { name: 'anion tiosiarczanowy', nameEn: 'thiosulfate ion' }),
   'S4O62-(aq)': D(-1224.2, -1040.1, 257.3, { name: 'anion tetrationianowy', nameEn: 'tetrathionate ion' }),
   'CH3CHO(aq)': D(-212.2, -139.0, null, { name: 'aldehyd octowy', nameEn: 'acetaldehyde' }),

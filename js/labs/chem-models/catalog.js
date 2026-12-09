@@ -10,7 +10,7 @@ import { thermometer, stopcock, rubberStopper, bentTube, spatula, tweezers, past
 import { corkRing, buildDistill, filterPaper, splint } from '../../models/chem/distill.js';
 import { electrode, meter, supply, bridge, wire, ELECTRODE } from '../../models/chem/electro.js';
 import { jarContents } from '../../render/chem/metal-pieces.js';
-import { REAGENTS } from '../../behaviors/chem/chem.js';
+import { REAGENTS, REAGENT_CATS, reagentCat } from '../../behaviors/chem/chem.js';
 import { METALS, SHELF } from '../../behaviors/chem/metals.js';
 import { ELECTRODES } from '../../behaviors/chem/electro.js';
 
@@ -57,7 +57,7 @@ for (const [id, d] of Object.entries(GLASS)) {
 // odczynniki: butelka z etykietą (roztwory), wkraplacz (wskaźniki), słoik (ciała stałe) — jak na półce
 const bottleOf = (R) => (R.solid ? 'jar' : R.drops ? 'dropper' : 'bottle');
 MODELS.push({ id: 'bottles/reagent', cat: 'bottles', name: 'Butelka z odczynnikiem (z półki)', nameEn: 'Reagent container (from the shelf)',
-  opts: [{ key: 'r', name: 'Odczynnik', nameEn: 'Reagent', type: 'select', def: 'HCl', values: Object.entries(REAGENTS).map(([k, R]) => [k, R.name, R.nameEn]) }],
+  opts: [{ key: 'r', name: 'Odczynnik', nameEn: 'Reagent', type: 'select', def: 'HCl', values: REAGENT_CATS.flatMap(([c]) => Object.entries(REAGENTS).filter(([k]) => reagentCat(k) === c).map(([k, R]) => [k, R.name, R.nameEn, c])), groups: REAGENT_CATS }],
   build(o, T = (a) => a) {
     const R = REAGENTS[o.r] || REAGENTS.HCl, kind = bottleOf(R), g = glassware(kind, { amber: !!R.amber && kind !== 'jar' }), root = G(g.group);
     if (kind === 'bottle') { g.group.add(stopper(g, R.plastic ? 'cap' : 'glass')); g.group.add(label(g, labelTex({ title: T(R.name, R.nameEn), formula: R.f, sub: R.comp && Object.keys(R.comp).length ? 'cz.d.a. · 250 ml' : '250 ml', hazard: R.hazard, band: R.amber ? '#8a4b12' : '#2d5ea8' }))); }
@@ -104,7 +104,7 @@ MODELS.push({ id: 'heat/stirrer', cat: 'heat', name: 'Mieszadło magnetyczne z g
   build(o) { const s = stirrer(), b = stirBar(), root = G(s.group, b); b.position.y = STIRRER.top + 0.004; return { root, data: [['Płyta', 'Plate', `Ø ${mm(STIRRER.r * 2)}`], ['Moc grzania', 'Heating power', `${STIRRER.W} W`], ['Obroty maks.', 'Max speed', `${STIRRER.rpmMax} /min`]], tick: (dt) => { s.set(dt, o.speed / STIRRER.rpmMax, +o.heat); b.rotation.y += o.speed / 60 * 6.283 * dt; } }; } });
 // destylacja i sączenie
 MODELS.push({ id: 'distill/condenser', cat: 'distill', name: 'Kolba okrągłodenna z chłodnicą Liebiga', nameEn: 'Round-bottom flask with a Liebig condenser',
-  opts: [{ key: 'mode', name: 'Układ', nameEn: 'Set-up', type: 'select', def: 'distill', values: [['distill', 'destylacja', 'distillation'], ['reflux', 'pod chłodnicą zwrotną', 'reflux']] }, { key: 'water', name: 'Woda w płaszczu', nameEn: 'Water in the jacket', type: 'check', def: true }],
+  opts: [{ key: 'mode', name: 'Układ', nameEn: 'Set-up', type: 'select', def: 'distill', values: [['distill', 'destylacja', 'distillation'], ['reflux', 'pod chłodnicą zwrotną', 'reflux'], ['column', 'destylacja frakcyjna (kolumna Vigreux)', 'fractional distillation (Vigreux column)']] }, { key: 'water', name: 'Woda w płaszczu', nameEn: 'Water in the jacket', type: 'check', def: true }],
   build(o) { const g = glassware('rbf250'), root = G(g.group); g.group.add(corkRing()); const c = buildDistill({ neck: new THREE.Vector3(0, g.rim.y, 0), dir: new THREE.Vector3(1, 0, 0), mode: o.mode, water: !!o.water }); root.add(c.group); return { root, data: glassData(g) }; } });
 MODELS.push({ id: 'distill/filter', cat: 'distill', name: 'Sączek z bibuły (składany)', nameEn: 'Folded filter paper', opts: [], build() { const f = filterPaper(0.0455, 0.0755); f.position.y = 0.08; return { root: G(f), data: [['Średnica', 'Diameter', '≈ 125 mm (rozłożony)']] }; } });
 // elektrochemia

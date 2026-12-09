@@ -148,6 +148,57 @@ const psHg = (T) => 10 ** (10.122 - 3190 / (T + 273.15));
 // siła napędowa z nadwyżki potencjału (V): 0 poniżej zera, nasycenie powyżej ok. 0,1 V
 const drive = (dE) => (dE <= 0 ? 0 : 1 - Math.exp(-dE / 0.04));
 
+/* ---------------- amalgamaty ---------------- */
+// Metal alkaliczny w zetknięciu z ciekłą rtęcią rozpuszcza się w niej (amalgamat). Dane dla sodu (NASA Lewis Research
+// Center, 1967: SEM ogniw Na | Na⁺ | Na(Hg), 150–250 °C): SEM względem czystego sodu 0,876 V przy x = 0,01, 0,842 V przy 0,02, 0,780 V
+// przy 0,05 (poniżej 0,01 — z równania Nernsta), cząstkowe ciepło mieszania ΔH_Na ≈ −79 kJ/mol. Sód w amalgamacie jest
+// słabszym reduktorem (E = E°(Na⁺/Na) + SEM), a wodór na rtęci ma duże nadnapięcie (ok. 1 V) — amalgamat reaguje z wodą
+// powoli. Powyżej ok. 2 % masy sodu amalgamat jest stały w temperaturze pokojowej.
+export const AMALGAM = { Na: { emf: [[0.01, 0.8764], [0.02, 0.8422], [0.05, 0.7797]], dH: -79100, k: 5 } };
+const ETA_HG = 1.0;
+function amalEMF(A, x, TK) {
+  const t = A.emf; if (x <= t[0][0]) return t[0][1] + RG * TK / F * Math.log(t[0][0] / Math.max(1e-9, x));
+  for (let i = 1; i < t.length; i++) if (x <= t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (x - t[i - 1][0]) / (t[i][0] - t[i - 1][0]);
+  return t[t.length - 1][1];
+}
+// skład amalgamatu (ułamek molowy metalu rozpuszczonego) i jego potencjał
+export function amalgamInfo(p) {
+  const out = []; if (!p.am) return out;
+  const nHg = Math.max(1e-12, (p.m - Object.entries(p.am).reduce((a, [k, n]) => a + n * METALS[k].M, 0)) / METALS.Hg.M);
+  for (const k in p.am) { const n = p.am[k], x = n / (n + nHg); out.push({ sym: k, mol: n, x, wt: n * METALS[k].M / p.m, E: METALS[k].E + amalEMF(AMALGAM[k], x, p.T + 273.15) }); }
+  return out;
+}
+METAL_EQ.Na_amal = { eq: 'Na + Hg → Na(Hg)', name: 'sód rozpuszcza się w rtęci — amalgamat (iskry, trzaski)', nameEn: 'sodium dissolves in mercury — amalgam (sparks, crackling)', dH: AMALGAM.Na.dH / 1000 };
+METAL_EQ.Na_amw = { eq: '2 Na(Hg) + 2 H₂O → 2 Na⁺ + 2 OH⁻ + H₂↑ + Hg', name: 'amalgamat sodu z wodą (powoli: nadnapięcie wodoru na rtęci)', nameEn: 'sodium amalgam with water (slow: hydrogen overpotential on mercury)', dH: null };
+function stepAmalgam(S, dt, { wet, fw, EH, out, rxnAdd }) {
+  const { pieces, mix, geo } = S, hg = pieces.find((p) => p.sym === 'Hg' && p.m > 0 && (p.liq > 0.5 || p.am)); if (!hg) return;
+  const DHg = METALS.Hg, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n;
+  const poolA = () => Math.PI * Math.min(geo.rAt(DHg.puddle), Math.sqrt(volOf(hg) / (Math.PI * DHg.puddle))) ** 2;
+  for (let i = 0; i < n; i++) {
+    // rozpuszczanie: kawałek leży na rtęci (sód jest lżejszy — pływa po niej); w wodzie styka się, gdy opadł na dno
+    if (hg.liq > 0.5) for (const p of pieces) {
+      const A = AMALGAM[p.sym]; if (!A || p.m <= 0 || p === hg || !(p.state === 'sunk' || p.state === 'dry')) continue;
+      const D = METALS[p.sym], rad = radOf(p), dn = Math.min(p.m / D.M, A.k * 2 * Math.PI * rad * rad * h);
+      p.m -= dn * D.M; hg.m += dn * D.M; (hg.am = hg.am || {})[p.sym] = (hg.am[p.sym] || 0) + dn;
+      const Q = -dn * A.dH; heat(p, 0.6 * Q); heat(hg, 0.4 * Q);   // ciepło wydziela się w miejscu styku — kawałek rozgrzewa się najbardziej
+      rxnAdd(p.sym + '_amal', dn);
+    }
+    // amalgamat z wodą: sód z amalgamatu wypiera wodór (na rtęci z dużym nadnapięciem)
+    if (wet && hg.am) for (const a of amalgamInfo(hg)) {
+      const D = METALS[a.sym], R = reactions(a.sym); if (!R.water) continue;
+      // szybkość: reakcja na powierzchni albo dopływ sodu z głębi rtęci (dyfuzja, D ≈ 7·10⁻⁹ m²/s, warstwa ok. 0,1 mm)
+      const cNa = a.x * DHg.rhoL / DHg.M, jD = 7e-9 * cNa / 1e-4;
+      const r = Math.min((D.kw || 0) * fw * fw * drive(EH - a.E - ETA_HG), jD), dn = Math.min(a.mol, r * poolA() * h);
+      if (dn <= 1e-15) continue;
+      hg.am[a.sym] -= dn; hg.m -= dn * D.M; mix.removeWater(dn * D.n * 0.018015); mix.addSpecies({ [D.ion]: dn });
+      const P = dn * (-R.water.dH + AMALGAM[a.sym].dH); heat(hg, 0.2 * P); mix.heatJ(0.8 * P);
+      out.H2 += dn * D.n / 2 / dt; hg.gas = (hg.gas || 0) + dn * D.n / 2 / dt / n; rxnAdd(a.sym + '_amw', dn);
+    }
+  }
+  // stały amalgamat powyżej ok. 2 % masy sodu (w temperaturze pokojowej)
+  if (hg.am) { const wt = amalgamInfo(hg).reduce((s_, a) => s_ + a.wt, 0); hg.liq = wt > 0.02 && hg.T < 100 ? 0 : 1; }
+}
+
 // S = { pieces, ash, mix, geo: { rAt(y), d, rim }, head, Vh, open, gasVolume, stir }
 export function stepMetals(S, dt) {
   const out = { H2: 0, O2: 0, O2used: 0, hg: 0, react: {}, boom: null };
@@ -287,6 +338,7 @@ export function stepMetals(S, dt) {
     mix.addSpecies({ [D.ion]: n }); mix.removeWater(Math.min(n * 0.018015, mix.solvent().Vw * 0.5)); mix.heatJ(n * -R.water.dH * 0.6); out.H2 += n / 2 / dt; rxnAdd(p.sym + '_w', n);
     mix.take(mix.V * 0.25);
   }
+  stepAmalgam(S, dt, { wet, fw, EH, out, rxnAdd });
   // stopiony metal tego samego pierwiastka na dnie (albo na sucho) zlewa się w jedną kałużę; stały gal w przechłodzonym
   // galu wywołuje krzepnięcie
   for (let i = pieces.length - 1; i >= 0; i--) if (pieces[i].m <= 1e-9) pieces.splice(i, 1);

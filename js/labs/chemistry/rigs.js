@@ -46,7 +46,7 @@ export function createRigs(ctx) {
   // wysokość chwytu na naczyniu (lokalnie, od podstawy)
   function gripY(v) {
     const k = v.g.def.kind, r = v.g.rim.y;
-    return k === 'flask' || k === 'round' ? r - 0.014 : k === 'funnel' ? r - 0.003 : k === 'tube' ? r - 0.03 : k === 'burette' ? 0.3 : k === 'cylinder' ? r * 0.78 : r * 0.7;
+    return k === 'flask' || k === 'round' || k === 'sep' ? r - 0.014 : k === 'funnel' ? r - 0.003 : k === 'tube' ? r - 0.03 : k === 'burette' ? 0.3 : k === 'cylinder' ? r * 0.78 : r * 0.7;
   }
   // położenie uchwytu w świecie: oś pręta, wysokość, kierunek ramienia
   function attFrame(st, a) {
@@ -120,7 +120,7 @@ export function createRigs(ctx) {
     const rn = v.g.rim.r - v.g.def.t / 2, mesh = rubberStopper(rn, kind === 'tube' ? 1 : 0); mesh.position.y = v.g.rim.y;
     mesh.traverse((o) => { if (o.isMesh) o.userData.vid = v.id; });
     v.g.group.add(mesh);
-    const Vh = Math.max(1e-6, v.g.volMax - v.mix.V / 1000);
+    const Vh = Math.max(1e-6, v.g.volMax - v.mix.Vtot / 1000);
     v.stopper = { kind, to, mesh, tube: null, key: '', nHead: P0 * Vh / (RG * (v.mix.T + 273.15)), P: P0 };
   }
   function tubePath(v) {
@@ -139,7 +139,7 @@ export function createRigs(ctx) {
   // gaz z naczynia (mol/s) przy szczelnym korku albo przez rurkę; zwraca dodatkowe bąble dla naczynia docelowego
   function stopperGas(v, ev, cdt, dt) {
     const s = v.stopper; if (!s) return;
-    const gasMol = (ev.gas || 0) + (ev.vapor || 0) / 0.018 * 0.3, TK = v.mix.T + 273.15, Vh = Math.max(2e-6, v.g.volMax - v.mix.V / 1000 - (v.foamV || 0) * 0.3);
+    const gasMol = (ev.gas || 0) + (ev.vapor || 0) / 0.018 * 0.3, TK = v.mix.T + 273.15, Vh = Math.max(2e-6, v.g.volMax - v.mix.Vtot / 1000 - (v.foamV || 0) * 0.3);
     if (s.kind === 'plug') {
       s.nHead += gasMol * cdt; s.P = s.nHead * RG * TK / Vh;
       if (s.P > 1.4e5) pop(v);
@@ -155,7 +155,7 @@ export function createRigs(ctx) {
   }
   // wystrzał korka: leci do góry, obraca się, spada na blat; gaz spod korka rozpręża się (piana!)
   function pop(v) {
-    const s = v.stopper, Vh = Math.max(2e-6, v.g.volMax - v.mix.V / 1000), dV = Math.max(0, (s.P - P0) / P0 * Vh);
+    const s = v.stopper, Vh = Math.max(2e-6, v.g.volMax - v.mix.Vtot / 1000), dV = Math.max(0, (s.P - P0) / P0 * Vh);
     const p = new THREE.Vector3(0, v.g.rim.y, 0).applyQuaternion(v.quat).add(v.pos), m = rubberStopper(v.g.rim.r - v.g.def.t / 2, 0);
     m.position.copy(p); root.add(m); v.g.group.remove(s.mesh);
     loose.push({ mesh: m, v: new THREE.Vector3((Math.random() - 0.5) * 0.6, 3 + Math.sqrt((s.P - P0) / 1e4), (Math.random() - 0.5) * 0.6), w: new THREE.Vector3(Math.random() * 12, Math.random() * 8, Math.random() * 12), rest: false });
@@ -179,17 +179,17 @@ export function createRigs(ctx) {
   function below(tip, self) { return vessels.find((o) => o !== self && !o.reagent && o.g.def.kind !== 'burette' && Math.hypot(o.pos.x - tip.x, o.pos.z - tip.z) < o.g.rim.r * 0.95 && o.pos.y + o.g.rim.y < tip.y + 0.01); }
   function stepBurette(v, dt, jet) {
     const b = v.burette; b.sc.set(b.open);
-    const tip = b.sc.tip.clone().applyQuaternion(v.quat).add(v.pos), h = v.mix.V > 1e-7 ? v.g.yAt(v.mix.V / 1000) : 0;
-    const Q = v.mix.V > 1e-7 && b.open > 0.02 ? b.open * b.open * 1.3e-6 * Math.sqrt(0.15 + h / 0.5) : 0;   // m³/s, do ok. 1,3 ml/s
+    const tip = b.sc.tip.clone().applyQuaternion(v.quat).add(v.pos), h = v.mix.Vtot > 1e-7 ? v.g.yAt(v.mix.Vtot / 1000) : 0;
+    const Q = v.mix.Vtot > 1e-7 && b.open > 0.02 ? b.open * b.open * 1.3e-6 * Math.sqrt(0.15 + h / 0.5) : 0;   // m³/s, do ok. 1,3 ml/s
     const dst = below(tip, v), floorY = dst ? (dst.surfW ?? dst.pos.y + dst.g.y0) : TOP;
     b.flow = Q; b.target = dst ? dst.id : null;
     if (Q <= 0) { if (b.jetOn) { jet.update(dt, { origin: tip, dir: new THREE.Vector3(0, -1, 0), v: 0, on: false }); b.jetOn = false; } return; }
     if (Q < 3e-7) {   // krople po 0,05 ml
       b.acc += Q * dt;
-      while (b.acc >= 5e-8) { b.acc -= 5e-8; const parcel = v.mix.take(0.05 / 1000), lk = v.mix.look(v.mix.main); falling.add(tip, 0.0022, lk.T.map((x) => 0.4 + 0.6 * x), floorY, () => { if (dst && parcel) { dst.mix.pourIn(parcel); dst.stir = Math.max(dst.stir, 0.1); } }); }
+      while (b.acc >= 5e-8) { b.acc -= 5e-8; const parcel = v.mix.take(0.05 / 1000, { bottom: true }), lk = v.mix.look(v.mix.main); falling.add(tip, 0.0022, lk.T.map((x) => 0.4 + 0.6 * x), floorY, () => { if (dst && parcel) { dst.mix.pourIn(parcel); dst.stir = Math.max(dst.stir, 0.1); } }); }
       if (b.jetOn) { jet.update(dt, { origin: tip, dir: new THREE.Vector3(0, -1, 0), v: 0, on: false }); b.jetOn = false; }
     } else {
-      const parcel = v.mix.take(Q * dt * 1000); if (dst && parcel) { dst.mix.pourIn(parcel); dst.stir = Math.max(dst.stir, 0.25); }
+      const parcel = v.mix.take(Q * dt * 1000, { bottom: true }); if (dst && parcel) { dst.mix.pourIn(parcel); dst.stir = Math.max(dst.stir, 0.25); }
       const lk = v.mix.look(v.mix.main); jet.material.attenuationColor.setRGB(...lk.T.map((x) => Math.max(0.02, x) ** 0.12)); jet.material.attenuationDistance = 0.01;
       jet.update(dt, { origin: tip, dir: new THREE.Vector3(0, -1, 0), v: Math.max(0.15, Q / (Math.PI * 0.0006 ** 2)), on: true, floorY }); b.jetOn = true;
     }

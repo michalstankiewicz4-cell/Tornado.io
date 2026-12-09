@@ -100,7 +100,9 @@ function setUI() {
   const rebuild = () => { S.opts[m.id] = { ...cur.o }; save(); const keep = { ...orbit, target: orbit.target.clone() }; show(m.id); Object.assign(orbit, { dist: keep.dist, yaw: keep.yaw, pitch: keep.pitch }); };
   for (const q of m.opts || []) {
     const name = el('span', { textContent: T(q.name, q.nameEn) });
-    if (q.type === 'select') { const s = el('select', {}); s.append(...q.values.map(([v, pl, en]) => opt(v, T(pl, en)))); s.value = String(cur.o[q.key]); s.onchange = () => { cur.o[q.key] = s.value; rebuild(); }; kids.push(el('div', { className: 'row' }, name, s)); }
+    if (q.type === 'select') { const s = el('select', {});
+      if (q.groups) for (const [c, gpl, gen] of q.groups) { const items = q.values.filter((x) => x[3] === c); if (!items.length) continue; const g = el('optgroup', { label: T(gpl, gen) }); g.append(...items.map(([v, pl, en]) => opt(v, T(pl, en)))); s.append(g); }
+      else s.append(...q.values.map(([v, pl, en]) => opt(v, T(pl, en)))); s.value = String(cur.o[q.key]); s.onchange = () => { cur.o[q.key] = s.value; rebuild(); }; kids.push(el('div', { className: 'row' }, name, s)); }
     else if (q.type === 'check') { const c = el('input', { type: 'checkbox', checked: !!cur.o[q.key] }); c.onchange = () => { cur.o[q.key] = c.checked; rebuild(); }; kids.push(el('label', { className: 'chk' }, c, ` ${T(q.name, q.nameEn)}`)); }
     else { const r = el('input', { type: 'range', min: q.min, max: q.max, step: q.step, value: cur.o[q.key] }), out = el('output', { textContent: `${cur.o[q.key]}${q.unit ? ' ' + q.unit : ''}` });
       // suwaki z ruchem (płomień, obroty, temperatura) zmieniają model na żywo; reszta buduje go od nowa po puszczeniu

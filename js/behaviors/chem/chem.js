@@ -20,7 +20,7 @@
 //   i ich zależność od temperatury (van ’t Hoff z ΔrH rozpuszczania — „złoty deszcz” PbI₂ wynika z danych), ciepło
 //   strącania osadu, rozkład termiczny ciał stałych tam, gdzie ΔrG(T) < 0 (np. NaHCO₃ powyżej ok. 127 °C).
 // Mixture — zawartość naczynia; Mixture.step(dt, { heatW, stir }) → zdarzenia (gazy, ciepło, reakcje).
-import { rxn, kAt, dGat, SUBST } from './substances.js';
+import { rxn, kAt, dGat, SUBST, K as Kdb } from './substances.js';
 
 const RG = 8.314, P0 = 101325;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -46,6 +46,8 @@ export const SPECIES = {
   'SCN-': { z: -1, M: 58.08, f: 'SCN⁻', name: 'anion tiocyjanianowy', nameEn: 'thiocyanate ion' },
   'FeSCN2+': { z: 2, M: 113.9, f: '[Fe(SCN)]²⁺', name: 'kompleks tiocyjanianożelazowy', nameEn: 'thiocyanatoiron complex', eps: [40, 2000, 4500] },
   'I3-': { z: -1, M: 380.7, f: 'I₃⁻', name: 'jod (trójjodek)', nameEn: 'iodine (triiodide)', eps: [50, 1800, 9000] },
+  // jod cząsteczkowy w wodzie (żółtobrunatny, ε ≈ 750 przy 460 nm); z jodkiem tworzy I₃⁻ (stała z bazy, ok. 700)
+  'I2': { z: 0, M: 253.8, f: 'I₂', name: 'jod cząsteczkowy', nameEn: 'molecular iodine', eps: [20, 150, 740] },
   'EtOH': { z: 0, M: 46.07, f: 'C₂H₅OH', name: 'etanol', nameEn: 'ethanol', solvent: true },
   'H2O2': { z: 0, M: 34.01, f: 'H₂O₂', name: 'nadtlenek wodoru', nameEn: 'hydrogen peroxide' },
   'Ac': { z: 0, M: 60.05, f: 'CH₃COOH / CH₃COO⁻', name: 'kwas octowy i octany', nameEn: 'acetic acid and acetate', weak: true },
@@ -118,6 +120,8 @@ export const SOLIDS = {
   CuSO4: { hyd: { to: 'CuSO4·5H2O', n: 5, db: 'CuSO4(s) + 5 H2O(l) -> CuSO4·5H2O(s)' }, M: 159.61, rho: 3600, col: [0.93, 0.94, 0.91], settle: 0.02, heap: true, f: 'CuSO₄', name: 'siarczan(VI) miedzi(II) bezwodny (biały proszek)', nameEn: 'anhydrous copper(II) sulfate (white powder)' },
   KNO3: { db: 'KNO3(s) -> K+(aq) + NO3-(aq)', sol: { ions: { 'K+': 1, 'NO3-': 1 }, hyd: 0, Ma: 101.10, tab: [[0, 13.3], [10, 20.9], [20, 31.6], [30, 45.8], [40, 63.9], [50, 85.5], [60, 110], [70, 138], [80, 169], [90, 202], [100, 246]] },
     M: 101.10, rho: 2109, col: [0.97, 0.97, 0.97], settle: 0.02, glitter: true, heap: true, f: 'KNO₃', name: 'azotan(V) potasu (bezbarwne igły)', nameEn: 'potassium nitrate (colourless needles)' },
+  // jod: rozpuszczalność w wodzie z bazy (I₂(s) → I₂(aq): ok. 1,3·10⁻³ mol/dm³ w 25 °C), sublimuje
+  I2: { db: 'I2(s) -> I2(aq)', ions: { I2: 1 }, Ksp: Kdb('I2(s) -> I2(aq)'), M: 253.81, rho: 4933, col: [0.18, 0.12, 0.22], settle: 0.02, glitter: true, heap: true, f: 'I₂', name: 'jod (fioletowoczarne kryształy)', nameEn: 'iodine (violet-black crystals)' },
   Mg: { M: 24.31, rho: 1740, col: [0.78, 0.79, 0.8], settle: 0.05, metal: true, f: 'Mg', name: 'magnez (wstążka)', nameEn: 'magnesium (ribbon)' },
 };
 export const PPT = Object.keys(SOLIDS).filter((k) => SOLIDS[k].ions);
@@ -182,6 +186,9 @@ export const REAGENTS = {
   Mg: { name: 'Magnez — wstążka', nameEn: 'Magnesium — ribbon', f: 'Mg', solid: 'Mg' },
   cuso4s: { name: 'Siarczan(VI) miedzi(II) pięciowodny (kryształy)', nameEn: 'Copper(II) sulfate pentahydrate (crystals)', f: 'CuSO₄·5H₂O', solid: 'CuSO4·5H2O', max: 60, hazard: 'env' },
   kno3: { name: 'Azotan(V) potasu (saletra potasowa)', nameEn: 'Potassium nitrate (saltpetre)', f: 'KNO₃', solid: 'KNO3', max: 60, hazard: 'ox' },
+  hexane: { name: 'Heksan', nameEn: 'Hexane', f: 'C₆H₁₄', comp: {}, org: { C6H14: 7.60 }, rho: 0.655, hazard: 'flam' },
+  iodwater: { name: 'Woda jodowa (nasycony roztwór jodu)', nameEn: 'Iodine water (saturated iodine solution)', f: 'I₂ (aq)', comp: { I2: 0.0012 }, rho: 1.0, amber: true },
+  iodine: { name: 'Jod (kryształy)', nameEn: 'Iodine (crystals)', f: 'I₂', solid: 'I2', max: 5, hazard: 'tox' },
   sugar: { name: 'Cukier (sacharoza)', nameEn: 'Sugar (sucrose)', f: 'C₁₂H₂₂O₁₁', solid: 'C12H22O11', max: 60 },
 };
 
@@ -202,6 +209,33 @@ export const FLAME_SALTS = {
 export const ETOH = { molL: 17.13, M: 0.04607, cp: 2440, Lv: 38600, Tb: 351.44 };
 // kwas siarkowy(VI) stężony: 1,84 kg/L → 0,0533 L/mol, cp 138,9 J/(mol·K)
 export const H2SO4L = { molV: 0.0533, cp: 138.9 };
+// heksan — druga, niemieszająca się z wodą ciecz (warstwa organiczna na wodzie): gęstość 655 kg/m³, M = 86,18 g/mol,
+// ΔvapH = 28,85 kJ/mol w Tb = 341,9 K; jod przechodzi do niego ze współczynnikiem podziału K_D = [I₂]heksan/[I₂]woda = 26
+// (25 °C, J. Chem. Educ. 55, 795, 1978); jod w heksanie fioletowy (ε ≈ 950 dm³·mol⁻¹·cm⁻¹ przy 520 nm)
+export const HEX = { M: 0.08618, rho: 0.655, molL: 7.60, cp: 195.6, Lv: 28850, Tb: 341.9, KD: 26, epsI2: [180, 950, 380] };
+// kategorie odczynników (listy wyboru i półka pogrupowane): rozpuszczalniki, kwasy, zasady, sole, utleniacze
+// i reduktory, wskaźniki i barwniki, ciała stałe, inne
+export const REAGENT_CATS = [
+  ['solv', 'Rozpuszczalniki', 'Solvents'], ['acid', 'Kwasy', 'Acids'], ['base', 'Zasady', 'Bases'], ['salt', 'Sole', 'Salts'],
+  ['redox', 'Utleniacze i reduktory', 'Oxidants and reductants'], ['ind', 'Wskaźniki i barwniki', 'Indicators and dyes'], ['solid', 'Ciała stałe', 'Solids'], ['other', 'Inne', 'Other'],
+];
+const CAT_OF = {
+  water: 'solv', waterD: 'solv', ethanol: 'solv', ethanolD: 'solv', hexane: 'solv',
+  H2SO4c: 'acid', HCl: 'acid', vinegar: 'acid',
+  NaOH: 'base', NH3: 'base', limewater: 'base',
+  ZnSO4: 'salt', Na2SO4: 'salt', KI: 'salt', KIsat: 'salt', PbNO3: 'salt', AgNO3: 'salt', NaCl: 'salt', CuSO4: 'salt', FeCl3: 'salt', KSCN: 'salt', MgCl2: 'salt', FeSO4: 'salt',
+  KMnO4: 'redox', K2Cr2O7: 'redox', Na2S2O3: 'redox', H2O2: 'redox', H2O2l: 'redox', iodwater: 'redox',
+  starch: 'ind', php: 'ind', univ: 'ind', dyeR: 'ind', dyeB: 'ind', dyeG: 'ind',
+  soap: 'other',
+};
+export const reagentCat = (k) => (REAGENTS[k] && REAGENTS[k].solid ? 'solid' : CAT_OF[k] || 'other');
+// ciecze palne: dolna granica wybuchowości par (% obj.), szybkość spalania z powierzchni m'' = m∞·(1 − e^(−kβ·D))
+// (Babrauskas, SFPE Handbook: etanol 0,015 kg/(m²·s), heksan 0,074 kg/(m²·s), kβ = 1,9 m⁻¹), ciepło spalania z bazy
+export const FUELS = {
+  EtOH: { name: 'etanol', nameEn: 'ethanol', lfl: 0.033, m: 0.015, kb: Infinity, M: 0.04607, Lv: 38600, rx: 'C2H5OH(l) + 3 O2(g) -> 2 CO2(g) + 3 H2O(l)', o2: 3, co2: 2, flame: [0.35, 0.5, 1.0] },
+  C6H14: { name: 'heksan', nameEn: 'hexane', lfl: 0.011, m: 0.074, kb: 1.9, M: 0.08618, Lv: 28850, rx: 'C6H14(l) + 9.5 O2(g) -> 6 CO2(g) + 7 H2O(l)', o2: 9.5, co2: 6, flame: [1.0, 0.62, 0.22] },
+};
+export const psHex = (T) => Math.exp(HEX.Lv / RG * (1 / HEX.Tb - 1 / (T + 273.15)));   // atm
 // pojemność cieplna cieczy (J/K): woda + etanol + niezdysocjowany kwas siarkowy (V w L, n w molach)
 function capOf(V, n) { const nE = n.EtOH || 0, nS = n.H2SO4 || 0, Vw = Math.max(0, V - Math.min(V, nE / ETOH.molL) - nS * H2SO4L.molV); return Vw * 4180 + nE * ETOH.M * ETOH.cp + nS * H2SO4L.cp; }
 const LV_W = 40700;
@@ -304,6 +338,7 @@ export class Mixture {
     this.zones = [zone()]; this.T = 20; this.glassKg = glassKg; this.area = area; this.path = path;   // path — droga światła (cm)
     this.mgN0 = 0; this.total = { CO2: 0, O2: 0, H2: 0, vapor: 0 }; this.ev = { gas: 0, vapor: 0, heat: 0, react: {} };
     this.stirT = 0; this.mixAge = 0;
+    this.org = { V: 0, n: {} }; this.emul = 0;   // warstwa organiczna (heksan) na wodzie; emul — emulsja po wstrząśnięciu (0–1)
   }
   get V() { return this.zones.reduce((s, z) => s + z.V, 0); }
   get main() { return this.zones[0]; }
@@ -314,18 +349,30 @@ export class Mixture {
   add(key, amount, T = 20) {
     const R = REAGENTS[key]; if (!R) return;
     if (R.solid) { const s = SOLIDS[R.solid], n = amount / s.M, z = this.main; addN(z.sed, R.solid, n); if (R.solid === 'Mg') this.mgN0 = Math.max(this.mgN0, (z.sed.Mg || 0)); this.T = (this.T * this.heatCap() + T * amount / 1000 * 900) / (this.heatCap() + amount / 1000 * 900); return; }
-    const p = { V: amount, n: {}, s: {}, sed: {}, T };
+    const p = { V: R.org ? 0 : amount, n: {}, s: {}, sed: {}, T };
     for (const k in R.comp) p.n[k] = R.comp[k] * amount;
+    if (R.org) { p.org = { V: amount, n: {} }; for (const k in R.org) p.org.n[k] = R.org[k] * amount; }
     this.pourIn(p);
   }
   // porcja odlana z naczynia (do przelania): proporcjonalnie ze stref, z zawiesiną
-  take(dV) {
+  // bottom — wypływ dnem (kurek): najpierw woda, potem warstwa organiczna; przelewanie przez brzeg — odwrotnie
+  take(dV, { bottom = false } = {}) {
+    const Vo = this.org.V;
+    if (Vo > 1e-9) {
+      const fromOrg = bottom ? Math.max(0, dV - this.V) : Math.min(Vo, dV), p = fromOrg < dV ? this.takeAq(dV - fromOrg) || { V: 0, n: {}, s: {}, sed: {}, T: this.T } : { V: 0, n: {}, s: {}, sed: {}, T: this.T };
+      if (fromOrg > 0) { const f = Math.min(1, fromOrg / Vo); p.org = { V: Vo * f, n: {} }; for (const k in this.org.n) { p.org.n[k] = this.org.n[k] * f; this.org.n[k] *= 1 - f; } this.org.V *= 1 - f; if (this.org.V < 1e-9) this.org = { V: 0, n: {} }; }
+      return p;
+    }
+    return this.takeAq(dV);
+  }
+  takeAq(dV) {
     const V = this.V; if (V <= 0) return null; const f = Math.min(1, dV / V), p = { V: 0, n: {}, s: {}, sed: {}, T: this.T };
     for (const z of this.zones) { p.V += z.V * f; for (const k in z.n) { addN(p.n, k, z.n[k] * f); z.n[k] *= 1 - f; } for (const k in z.s) { addN(p.s, k, z.s[k] * f); z.s[k] *= 1 - f; } z.V *= 1 - f; }
     if (f >= 0.999) { for (const z of this.zones) for (const k in z.sed) addN(p.s, k, z.sed[k]); this.zones = [zone()]; }
     return p;
   }
   pourIn(p) {
+    if (p && p.org && p.org.V > 0) { const C0 = this.heatCap(), C1 = p.org.V * HEX.molL * HEX.cp; this.T = (this.T * C0 + p.T * C1) / Math.max(1e-9, C0 + C1); this.org.V += p.org.V; for (const k in p.org.n) addN(this.org.n, k, p.org.n[k]); }
     if (!p || p.V <= 0 && !Object.keys(p.s || {}).length) return;
     const C0 = this.heatCap(), C1 = capOf(p.V, p.n || {});
     this.T = (this.T * C0 + p.T * C1) / Math.max(1e-9, C0 + C1);
@@ -338,13 +385,14 @@ export class Mixture {
     f.inv = after; this.heatJ(w * QH.NEUT);
     this.mixAge = Math.min(this.mixAge, 0.5);
   }
-  empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = 20; }
+  empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = 20; this.org = { V: 0, n: {} }; this.emul = 0; }
+  get Vtot() { return this.V + this.org.V; }
   // etanol w naczyniu (mol), jego objętość (L) i ułamek molowy w cieczy
   etoh() { let n = 0; for (const z of this.zones) n += z.n.EtOH || 0; return n; }
   acid() { let n = 0; for (const z of this.zones) n += z.n.H2SO4 || 0; return n; }
   solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, nE / ETOH.molL), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV), nW = Vw / 0.018015; let nX = 0; for (const z of this.zones) for (const k in z.n) if (k !== 'EtOH') nX += z.n[k];   // cząstki substancji rozpuszczonych
     return { V, Vw, Ve, nE, nW, xs: nW + nE + nX > 0 ? nX / (nW + nE + nX) : 0, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
-  heatCap() { const t = this.totals().n; return capOf(this.V, t) + this.glassKg * 840; }   // J/K
+  heatCap() { const t = this.totals().n; return capOf(this.V, t) + (this.org.n.C6H14 || 0) * HEX.cp + this.glassKg * 840; }   // J/K
   // jony i cząsteczki dodane wprost (produkty reakcji metali): do głównej strefy
   addSpecies(o) { const z = this.main; for (const k in o) addN(z.n, k, o[k]); if (z.V > 0) solveH(z, this.T); }
   addSolid(k, n) { addN(this.main.sed, k, n); }
@@ -367,7 +415,7 @@ export class Mixture {
     const ev = this.ev = { gas: 0, gasMol: { CO2: 0, O2: 0, H2: 0 }, vapor: 0, vapW: 0, vapE: 0, heat: 0, react: {}, boil: false, dried: false };
     // puste naczynie: szkło grzane palnikiem, oddaje ciepło konwekcją i promieniowaniem (ε ≈ 0,9) — w płomieniu dochodzi do
     // kilkuset °C
-    if (this.V < 1e-7) {
+    if (this.V < 1e-7 && this.org.V < 1e-9) {
       const C = this.glassKg * 840 + 1e-3, n = Math.max(1, Math.ceil(dt / 0.2)), hh = dt / n, Ta = tAir + 273.15;
       for (let i = 0; i < n; i++) { const TK = this.T + 273.15, loss = 10 * this.area * (this.T - tAir) + 0.9 * 5.67e-8 * this.area * (TK ** 4 - Ta ** 4); this.T += (heatW - loss) * hh / C; this.decompose(hh, ev); }
       for (const k in ev.react) ev.react[k] /= dt; ev.gas /= dt; ev.vapor /= dt; for (const k in ev.gasMol) ev.gasMol[k] /= dt;
@@ -376,9 +424,31 @@ export class Mixture {
     const nsub = Math.max(1, Math.ceil(dt / 0.025)), h = dt / nsub;
     for (let i = 0; i < nsub; i++) this.sub(h, heatW, stir, tAir);
     for (const k in ev.react) ev.react[k] /= dt;
-    ev.gas /= dt; ev.vapor /= dt; ev.vapW /= dt; ev.vapE /= dt; for (const k in ev.gasMol) ev.gasMol[k] /= dt;
+    ev.gas /= dt; ev.vapor /= dt; ev.vapW /= dt; ev.vapE /= dt; if (ev.vapH) ev.vapH /= dt; for (const k in ev.gasMol) ev.gasMol[k] /= dt;
     return ev;
   }
+  // pary palne przy powierzchni cieczy: ułamek molowy (prężność × aktywność) i dolna granica wybuchowości mieszaniny
+  // par (reguła Le Chateliera); warstwa heksanu przykrywa wodę z etanolem
+  fuelVapour() {
+    const f = {};
+    if (this.org.V > 1e-7) f.C6H14 = Math.min(1, psHex(this.T));
+    else { const sv = this.solvent(); if (sv.nE > 0 && sv.V > 1e-7) f.EtOH = Math.min(1, psE(this.T) * sv.xe * gammas(sv.xe).e * (1 - sv.xs)); }
+    let x = 0, inv = 0; for (const k in f) x += f[k]; for (const k in f) inv += f[k] / x / FUELS[k].lfl;
+    return { x, lfl: x > 0 ? 1 / inv : 1, f };
+  }
+  // płomień nad cieczą (h — krok, D — średnica powierzchni, m): spala pary paliwa z szybkością pożaru powierzchniowego;
+  // ciepło wraca do cieczy na odparowanie paliwa (stan ustalony) i ok. 2 % mocy grzeje naczynie; null — płomień gaśnie
+  // (za mało par: poniżej ok. 0,8 granicy wybuchowości, np. etanol rozcieńczony wodą)
+  burn(h, D) {
+    const fv = this.fuelVapour(); if (fv.x < 0.8 * fv.lfl || !this.area0) return null;
+    const k = this.org.V > 1e-7 ? 'C6H14' : 'EtOH', F = FUELS[k], kg = F.m * (F.kb === Infinity ? 1 : 1 - Math.exp(-F.kb * D)) * this.area0 * h;
+    const avail = k === 'C6H14' ? (this.org.n.C6H14 || 0) : this.etoh(), mol = Math.min(avail, kg / F.M); if (mol <= 0) return null;
+    if (k === 'C6H14') this.removeHex(mol); else this.removeEtOH(mol);
+    const dHc = -rxn(F.rx).dH; this.heatJ(0.02 * mol * dHc);   // ciepło wracające do powierzchni idzie na odparowanie paliwa
+    return { fuel: k, mol, kW: mol * dHc / h / 1000, o2: mol * F.o2, co2: mol * F.co2, x: fv.x, lfl: fv.lfl };
+  }
+  // warstwa organiczna: przepuszczalność (jod w heksanie — fioletowy) na drodze path (cm)
+  lookOrg() { const O = this.org; if (O.V <= 1e-9) return null; const c = (O.n.I2 || 0) / O.V; return { T: HEX.epsI2.map((e) => 10 ** -Math.min(8, e * c * this.path)), V: O.V, emul: this.emul }; }
   sub(h, heatW, stir, tAir) {
     const ev = this.ev, T = this.T, TK = T + 273.15, react = (k, r) => { ev.react[k] = (ev.react[k] || 0) + r; };
     const bubbling = Math.min(1, ev.gasRate || 0);
@@ -405,6 +475,12 @@ export class Mixture {
       // kompleksy i pH zależą od siebie (ligand NH₃ wiąże protony) — kilka przybliżeń z tłumieniem
       solveH(z, T); for (let it = 0; it < 4; it++) { Qr += complexes(z, T, 0.5); solveH(z, T); }
       const c = (k) => (z.n[k] || 0) / V;
+      // jod z jodkiem: I₂ + I⁻ ⇌ I₃⁻ (stała z bazy w temperaturze T): x = K·(a − x)(b − x)/V
+      if (z.n.I2 || z.n['I3-']) {
+        const Kt = Kdb('I2(aq) + I-(aq) -> I3-(aq)', T), a = (z.n.I2 || 0) + (z.n['I3-'] || 0), b = (z.n['I-'] || 0) + (z.n['I3-'] || 0);
+        const B = Kt * (a + b) + V, x = Math.min(a, b, (B - Math.sqrt(Math.max(0, B * B - 4 * Kt * Kt * a * b))) / (2 * Kt));
+        z.n['I3-'] = x; z.n.I2 = a - x; z.n['I-'] = b - x; for (const k of ['I3-', 'I2', 'I-']) if (z.n[k] < 1e-15) delete z.n[k];
+      }
       // H₂O₂ z jodkiem: r = k(T)·[H₂O₂]·[I⁻], Ea = 56 kJ/mol; ΔH = −98,2 kJ/mol H₂O₂
       if (z.n.H2O2 && z.n['I-']) {
         const kr = 0.04 * Math.exp(-56000 / RG * (1 / TK - 1 / 298.15)), r = kr * c('H2O2') * c('I-'), dn = Math.min(z.n.H2O2, r * V * h);
@@ -541,14 +617,35 @@ export class Mixture {
       if (agit > 0.05) for (const k in z.sed) { if (k === 'Mg' || SOLIDS[k].foam) continue; const d = z.sed[k] * Math.min(1, agit * 0.25 * h); addN(z.sed, k, -d); addN(z.s, k, d); }
       z.inv = inventory(z);
     }
+    // warstwa organiczna: podział jodu (K_D) przez granicę faz — szybko w emulsji po wstrząśnięciu, powoli przez
+    // spokojną granicę; kryształy jodu rozpuszczają się w heksanie (do K_D × rozpuszczalność w wodzie)
+    const O = this.org, zm = this.main;
+    if (O.V > 1e-9) {
+      this.emul = Math.max(0, this.emul - h / 8);   // heksan z wodą rozwarstwia się w kilka–kilkanaście sekund
+      if (zm.V > 1e-8) {
+        const tot = (zm.n.I2 || 0) + (O.n.I2 || 0), aq = tot / (1 + HEX.KD * O.V / zm.V), k = Math.min(1, (0.004 + 3 * this.emul + stir * 0.05) * h);
+        const d = ((zm.n.I2 || 0) - aq) * k; if (Math.abs(d) > 1e-16) { addN(zm.n, 'I2', -d); addN(O.n, 'I2', d); this.ev.react.I2part = (this.ev.react.I2part || 0) + d; }
+      }
+      const sI = (zm.s.I2 || 0) + (zm.sed.I2 || 0), cap = HEX.KD * Kdb('I2(s) -> I2(aq)', T) * O.V - (O.n.I2 || 0);
+      if (sI > 0 && cap > 0) { const d = Math.min(sI, cap, sI * Math.min(1, h * (0.05 + 2 * this.emul + stir))); const fs = (zm.s.I2 || 0) / sI; addN(zm.s, 'I2', -d * fs); addN(zm.sed, 'I2', -d * (1 - fs)); addN(O.n, 'I2', d); }
+    }
     // ciepło: palnik, reakcje, straty (konwekcja), parowanie i wrzenie
     const C = this.heatCap(); let Q = heatW * h + Qr - 10 * this.area * (this.T - tAir) * h;
+    // parowanie heksanu (Clausius–Clapeyron; strumień masy ok. 2,1 × wody na jednostkę prężności — masa cząsteczkowa
+    // i dyfuzja w powietrzu); warstwa heksanu przykrywa wodę, więc woda pod nią nie paruje
+    const covered = O.V > 1e-7;
+    if (covered && this.area0) {
+      const nH = O.n.C6H14 || 0, kg = Math.min(nH * HEX.M * 0.9, this.area0 * 1.2e-3 * 2.06 * Math.min(1.2, psHex(this.T)) * h), mol = kg / HEX.M;
+      if (mol > 0) { Q -= mol * HEX.Lv; this.removeHex(mol); ev.vapor += kg * 0.3; ev.vapH = (ev.vapH || 0) + mol * 0.3; this.total.vaporH = (this.total.vaporH || 0) + mol; }
+    }
     // parowanie z powierzchni: woda (prężność × aktywność) i etanol (≈ 1,23 × szybciej na jednostkę prężności: masa
     // cząsteczkowa i dyfuzja w powietrzu)
     const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(1, Math.exp(13.3 - 5150 / (this.T + 273.15))) * (1 - sv.xe) * g.w * (1 - sv.xs);
-    const evap = Math.min(sv.Vw * 0.9, this.area0 ? this.area0 * 1.2e-3 * ps * h : 0); if (evap > 0) { Q -= evap * 2.257e6; this.removeWater(evap); ev.vapor += evap * 0.3; ev.vapW += evap * 0.3; }
-    if (sv.nE > 0 && this.area0) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2, psE(this.T)) * sv.xe * g.e * (1 - sv.xs) * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol * 0.3; this.total.vaporE = (this.total.vaporE || 0) + mol; } }
+    const evap = covered ? 0 : Math.min(sv.Vw * 0.9, this.area0 ? this.area0 * 1.2e-3 * ps * h : 0); if (evap > 0) { Q -= evap * 2.257e6; this.removeWater(evap); ev.vapor += evap * 0.3; ev.vapW += evap * 0.3; }
+    if (sv.nE > 0 && this.area0 && !covered) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2, psE(this.T)) * sv.xe * g.e * (1 - sv.xs) * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol * 0.3; this.total.vaporE = (this.total.vaporE || 0) + mol; } }
     this.T += Q / Math.max(1e-6, C); ev.heat += Qr;
+    // wrzenie heksanu (68,7 °C): nadmiar ciepła odparowuje warstwę organiczną, zanim zagotuje się woda
+    if (covered && this.T > HEX.Tb - 273.15) { const ex = (this.T - (HEX.Tb - 273.15)) * C, mol = Math.min(O.n.C6H14 || 0, ex / HEX.Lv); this.T -= mol * HEX.Lv / C; this.removeHex(mol); ev.vapor += mol * HEX.M; ev.vapH = (ev.vapH || 0) + mol; ev.boil = true; this.total.vaporH = (this.total.vaporH || 0) + mol; }
     // wrzenie: powyżej temperatury pęcherzyka nadmiar ciepła odparowuje ciecz o składzie pary (bogatszej w etanol)
     const sB = this.solvent(), b = bubble(sB.xe, sB.xs);
     if (this.T > b.T) {
@@ -579,12 +676,13 @@ export class Mixture {
     if (kind !== 'CO2' || this.V < 1e-6 || mol <= 0) return 0;
     const z = this.main; solveH(z, this.T); const f = z.pH > 9 ? 0.9 : z.pH > 7 ? 0.5 : 0.12, d = mol * f; addN(z.n, 'C', d); return d;
   }
+  removeHex(mol) { const O = this.org, n = O.n.C6H14 || 0; if (n <= 0) return; const f = Math.min(1, mol / n); O.n.C6H14 = n * (1 - f); O.V *= 1 - f; if (O.V < 1e-9) { const I = O.n.I2 || 0; this.org = { V: 0, n: {} }; if (I > 0) addN(this.main.sed, 'I2', I); } }   // jod zostaje jako kryształki
   removeWater(kg) { const V = this.V; if (V <= 0) return; const f = Math.min(1, kg / V); for (const z of this.zones) z.V *= 1 - f; }
   // podsumowanie do panelu: skład (mmol, mol/L), osady (g), pH, T
   report() {
     const { n, s, sed } = this.totals(), V = this.V;
     return {
-      V, T: this.T, pH: this.pH(), phiE: this.solvent().phiE, tb: this.V > 1e-7 ? bubble(this.solvent().xe, this.solvent().xs).T : null,
+      V, T: this.T, pH: this.pH(), org: this.org.V > 1e-9 ? { V: this.org.V, I2: this.org.n.I2 || 0, hex: this.org.n.C6H14 || 0 } : null, phiE: this.solvent().phiE, tb: this.V > 1e-7 ? bubble(this.solvent().xe, this.solvent().xs).T : null,
       ions: Object.entries(n).filter(([, v]) => v > 1e-7).map(([k, v]) => ({ k, mmol: v * 1000, c: V > 0 ? v / V : 0 })),
       solids: Object.keys({ ...s, ...sed }).map((k) => ({ k, g: ((s[k] || 0) + (sed[k] || 0)) * SOLIDS[k].M, susp: s[k] || 0, sed: sed[k] || 0 })).filter((q) => q.g > 1e-5),
     };

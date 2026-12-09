@@ -86,7 +86,9 @@ export function createLiquidGeometry(inner) {
     // objętość: Σ p0·(p1 × p2) / 6 po trójkątach powierzchni zamkniętej
     const tri = (a, b, c) => { vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6; };
     for (let j = 0; j < J; j++) for (let k = 0; k < K; k++) { const a = sideV[j * (K + 1) + k], b = sideV[j * (K + 1) + k + 1], c = sideV[(j + 1) * (K + 1) + k], e = sideV[(j + 1) * (K + 1) + k + 1]; tri(a, b, c); tri(b, e, c); }
-    for (let j = 0; j < J; j++) { tri(C, RI[j], RI[j + 1]); tri(RI[j], RO[j], RO[j + 1]); tri(RI[j], RO[j + 1], RI[j + 1]); }
+    // powierzchnia: trójkąty w kolejności przeciwnej do ścianek (ich obieg do rysowania jest odwrotny) — inaczej wierzch
+    // odejmowałby się od ścianek i objętość wychodziła ok. 3 razy za mała (ciecz stała za wysoko)
+    for (let j = 0; j < J; j++) { tri(C, RI[j + 1], RI[j]); tri(RI[j], RO[j + 1], RO[j]); tri(RI[j], RI[j + 1], RO[j + 1]); }
     return Math.abs(vol);
   }
   // płaszczyzna dla objętości V przy normalnej n (lokalnie)
@@ -165,6 +167,12 @@ export function createVesselVisual(glass) {
   const L = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y]));
   const M = liquidMaterials(), liquid = new THREE.Mesh(L.geo, [M.side, M.cap]); liquid.renderOrder = 11; liquid.visible = false; liquid.frustumCulled = false; liquid.userData.doctorOk = ['clash', 'seethrough']; group.add(liquid);
   const Rmax = Math.max(...glass.inner.map((p) => p[0])), Hin = glass.H;
+  // warstwa organiczna (heksan) nad wodą: ta sama bryła cieczy dla całej objętości, przycięta płaszczyzną powierzchni wody
+  // (renderer.localClippingEnabled); heksan załamuje światło nieco mocniej (n = 1,375)
+  const L2 = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y])), M2 = liquidMaterials(), clipP = new THREE.Plane(), clipL = new THREE.Plane();
+  for (const mm of [M2.side, M2.cap]) { mm.ior = 1.375; mm.clippingPlanes = [clipP]; }
+  const orgMesh = new THREE.Mesh(L2.geo, [M2.side, M2.cap]); orgMesh.renderOrder = 11; orgMesh.visible = false; orgMesh.frustumCulled = false; orgMesh.userData.doctorOk = ['clash', 'seethrough']; group.add(orgMesh);
+  let lastKey2 = '';
   // bąble: srebrzyste kulki (całkowite odbicie na granicy woda–powietrze)
   const NB = 320, bub = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 1, roughness: 0.06, envMapIntensity: 1.6 }), NB);
   bub.count = 0; bub.frustumCulled = false; bub.userData.doctorOk = 'clash'; group.add(bub);
@@ -198,8 +206,8 @@ export function createVesselVisual(glass) {
   function update(dt, s) {
     t += dt;
     nLoc.copy(s.up || UP);
-    // ciecz
-    const V = s.V || 0; liquid.visible = V > 2e-7;
+    // ciecz (woda — dolna warstwa; heksan nad nią)
+    const Vall = s.V || 0, orgV = s.org ? s.org.V / 1000 : 0, V = Math.max(0, Vall - orgV); liquid.visible = V > 2e-7;
     if (liquid.visible) {
       const vx = nLoc.y > 0.98 ? Math.min(d * 0.45, s.vortex || 0) : 0, key = `${V.toPrecision(4)}|${nLoc.x.toFixed(3)}|${nLoc.y.toFixed(3)}|${nLoc.z.toFixed(3)}|${vx.toFixed(4)}`;
       if (key !== lastKey) { lastKey = key; d = L.update(V, nLoc, nLoc.y > 0.98 ? 0.0016 : 0.0006); L.vortex(vx); }
@@ -211,6 +219,17 @@ export function createVesselVisual(glass) {
       M.U.lqFrac.value = s.look.frac || 0; M.U.lqTime.value = t; M.U.lqStir.value = s.stir || 0; M.U.lqH0.value = d; M.U.lqRise.value = 0.8 * (1 - Math.min(1, (s.look.age || 0) / 6));
       M.U.lqAttB.value.setRGB(...Bz.T.map((v) => Math.max(1e-4, v))); M.U.lqTrB.value = 1 - Bz.turb * 0.92; M.U.lqColB.value.setRGB(...Bz.tcol.map((v) => 1 + (v - 1) * Math.min(1, Bz.turb * 1.4)));
       M.cap.normalMap.offset.set((t * 0.013) % 1, (t * 0.009) % 1); M.cap.normalScale.setScalar(0.08 + Math.min(0.6, (s.gasRate || 0) * 4000 + (s.boil ? 0.5 : 0) + (s.stir || 0) * 0.3));
+    }
+    orgMesh.visible = orgV > 2e-8;
+    if (orgMesh.visible) {
+      const key2 = `${Vall.toPrecision(4)}|${nLoc.x.toFixed(3)}|${nLoc.y.toFixed(3)}|${nLoc.z.toFixed(3)}`;
+      if (key2 !== lastKey2) { lastKey2 = key2; L2.update(Vall, nLoc, nLoc.y > 0.98 ? 0.0016 : 0.0006); }
+      clipL.set(nLoc, liquid.visible ? -d : 1); group.updateMatrixWorld(true); clipP.copy(clipL).applyMatrix4(group.matrixWorld);
+      const e = s.org.emul || 0, D = Rmax * 2;
+      for (const mm of [M2.side, M2.cap]) { mm.attenuationColor.setRGB(...s.org.T.map((v) => Math.max(1e-4, v))); mm.attenuationDistance = D; mm.thickness = D; mm.transmission = 1 - e * 0.6; mm.roughness = 0.03 + e * 0.3; }
+      M2.U.lqFrac.value = 0; M2.cap.normalMap.offset.set((t * 0.017) % 1, (t * 0.011) % 1);
+      // emulsja po wstrząśnięciu: krople heksanu w wodzie — woda mętnieje w barwie warstwy organicznej
+      if (e > 0.01 && liquid.visible) for (const mm of [M.side, M.cap]) { mm.transmission *= 1 - e * 0.7; mm.color.lerp(new THREE.Color(...s.org.T.map((v) => 0.5 + 0.5 * v)), e); }
     }
     const surfY = (x, z) => (d - nLoc.x * x - nLoc.z * z) / Math.max(0.05, nLoc.y);   // wysokość powierzchni nad punktem (lokalnie)
     // bąble: liczba z wydzielania gazu (objętość na sekundę) i wrzenia

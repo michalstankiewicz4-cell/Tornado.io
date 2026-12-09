@@ -1,5 +1,17 @@
 # Zmiany
 
+## 0.57.0 — 2026-12-09
+- Laboratorium chemiczne 0.10.0:
+  - **palne ciecze**: etanol i heksan zapalają się, gdy pary przy powierzchni osiągną dolną granicę wybuchowości i jest
+    źródło ognia (łuczywko, płonący metal, płomień palnika w zasięgu obłoku par); płomień z szybkości spalania i wzoru
+    Heskestada, gaśnie pod korkiem albo gdy par jest za mało (rozcieńczony etanol się nie pali);
+  - **amalgamat sodu**: sód rozpuszcza się w rtęci (ciepło, iskry), amalgamat reaguje z wodą powoli (dane z SEM ogniw);
+  - **destylacja frakcyjna** z kolumną Vigreux (półki teoretyczne, orosienie, termometr w nasadce, destylat do azeotropu);
+  - **rozdzielacz z heksanem**: druga, niemieszająca się warstwa cieczy, podział jodu (K_D = 26), I₃⁻ z bazy,
+    wstrząsanie i spuszczanie dolnej warstwy; pokaz „Ekstrakcja jodu heksanem”;
+  - **odczynniki w kategoriach** (listy wyboru i półki; także w laboratorium modeli);
+  - poprawka: ciecz w naczyniach była rysowana ok. 3 razy za wysoko (błąd objętości bryły cieczy).
+
 ## 0.56.0 — 2026-12-07
 - **Laboratorium modeli sprzętu chemicznego 0.1.0** (`labs/chem-models.html`): każdy model z laboratorium
   chemicznego osobno z ustawieniami (szkło brunatne, zamknięcia, odczynnik na etykiecie, metal w słoiku, płomień

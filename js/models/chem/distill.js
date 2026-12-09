@@ -24,7 +24,17 @@ const capEnds = (m, curve, r) => { for (const t of [0, 1]) { const s = new THREE
 export function buildDistill({ neck, dir, mode = 'distill', water = true }) {
   const g = new THREE.Group(), d = dir.clone().setY(0).normalize(), hoseM = new THREE.MeshStandardMaterial({ color: 0x2f66b8, roughness: 0.55 });
   const jacketWater = new THREE.MeshPhysicalMaterial({ color: 0xcfe9f5, roughness: 0.05, transmission: 0, transparent: true, opacity: water ? 0.22 : 0, depthWrite: false });
-  const inner = []; let end, cA, cB;
+  const inner = []; let end, cA, cB, colTop = null;
+  // kolumna Vigreux (destylacja frakcyjna): pionowa rura 25 cm z wgłębieniami (kolce skierowane do środka), na niej nasadka
+  if (mode === 'column') {
+    colTop = neck.clone().add(new THREE.Vector3(0, 0.25, 0)); glassPair(tubeAlong(neck, colTop, 0.011), g);
+    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) {
+      const a = k / 4 * Math.PI * 2 + (i % 2) * Math.PI / 4, y = 0.03 + i * 0.024, w = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+      const p0 = neck.clone().add(new THREE.Vector3(0, y, 0)).addScaledVector(w, 0.0105), p1 = p0.clone().addScaledVector(w, -0.006).add(new THREE.Vector3(0, -0.003, 0));
+      glassPair(tubeAlong(p0, p1, 0.0016, 8), g, [11, 15]);
+    }
+    inner.push(neck.clone(), colTop.clone()); neck = colTop.clone();
+  }
   if (mode === 'reflux') {
     cA = neck.clone().add(new THREE.Vector3(0, 0.03, 0)); cB = cA.clone().add(new THREE.Vector3(0, 0.3, 0));
     glassPair(tubeAlong(neck, cA, 0.009), g); inner.push(cB.clone(), cA.clone(), neck.clone()); end = neck.clone();
@@ -51,7 +61,7 @@ export function buildDistill({ neck, dir, mode = 'distill', water = true }) {
     const floorY = Math.min(neck.y, end.y) - 0.15, c = new THREE.CatmullRomCurve3([n1, n1.clone().addScaledVector(side, 0.04).add(new THREE.Vector3(0, -0.02, 0)), n1.clone().addScaledVector(side, 0.08).setY(floorY + 0.05), n1.clone().addScaledVector(side, 0.1 + out * 0.03).setY(floorY)]);
     const h = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.0045, 10), hoseM); h.castShadow = true; g.add(capEnds(h, c, 0.0045));
   }
-  return { group: g, end, inner, axis };
+  return { group: g, end, inner, axis, colTop };
 }
 
 // sączek: stożek 60° z bibuły w lejku (r — promień górny, h — wysokość)
