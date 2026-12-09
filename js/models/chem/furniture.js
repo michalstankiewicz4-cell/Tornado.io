@@ -70,7 +70,7 @@ export function hood({ W = 1.2, D = 0.8 } = {}) {
   glassPanel(sashG, sw - 0.04, sh - 0.04, 0.006, 0, sh / 2, 0);
   for (const [w, h, x, y] of [[sw, 0.03, 0, 0.015], [sw, 0.03, 0, sh - 0.015], [0.03, sh - 0.06, -sw / 2 + 0.015, sh / 2], [0.03, sh - 0.06, sw / 2 - 0.015, sh / 2]]) boxAt(sashG, w, h, 0.02, m.alu, x, y, 0);
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, sw * 0.7, 12).rotateZ(Math.PI / 2), m.alu); handle.position.set(0, 0.03, 0.025); sashG.add(shadow(handle));
-  sashG.position.set(0, top, front - 0.045); g.add(sashG);
+  sashG.position.set(0, top, front - 0.045); sashG.userData.moves = true; g.add(sashG);   // moves — część ruchoma (nie scalać)
   let sash = 0.45;
   function setSash(h) { sash = Math.max(0, Math.min(0.75, h)); sashG.position.y = top + sash; }
   setSash(sash);
@@ -101,7 +101,7 @@ export function cabinet({ W = 0.9, D = 0.42, H = 1.95 } = {}) {
     glassPanel(d, dw - 0.06, dh - 0.06, 0.005, 0, dh / 2, 0);
     for (const [w, h, x, y] of [[dw, 0.03, 0, 0.015], [dw, 0.03, 0, dh - 0.015], [0.03, dh - 0.06, -dw / 2 + 0.015, dh / 2], [0.03, dh - 0.06, dw / 2 - 0.015, dh / 2]]) boxAt(d, w, h, 0.02, m.paint, x, y, 0);
     const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.14, 12), m.alu); hd.position.set(-sx * (dw / 2 - 0.05), dh * 0.5, 0.02); d.add(shadow(hd));
-    g.add(pivot); doors.push([pivot, sx]);
+    pivot.userData.moves = true; g.add(pivot); doors.push([pivot, sx]);
   }
   // naklejka: piktogram „substancje chemiczne” na drzwiach
   let open = 0;
@@ -116,7 +116,7 @@ export function cupboard({ w = 0.59, h = 0.75, d = 0.8 } = {}) {
   boxAt(g, w, t, d, m.paint, 0, t / 2, 0); boxAt(g, w, t, d, m.paint, 0, h - t / 2, 0); boxAt(g, w, h, t, m.paint, 0, h / 2, -d / 2 + t / 2);
   for (const sx of [-1, 1]) boxAt(g, t, h, d, m.paint, sx * (w / 2 - t / 2), h / 2, 0);
   const shelfY = h * 0.5; boxAt(g, w - 2 * t, t, d - 0.05, m.paint, 0, shelfY, -0.02);
-  const pivot = new THREE.Group(); pivot.position.set(-w / 2 + 0.003, 0.005, d / 2 + 0.01); g.add(pivot);
+  const pivot = new THREE.Group(); pivot.position.set(-w / 2 + 0.003, 0.005, d / 2 + 0.01); pivot.userData.moves = true; g.add(pivot);
   const door = boxAt(pivot, w - 0.006, h - 0.01, 0.018, m.paint, w / 2 - 0.003, (h - 0.01) / 2, 0);
   const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 12), m.alu); hd.rotation.z = Math.PI / 2; hd.position.set(0, (h - 0.01) / 2 - 0.05, 0.02); door.add(shadow(hd));
   let open = 0;

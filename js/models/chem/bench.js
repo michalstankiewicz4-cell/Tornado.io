@@ -36,6 +36,7 @@ export function createBench({ W = 3.0, D = 0.9, H = 0.9 } = {}) {
   const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 1, roughness: 0.3 }), tapX = 0.95, tapZ = -D / 2 + 0.2;
   box(0.012, 0.1, 0.012, brass, tapX, top + 0.05, tapZ).geometry = new THREE.CylinderGeometry(0.007, 0.009, 0.1, 16);
   const lever = box(0.06, 0.008, 0.012, new THREE.MeshStandardMaterial({ color: 0xe8c21a, roughness: 0.4 }), tapX + 0.02, top + 0.1, tapZ);
+  lever.userData.moves = true;   // obraca się z zaworem gazu (nie scalać)
   const spigot = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.005, 0.04, 12), brass); spigot.rotation.x = Math.PI / 2; spigot.position.set(tapX, top + 0.08, tapZ + 0.02); group.add(spigot);
   return { group, top, size: [W, D], shelves, shelfZ: z0, tap: new THREE.Vector3(tapX, top + 0.08, tapZ + 0.04), lever, cupboards };
 }

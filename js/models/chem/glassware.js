@@ -49,6 +49,7 @@ function fresnelGlass(m, base = 0.05, edge = 0.6, back = false) {
   return m;
 }
 const MAT = {};
+export const isGlassMat = (m) => Object.values(MAT).includes(m);   // wspólny materiał szkła (instancje w laboratorium)
 export function glassMat(kind = 'clear', side = THREE.FrontSide) {
   const key = kind + side; if (MAT[key]) return MAT[key];
   const amber = kind === 'amber';

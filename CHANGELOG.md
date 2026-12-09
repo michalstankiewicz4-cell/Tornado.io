@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.66.3 — 2026-12-09
+- Laboratorium chemiczne 0.18.3 i tryb gry 0.2.3 — wydajność GPU (3/4): szkło butelek i słoików z półek i szafy
+  (ścianki, korki szklane, pipety) rysowane jako instancje — kilkanaście wywołań zamiast ok. 280; nieruchome części
+  mebli (stół, dygestorium, szafa) scalone w jedną siatkę na materiał (drzwiczki, okno dygestorium i zawór gazu
+  osobno). Razem ok. 430 wywołań rysowania na klatkę zamiast ok. 780.
+
 ## 0.66.2 — 2026-12-09
 - Laboratorium chemiczne 0.18.2 i tryb gry 0.2.2 — wydajność GPU (2/4): mapy cieni liczą się tylko po zmianie
   (ruch, pojawienie się albo zmiana kształtu czegoś, co rzuca cień, ruch latarki UV); w spoczynku karta nie rysuje

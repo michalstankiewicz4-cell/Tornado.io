@@ -18,10 +18,11 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../../core/stage.js';
 import { createJet, tickLiquids } from '../../render/fluid/liquid.js';
-import { glassware, stopper, labelTex, label, GLASS, watchGlass } from '../../models/chem/glassware.js';
+import { isGlassMat, glassware, stopper, labelTex, label, GLASS, watchGlass } from '../../models/chem/glassware.js';
 import { createBurner, hose } from '../../models/chem/burner.js';
 import { createBench } from '../../models/chem/bench.js';
 import { createVesselVisual, fogMaterial, UVU } from '../../render/chem/liquid.js';
+import { mergeStatic } from '../../render/merge-static.js';
 import { fluoOf, UV_LAMPS, wlRGB } from '../../behaviors/chem/fluo.js';
 import { createCondense, stepCondense, fogOf, massOf, FLUE_H2O } from '../../behaviors/chem/condense.js';
 import { createFoam, createSteam, createFalling } from '../../render/chem/effects.js';
@@ -104,6 +105,8 @@ function stepAir(cdt, dt) {
 for (const cb of bench.cupboards) {
   [['beaker250', -0.15], ['flask250', 0.02], ['beaker100', 0.17]].forEach(([gid, dx]) => { const g = glassware(gid); g.group.position.set(cb.x + dx * (cb.inner.w / 0.55), cb.y + cb.floors[0], cb.z - 0.08); g.group.traverse((o) => { if (o.isMesh) o.castShadow = false; }); scene.add(g.group); });
 }
+// nieruchome części mebli scalone w jedną siatkę na materiał (drzwiczki, okno dygestorium i zawór zostają osobno)
+const MERGED = [bench.group, HOOD.group, CAB.group].map((g) => mergeStatic(g));
 function fromCupboard(v, spot) {
   const cb = bench.cupboards.reduce((a, c) => (Math.abs(c.x - spot.x) < Math.abs(a.x - spot.x) ? c : a), bench.cupboards[0]); cb.hold = 2.2;
   v.pos.set(cb.x, cb.y + cb.floors[0], cb.z + 0.12); v.home.copy(v.pos); v.group.position.copy(v.pos);
@@ -245,6 +248,30 @@ const shelfV = [];
   cabRow(SHELF.map((sym) => [METALS[sym].store === 'vial' ? 'vial' : 'jarS', { metal: sym }]), CAB.shelves[3]);
 }
 const metalJar = (sym) => shelfV.find((v) => v.metalJar === sym);
+// szkło butelek i słoików z półek i szafy (ścianki, korki szklane, pipety — wspólne materiały szkła): jedna siatka
+// z instancjami na rodzaj części zamiast ok. 280 osobnych; oryginały zostają w grupach naczyń (warstwa 1 — nie są
+// rysowane, ale łapie je promień wybierania), instancje idą za nimi, gdy naczynie się rusza albo znika
+const shelfGlass = (() => {
+  scene.updateMatrixWorld(true); const by = new Map();
+  for (const v of shelfV) { let i = 0; v.group.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || !isGlassMat(o.material)) return; const key = `${v.g.id}|${i++}|${o.geometry.attributes.position.count}|${o.material.uuid}`; if (!by.has(key)) by.set(key, []); by.get(key).push(o); }); }
+  const items = [];
+  for (const list of by.values()) {
+    const f = list[0], im = new THREE.InstancedMesh(f.geometry, f.material, list.length); im.renderOrder = f.renderOrder; im.frustumCulled = false; im.userData.doctorOk = ['clash', 'seethrough', 'zfight']; scene.add(im);
+    list.forEach((o, k) => { o.layers.set(1); items.push({ o, im, k, last: new Float32Array(16).fill(NaN), vis: null }); });
+  }
+  return items;
+})();
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+function syncShelfGlass() {
+  const dirty = new Set();
+  for (const it of shelfGlass) {
+    let vis = it.o.visible, p = it.o; for (; vis && p.parent; p = p.parent) vis = p.parent.visible; vis = vis && p === scene;
+    const e = it.o.matrixWorld.elements; let same = vis === it.vis; if (same && vis) for (let j = 0; j < 16; j++) if (e[j] !== it.last[j]) { same = false; break; }
+    if (same) continue;
+    it.vis = vis; it.last.set(e); it.im.setMatrixAt(it.k, vis ? it.o.matrixWorld : ZERO); dirty.add(it.im);
+  }
+  for (const im of dirty) im.instanceMatrix.needsUpdate = true;
+}
 
 /* ---------------- miejsce na stole ---------------- */
 const radiusOf = (v) => v.g.def.D / 2 + (v.g.def.kind === 'cylinder' ? 0.01 : 0);
@@ -469,6 +496,7 @@ function metalsVis(v, dt, d) {
 
 /* ---------------- wskazywanie i przeciąganie ---------------- */
 const cv = stage.renderer.domElement, ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+ray.layers.enable(1);   // szkło butelek z półek (oryginały pod instancjami — shelfGlass)
 function pointer(e) { const r = cv.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mouse, camera); }
 // raycaster trafia też w niewidoczne siatki (pusta ciecz, schowana wstążka) — liczą się tylko widoczne
 const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
@@ -1608,6 +1636,7 @@ function loopFrame(now) {
   stage.follow(new THREE.Vector3(0, TOP, 0), 2.2);
   stepUV(dt);
   thermal.update(dt);
+  syncShelfGlass();
   stage.render();
   shadowWatch(dt);
   thermal.end();
@@ -1635,7 +1664,9 @@ const api = window.ChemApi = {
   stir: (id) => { stir(byId(id)); return true; },
   uv: (lam = 365, x, y) => { setUV(lam); if (x != null) uv.ndc.set(x, y); return uv.lam; },
   fluo: (id, lam = 365) => fluoOf(byId(id).mix, lam),
-  shadows: () => shadow.n,   // ile razy liczono mapy cieni (test)
+  shadows: () => shadow.n,
+  merged: () => MERGED,
+  _stage: stage,   // ile razy liczono mapy cieni (test)
   speed: (x) => { S.speed = x; $('speed').value = String(x); return x; },
   busy: () => busy() || falling.busy,
   wait(sec, dt = 1 / 30) { const n = Math.ceil(sec / dt); for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return simT; },
