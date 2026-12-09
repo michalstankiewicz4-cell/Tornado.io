@@ -90,10 +90,10 @@ function innerOf(d) {
   if (d.kind === 'tube') { const out = []; for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI / 2; out.push([R * Math.sin(a), R - R * Math.cos(a)]); } out.push([R, H]); return out; }
   const rn = d.neck / 2 - d.t, hn = H - d.neckH;
   if (d.kind === 'flask') return rounded([[0, 0], [R, 0, 0.008], [R * 0.97, 0.012, 0.01], [rn, hn, 0.012], [rn, H]]);
-  if (d.kind === 'jar') return rounded([[0, 0], [R, 0, 0.006], [R, H - d.neckH, 0.006], [rn, H - d.neckH * 0.5, 0.003], [rn, H]]);
+  if (d.kind === 'jar') return rounded([[0, 0], [R, 0, 0.006], [R, H - d.neckH, 0.006], [rn, H - d.neckH * 0.5, 0.003], [rn, H]], 4);
   // butelki: walec, bark, szyjka
   const sh = H - d.neckH - (R - rn) * 0.9;
-  return rounded([[0, 0], [R, 0, 0.005], [R, sh, 0.012], [rn, H - d.neckH, 0.006], [rn, H]]);
+  return rounded([[0, 0], [R, 0, 0.005], [R, sh, 0.012], [rn, H - d.neckH, 0.006], [rn, H]], 4);   // narożniki po 4 odcinki (półki)
 }
 
 const rAt = (inner, y) => { if (y <= inner[0][1]) return inner[0][0]; for (let i = 1; i < inner.length; i++) if (y <= inner[i][1]) { const [r0, y0] = inner[i - 1], [r1, y1] = inner[i]; return y1 > y0 ? r0 + (r1 - r0) * (y - y0) / (y1 - y0) : r1; } return inner[inner.length - 1][0]; };
@@ -173,7 +173,9 @@ export function glassware(id, { amber = false } = {}) {
   const outerR = (y) => rAt(inner, y - y0) + t;
   // przekrój od osi na zewnątrz w dół, potem wnętrzem w górę: tak obrócony daje ścianki zwrócone na zewnątrz szkła
   // (tylna warstwa — dalsze ścianki, przednia — bliższe)
-  const lathe = new THREE.LatheGeometry(prof.reverse(), 72);
+  // butelki, wkraplacze i słoiki (ok. 60 na półkach i w szafie) — 40 kolumn zamiast 72 (wydajność; gładkie normalne)
+  const shelf = d.kind === 'bottle' || d.kind === 'dropper' || d.kind === 'jar';
+  const lathe = new THREE.LatheGeometry(prof.reverse(), shelf ? 40 : 72);
   // dzióbek: krawędź zlewki i cylindra wygięta na zewnątrz w stronę +x (φ = 90°) i lekko w dół
   if (d.spoutBend !== false && (d.kind === 'beaker' || d.kind === 'cylinder')) {
     const p = lathe.attributes.position, sw = 0.5;
@@ -205,7 +207,7 @@ export function glassware(id, { amber = false } = {}) {
   const yAt = (V) => { if (V <= 0) return 0; for (let i = 1; i < tab.vs.length; i++) if (tab.vs[i] >= V) { const f = (V - tab.vs[i - 1]) / (tab.vs[i] - tab.vs[i - 1]); return tab.ys[i - 1] + (tab.ys[i] - tab.ys[i - 1]) * f; } return H; };
   const rimR = rr + t / 2, spout = new THREE.Vector3((d.kind === 'beaker' ? rimR * 1.1 : d.kind === 'cylinder' ? rimR * 1.25 : rimR), yr + t * 0.3, 0);
   if (d.kind === 'funnel') group.userData.stemTip = new THREE.Vector3(0, 0, 0);
-  const out = { group, id, def: d, tab, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
+  const out = { group, id, def: d, liqSeg: shelf ? 32 : 0, tab, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
   group.userData.glass = out;
   return out;
 }

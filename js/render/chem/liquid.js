@@ -9,7 +9,7 @@
 // płytki PbI₂), osad na dnie, warstwa piany, wstążka magnezu i proszek.
 import * as THREE from '../../../vendor/three/three.module.js';
 
-const J = 48, K = 30;   // kolumny wokół osi, punkty wzdłuż przekroju
+// J — kolumny wokół osi, K — punkty wzdłuż przekroju (domyślnie 48 × 30; butelki i słoiki — mniej, glassware.js: seg)
 const UP = new THREE.Vector3(0, 1, 0);
 let RIPPLE = null;
 function rippleTex() {
@@ -38,7 +38,7 @@ function arcTable(inner) {
   };
   return { L, at };
 }
-export function createLiquidGeometry(inner) {
+export function createLiquidGeometry(inner, J = 48, K = 30) {
   const A = arcTable(inner), nSide = (J + 1) * (K + 1), nCap = 1 + 2 * (J + 1), N = nSide + nCap;
   const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), uv = new Float32Array(N * 2), idx = [];
   for (let j = 0; j < J; j++) for (let k = 0; k < K; k++) { const a = j * (K + 1) + k, b = (j + 1) * (K + 1) + k; idx.push(a, b, a + 1, a + 1, b, b + 1); }   // przód na zewnątrz (zgodnie z normalną)
@@ -193,18 +193,19 @@ export function foamMaterial() { const t = foamTex(); return new THREE.MeshStand
 // vis = createVesselVisual(glass) — vis.group dodać do glass.group; vis.update(dt, stan) co klatkę
 export function createVesselVisual(glass) {
   const group = new THREE.Group(); group.position.y = glass.y0;
-  const L = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y]));
+  const J = glass.liqSeg || 48, K = glass.liqSeg ? 20 : 30;
+  const L = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y]), J, K);
   const M = liquidMaterials(), liquid = new THREE.Mesh(L.geo, [M.side, M.cap]); liquid.renderOrder = 11; liquid.visible = false; liquid.frustumCulled = false; liquid.userData.doctorOk = ['clash', 'seethrough']; group.add(liquid);
   const Rmax = Math.max(...glass.inner.map((p) => p[0])), Hin = glass.H;
   // warstwa organiczna (heksan) nad wodą: ta sama bryła cieczy dla całej objętości, przycięta płaszczyzną powierzchni wody
   // (renderer.localClippingEnabled); heksan załamuje światło nieco mocniej (n = 1,375)
-  const L2 = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y])), M2 = liquidMaterials(), clipP = new THREE.Plane(), clipL = new THREE.Plane();
+  const L2 = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y]), J, K), M2 = liquidMaterials(), clipP = new THREE.Plane(), clipL = new THREE.Plane();
   for (const mm of [M2.side, M2.cap]) { mm.ior = 1.375; mm.clippingPlanes = [clipP]; }
   const orgMesh = new THREE.Mesh(L2.geo, [M2.side, M2.cap]); orgMesh.renderOrder = 11; orgMesh.visible = false; orgMesh.frustumCulled = false; orgMesh.userData.doctorOk = ['clash', 'seethrough']; group.add(orgMesh);
   let lastKey2 = '';
   // warstwa cięższa od wody (dichlorometan, n = 1,424) na dnie: własna bryła; woda nad nią — bryła całej objętości
   // przycięta płaszczyzną powierzchni dolnej warstwy (clipA; bez dolnej warstwy płaszczyzna leży pod dnem)
-  const L3 = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y])), M3 = liquidMaterials(), clipA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10), clipAL = new THREE.Plane();
+  const L3 = createLiquidGeometry(glass.inner.map(([r, y]) => [Math.max(0, r - 0.0002), y]), J, K), M3 = liquidMaterials(), clipA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10), clipAL = new THREE.Plane();
   for (const mm of [M3.side, M3.cap]) mm.ior = 1.424;
   for (const mm of [M.side, M.cap]) mm.clippingPlanes = [clipA];
   const botMesh = new THREE.Mesh(L3.geo, [M3.side, M3.cap]); botMesh.renderOrder = 10; botMesh.visible = false; botMesh.frustumCulled = false; botMesh.userData.doctorOk = ['clash', 'seethrough']; group.add(botMesh);

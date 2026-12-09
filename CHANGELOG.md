@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.66.1 — 2026-12-09
+- Laboratorium chemiczne 0.18.1 i tryb gry 0.2.1 — wydajność GPU (1/4): butelki, wkraplacze i słoiki mają mniej
+  trójkątów — szkło 40 kolumn zamiast 72 i narożniki przekroju po 4 odcinki, ciecz 32 × 20 zamiast 48 × 30; jedna
+  butelka ok. 12 tys. trójkątów zamiast 26 tys.
+
 ## 0.66.0 — 2026-12-09
 - Laboratorium chemiczne 0.18.0 i tryb gry 0.2.0 — lampa UV: UV-A 365 nm (latarka) albo UV-C 254 nm; pracownia
   w ciemności, latarka przy kamerze świeci w stronę kursora nierównomiernym snopem; ciecze świecą z danych
