@@ -490,7 +490,7 @@ function mergeInto(a, b, f = 1) {   // przenosi ułamek f strefy b do a
 
 export class Mixture {
   constructor({ glassKg = 0.1, area = 0.02, path = 5 } = {}) {
-    this.zones = [zone()]; this.T = ENV.T; this.glassKg = glassKg; this.area = area; this.path = path;   // path — droga światła (cm)
+    this.zones = [zone()]; this.ice = 0; this.T = ENV.T; this.glassKg = glassKg; this.area = area; this.path = path;   // path — droga światła (cm)
     this.mgN0 = 0; this.total = { CO2: 0, O2: 0, H2: 0, vapor: 0 }; this.ev = { gas: 0, vapor: 0, heat: 0, react: {} };
     this.stirT = 0; this.mixAge = 0;
     this.orgs = []; this.emul = 0;   // warstwy organiczne { V (L), n: { rozpuszczalniki, I2 } }; emul — emulsja po wstrząśnięciu (0–1)
@@ -546,9 +546,12 @@ export class Mixture {
     f.inv = after; this.heatJ(w * QH.NEUT);
     this.mixAge = Math.min(this.mixAge, 0.5);
   }
-  empty() { this.zones = [zone()]; this.mgN0 = 0; this.T = ENV.T; this.orgs = []; this.emul = 0; }
+  empty() { this.zones = [zone()]; this.mgN0 = 0; this.ice = 0; this.T = ENV.T; this.orgs = []; this.emul = 0; }
   get orgV() { let V = 0; for (const b of this.orgs) V += b.V; return V; }
   get Vtot() { return this.V + this.orgV; }
+  // temperatura krzepnięcia wody w roztworze (°C); a_w = (1 − x_rozp.)·(1 − x_EtOH)·γ_w
+  freezeT() { if (this.V < 1e-8) return 0; const sv = this.solvent(), aw = Math.max(1e-3, (1 - sv.xs) * (1 - sv.xe) * gammas(sv.xe).w); return 1 / (1 / 273.15 - RG * Math.log(aw) / 6010) - 273.15; }
+  get iceV() { return (this.ice || 0) / 917; }   // m³ lodu (gęstość 917 kg/m³ — pływa)
   // gęstość warstwy wodnej (kg/L): woda, etanol i substancje rozpuszczone
   rhoAq() { const V = this.V; if (V <= 1e-9) return 1; const sv = this.solvent(), t = this.totals().n; let m = sv.Vw * 0.998 + nEt(t) * ETOH.M + (t.H2SO4 || 0) * 0.09808; for (const k in t) if (k !== 'EtOH' && k !== 'EtO-' && k !== 'H2SO4' && SPECIES[k]) m += t[k] * SPECIES[k].M / 1000; return m / V; }
   // warstwy organiczne: stykające się zlewają się (bez wody — wszystkie, w emulsji — wszystkie); top — nad wodą, bot — pod nią
@@ -567,7 +570,7 @@ export class Mixture {
   etVol() { let n = 0; for (const z of this.zones) n += nEt(z.n); return n / ETOH.molL; }   // L etanolu (z etanolanem)
   solvent() { const V = this.V, nE = this.etoh(), nS = this.acid(), Ve = Math.min(V, this.etVol()), Vw = Math.max(0, V - Ve - nS * H2SO4L.molV - solV(this.totals().n)), nW = Vw / 0.018015; let nX = 0; for (const z of this.zones) for (const k in z.n) if (k !== 'EtOH') nX += z.n[k];   // cząstki substancji rozpuszczonych
     return { V, Vw, Ve, nE, nW, xs: nW + nE + nX > 0 ? nX / (nW + nE + nX) : 0, xe: nE + nW > 0 ? nE / (nE + nW) : 0, phiE: V > 0 ? Ve / V : 0, rho: V > 0 ? (Vw * 0.998 + Ve * 0.789) / V : 1 }; }
-  heatCap() { const t = this.totals().n; let c = capOf(this.V, t) + this.glassKg * 840; for (const b of this.orgs) c += orgCap(b); return c; }   // J/K
+  heatCap() { const t = this.totals().n; let c = capOf(this.V, t) + this.glassKg * 840 + (this.ice || 0) * 2100; for (const b of this.orgs) c += orgCap(b); return c; }   // J/K
   // jony i cząsteczki dodane wprost (produkty reakcji metali): do głównej strefy
   addSpecies(o) { const z = this.main; for (const k in o) addN(z.n, k, o[k]); if (z.V > 0) solveH(z, this.T); }
   addSolid(k, n) { addN(this.main.sed, k, n); }
@@ -599,7 +602,7 @@ export class Mixture {
     const ev = this.ev = { gas: 0, gasMol: { CO2: 0, O2: 0, H2: 0 }, vapor: 0, vapW: 0, vapE: 0, vapS: {}, vapO: {}, heat: 0, react: {}, boil: false, dried: false };
     // puste naczynie: szkło grzane palnikiem, oddaje ciepło konwekcją i promieniowaniem (ε ≈ 0,9) — w płomieniu dochodzi do
     // kilkuset °C
-    if (this.V < 1e-7 && this.orgV < 1e-9) {
+    if (this.V < 1e-7 && this.orgV < 1e-9 && !(this.ice > 0)) {
       const C = this.glassKg * 840 + 1e-3, n = Math.max(1, Math.ceil(dt / 0.2)), hh = dt / n, Ta = tAir + 273.15;
       for (let i = 0; i < n; i++) { const TK = this.T + 273.15, loss = 10 * this.area * (this.T - tAir) + 0.9 * 5.67e-8 * this.area * (TK ** 4 - Ta ** 4); this.T += (heatW - loss) * hh / C; this.decompose(hh, ev); }
       for (const k in ev.react) ev.react[k] /= dt; ev.gas /= dt; ev.vapor /= dt; for (const k in ev.gasMol) ev.gasMol[k] /= dt;
@@ -872,6 +875,15 @@ export class Mixture {
     // nielotna ciecz palna (olej) nie grzeje się ponad temperaturę samozapłonu: nadmiar ciepła rozkłada ją na gazy palne
     // (ciepło zgazowania Lg ≈ 1,5 MJ/kg — szacunek dla ciężkich olejów); gazy idą nad ciecz (płomień, dym)
     for (const O of this.orgs) for (const k in O.n) { const F = FUELS[ORG[k] && ORG[k].fuel]; if (!F || !F.Lg || this.T <= F.ait || O.n[k] <= 0) continue; const mol = Math.min(O.n[k], (this.T - F.ait) * C / (F.Lg * ORG[k].M)); this.T = F.ait; this.removeOrg(O, k, mol); ev.vapO[k] = (ev.vapO[k] || 0) + mol; this.total['vO' + k] = (this.total['vO' + k] || 0) + mol; }
+    // zamarzanie wody i topnienie lodu: temperatura krzepnięcia z aktywności wody (Schröder–van Laar: ln a_w =
+    // −ΔfusH/R·(1/T − 1/273,15), ΔfusH 6,01 kJ/mol) — sól i etanol ją obniżają; ciepło krzepnięcia 333,6 kJ/kg trzyma
+    // temperaturę na punkcie krzepnięcia, dopóki jest woda (zamarza, gdy ciepło ucieka przez ścianki); lód jest czystą
+    // wodą, więc roztwór pod nim się zatęża i krzepnie coraz niżej
+    {
+      const tf = this.freezeT(), LF = 333600, sF = this.solvent();
+      if (this.T < tf && sF.Vw > 2e-7) { const C2 = this.heatCap(), kg = Math.min(sF.Vw - 1e-7, (tf - this.T) * C2 / LF); if (kg > 0) { this.removeWater(kg); this.ice = (this.ice || 0) + kg; this.T += kg * LF / C2; ev.freeze = true; } }
+      else if (this.ice > 0 && this.T > tf) { const C2 = this.heatCap(), kg = Math.min(this.ice, (this.T - tf) * C2 / LF); if (kg > 0) { this.ice -= kg; if (this.ice < 1e-9) this.ice = 0; this.T -= kg * LF / C2; this.main.V += kg; ev.melt = true; } }
+    }
     // wrzenie: ciecze niemieszające się wrzą, gdy suma prężności stykających się warstw osiągnie 1 atm (para nad granicą
     // faz — heksan z wodą ok. 62 °C, dichlorometan z wodą ok. 38 °C); woda z etanolem — temperatura pęcherzyka.
     // Nadmiar ciepła odparowuje ciecz o składzie pary (udziały = prężności cząstkowe)
@@ -956,7 +968,7 @@ export class Mixture {
   report() {
     const { n, s, sed } = this.totals(), V = this.V;
     return {
-      V, T: this.T, pH: this.pH(), orgs: (() => { const L = this.layers(); return this.orgs.map((b) => ({ pos: b === L.bot ? 'bot' : 'top', V: b.V, rho: orgRho(b), I2: b.n.I2 || 0, KD: orgKD(b), comp: Object.fromEntries(Object.entries(b.n).filter(([k]) => ORG[k])) })); })(), phiE: this.solvent().phiE, tb: this.V > 1e-7 ? bubble(this.solvent().xe, this.solvent().xs).T : null,
+      V, T: this.T, pH: this.pH(), orgs: (() => { const L = this.layers(); return this.orgs.map((b) => ({ pos: b === L.bot ? 'bot' : 'top', V: b.V, rho: orgRho(b), I2: b.n.I2 || 0, KD: orgKD(b), comp: Object.fromEntries(Object.entries(b.n).filter(([k]) => ORG[k])) })); })(), phiE: this.solvent().phiE, tb: this.V > 1e-7 ? bubble(this.solvent().xe, this.solvent().xs).T : null, ice: this.ice || 0, tf: this.V > 1e-7 ? this.freezeT() : null,
       ions: Object.entries(n).filter(([, v]) => v > 1e-7).map(([k, v]) => ({ k, mmol: v * 1000, c: V > 0 ? v / V : 0 })),
       solids: Object.keys({ ...s, ...sed }).map((k) => ({ k, g: ((s[k] || 0) + (sed[k] || 0)) * SOLIDS[k].M, susp: s[k] || 0, sed: sed[k] || 0 })).filter((q) => q.g > 1e-5),
     };

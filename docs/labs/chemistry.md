@@ -377,6 +377,12 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
   1 °C niżej palnik zapala się znowu (regulacja dwupołożeniowa — temperatura waha się o ok. 1 °C). Zapalenie palnika
   przez użytkownika jest „zamiarem”; termostat tylko otwiera i zamyka gaz. Temperatury powyżej wrzenia się nie osiąga —
   ciecz wrze.
+- Zamarzanie: woda krzepnie, gdy temperatura spadnie poniżej temperatury krzepnięcia roztworu — z aktywności wody
+  (Schröder–van Laar, ΔfusH 6,01 kJ/mol; sól i etanol ją obniżają: NaCl 1 mol/dm³ ok. −3,6 °C). Ciepło krzepnięcia
+  (333,6 kJ/kg) trzyma temperaturę na punkcie krzepnięcia, dopóki jest woda; lód to czysta woda, więc roztwór pod nim
+  zatęża się i krzepnie coraz niżej. Lód pływa na wierzchu (mleczna warstwa), topnieje, gdy się ogrzeje. W panelu
+  naczynia: masa lodu i temperatura krzepnięcia. W zimnej pracowni ciecz w butelce zamarza — nie da się jej wylać.
+  Rtęć (−38,8 °C) i gal (29,8 °C) krzepną i topnieją jak dotąd (metals.js).
 
 ## Lampa UV i fluorescencja
 

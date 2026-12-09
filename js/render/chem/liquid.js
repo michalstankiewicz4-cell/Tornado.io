@@ -254,6 +254,9 @@ export function createVesselVisual(glass) {
   const ribbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.95, roughness: 0.28, side: THREE.DoubleSide })); ribbon.visible = false; ribbon.userData.doctorOk = 'clash'; group.add(ribbon);
   const powder = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24, 1), new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 })); powder.visible = false; powder.userData.doctorOk = 'clash'; group.add(powder);
   const fill = new THREE.Mesh(new THREE.BufferGeometry(), powder.material); fill.visible = false; fill.userData.doctorOk = 'clash'; group.add(fill); let fillKey = '';
+  // lód (s.ice — m³): pływa na wierzchu cieczy (gęstość 917 kg/m³), mlecznobiały, półprzezroczysty
+  const ice = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshPhysicalMaterial({ color: 0xeef6fb, roughness: 0.35, transmission: 0.5, thickness: 0.01, ior: 1.31, envMapIntensity: 1.2 }));
+  ice.visible = false; ice.renderOrder = 12; ice.castShadow = true; ice.userData.doctorOk = ['clash', 'seethrough']; group.add(ice); let iceKey = '';
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), e = new THREE.Euler(), nLoc = new THREE.Vector3(0, 1, 0), tmpQ = new THREE.Quaternion();
   let lastKey = '', d = 0, t = 0, sedKey = '', foamKey = '', ribKey = '', seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -377,6 +380,9 @@ export function createVesselVisual(glass) {
     const pk = hF.toFixed(4); if (pk !== fillKey) { fillKey = pk; fill.visible = hF > 0.0005; if (fill.visible) { fill.geometry.dispose(); fill.geometry = band(glass.inner, 0.0001, hF, 0.0005); } }
     fill.visible = powder.visible && hF > 0.0005;
     void e; void tmpQ;
+    // lód na wierzchu cieczy
+    const iV = s.ice || 0; ice.visible = iV > 1e-8;
+    if (ice.visible) { const y1 = Vall > 0 ? glass.yAt(Vall) : 0, y2 = Math.min(Hin, glass.yAt(Vall + iV)), k = `${y1.toFixed(4)}|${y2.toFixed(4)}`; if (k !== iceKey) { iceKey = k; ice.geometry.dispose(); ice.geometry = band(glass.inner, Math.max(0.0001, y1), Math.max(y1 + 0.0005, y2), 0.0006); } }
     // skropliny (s.fog: { wall, bottom — zamglenie 0–1, y0 — wysokość lustra całej cieczy w układzie wnętrza, rB — promień dna })
     const fg = s.fog || {};
     fogW.visible = (fg.wall || 0) > 0.02 && Hin - (fg.y0 || 0) > 0.003;

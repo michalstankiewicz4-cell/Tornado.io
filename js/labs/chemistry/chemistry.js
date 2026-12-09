@@ -383,6 +383,8 @@ function addReagent(dst, key, amount, done) {
   if (dst.stopper) return status(T('Najpierw zdejmij korek.', 'Take the stopper off first.'));
   if (dst.cover) setCover(dst, false);
   const R = REAGENTS[key];
+  // w zimnej pracowni ciecz w butelce zamarza (temperatura krzepnięcia z jej składu) — nie da się jej wylać
+  if (!R.solid && src.mix.V > 1e-7) { const tf = src.mix.freezeT(); if (ENV.T < tf) return status(T(`${R.name}: zamarzło w butelce (krzepnie w ${num(tf, 1)} °C, w pracowni ${ENV.T} °C).`, `${R.nameEn}: frozen in the bottle (freezes at ${num(tf, 1)} °C, the lab is at ${ENV.T} °C).`)); }
   if (R.solid) solid(src, dst, amount, done); else if (R.drops) drops(src, dst, Math.max(1, Math.round(amount)), done); else pour(src, dst, amount, done);
 }
 // przestawienie na palnik i z powrotem
@@ -664,7 +666,7 @@ function vesselUI(full = true) {
   const rep = v.mix.report(), ml = (rep.V + rep.orgs.reduce((a, o) => a + o.V, 0)) * 1000, look = v.mix.look(v.mix.main);
   const kids = [el('h3', { className: 'chemH', textContent: v.name })];
   const ph = rep.pH;
-  kids.push(statRows([[T('Objętość', 'Volume'), `${num(ml, ml < 10 ? 1 : 0)} ml${v.g.cap ? ` / ${v.g.cap} ml` : ''}`], [T('Temperatura', 'Temperature'), `${num(rep.T, 1)} °C`], [T('pH', 'pH'), ph === null ? '—' : num(ph, 2) + (rep.phiE > 0.5 ? T(' (w etanolu — orientacyjnie)', ' (in ethanol — approximate)') : '')], ...(rep.phiE > 0.01 ? [[T('Etanol / wrzenie', 'Ethanol / boils at'), `${num(rep.phiE * 100, 0)} ${T("% obj.", "% vol")} · ${num(rep.tb, 1)} °C`]] : []), [T('Barwa', 'Colour'), el('b', {}, swatch(look.turb > 0.2 ? look.tcol : look.T), document.createTextNode(look.turb > 0.3 ? T('mętny', 'cloudy') : look.T.every((x) => x > 0.9) ? T('bezbarwny', 'colourless') : T('klarowny', 'clear')))], ...(heatFor(v) > 0 ? [[T('Grzanie z palnika', 'Burner heating'), `${num(heatFor(v), 0)} W`]] : []), ...(onStirrer(v) ? [[T('Na mieszadle', 'On the stirrer'), `${Math.round(onStirrer(v).speed * STIRRER.rpmMax)} ${T('obr./min', 'rpm')} · ${T('płyta', 'plate')} ${num(onStirrer(v).T, 0)} °C`]] : []), ...(rigs.thermoIn(v) ? [[T('Termometr', 'Thermometer'), `${num(rigs.thermoIn(v).T, 1)} °C`]] : []), ...(v.stopper ? [[T('Ciśnienie nad cieczą', 'Pressure above the liquid'), `${num(v.stopper.P / 1e5, 3)} bar`]] : [])]));
+  kids.push(statRows([[T('Objętość', 'Volume'), `${num(ml, ml < 10 ? 1 : 0)} ml${v.g.cap ? ` / ${v.g.cap} ml` : ''}`], [T('Temperatura', 'Temperature'), `${num(rep.T, 1)} °C`], ...(rep.ice > 1e-6 || (rep.tf != null && rep.T < 4) ? [[T('Lód / krzepnie w', 'Ice / freezes at'), `${num(rep.ice * 1000, 1)} g · ${num(rep.tf ?? 0, 1)} °C`]] : []), [T('pH', 'pH'), ph === null ? '—' : num(ph, 2) + (rep.phiE > 0.5 ? T(' (w etanolu — orientacyjnie)', ' (in ethanol — approximate)') : '')], ...(rep.phiE > 0.01 ? [[T('Etanol / wrzenie', 'Ethanol / boils at'), `${num(rep.phiE * 100, 0)} ${T("% obj.", "% vol")} · ${num(rep.tb, 1)} °C`]] : []), [T('Barwa', 'Colour'), el('b', {}, swatch(look.turb > 0.2 ? look.tcol : look.T), document.createTextNode(look.turb > 0.3 ? T('mętny', 'cloudy') : look.T.every((x) => x > 0.9) ? T('bezbarwny', 'colourless') : T('klarowny', 'clear')))], ...(heatFor(v) > 0 ? [[T('Grzanie z palnika', 'Burner heating'), `${num(heatFor(v), 0)} W`]] : []), ...(onStirrer(v) ? [[T('Na mieszadle', 'On the stirrer'), `${Math.round(onStirrer(v).speed * STIRRER.rpmMax)} ${T('obr./min', 'rpm')} · ${T('płyta', 'plate')} ${num(onStirrer(v).T, 0)} °C`]] : []), ...(rigs.thermoIn(v) ? [[T('Termometr', 'Thermometer'), `${num(rigs.thermoIn(v).T, 1)} °C`]] : []), ...(v.stopper ? [[T('Ciśnienie nad cieczą', 'Pressure above the liquid'), `${num(v.stopper.P / 1e5, 3)} bar`]] : [])]));
   // gaz nad cieczą (gdy inny niż powietrze)
   if (v.head && (v.head.O2 > 0.3 || v.head.H2 > 0.02 || v.head.CO2 > 0.05 || v.head.SO2 > 0.01 || v.head.Cl2 > 0.01)) kids.push(statRows([[T('Gaz nad cieczą', 'Gas above the liquid'), `O₂ ${Math.round(v.head.O2 * 100)} % · H₂ ${Math.round(v.head.H2 * 100)} % · CO₂ ${Math.round(v.head.CO2 * 100)} %${v.head.SO2 > 0.005 ? ` · SO₂ ${Math.round(v.head.SO2 * 100)} % (${T('duszący, trujący', 'choking, toxic')})` : ''}${v.head.Cl2 > 0.005 ? ` · Cl₂ ${Math.round(v.head.Cl2 * 100)} % (${T('żółtozielony, trujący', 'yellow-green, toxic')})` : ''}`]]));
   // lejek: sączenie
@@ -1033,7 +1035,7 @@ function setEnv(Tc, P) {
   if (Tc != null) ENV.T = Math.round(Math.max(-50, Math.min(100, Tc))); if (P != null) ENV.P = Math.max(P_MIN, Math.min(P_MAX, P));
   S.envT = ENV.T; S.envP = ENV.P; save();
   // zakorkowane butelki na półkach od dawna mają temperaturę pracowni; reszta (naczynia, termometry, płyty) dochodzi do niej sama
-  for (const v of shelfV) if (v.reagent) { v.mix.T = ENV.T; v.calm = 0; }
+  for (const v of shelfV) if (v.reagent) { refill(v); v.calm = 1e9; }   // świeży zapas w temperaturze pracowni (bez kroku chemii)
   envUI();
 }
 $('envT').oninput = () => setEnv(+$('envT').value, null);
@@ -1353,7 +1355,7 @@ function simStep(dt) {
     const rep = v.mix.totals(), solids = Object.keys({ ...rep.s, ...rep.sed }).map((k) => { const s = SOLIDS[k]; return { k, susp: rep.s[k] || 0, sedVol: (rep.sed[k] || 0) * s.M / 1000 / s.rho, g: ((rep.s[k] || 0) + (rep.sed[k] || 0)) * s.M, sedG: (rep.sed[k] || 0) * s.M, col: s.col, gel: s.gel, glitter: s.glitter, settle: s.settle, metal: s.metal, heap: s.heap, foam: s.foam }; });
     const mV = v.metals && V > 0 ? metalBottomVol(v) : 0, mg = ev.metalGas ? gasVolume(ev.metalGas, T0) : 0;
     let fvV = 0; for (const so of solids) if (so.foam) fvV += so.sedVol / 0.3;   // ciecz wsiąka w porowaty węgiel
-    const vr = v.vis.update(dt, { fog: v.fog, org: v.mix.lookOrg(), V: Math.max(0, V / 1000 + mV - fvV), bubbleAt: v.bubbleAt, bubbleAtFrac: gasV > 0 ? mg / gasV : 0, up: upL, look, solids, gasRate: gasV + (v.extGas || 0), boil: ev.boil, hot: T0 > 85 ? (T0 - 85) / 15 : 0, foamV: v.foamV, foamCol: fcol, stir: v.stir, vortex: v.vortex, bubbleSrc: ev.gasMol && ev.gasMol.H2 > 0 ? 'ribbon' : null });
+    const vr = v.vis.update(dt, { ice: v.mix.iceV, fog: v.fog, org: v.mix.lookOrg(), V: Math.max(0, V / 1000 + mV - fvV), bubbleAt: v.bubbleAt, bubbleAtFrac: gasV > 0 ? mg / gasV : 0, up: upL, look, solids, gasRate: gasV + (v.extGas || 0), boil: ev.boil, hot: T0 > 85 ? (T0 - 85) / 15 : 0, foamV: v.foamV, foamCol: fcol, stir: v.stir, vortex: v.vortex, bubbleSrc: ev.gasMol && ev.gasMol.H2 > 0 ? 'ribbon' : null });
     v.extGas = 0;
     // sztywna piana (porowaty węgiel z cukru): objętość ponad pojemność naczynia rośnie słupem z otworu
     { let fv = 0; for (const so of solids) if (so.foam) fv += so.sedVol / 0.3; const over = fv - v.g.volMax,   /* kwas wsiąka w pory */ Qc = Math.max(0, over - (v.foamOut || 0)) / Math.max(1e-3, dt);

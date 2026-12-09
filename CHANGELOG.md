@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.71.0 — 2026-12-09
+- Laboratorium chemiczne 0.23.0 i tryb gry 0.7.0 — zamarzanie wody: temperatura krzepnięcia z aktywności wody (sól
+  i etanol ją obniżają), ciepło krzepnięcia trzyma temperaturę, lód (czysta woda) zatęża roztwór pod sobą, pływa na
+  wierzchu i topnieje po ogrzaniu; w zimnej pracowni ciecze w butelkach zamarzają.
+
 ## 0.70.0 — 2026-12-09
 - Laboratorium chemiczne 0.22.0 i tryb gry 0.6.0 — termostat palnika: temperatura docelowa 25–400 °C, czujnik —
   termometr w naczyniu na palniku albo sonda w cieczy; przy temperaturze docelowej gaz się zamyka, 1 °C niżej palnik
