@@ -219,7 +219,7 @@ function makeVessel(gid, { pos, reagent = null, name = null, metal = null } = {}
   return v;
 }
 function refill(v) {
-  const R = REAGENTS[v.reagent]; if (!R) return; v.mix.empty();
+  const R = REAGENTS[v.reagent]; if (!R) return; v.calm = 0; v.mix.empty();
   if (R.solid) { v.stock = R.solid === 'Mg' ? 25 : 500; return; }
   v.mix.add(v.reagent, R.drops ? 0.04 : 0.2);
 }
@@ -1222,6 +1222,9 @@ function simStep(dt) {
   const cdt = dt * S.speed;
   simT += cdt; lightBest = 0;
   for (const v of vessels) {
+    // butelka z odczynnikiem w spoczynku (zakorkowana na półce, chemia ustalona): bez kroku chemii i obrazu — 5 s po ruchu
+    // albo uzupełnieniu liczy się normalnie; wcześniej każda z ~60 butelek liczyła się w każdej klatce
+    if (v.reagent) { if (v.anim || v.heldBy) v.calm = 0; else if ((v.calm = (v.calm || 0) + dt) > 5) continue; }
     if (v.anim) v.anim.step(dt);
     else if (v.heldBy) { const p = rigs.heldPose(v); if (p) { v.pos.copy(p); v.quat.identity(); v.home.copy(p); } }
     v.group.position.copy(v.pos); v.group.quaternion.copy(v.quat); v.group.updateMatrixWorld(true);

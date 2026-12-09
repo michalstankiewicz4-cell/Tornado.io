@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.65.1 — 2026-12-09
+- Laboratorium chemiczne 0.17.1 i tryb gry 0.1.1 — wydajność: butelki z odczynnikami stojące na półkach (ok. 60) nie
+  liczą już chemii w każdej klatce, tylko przez 5 s po ruchu albo uzupełnieniu (stoją zakorkowane, roztwór jest
+  ustalony). Krok symulacji przy pustym stole spadł z ok. 8 ms do ułamka milisekundy (pomiar na RTX 3050 Laptop) —
+  stąd spadek klatek przy elektrolizie i innych doświadczeniach.
+
 ## 0.65.0 — 2026-12-09
 - Laboratorium chemiczne — tryb gry 0.1.0 (`labs/chem-play.html`, nowe; zwykłe laboratorium zostaje): bez bocznych
   okien i dolnego paska, sama gra z nakładką — kliknięcie zaznacza dowolny obiekt (naczynie, butelkę, palnik, statyw,
