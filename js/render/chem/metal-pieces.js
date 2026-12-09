@@ -7,7 +7,7 @@
 // jarContents(glass, sym) — zawartość słoika z półki: kawałki pod olejem parafinowym (lit pływa po oleju), sztabka galu,
 // rtęć w grubościennej butelce.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { METALS, volOf, radOf, ashColor } from '../../behaviors/chem/metals.js';
+import { METALS, volOf, radOf, rhoOf as rhoOfP, ashColor } from '../../behaviors/chem/metals.js';
 import { SUBST, formulaMass } from '../../behaviors/chem/substances.js';
 const composition_M = (k) => formulaMass(k) / 1000;   // kg/mol
 
@@ -68,6 +68,12 @@ function treeSkel(seed, kind, a) {
   return segs.slice(0, TREE_MAX);
 }
 
+// zwinięta wstążka (magnez 3 × 0,2 mm) o długości len leżąca na dnie — spirala
+function ribbonGeo(len, Rmax) {
+  const n = Math.max(4, Math.round(len / 0.004)), pos = [], idx = [], Rr = Math.min(Rmax * 0.45, 0.012);
+  for (let i = 0; i <= n; i++) { const s = i / n * len, a = s / Rr * 0.9, r = Rr * (0.6 + 0.4 * i / n), x = Math.sin(a) * r, z = Math.cos(a) * r, y = 0.0016 + 0.0004 * Math.sin(a * 3); pos.push(x, y - 0.0015, z, x, y + 0.0015, z); if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 export function createMetalVisual(glass) {
   const group = new THREE.Group(); group.position.y = glass.y0;
   const meshes = new Map();
@@ -89,7 +95,7 @@ export function createMetalVisual(glass) {
   }
   function update(dt, { pieces = [], ash: A = {}, d = 0 } = {}) {
     t += dt;
-    for (const [id, o] of meshes) if (!pieces.some((p) => p.id === id)) { for (const m of [o.solid, o.ball, o.pool]) { group.remove(m); if (m !== o.ball) m.geometry.dispose(); } o.mat.dispose(); if (o.flame) { group.remove(o.flame.a, o.flame.b); } if (o.tree) { group.remove(o.tree); o.tree.material.dispose(); } meshes.delete(id); }
+    for (const [id, o] of meshes) if (!pieces.some((p) => p.id === id)) { for (const m of [o.solid, o.ball, o.pool]) { group.remove(m); if (m !== o.ball) m.geometry.dispose(); } o.mat.dispose(); if (o.flame) { group.remove(o.flame.a, o.flame.b); } if (o.tree) { group.remove(o.tree); o.tree.material.dispose(); } if (o.rib) { group.remove(o.rib); o.rib.geometry.dispose(); } meshes.delete(id); }
     let flame = 0, at = null, col = null;
     for (const p of pieces) {
       const D = METALS[p.sym], o = meshes.get(p.id) || make(p), rad = radOf(p), V = volOf(p), liquid = p.liq > 0.5;
@@ -103,8 +109,13 @@ export function createMetalVisual(glass) {
       const bottom = p.state === 'sunk' || p.state === 'dry';
       if (!liquid) {
         // kostka o objętości kawałka (bok a: a³ ≈ V)
-        const a = Math.cbrt(V); o.solid.visible = true; o.solid.rotation.set(0, p.rot, 0);
-        if (p.flat) { o.solid.scale.set(a * 1.6, a * 0.45, a * 1.3); o.solid.position.set(p.x, a * 0.23, p.z); }   // sztabka
+        const a = Math.cbrt(V); o.solid.visible = !p.form; o.solid.rotation.set(0, p.rot, 0);
+        if (p.form === 'ribbon') {
+          const len = p.m / (rhoOfP(p) * 0.003 * 0.0002), key = len.toFixed(3);
+          if (!o.rib) { o.rib = new THREE.Mesh(emptyGeo(), o.mat); o.rib.material.side = THREE.DoubleSide; o.rib.castShadow = true; o.rib.userData.doctorOk = 'clash'; group.add(o.rib); o.ribKey = ''; }
+          if (key !== o.ribKey) { o.ribKey = key; o.rib.geometry.dispose(); o.rib.geometry = len > 0.002 ? ribbonGeo(len, glass.rAt(0.004)) : emptyGeo(); }
+          o.rib.visible = true; o.rib.position.set(p.x * 0.3, 0, p.z * 0.3); o.rib.rotation.set(0, p.rot, 0); o.rib.userData.T = p.T;
+        } else if (p.flat) { o.solid.scale.set(a * 1.6, a * 0.45, a * 1.3); o.solid.position.set(p.x, a * 0.23, p.z); }   // sztabka
         else { o.solid.scale.set(a * 1.05, a * 0.85, a); o.solid.position.set(p.x, Math.max(a * 0.42, p.y), p.z); }
       } else if (!bottom || D.alkali && p.state !== 'dry') {
         // kulka (napięcie powierzchniowe) — lekko spłaszczona na wodzie

@@ -79,7 +79,8 @@ export const SOLIDS = {
   AgI: { db: 'AgI(s) -> Ag+(aq) + I-(aq)', ions: { 'Ag+': 1, 'I-': 1 }, Ksp: 8.5e-17, M: 234.8, rho: 5680, col: [0.95, 0.9, 0.58], settle: 0.004, f: 'AgI', name: 'jodek srebra (bladożółty)', nameEn: 'silver iodide (pale yellow)' },
   PbI2: { db: 'PbI2(s) -> Pb2+(aq) + 2 I-(aq)', ions: { 'Pb2+': 1, 'I-': 2 }, Ksp: 9.8e-9, M: 461, rho: 6160, col: [1.0, 0.76, 0.12], settle: 0.005, glitter: true, f: 'PbI₂', name: 'jodek ołowiu(II) (złocisty)', nameEn: 'lead(II) iodide (golden)' },
   PbCl2: { db: 'PbCl2(s) -> Pb2+(aq) + 2 Cl-(aq)', ions: { 'Pb2+': 1, 'Cl-': 2 }, Ksp: 1.7e-5, M: 278.1, rho: 5850, col: [0.95, 0.95, 0.94], settle: 0.006, glitter: true, f: 'PbCl₂', name: 'chlorek ołowiu(II) (białe igły)', nameEn: 'lead(II) chloride (white needles)' },
-  'Cu(OH)2': { db: 'Cu(OH)2(s) -> Cu2+(aq) + 2 OH-(aq)', ions: { 'Cu2+': 1, 'OH-': 2 }, Ksp: 2.2e-20, M: 97.56, rho: 3370, col: [0.32, 0.6, 0.95], settle: 0.0015, gel: true, f: 'Cu(OH)₂', name: 'wodorotlenek miedzi(II) (niebieski, galaretowaty)', nameEn: 'copper(II) hydroxide (blue, gelatinous)' },
+  // dehyd — wodorotlenek przechodzi w tlenek, gdy ΔrG(T) < 0 (z bazy); szybkość: k w 80 °C i Ea — szacunek
+  'Cu(OH)2': { dehyd: { to: 'CuO', rx: 'Cu(OH)2(s) -> CuO(s) + H2O(l)', k80: 0.06, Ea: 146000 }, db: 'Cu(OH)2(s) -> Cu2+(aq) + 2 OH-(aq)', ions: { 'Cu2+': 1, 'OH-': 2 }, Ksp: 2.2e-20, M: 97.56, rho: 3370, col: [0.32, 0.6, 0.95], settle: 0.0015, gel: true, f: 'Cu(OH)₂', name: 'wodorotlenek miedzi(II) (niebieski, galaretowaty)', nameEn: 'copper(II) hydroxide (blue, gelatinous)' },
   'Mg(OH)2': { db: 'Mg(OH)2(s) -> Mg2+(aq) + 2 OH-(aq)', ions: { 'Mg2+': 1, 'OH-': 2 }, Ksp: 5.6e-12, M: 58.32, rho: 2340, col: [0.94, 0.94, 0.94], settle: 0.002, gel: true, f: 'Mg(OH)₂', name: 'wodorotlenek magnezu (biały)', nameEn: 'magnesium hydroxide (white)' },
   'Fe(OH)3': { db: 'Fe(OH)3(s) -> Fe3+(aq) + 3 OH-(aq)', ions: { 'Fe3+': 1, 'OH-': 3 }, Ksp: 1e-37, M: 106.9, rho: 3400, col: [0.55, 0.26, 0.08], settle: 0.0015, gel: true, f: 'Fe(OH)₃', name: 'wodorotlenek żelaza(III) (rdzawy)', nameEn: 'iron(III) hydroxide (rust brown)' },
   'Pb(OH)2': { db: 'Pb(OH)2(s) -> Pb2+(aq) + 2 OH-(aq)', ions: { 'Pb2+': 1, 'OH-': 2 }, Ksp: 1.4e-20, M: 241.2, rho: 7590, col: [0.93, 0.93, 0.92], settle: 0.003, f: 'Pb(OH)₂', name: 'wodorotlenek ołowiu(II) (biały)', nameEn: 'lead(II) hydroxide (white)' },
@@ -88,8 +89,10 @@ export const SOLIDS = {
   MnO2: { M: 86.94, rho: 5030, col: [0.05, 0.045, 0.04], settle: 0.008, f: 'MnO₂', name: 'tlenek manganu(IV) (katalizator)', nameEn: 'manganese(IV) oxide (catalyst)' },
   yeast: { M: 1, rho: 1100, col: [0.82, 0.7, 0.5], settle: 0.0006, gel: true, f: 'drożdże', name: 'drożdże (katalaza)', nameEn: 'yeast (catalase)' },
   yeastDead: { M: 1, rho: 1100, col: [0.72, 0.6, 0.42], settle: 0.0006, gel: true, f: 'drożdże', name: 'drożdże zdenaturowane (bez katalazy)', nameEn: 'denatured yeast (no catalase)' },
-  CuO: { M: 79.55, rho: 6310, col: [0.06, 0.06, 0.06], settle: 0.006, f: 'CuO', name: 'tlenek miedzi(II) (czarny)', nameEn: 'copper(II) oxide (black)' },
-  NaHCO3: { M: 84.01, rho: 2200, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'NaHCO₃', name: 'wodorowęglan sodu (soda oczyszczona)', nameEn: 'sodium bicarbonate (baking soda)' },
+  // tlenki zasadowe w kwasie: MO + 2 H⁺ → M²⁺ + H₂O (acid: jon, k — szacunek szybkości roztwarzania)
+  CuO: { acid: { ion: 'Cu2+', k: 0.4 }, M: 79.55, rho: 6310, col: [0.06, 0.06, 0.06], settle: 0.006, f: 'CuO', name: 'tlenek miedzi(II) (czarny)', nameEn: 'copper(II) oxide (black)' },
+  // soda: rozpuszczalność z tablic (g/100 g wody), ciepło z bazy; 'C' — węgiel nieorganiczny w roztworze
+  NaHCO3: { db: 'NaHCO3(s) -> Na+(aq) + HCO3-(aq)', sol: { ions: { 'Na+': 1, C: 1 }, hyd: 0, Ma: 84.01, tab: [[0, 6.9], [10, 8.15], [20, 9.6], [30, 11.1], [40, 12.7], [50, 14.45], [60, 16.4]] }, M: 84.01, rho: 2200, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'NaHCO₃', name: 'wodorowęglan sodu (soda oczyszczona)', nameEn: 'sodium bicarbonate (baking soda)' },
   'Ca(OH)2': { db: 'Ca(OH)2(s) -> Ca2+(aq) + 2 OH-(aq)', ions: { 'Ca2+': 1, 'OH-': 2 }, Ksp: 3.3e-5,   /* stężeniowy (bez współczynników aktywności): nasycony roztwór ok. 0,02 mol/dm³ */ M: 74.09, rho: 2211, col: [0.96, 0.96, 0.95], settle: 0.002, f: 'Ca(OH)₂', name: 'wodorotlenek wapnia (biały)', nameEn: 'calcium hydroxide (white)' },
   'Zn(OH)2': { db: 'Zn(OH)2(s) -> Zn2+(aq) + 2 OH-(aq)', ions: { 'Zn2+': 1, 'OH-': 2 }, Ksp: 3e-17, M: 99.42, rho: 3050, col: [0.95, 0.95, 0.95], settle: 0.002, gel: true, f: 'Zn(OH)₂', name: 'wodorotlenek cynku (biały, galaretowaty)', nameEn: 'zinc hydroxide (white, gelatinous)' },
   'Fe(OH)2': { db: 'Fe(OH)2(s) -> Fe2+(aq) + 2 OH-(aq)', ions: { 'Fe2+': 1, 'OH-': 2 }, Ksp: 4.87e-17, M: 89.86, rho: 3400, col: [0.5, 0.62, 0.45], settle: 0.0015, gel: true, f: 'Fe(OH)₂', name: 'wodorotlenek żelaza(II) (zielonkawy)', nameEn: 'iron(II) hydroxide (greenish)' },
@@ -105,7 +108,7 @@ export const SOLIDS = {
   Fe3O4: { M: 231.5, rho: 5170, col: [0.1, 0.1, 0.11], settle: 0.008, f: 'Fe₃O₄', name: 'tlenek żelaza(II,III) (czarny)', nameEn: 'iron(II,III) oxide (black)' },
   Al2O3: { M: 101.96, rho: 3950, col: [0.96, 0.96, 0.96], settle: 0.005, f: 'Al₂O₃', name: 'tlenek glinu (biały)', nameEn: 'aluminium oxide (white)' },
   Ga2O3: { M: 187.44, rho: 5880, col: [0.95, 0.95, 0.95], settle: 0.005, f: 'Ga₂O₃', name: 'tlenek galu (biały)', nameEn: 'gallium oxide (white)' },
-  Na2CO3: { M: 105.99, rho: 2540, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'Na₂CO₃', name: 'węglan sodu (soda kalcynowana)', nameEn: 'sodium carbonate (soda ash)' },
+  Na2CO3: { db: 'Na2CO3(s) -> 2 Na+(aq) + CO32-(aq)', sol: { ions: { 'Na+': 2, C: 1 }, hyd: 0, Ma: 105.99, tab: [[0, 7.0], [10, 12.5], [20, 21.5], [30, 39.7], [40, 49.0], [60, 46.0], [80, 43.9], [100, 45.5]] }, M: 105.99, rho: 2540, col: [0.97, 0.97, 0.96], settle: 0.02, f: 'Na₂CO₃', name: 'węglan sodu (soda kalcynowana)', nameEn: 'sodium carbonate (soda ash)' },
   // cukier, karmel (częściowo odwodniony) i węgiel z odwodnienia — porowata „gąbka” (gęstość pozorna szkieletu 100 kg/m³,
   // z porowatością osadu ok. 30 kg/m³ — jak węglowy wąż z cukru)
   C12H22O11: { M: 342.3, rho: 1590, col: [0.97, 0.97, 0.96], settle: 0.03, heap: true, f: 'C₁₂H₂₂O₁₁', name: 'cukier (sacharoza)', nameEn: 'sugar (sucrose)' },
@@ -126,17 +129,40 @@ export const SOLIDS = {
 };
 export const PPT = Object.keys(SOLIDS).filter((k) => SOLIDS[k].ions);
 // ciepło rozpuszczania osadu (J/mol) z bazy i Ksp(T) z van ’t Hoffa
-for (const k in SOLIDS) { const S = SOLIDS[k]; if (S.db) S.dHdis = rxn(S.db).dH; if (S.hyd) S.hyd.dH = rxn(S.hyd.db).dH; }
+for (const k in SOLIDS) { const S = SOLIDS[k]; if (S.db) S.dHdis = rxn(S.db).dH; if (S.hyd) { const H = S.hyd; H.dH = rxn(H.db).dH; H.aEq = (T) => { const g = dGat(H.db, T); return g == null ? 0 : Math.exp(g / (RG * (T + 273.15)) / H.n); }; } }   // aEq — aktywność wody w równowadze hydrat ⇌ sól bezwodna
 export const SOLUB = Object.keys(SOLIDS).filter((k) => SOLIDS[k].sol);
 // rozpuszczalność (mol soli na kg wody) w temperaturze T — interpolacja tablicy
 export function solubility(S, T) { const t = S.sol.tab; let g = t[t.length - 1][1]; if (T <= t[0][0]) g = t[0][1]; else for (let i = 1; i < t.length; i++) if (T <= t[i][0]) { const [a, ga] = t[i - 1], [b, gb] = t[i]; g = ga + (gb - ga) * (T - a) / (b - a); break; } return g * 10 / S.sol.Ma; }
 const kspAt = (s, T) => (s.dHdis ? kAt(s.Ksp, s.dHdis, T) : s.Ksp);
+// katalizatory: substrat, prawo szybkości, produkty (na mol substratu) i ciepło z bazy. Stałe: MnO₂ — szacunek
+// (zależy od rozdrobnienia proszku); katalaza w drożdżach — Km ok. 0,1 mol/dm³ (rząd wielkości z literatury), optimum
+// ok. 37 °C, denaturacja powyżej ok. 45 °C
+export const CATALYSTS = {
+  MnO2: { sub: 'H2O2', law: 'surface', k: 0.01, Ea: 50000, out: { O2: 0.5 }, key: 'H2O2cat' },
+  yeast: { sub: 'H2O2', law: 'enzyme', vmax: 0.002, Km: 0.1, Ea: 40000, Topt: 37, Tden: 45, dead: 'yeastDead', out: { O2: 0.5 }, key: 'H2O2cat' },
+};
+for (const C of Object.values(CATALYSTS)) C.dH = rxn('H2O2(aq) -> H2O(l) + 0.5 O2(g)').dH;
+// aktywność wody nad roztworami kwasu siarkowego (25 °C) w funkcji % masowych — interpolacja logarytmu
+const AW_H2SO4 = [[0, 1], [10, 0.94], [20, 0.87], [30, 0.75], [40, 0.57], [50, 0.38], [60, 0.18], [70, 0.053], [80, 0.009], [90, 0.0006], [98, 0.00002]];
+function awH2SO4(w) { const t = AW_H2SO4; if (w <= 0) return 1; if (w >= t[t.length - 1][0]) return t[t.length - 1][1]; for (let i = 1; i < t.length; i++) if (w <= t[i][0]) { const f = (w - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return Math.exp(Math.log(t[i - 1][1]) + (Math.log(t[i][1]) - Math.log(t[i - 1][1])) * f); } return 1; }
+// odwadnianie stężonym kwasem siarkowym (związki organiczne): kolejne etapy — produkt, woda oddana na mol, ile moli
+// produktu, k i rząd względem ułamka kwasu, Ea (szacunki dopasowane do przebiegu węglowego węża), ciepło z bazy
+export const DEHYDRATE = {
+  C12H22O11: { to: 'caramel', per: 1, w: 4, k: 0.0015, order: 2, Ea: 80000, cap: 40, sol: 'Suc', key: 'sugarDehyd', first: true },
+  caramel: { to: 'C', per: 12, w: 7, k: 0.004, order: 1, Ea: 80000, cap: 40, key: 'sugarDehyd' },
+};
+// utlenianie przez gorący stężony kwas siarkowy (szybkość — szacunek)
+export const OXACID = { C: { rx: 'C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)', acid: 2, water: 2, gas: { CO2: 1, SO2: 2 }, k: 0.004, Ea: 100000, Tmin: 80, key: 'Cox' } };
+// gazy rozpuszczone: prawo Henry’ego (k_H w mol/(dm³·atm) w 25 °C, d ln k_H / d(1/T) w K — Sander 2015)
+export const GASES = { CO2: { kH: 0.034, vH: 2400 } };
 // ciepła reakcji z bazy (J/mol)
 const QH = {
   H2O2: -rxn('H2O2(aq) -> H2O(l) + 0.5 O2(g)').dH, Mg: -rxn('Mg(s) + 2 H+(aq) -> Mg2+(aq) + H2(g)').dH, NaHCO3: rxn('NaHCO3(s) -> Na+(aq) + HCO3-(aq)').dH,
   IOX: -rxn('H2O2(aq) + 2 H+(aq) + 3 I-(aq) -> I3-(aq) + 2 H2O(l)').dH, H2SO4: -rxn('H2SO4(l) -> 2 H+(aq) + SO42-(aq)').dH, Suc: rxn('C12H22O11(s) -> C12H22O11(aq)').dH, Dehyd: -rxn('C12H22O11(s) -> 12 C(s) + 11 H2O(l)').dH, Cox: rxn('C(s) + 2 H2SO4(l) -> CO2(g) + 2 SO2(g) + 2 H2O(l)').dH,
   CO2: rxn('HCO3-(aq) + H+(aq) -> CO2(g) + H2O(l)').dH, NEUT: -rxn('H+(aq) + OH-(aq) -> H2O(l)').dH, Na2CO3: rxn('Na2CO3(s) -> 2 Na+(aq) + CO32-(aq)').dH,
 };
+DEHYDRATE.C12H22O11.dH = QH.Dehyd * 4 / 11; DEHYDRATE.C12H22O11.dHsol = QH.Suc; DEHYDRATE.caramel.dH = QH.Dehyd * 7 / 11;
+for (const X of Object.values(OXACID)) X.dH = rxn(X.rx).dH;
 // rozkład termiczny ciał stałych: zachodzi, gdy ΔrG(T) < 0, szybkość rośnie z nadwyżką temperatury
 export const DECOMP = {
   NaHCO3: { rx: '2 NaHCO3(s) -> Na2CO3(s) + H2O(g) + CO2(g)', per: 2, out: { Na2CO3: 0.5 }, gas: { CO2: 0.5, H2O: 0.5 }, key: 'NaHCO3dec' },
@@ -319,9 +345,18 @@ export const COUPLES = [
   // tiosiarczan z jodem reaguje praktycznie natychmiast (stąd duże L) — na tym opiera się miareczkowanie jodometryczne i reakcja zegarowa
   { id: 'S4O6', ox: { 'S4O62-': 1 }, red: { 'S2O32-': 2 }, n: 2, E: 0.08, m: 0, L: 9, db: 'S4O62-(aq) -> 2 S2O32-(aq)' },
 ];
-// pary pominięte: rozkład H₂O₂ i cykl jodkowy w roztworze obojętnym mają własne reguły (katalizatory, Harcourt–Esson);
-// H₂O₂ z tiosiarczanem reaguje bardzo wolno (k ≈ 0,02 M⁻¹·s⁻¹) — na tym opiera się reakcja zegarowa
-const SKIP = new Set(['H2O2ox|I3', 'H2O2ox|O2H2O2', 'I3|O2H2O2', 'H2O2ox|S4O6']);
+// kinetyka z literatury dla par, dla których jest zmierzona (zamiast szacunku z ruchliwości L): szybkość utleniacza
+// w mol/(dm³·s) z prawa szybkości; z — strefa, c(k) — stężenie, h — [H⁺]
+//  • H₂O₂ + I⁻ (Harcourt–Esson, Liebhafsky): r = (k₁ + k₂[H⁺])·[H₂O₂][I⁻], k₁ = 0,0115 M⁻¹·s⁻¹, k₂ = 0,173 M⁻²·s⁻¹,
+//    Ea ≈ 56 kJ/mol — w obojętnym jod powstaje wolno, w kwasie szybciej; w zasadowym H₂O₂ od razu redukuje go z powrotem
+//    do jodku z wydzieleniem tlenu (para I₃⁻ | O₂/H₂O₂) — tak jodek katalizuje rozkład nadtlenku (pasta dla słonia);
+//  • H₂O₂ + S₂O₃²⁻: pomijalnie wolna w czasie pokazów (na tym opiera się reakcja zegarowa).
+const KIN = {
+  'H2O2ox|I3': (z, c, TK) => (0.0115 + 0.173 * z.h) * Math.exp(-56000 / RG * (1 / TK - 1 / 298.15)) * c('H2O2') * c('I-'),
+  'H2O2ox|S4O6': () => 0,
+};
+// para z samą sobą (H₂O₂ jako utleniacz i reduktor — dysproporcjonowanie) zachodzi tylko z katalizatorem (CATALYSTS)
+const SKIP = new Set(['H2O2ox|O2H2O2']);
 for (const C of COUPLES) C.dH = rxn(C.db).dH;
 export const REDOX_EQ = {};
 /* ---------------- strefa (porcja roztworu) ---------------- */
@@ -481,21 +516,6 @@ export class Mixture {
         const B = Kt * (a + b) + V, x = Math.min(a, b, (B - Math.sqrt(Math.max(0, B * B - 4 * Kt * Kt * a * b))) / (2 * Kt));
         z.n['I3-'] = x; z.n.I2 = a - x; z.n['I-'] = b - x; for (const k of ['I3-', 'I2', 'I-']) if (z.n[k] < 1e-15) delete z.n[k];
       }
-      // H₂O₂ z jodkiem: r = k(T)·[H₂O₂]·[I⁻], Ea = 56 kJ/mol; ΔH = −98,2 kJ/mol H₂O₂
-      if (z.n.H2O2 && z.n['I-']) {
-        const kr = 0.04 * Math.exp(-56000 / RG * (1 / TK - 1 / 298.15)), r = kr * c('H2O2') * c('I-'), dn = Math.min(z.n.H2O2, r * V * h);
-        addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * QH.H2O2; react('H2O2', dn);
-        // jod jako produkt uboczny barwi roztwór na żółtobrązowo
-        // (H₂O₂ + 3 I⁻ + 2 H⁺ → I₃⁻ + 2 H₂O — ubywa jodku, roztwór lekko zasadowieje)
-        // (tiosiarczan od razu redukuje ten jod — wtedy nie barwi)
-        const tgt = z.n['S2O32-'] > 1e-9 ? 0 : 0.004 * r / (r + 0.05) * V, dI = Math.min((z.n['I-'] || 0) / 3, Math.max(0, tgt - (z.n['I3-'] || 0)) * Math.min(1, h / 1.5)); if (dI > 0) { addN(z.n, 'I3-', dI); addN(z.n, 'I-', -3 * dI); }
-      }
-      // utlenianie jodku nadtlenkiem wodoru w kwasie (Harcourt–Esson: r = k₂[H⁺][H₂O₂][I⁻], k₂ = 0,173 M⁻²·s⁻¹) —
-      // reakcja zegarowa: tiosiarczan od razu zużywa jod, aż sam się skończy
-      if (z.n.H2O2 && z.n['I-'] && z.h > 1e-4) {
-        const r = 0.173 * Math.exp(-56000 / RG * (1 / TK - 1 / 298.15)) * z.h * c('H2O2') * c('I-'), dI = Math.min(z.n.H2O2, (z.n['I-'] || 0) / 3, r * V * h);
-        if (dI > 0) { addN(z.n, 'H2O2', -dI); addN(z.n, 'I-', -3 * dI); addN(z.n, 'I3-', dI); Qr += dI * QH.IOX; react('IOX', dI); }
-      }
       // redoks w roztworze: utleniacz pary o wyższym potencjale (przy tym pH) z reduktorem pary o niższym
       {
         const pH = z.pH, avail = (o) => { let a = Infinity; for (const k in o) a = Math.min(a, (k === 'EtOH' ? (z.n.EtOH || 0) : (z.n[k] || 0)) / o[k]); return a === Infinity ? 0 : a; };
@@ -505,9 +525,15 @@ export class Mixture {
           for (const B of COUPLES) {
             if (B === A || SKIP.has(`${A.id}|${B.id}`)) continue; const bRed = avail(B.red); if (bRed <= 1e-13) continue;
             const dE = EA - (B.E - 0.0592 * B.m / B.n * pH); if (dE < 0.05) continue;
-            const k = 10 ** ((A.L + B.L) / 2) * (A.acid || B.acid ? z.h / (z.h + 0.01) : 1) * Math.exp(-50000 / RG * (1 / TK - 1 / 298.15)) * Math.min(1, dE / 0.15);
-            // całkowanie wykładnicze: szybkie pary (jod z tiosiarczanem) zużywają się do końca w jednym kroku, wolne — liniowo
-            const e = Math.min(aOx * A.n * -Math.expm1(-k * (bRed / V) * h), bRed * B.n * -Math.expm1(-k * (aOx / V) * h * A.n / B.n)); if (e <= 1e-15) continue;
+            const kin = KIN[`${A.id}|${B.id}`];
+            let e;
+            if (kin) e = Math.min(aOx * A.n, bRed * B.n * 0.999, kin(z, c, TK) * V * h * A.n);   // prawo szybkości z literatury
+            else {
+              const k = 10 ** ((A.L + B.L) / 2) * (A.acid || B.acid ? z.h / (z.h + 0.01) : 1) * Math.exp(-50000 / RG * (1 / TK - 1 / 298.15)) * Math.min(1, dE / 0.15);
+              // całkowanie wykładnicze: szybkie pary (jod z tiosiarczanem) zużywają się do końca w jednym kroku, wolne — liniowo
+              e = Math.min(aOx * A.n * -Math.expm1(-k * (bRed / V) * h), bRed * B.n * -Math.expm1(-k * (aOx / V) * h * A.n / B.n));
+            }
+            if (e <= 1e-15) continue;
             for (const kk in A.ox) addN(z.n, kk, -e / A.n * A.ox[kk]); for (const kk in A.red) addN(z.n, kk, e / A.n * A.red[kk]);
             for (const kk in B.red) addN(z.n, kk, -e / B.n * B.red[kk]); for (const kk in B.ox) addN(z.n, kk, e / B.n * B.ox[kk]);
             if (B.gas === 'O2') { const o2 = e / B.n; ev.gasMol.O2 += o2; ev.gas += o2; this.total.O2 += o2; }
@@ -516,28 +542,19 @@ export class Mixture {
           }
         }
       }
-      // inne katalizatory rozkładu H₂O₂: MnO₂ (na powierzchni ziaren, r = k·[H₂O₂]·m) i katalaza z drożdży
-      // (Michaelis–Menten, Km = 0,1 M, optimum ok. 37 °C, powyżej ~55 °C enzym ulega denaturacji)
-      if (z.n.H2O2) {
-        const mn = ((z.s.MnO2 || 0) + (z.sed.MnO2 || 0)) * SOLIDS.MnO2.M, ye = (z.s.yeast || 0) + (z.sed.yeast || 0);
+      // kataliza heterogeniczna i enzymatyczna (CATALYSTS): substrat rozkłada się na powierzchni ciała stałego
+      // (r = k·[S]·m, zawieszone ziarna działają mocniej) albo w enzymie (Michaelis–Menten, optimum, denaturacja)
+      for (const [ck, C] of Object.entries(CATALYSTS)) {
+        const s0 = z.n[C.sub]; if (!s0) continue; const m = (z.s[ck] || 0) + (z.sed[ck] || 0); if (m <= 0) continue;
         let r = 0;
-        if (mn > 0) r += 0.01 * Math.exp(-50000 / RG * (1 / TK - 1 / 298.15)) * c('H2O2') * mn * (1 + 2 * (z.s.MnO2 || 0) / (mn / SOLIDS.MnO2.M));   // mol/s; zawieszone ziarna działają mocniej
-        if (ye > 0) { const S0 = c('H2O2'), act = Math.exp(-40000 / RG * (1 / TK - 1 / 310.15)) * (T > 45 ? Math.exp(-(T - 45) / 6) : 1); r += 0.002 * ye * S0 / (0.1 + S0) * act; }
-        const dn = Math.min(z.n.H2O2, r * h);
-        if (dn > 0) { addN(z.n, 'H2O2', -dn); ev.gasMol.O2 += dn / 2; ev.gas += dn / 2; this.total.O2 += dn / 2; Qr += dn * QH.H2O2; react('H2O2cat', dn); }
+        if (C.law === 'surface') { const g = m * SOLIDS[ck].M; r = C.k * Math.exp(-C.Ea / RG * (1 / TK - 1 / 298.15)) * c(C.sub) * g * (1 + 2 * (z.s[ck] || 0) / m); }
+        else { const S0 = c(C.sub), act = Math.exp(-C.Ea / RG * (1 / TK - 1 / (C.Topt + 273.15))) * (T > C.Tden ? Math.exp(-(T - C.Tden) / 6) : 1); r = C.vmax * m * S0 / (C.Km + S0) * act; }
+        const dn = Math.min(s0, r * h); if (dn <= 0) continue;
+        addN(z.n, C.sub, -dn); for (const [p_, f] of Object.entries(C.out)) { if (p_ === 'O2') { ev.gasMol.O2 += dn * f; ev.gas += dn * f; this.total.O2 += dn * f; } }
+        Qr += dn * -C.dH; react(C.key, dn);
       }
-      // denaturacja katalazy w gorącu (nieodwracalna)
-      if (T > 50) for (const o of [z.s, z.sed]) if (o.yeast) { const d = o.yeast * Math.min(1, 0.02 * Math.exp((T - 55) / 4) * h); addN(o, 'yeast', -d); addN(o, 'yeastDead', d); }
-      // magnez: Mg + 2H⁺ → Mg²⁺ + H₂, ΔH = −467 kJ/mol; szybkość z powierzchni wstążki
-      const mg = (z.sed.Mg || 0) + (z.s.Mg || 0);
-      if (mg > 0) {
-        const A = 0.139 * Math.cbrt(Math.max(this.mgN0, mg)) * mg ** (2 / 3), heff = z.h + 0.03 * z.hac, r = 0.175 * A * heff * Math.exp(-30000 / RG * (1 / TK - 1 / 293.15));
-        const dn = Math.min(mg, r * h, z.h * V * 0.45 + z.hac * V * 0.45);
-        if (dn > 0) { const fs = (z.sed.Mg || 0) / mg; addN(z.sed, 'Mg', -dn * fs); addN(z.s, 'Mg', -dn * (1 - fs)); addN(z.n, 'Mg2+', dn); ev.gasMol.H2 += dn; ev.gas += dn; this.total.H2 += dn; Qr += dn * QH.Mg; react('Mg', dn); solveH(z, T); }
-      }
-      // soda: rozpuszczanie (ΔH = +17 kJ/mol)
-      const nb = (z.sed.NaHCO3 || 0) + (z.s.NaHCO3 || 0);
-      if (nb > 0) { const dn = nb * Math.min(1, h / (4 / (1 + stir * 3 + bubbling * 2))); const fs = (z.sed.NaHCO3 || 0) / nb; addN(z.sed, 'NaHCO3', -dn * fs); addN(z.s, 'NaHCO3', -dn * (1 - fs)); addN(z.n, 'Na+', dn); addN(z.n, 'C', dn); Qr -= dn * QH.NaHCO3; solveH(z, T); }
+      // denaturacja enzymów w gorącu (nieodwracalna)
+      for (const [ck, C] of Object.entries(CATALYSTS)) if (C.dead && T > C.Tden + 5) for (const o of [z.s, z.sed]) if (o[ck]) { const d = o[ck] * Math.min(1, 0.02 * Math.exp((T - C.Tden - 10) / 4) * h); addN(o, ck, -d); addN(o, C.dead, d); }
       // kwas siarkowy(VI): cząsteczki dysocjują, gdy jest woda (ok. 3 cząsteczki wody na cząsteczkę kwasu); ciepło
       // rozcieńczania z bazy (−95,3 kJ/mol) — dolewanie wody do stężonego kwasu grzeje
       const zVw = Math.max(0, z.V - (z.n.EtOH || 0) / ETOH.molL - (z.n.H2SO4 || 0) * H2SO4L.molV), zW = zVw / 0.018015;
@@ -547,37 +564,54 @@ export class Mixture {
         const target = tot * (1 - Math.min(1, wA / (3 * tot))), ex = z.n.H2SO4 - target;
         if (ex > 1e-12) { const dn = ex * Math.min(1, h / 0.5); addN(z.n, 'H2SO4', -dn); addN(z.n, 'SO42-', dn); Qr += dn * QH.H2SO4; react('H2SO4dil', dn); solveH(z, T); }
       }
-      // cukier: w wodzie rozpuszcza się (+5,8 kJ/mol), stężony kwas siarkowy go odwadnia (dwa etapy: karmel, węgiel; woda
-      // z odwodnienia rozcieńcza kwas — reakcja sama się grzeje i przyspiesza, a w rozcieńczonym kwasie staje)
-      const acidX = z.n.H2SO4 ? z.n.H2SO4 / (z.n.H2SO4 + zW) : 0, arrD = Math.min(40, Math.exp(-80000 / RG * (1 / TK - 1 / 293.15)));   // powyżej ok. 50 °C szybkość ogranicza wnikanie kwasu w cukier
-      for (const o of [z.sed, z.s]) {
-        if (o.C12H22O11) {
-          const dis = acidX < 0.3 && zW > 1e-3 ? o.C12H22O11 * Math.min(1, h / (8 / (1 + stir * 3))) * Math.min(1, zW * 0.018 / (o.C12H22O11 * 0.342 / 2)) : 0;
-          if (dis > 0) { addN(o, 'C12H22O11', -dis); addN(z.n, 'Suc', dis); Qr -= dis * QH.Suc; }
-          const r1 = o.C12H22O11 ? Math.min(o.C12H22O11, o.C12H22O11 * 0.0015 * acidX * acidX * arrD * h) : 0;
-          if (r1 > 0) { addN(o, 'C12H22O11', -r1); addN(z.sed, 'caramel', r1); z.V += r1 * 4 * 0.018015; Qr += r1 * QH.Dehyd * 4 / 11; react('sugarDehyd', r1); }
+      // aktywność wody: w roztworze kwasu siarkowego z tablicy a_w(% masowe H₂SO₄) (Robinson i Stokes), poza nim ≈ ułamek
+      // molowy wody; w stężonym kwasie prawie zero — dlatego odbiera wodę hydratom i cukrowi
+      const totA = (z.n.H2SO4 || 0) + (z.n.H2SO4 ? (z.n['SO42-'] || 0) : 0), wFree = zW, aW = totA > 0 ? awH2SO4(100 * totA * 98.08 / (totA * 98.08 + zW * 18.015 + 1e-12)) : 1;
+      const acidX = z.n.H2SO4 ? z.n.H2SO4 / (z.n.H2SO4 + zW) : 0;
+      // odwadnianie stężonym kwasem (DEHYDRATE): związki organiczne tracą wodę etapami (cukier → karmel → porowaty
+      // węgiel); woda z reakcji rozcieńcza kwas, ciepło z bazy — reakcja sama się grzeje (Arrhenius, powyżej ok. 50 °C
+      // szybkość ogranicza wnikanie kwasu); w wodzie cukier się rozpuszcza
+      for (const o of [z.sed, z.s]) for (const [k, D] of Object.entries(DEHYDRATE)) {
+        if (!o[k]) continue;
+        if (D.sol && acidX < 0.3 && zW > 1e-3) { const dis = o[k] * Math.min(1, h / (8 / (1 + stir * 3))) * Math.min(1, zW * 0.018 / (o[k] * SOLIDS[k].M / 1000 / 2)); if (dis > 0) { addN(o, k, -dis); addN(z.n, D.sol, dis); Qr -= dis * D.dHsol; } }
+        const arr = Math.min(D.cap, Math.exp(-D.Ea / RG * (1 / TK - 1 / 293.15))), r = Math.min(o[k] || 0, (o[k] || 0) * D.k * acidX ** D.order * arr * h);
+        if (r > 0) { addN(o, k, -r); addN(z.sed, D.to, r * D.per); z.V += r * D.w * 0.018015; Qr += r * D.dH; react(D.key, D.first ? r : 0); }
+      }
+      // gorący stężony kwas siarkowy utlenia węgiel (OXACID): C + 2 H₂SO₄ → CO₂ + 2 SO₂ + 2 H₂O (gazy pompują masę)
+      for (const [k, X] of Object.entries(OXACID)) {
+        const n0 = z.sed[k] || 0; if (n0 <= 0 || !(z.n.H2SO4 > 0) || T < X.Tmin) continue;
+        const r3 = Math.min(n0, z.n.H2SO4 / X.acid, n0 * X.k * acidX * Math.exp(-X.Ea / RG * (1 / TK - 1 / 393.15)) * h); if (r3 <= 0) continue;
+        addN(z.sed, k, -r3); addN(z.n, 'H2SO4', -X.acid * r3); z.V += r3 * (X.water * 0.018015 - X.acid * H2SO4L.molV);
+        for (const [g, f] of Object.entries(X.gas)) { ev.gasMol[g] = (ev.gasMol[g] || 0) + f * r3; ev.gas += f * r3; this.total[g] = (this.total[g] || 0) + f * r3; }
+        Qr += r3 * -X.dH; react(X.key, r3);
+      }
+      // hydraty: sól bezwodna przyłącza wodę, gdy aktywność wody przewyższa równowagową (z ΔG bazy), a stężony kwas
+      // odbiera ją hydratowi (niebieski siarczan miedzi bieleje w kwasie siarkowym)
+      for (const k in SOLIDS) {
+        const H = SOLIDS[k].hyd; if (!H) continue; const aEq = H.aEq(T);
+        for (const o of [z.s, z.sed]) {
+          if (o[k] && aW > aEq && wFree > 1e-6) { const d = Math.min(o[k] * Math.min(1, h / 1.5), wFree / H.n * 0.5); addN(o, k, -d); addN(o, H.to, d); z.V = Math.max(0, z.V - d * H.n * 0.018015); Qr -= d * H.dH; react(k + 'hyd', d); }
+          else if (o[H.to] && aW < aEq * 0.5 && z.V > 1e-7) { const d = o[H.to] * Math.min(1, h / 3); addN(o, H.to, -d); addN(o, k, d); z.V += d * H.n * 0.018015; Qr += d * H.dH; react(k + 'dehydA', d); }
         }
-        if (o.caramel) { const r2 = Math.min(o.caramel, o.caramel * 0.004 * acidX * arrD * h); if (r2 > 0) { addN(o, 'caramel', -r2); addN(z.sed, 'C', 12 * r2); z.V += r2 * 7 * 0.018015; Qr += r2 * QH.Dehyd * 7 / 11; react('sugarDehyd', 0); } }
       }
-      // gorący węgiel ze stężonym kwasem: C + 2 H₂SO₄ → CO₂ + 2 SO₂ + 2 H₂O (gazy pompują porowatą masę)
-      const nC = z.sed.C || 0;
-      if (nC > 0 && z.n.H2SO4 > 0 && T > 80) {
-        const r3 = Math.min(nC, z.n.H2SO4 / 2, nC * 0.004 * acidX * Math.exp(-100000 / RG * (1 / TK - 1 / 393.15)) * h);
-        if (r3 > 0) { addN(z.sed, 'C', -r3); addN(z.n, 'H2SO4', -2 * r3); z.V += r3 * (2 * 0.018015 - 2 * H2SO4L.molV); ev.gasMol.CO2 += r3; ev.gasMol.SO2 = (ev.gasMol.SO2 || 0) + 2 * r3; ev.gas += 3 * r3; this.total.CO2 += r3; this.total.SO2 = (this.total.SO2 || 0) + 2 * r3; Qr -= r3 * QH.Cox; react('Cox', r3); }
-      }
-      // soda kalcynowana (z rozkładu NaHCO₃) rozpuszcza się łatwo
-      const nc = (z.sed.Na2CO3 || 0) + (z.s.Na2CO3 || 0);
-      if (nc > 0) { const dn = nc * Math.min(1, h / (3 / (1 + stir * 3))); const fs = (z.sed.Na2CO3 || 0) / nc; addN(z.sed, 'Na2CO3', -dn * fs); addN(z.s, 'Na2CO3', -dn * (1 - fs)); addN(z.n, 'Na+', 2 * dn); addN(z.n, 'C', dn); Qr -= dn * QH.Na2CO3; solveH(z, T); }
-      // CO₂: przesycenie ponad rozpuszczalność → bąble (ΔH ≈ +20 kJ/mol z wydzielania)
+      // CO₂ w roztworze: rozpuszczalność z prawa Henry’ego (GASES: k_H i jego zależność od temperatury), nadmiar uchodzi
+      // bąblami (szybkość odgazowania — szacunek)
       if (z.n.C) {
-        const co2 = c('C') * z.a0, sat = 0.034 * Math.exp(-0.025 * (T - 20)), r = V * (3 * Math.max(0, co2 - sat * 1.05) + 0.004 * co2), dn = Math.min(z.n.C * z.a0, r * h);
+        const G = GASES.CO2, co2 = c('C') * z.a0, sat = G.kH * Math.exp(G.vH * (1 / TK - 1 / 298.15)), r = V * (3 * Math.max(0, co2 - sat * 1.05) + 0.004 * co2), dn = Math.min(z.n.C * z.a0, r * h);
         if (dn > 0) { addN(z.n, 'C', -dn); ev.gasMol.CO2 += dn; ev.gas += dn; this.total.CO2 += dn; Qr -= dn * QH.CO2; if (co2 > sat) react('CO2', dn); solveH(z, T); }
       }
-      // Cu(OH)₂ → CuO + H₂O na gorąco; CuO w kwasie → Cu²⁺
-      const cu = (z.s['Cu(OH)2'] || 0) + (z.sed['Cu(OH)2'] || 0);
-      if (cu > 0 && T > 50) { const k = Math.min(2, 0.06 * Math.exp((T - 80) / 7)), x = Math.min(1, k * h); for (const o of [z.s, z.sed]) if (o['Cu(OH)2']) { const d = o['Cu(OH)2'] * x; addN(o, 'Cu(OH)2', -d); addN(o, 'CuO', d); react('CuO', d); } }
-      const cuo = (z.s.CuO || 0) + (z.sed.CuO || 0);
-      if (cuo > 0 && z.h > 1e-4) { const x = Math.min(1, 0.4 * z.h * h); let d = 0; for (const o of [z.s, z.sed]) if (o.CuO) { const q = Math.min(o.CuO * x, z.h * V * 0.4); addN(o, 'CuO', -q); d += q; } addN(z.n, 'Cu2+', d); solveH(z, T); }
+      // wodorotlenki → tlenki (dehyd): gdy ΔrG(T) < 0, z szybkością Arrheniusa (Cu(OH)₂ czernieje na gorąco)
+      for (const [k, S] of Object.entries(SOLIDS)) {
+        const D = S.dehyd; if (!D) continue; const n0 = (z.s[k] || 0) + (z.sed[k] || 0); if (n0 <= 0) continue;
+        const g = dGat(D.rx, T); if (g == null || g >= 0) continue;
+        const x = Math.min(1, Math.min(2, D.k80 * Math.exp(-D.Ea / RG * (1 / TK - 1 / 353.15))) * h);
+        for (const o of [z.s, z.sed]) if (o[k]) { const d = o[k] * x; addN(o, k, -d); addN(o, D.to, d); react(D.to, d); }
+      }
+      // tlenki zasadowe w kwasie (acid): MO + 2 H⁺ → M²⁺ + H₂O
+      for (const [k, S] of Object.entries(SOLIDS)) {
+        const A = S.acid; if (!A || z.h <= 1e-4) continue; const n0 = (z.s[k] || 0) + (z.sed[k] || 0); if (n0 <= 0) continue;
+        const x = Math.min(1, A.k * z.h * h); let d = 0; for (const o of [z.s, z.sed]) if (o[k]) { const q = Math.min(o[k] * x, z.h * V * 0.4); addN(o, k, -q); d += q; } addN(z.n, A.ion, d); solveH(z, T);
+      }
       // osady z iloczynu rozpuszczalności
       for (const k of PPT) {
         const S = SOLIDS[k]; let iap = 1, nu = 0, lim = Infinity;
@@ -608,8 +642,6 @@ export class Mixture {
           else if (d < 0) { const fs = (z.s[k] || 0) / solid; addN(z.s, k, d * fs); addN(z.sed, k, d * (1 - fs)); for (const ion in q.ions) addN(z.n, ion, -d * q.ions[ion]); }
           if (d) { z.V = Math.max(0, z.V - d * q.hyd * 0.018015); Qr += d * S.dHdis; react(k + 'cr', d); solveH(z, T); }
         }
-        // sól bezwodna z wodą: przyłącza wodę krystalizacyjną (CuSO₄ + 5 H₂O → CuSO₄·5H₂O)
-        for (const k in SOLIDS) { const H = SOLIDS[k].hyd; if (!H) continue; for (const o of [z.s, z.sed]) if (o[k] && wKg > 1e-6) { const d = Math.min(o[k] * Math.min(1, h / 1.5), wKg / 0.018015 / H.n * 0.5); addN(o, k, -d); addN(o, H.to, d); z.V = Math.max(0, z.V - d * H.n * 0.018015); Qr -= d * H.dH; react(k + 'hyd', d); } }
       }
       // opadanie zawiesiny i podnoszenie osadu przy mieszaniu i bąblach
       const Hl = Math.max(0.01, V / 1000 / Math.max(1e-4, this.area0 || 0.003)), agit = Math.min(1, stir + bubbling * 0.6);
@@ -691,13 +723,28 @@ export class Mixture {
 
 // wskaźniki: fenoloftaleina (pKa 9,4 — malinowa forma) i uniwersalny (barwa z pH)
 function phpEps(pH) { const f = 1 / (1 + 10 ** (9.4 - pH)); return [250 * f, 30000 * f, 1500 * f]; }
-const UNIV = [[1, [0.85, 0.08, 0.1]], [3, [0.95, 0.3, 0.08]], [5, [0.98, 0.75, 0.1]], [6, [0.85, 0.85, 0.15]], [7, [0.3, 0.75, 0.2]], [8.5, [0.1, 0.6, 0.5]], [10, [0.12, 0.3, 0.85]], [12, [0.35, 0.12, 0.7]], [14, [0.45, 0.08, 0.55]]];
+// wskaźnik uniwersalny (typu Yamady) to mieszanina zwykłych wskaźników — każdy ma swoje pKa i barwy form kwasowej
+// i zasadowej; barwa mieszaniny to suma ich absorbancji przy danym pH (udziały molowe w „molu” wskaźnika). Pochłanianie
+// form w kanałach R, G, B oszacowane z położenia maksimum absorpcji (ε rzędu 10⁴ dm³·mol⁻¹·cm⁻¹)
+const UNIV_MIX = [
+  // błękit tymolowy: czerwony (λ 544 nm) ⇄ żółty (430) przy pKa 1,65 i żółty ⇄ niebieski (596) przy pKa 8,9
+  { x: 0.1, pKa: [1.65, 8.9], eps: [[800, 18000, 5000], [0, 1500, 14000], [16000, 8000, 1500]] },
+  // czerwień metylowa: czerwona (520) ⇄ żółta (430), pKa 5,0
+  { x: 0.25, pKa: [5.0], eps: [[1500, 22000, 7000], [0, 1800, 16000]] },
+  // błękit bromotymolowy: żółty (430) ⇄ niebieski (617), pKa 7,1
+  { x: 0.4, pKa: [7.1], eps: [[0, 2000, 15000], [22000, 7000, 1000]] },
+  // fenoloftaleina: bezbarwna ⇄ malinowa (553), pKa 9,4
+  { x: 0.25, pKa: [9.4], eps: [[0, 0, 0], [1000, 30000, 6000]] },
+];
 function univEps(pH) {
-  let a = UNIV[0], b = UNIV[UNIV.length - 1];
-  for (let i = 0; i < UNIV.length - 1; i++) if (pH >= UNIV[i][0] && pH <= UNIV[i + 1][0]) { a = UNIV[i]; b = UNIV[i + 1]; break; }
-  const t = b[0] > a[0] ? clamp((pH - a[0]) / (b[0] - a[0]), 0, 1) : 0, col = a[1].map((v, i) => v + (b[1][i] - v) * t);
-  // barwa przy stężeniu odniesienia 1·10⁻⁵ i drodze 5 cm → ε
-  return col.map((v) => -Math.log10(Math.max(0.02, v)) / (1e-5 * 5));
+  const A = [0, 0, 0], h = 10 ** -pH;
+  for (const ind of UNIV_MIX) {
+    // udziały form: kolejne odszczepienia protonu (f₀ ∝ hⁿ, f₁ ∝ hⁿ⁻¹·K₁, …)
+    const Ks = ind.pKa.map((p) => 10 ** -p), w = [1]; for (let k = 0; k < Ks.length; k++) w.push(w[k] * Ks[k] / h);
+    const sum = w.reduce((a, b) => a + b, 0);
+    w.forEach((f, k) => { for (let c = 0; c < 3; c++) A[c] += ind.x * f / sum * ind.eps[k][c]; });
+  }
+  return A;
 }
 
 // równania do panelu „Reakcje” (klucz zdarzenia → zapis jonowy i cząsteczkowy)

@@ -110,7 +110,8 @@ export const SUBST = {
   'Zn(OH)2(s)': D(-641.9, -553.5, 81.2, { ksp: 3e-17, name: 'wodorotlenek cynku', nameEn: 'zinc hydroxide' }),
   'Fe(OH)2(s)': D(-569.0, -486.5, 88.0, { ksp: 4.87e-17, name: 'wodorotlenek żelaza(II)', nameEn: 'iron(II) hydroxide' }),
   'Fe(OH)3(s)': D(-823.0, -696.5, 106.7, { ksp: 2.79e-39, name: 'wodorotlenek żelaza(III)', nameEn: 'iron(III) hydroxide' }),
-  'Cu(OH)2(s)': D(-449.8, null, null, { ksp: 2.2e-20, name: 'wodorotlenek miedzi(II)', nameEn: 'copper(II) hydroxide' }),
+  // ΔfG z Ksp (2,2·10⁻²⁰) i ΔfG jonów, S° z ΔfH i ΔfG (pierwiastki z bazy)
+  'Cu(OH)2(s)': D(-449.8, -361.1, 71.5, { ksp: 2.2e-20, name: 'wodorotlenek miedzi(II)', nameEn: 'copper(II) hydroxide' }),
   'Al(OH)3(s)': D(-1276.0, null, null, { ksp: 3e-34, name: 'wodorotlenek glinu', nameEn: 'aluminium hydroxide' }),
   'Pb(OH)2(s)': D(-515.9, null, null, { ksp: 1.43e-20, name: 'wodorotlenek ołowiu(II)', nameEn: 'lead(II) hydroxide' }),
   // sole

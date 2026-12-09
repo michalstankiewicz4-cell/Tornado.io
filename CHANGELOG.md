@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.58.0 — 2026-12-09
+- Laboratorium chemiczne 0.11.0 — reakcje uporządkowane w ogólne klasy (reguła + dane) zamiast reguł dla jednej reakcji:
+  - kinetyka par redoks z literatury (`KIN`): H₂O₂ + I⁻ wg Harcourta–Essona; rozkład H₂O₂ z jodkiem wynika z cyklu
+    jodek ⇄ jod (bez osobnej reguły i bez dobieranej barwy jodu);
+  - kataliza heterogeniczna i enzymatyczna (`CATALYSTS`), odwadnianie stężonym kwasem (`DEHYDRATE`) i utlenianie
+    gorącym kwasem (`OXACID`), wodorotlenki → tlenki z ΔG (`dehyd`), tlenki zasadowe w kwasie (`acid`), CO₂ z prawem
+    Henry’ego (`GASES`), soda i soda kalcynowana z rozpuszczalności z tablic;
+  - aktywność wody w kwasie siarkowym z tablicy — stężony kwas odbiera wodę hydratom (CuSO₄·5H₂O bieleje);
+  - wstążka magnezu jako kawałek metalu (`metals.js`), wskaźnik uniwersalny jako mieszanina wskaźników z pKa.
+
 ## 0.57.0 — 2026-12-09
 - Laboratorium chemiczne 0.10.0:
   - **palne ciecze**: etanol i heksan zapalają się, gdy pary przy powierzchni osiągną dolną granicę wybuchowości i jest

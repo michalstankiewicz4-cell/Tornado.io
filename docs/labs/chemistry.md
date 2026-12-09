@@ -165,6 +165,29 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
 - Poprawka: objętość bryły cieczy (`createLiquidGeometry`) liczyła się ok. 3 razy za mała (powierzchnia odejmowała się
   od ścianek) — ciecz była rysowana za wysoko; teraz poziom zgadza się z pojemnością naczynia.
 
+## Skąd biorą się reakcje (porządek klas)
+
+Nie ma reguł „substancja x + y → efekt”: każdy obraz wynika z policzonego stanu (gaz w molach → bąble i piana,
+ciała stałe → osad i zawiesina, absorbancja → barwa, szybkość spalania → płomień, bilans ciepła → temperatura).
+Reakcje są klasami (reguła + dane), w trzech poziomach pewności:
+
+1. **Z danych i ogólnych praw**: pH (bilans ładunków), osady (Ksp), ciepła (ΔfH), stałe równowagi (ΔG, np.
+   I₂ + I⁻ ⇌ I₃⁻), rozkład termiczny i wodorotlenki → tlenki (ΔG < 0), hydraty (aktywność wody wobec równowagowej z ΔG),
+   wypieranie metali i ogniwa (potencjały, Nernst), kompleksy (stałe trwałości), rozpuszczalność (tablice), gazy
+   (prawo Henry’ego), wrzenie (Raoult, van Laar), palność (granice wybuchowości), podział (K_D), wskaźnik uniwersalny
+   (mieszanina wskaźników z pKa i barwami form).
+2. **Ogólna reguła, stała kinetyczna z literatury**: H₂O₂ + I⁻ (Harcourt–Esson, `KIN`), spalanie cieczy
+   (Babrauskas), amalgamat (SEM, dyfuzja).
+3. **Ogólna reguła, stała kinetyczna oszacowana** (w danych klasy, z opisem): pary redoks bez zmierzonej kinetyki
+   (ruchliwość „L”), kataliza MnO₂ i katalazy (`CATALYSTS`), odwadnianie cukru stężonym kwasem (`DEHYDRATE`),
+   utlenianie węgla gorącym kwasem (`OXACID`), Cu(OH)₂ → CuO (`dehyd`), roztwarzanie tlenków w kwasie (`acid`),
+   odgazowanie CO₂, szybkości reakcji metali (dla magnezu — z czasu roztwarzania wstążki).
+
+Rozkład H₂O₂ z jodkiem (pasta dla słonia) nie ma już własnej reguły: jodek utlenia się nadtlenkiem (Harcourt–Esson),
+a powstały jod w roztworze obojętnym i zasadowym nadtlenek redukuje z powrotem z wydzieleniem tlenu (para I₃⁻ | O₂/H₂O₂)
+— żółta barwa jodu to jego stężenie w stanie ustalonym tego cyklu. Wstążka magnezu to kawałek metalu w `metals.js`
+(powierzchnia paska 3 × 0,2 mm). Stężony kwas siarkowy odbiera wodę także hydratom (niebieski CuSO₄·5H₂O bieleje).
+
 ## Pierwiastki
 
 Na górnej półce przezroczyste słoiki: wapń, magnez, glin, cynk, żelazo, miedź (kawałki), lit, sód i potas pod olejem parafinowym (sód i potas leżą na dnie, lit pływa

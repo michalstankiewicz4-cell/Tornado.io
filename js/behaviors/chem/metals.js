@@ -46,7 +46,8 @@ export const METALS = {
     ox: { k: 'KO2', per: 1, aq: '2 KO2(s) + 2 H2O(l) -> 2 K+(aq) + 2 OH-(aq) + H2O2(aq) + O2(g)' }, flame: FLAME_SALTS.KCl.col, col: [0.83, 0.84, 0.85], tarnish: [0.42, 0.44, 0.58], tauOx: 15, puddle: 0.006, boom: 0.5e-3, store: 'oil', stock: 10 })),
   Ca: fromAtoms('Ca', { rhoL: 1378, Lf: 8540 / 0.04008, kw: 0.5, EaW: 30000, film: 0.6, kA: 3, eta: 0.3, kd: 0, ke: 0.01, dHe: 120e3, ignAir: 790, burnT: 1400, kb: 6,
     ox: { k: 'CaO', per: 1, aq: 'CaO(s) + H2O(l) -> Ca2+(aq) + 2 OH-(aq)' }, flame: FLAME_SALTS.CaCl2.col, col: [0.82, 0.82, 0.8], tarnish: [0.62, 0.62, 0.58], tauOx: 1800, puddle: 0.006, store: 'jar', stock: 25 }),
-  Mg: fromAtoms('Mg', { rhoL: 1584, Lf: 8480 / 0.02431, kw: 0.1, EaW: 70000, film: 0.003, kA: 2, eta: 0.3, kd: 0.03, ignAir: 470, burnT: 2500, kb: 3,
+  // kA: 0,1 g wstążki (ok. 6,6 cm²) roztwarza się w 1 mol/dm³ HCl w ok. pół minuty — ok. 0,2 mol/(m²·s)
+  Mg: fromAtoms('Mg', { rhoL: 1584, Lf: 8480 / 0.02431, kw: 0.1, EaW: 70000, film: 0.003, kA: 0.2, eta: 0.3, kd: 0.03, ignAir: 470, burnT: 2500, kb: 3,
     ox: { k: 'MgO', per: 1 }, flame: [1, 1, 1], col: [0.9, 0.9, 0.9], tarnish: [0.55, 0.55, 0.53], tauOx: 1e5, hotOx: 300, puddle: 0.006, store: 'jar', stock: 25 }),
   Al: fromAtoms('Al', { rhoL: 2375, Lf: 10710 / 0.02698, kw: 0.3, EaW: 40000, film: 0.01, kA: 1, eta: 0.4, kd: 0.03, passive: true, ox: { k: 'Al2O3', per: 0.5 },
     col: [0.91, 0.92, 0.92], tarnish: [0.72, 0.72, 0.72], tauOx: 1e5, hotOx: 500, puddle: 0.006, store: 'jar', stock: 25 }),
@@ -226,7 +227,8 @@ export function stepMetals(S, dt) {
     if (D.super && p.liq > 0 && !p.nuc && p.T < D.mp && Math.random() < 1e-4 * Math.exp((D.mp - p.T) / 6) * dt) nucleate(p);
     const g0 = p.gas; p.gas = 0;
     for (let i = 0; i < nsub && p.m > 0; i++) {
-      const rad = radOf(p), As = 4 * Math.PI * rad * rad, rhoP = rhoOf(p), Tl = mix.T;
+      // powierzchnia: kawałek ≈ kula o tej objętości; wstążka (magnez 3 × 0,2 mm) — obie strony paska
+      const rad = radOf(p), rhoP = rhoOf(p), As = p.form === 'ribbon' ? 2 * p.m / (rhoP * 0.0002) : 4 * Math.PI * rad * rad, Tl = mix.T;
       // położenie w pionie: dno, pływanie albo unoszenie przez pęcherzyki
       let sub = 1;
       if (wet) {
