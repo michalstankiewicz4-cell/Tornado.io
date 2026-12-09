@@ -79,6 +79,12 @@ export const SPECIES = {
   'dyeB': { z: 0, M: 793, f: 'E133', name: 'barwnik niebieski (błękit brylantowy)', nameEn: 'blue dye (brilliant blue)', eps: [100000, 15000, 2000] },
   'dyeG': { z: 0, M: 808, f: 'E143', name: 'barwnik zielony (zieleń trwała)', nameEn: 'green dye (fast green)', eps: [60000, 3000, 25000] },
   'php': { z: 0, M: 318.3, f: 'C₂₀H₁₄O₄', name: 'fenoloftaleina', nameEn: 'phenolphthalein', ind: true },
+  // fluorofory (lampa UV — fluo.js): śladowe ilości jak wskaźniki; fluoresceina — barwa z pH (fluEps), chinina
+  // i rozjaśniacz optyczny w świetle dziennym bezbarwne
+  'Flu': { z: 0, M: 332.3, f: 'C₂₀H₁₂O₅', name: 'fluoresceina', nameEn: 'fluorescein', ind: true },
+  'Qn': { z: 0, M: 324.4, f: 'C₂₀H₂₄N₂O₂', name: 'chinina', nameEn: 'quinine', eps: [0, 0, 0] },
+  'RhB': { z: 0, M: 479.0, f: 'C₂₈H₃₁ClN₂O₃', name: 'rodamina B', nameEn: 'rhodamine B', eps: [9000, 75000, 14000] },
+  'OBA': { z: 0, M: 562.6, f: 'C₂₈H₂₀Na₂O₆S₂', name: 'rozjaśniacz optyczny', nameEn: 'optical brightener', eps: [0, 0, 0] },
   'univ': { z: 0, M: 300, f: '—', name: 'wskaźnik uniwersalny', nameEn: 'universal indicator', ind: true },
 };
 
@@ -238,13 +244,18 @@ export const REAGENTS = {
   FeCl3: { name: 'Chlorek żelaza(III) 0,1 mol/dm³ (zakwaszony HCl)', nameEn: 'Iron(III) chloride 0.1 mol/dm³ (acidified with HCl)', f: 'FeCl₃', comp: { 'Fe3+': 0.1, 'Cl-': 0.4 }, rho: 1.02, hazard: 'corr' },
   KSCN: { name: 'Tiocyjanian potasu 0,1 mol/dm³', nameEn: 'Potassium thiocyanate 0.1 mol/dm³', f: 'KSCN', comp: { 'K+': 0.1, 'SCN-': 0.1 }, rho: 1.01 },
   MgCl2: { name: 'Chlorek magnezu 0,5 mol/dm³', nameEn: 'Magnesium chloride 0.5 mol/dm³', f: 'MgCl₂', comp: { 'Mg2+': 0.5, 'Cl-': 1 }, rho: 1.04 },
-  soap: { name: 'Płyn do mycia naczyń', nameEn: 'Washing-up liquid', f: '—', comp: { surf: 0.6 }, rho: 1.03, plastic: true },
+  // rozjaśniacz optyczny 0,1 g/L — szacunek (nie każdy płyn go zawiera)
+  soap: { name: 'Płyn do mycia naczyń', nameEn: 'Washing-up liquid', f: '—', comp: { surf: 0.6, OBA: 1.8e-4 }, rho: 1.03, plastic: true },
   waterD: { name: 'Woda destylowana — zakraplacz', nameEn: 'Distilled water — dropper', f: 'H₂O', comp: {}, rho: 1.0, drops: true },
   ethanolD: { name: 'Etanol 96 % — zakraplacz', nameEn: 'Ethanol 96 % — dropper', f: 'C₂H₅OH', comp: { EtOH: 16.44 }, rho: 0.807, drops: true },
   dyeR: { name: 'Barwnik spożywczy czerwony', nameEn: 'Red food colouring', f: 'E129', comp: { dyeR: 0.004 }, rho: 1.0, drops: true },
   dyeB: { name: 'Barwnik spożywczy niebieski', nameEn: 'Blue food colouring', f: 'E133', comp: { dyeB: 0.0015 }, rho: 1.0, drops: true },
   dyeG: { name: 'Barwnik spożywczy zielony', nameEn: 'Green food colouring', f: 'E143', comp: { dyeG: 0.002 }, rho: 1.0, drops: true },
   php: { name: 'Fenoloftaleina 1 % (w etanolu)', nameEn: 'Phenolphthalein 1 % (in ethanol)', f: 'C₂₀H₁₄O₄', comp: { php: 0.031 }, rho: 0.8, drops: true },
+  // fluorescencyjne (świecą pod lampą UV): po 1 g/dm³ w wodzie (siarczan chininy — blisko nasycenia, ok. 1,2 g/L)
+  fluor: { name: 'Fluoresceina sodowa (uranina) 1 g/dm³', nameEn: 'Sodium fluorescein (uranine) 1 g/dm³', f: 'C₂₀H₁₀Na₂O₅', comp: { Flu: 1 / 376.27 }, rho: 1.0, drops: true },
+  quinine: { name: 'Siarczan chininy 1 g/dm³', nameEn: 'Quinine sulfate 1 g/dm³', f: '(C₂₀H₂₄N₂O₂)₂·H₂SO₄', comp: { Qn: 2 / 782.9 }, rho: 1.0, drops: true },
+  rhodB: { name: 'Rodamina B 1 g/dm³', nameEn: 'Rhodamine B 1 g/dm³', f: 'C₂₈H₃₁ClN₂O₃', comp: { RhB: 1 / 479.0 }, rho: 1.0, drops: true },
   univ: { name: 'Wskaźnik uniwersalny', nameEn: 'Universal indicator', f: '—', comp: { univ: 0.002 }, rho: 0.85, drops: true },
   H2O2l: { name: 'Woda utleniona 3 %', nameEn: 'Hydrogen peroxide 3 %', f: 'H₂O₂', comp: { H2O2: 0.88 }, rho: 1.0, amber: true },
   limewater: { name: 'Woda wapienna (nasycony Ca(OH)₂)', nameEn: 'Limewater (saturated Ca(OH)₂)', f: 'Ca(OH)₂', comp: { 'Ca2+': 0.02 }, rho: 1.0, hazard: 'corr' },
@@ -339,7 +350,7 @@ const CAT_OF = {
   NaOH: 'base', NH3: 'base', limewater: 'base',
   ZnSO4: 'salt', Na2SO4: 'salt', KI: 'salt', KIsat: 'salt', PbNO3: 'salt', AgNO3: 'salt', NaCl: 'salt', CuSO4: 'salt', FeCl3: 'salt', KSCN: 'salt', MgCl2: 'salt', FeSO4: 'salt',
   KMnO4: 'redox', K2Cr2O7: 'redox', Na2S2O3: 'redox', H2O2: 'redox', H2O2l: 'redox', iodwater: 'redox',
-  starch: 'ind', php: 'ind', univ: 'ind', dyeR: 'ind', dyeB: 'ind', dyeG: 'ind',
+  starch: 'ind', php: 'ind', univ: 'ind', dyeR: 'ind', dyeB: 'ind', dyeG: 'ind', fluor: 'ind', quinine: 'ind', rhodB: 'ind',
   soap: 'other',
 };
 export const reagentCat = (k) => (REAGENTS[k] && REAGENTS[k].solid ? 'solid' : CAT_OF[k] || 'other');
@@ -576,7 +587,7 @@ export class Mixture {
   // przepuszczalność T(R, G, B) strefy przez drogę path (cm) i mętność (0–1) z zawiesiny
   look(z) {
     const V = Math.max(z.V, 1e-9), A = [0, 0, 0], L = this.path;
-    for (const k in z.n) { const s = SPECIES[k]; if (!s) continue; const c = z.n[k] / V; let e = s.eps; if (k === 'php') e = phpEps(z.pH); else if (k === 'univ') e = univEps(z.pH); if (k === 'I3-' && z.n.starch) for (let i = 0; i < 3; i++) A[i] += [30000, 22000, 3500][i] * c * L; /* skrobia z jodem — granatowa */ if (e) for (let i = 0; i < 3; i++) A[i] += e[i] * c * L; }
+    for (const k in z.n) { const s = SPECIES[k]; if (!s) continue; const c = z.n[k] / V; let e = s.eps; if (k === 'php') e = phpEps(z.pH); else if (k === 'univ') e = univEps(z.pH); else if (k === 'Flu') e = fluEps(z.pH); if (k === 'I3-' && z.n.starch) for (let i = 0; i < 3; i++) A[i] += [30000, 22000, 3500][i] * c * L; /* skrobia z jodem — granatowa */ if (e) for (let i = 0; i < 3; i++) A[i] += e[i] * c * L; }
     let turb = 0; const tc = [0, 0, 0];
     // mętność: ułamek objętości zawiesiny × droga (cm); duże kryształki (płytki) rozpraszają mniej
     for (const k in z.s) { const S = SOLIDS[k], vol = z.s[k] * S.M / S.rho / V, t = 1 - Math.exp(-vol * (S.gel ? 400 : S.glitter ? 40 : 160) * L); turb += t; for (let i = 0; i < 3; i++) tc[i] += S.col[i] * t; }
@@ -953,6 +964,13 @@ export class Mixture {
 }
 
 // wskaźniki: fenoloftaleina (pKa 9,4 — malinowa forma) i uniwersalny (barwa z pH)
+// fluoresceina: kation (437 nm, ε 53 000), obojętna (434, 11 000), anion (453/472, 29 000), dianion (490, 76 900) —
+// Sjöback i in. 1995; pochłanianie w kanałach R, G, B — przybliżenie z położenia pasm
+function fluEps(pH) {
+  const h = 10 ** -pH, w = [1, 10 ** -2.08 / h]; w.push(w[1] * 10 ** -4.31 / h); w.push(w[2] * 10 ** -6.43 / h); const s = w[0] + w[1] + w[2] + w[3];
+  const E = [[0, 3000, 40000], [0, 800, 9000], [0, 6000, 24000], [0, 14000, 42000]];
+  return [0, 1, 2].map((i) => E.reduce((a, e, j) => a + e[i] * w[j] / s, 0));
+}
 function phpEps(pH) { const f = 1 / (1 + 10 ** (9.4 - pH)); return [250 * f, 30000 * f, 1500 * f]; }
 // wskaźnik uniwersalny (typu Yamady) to mieszanina zwykłych wskaźników — każdy ma swoje pKa i barwy form kwasowej
 // i zasadowej; barwa mieszaniny to suma ich absorbancji przy danym pH (udziały molowe w „molu” wskaźnika). Pochłanianie

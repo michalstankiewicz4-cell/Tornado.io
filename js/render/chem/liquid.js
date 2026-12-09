@@ -121,16 +121,23 @@ const NOISE = `
     float th = 1.0 - lqFrac * 1.15;
     return smoothstep(th - 0.06, th + 0.06, n);
   }`;
+// lampa UV: wspólne dla wszystkich cieczy — macierz rzutu snopa latarki (świat → tekstura snopa), tekstura snopa
+// (ta sama co SpotLight.map — nierównomierna plama) i włącznik; świecenie (emissive) ustawia laboratorium dla każdej
+// warstwy osobno, snop mnoży je w każdym punkcie cieczy
+export const UVU = { uvSpotM: { value: new THREE.Matrix4() }, uvCookie: { value: null }, uvOn: { value: 0 } };
 export function liquidMaterials() {
   const U = { lqFrac: { value: 0 }, lqTime: { value: 0 }, lqStir: { value: 0 }, lqH0: { value: 0.05 }, lqRise: { value: 0.6 }, lqAttB: { value: new THREE.Color(1, 1, 1) }, lqColB: { value: new THREE.Color(1, 1, 1) }, lqTrB: { value: 1 } };
   const make = (surface) => {
     const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.05, ior: 1.333, attenuationColor: new THREE.Color(1, 1, 1), attenuationDistance: 0.05, specularIntensity: 1, envMapIntensity: 1.2, side: THREE.FrontSide });
     if (surface) { m.normalMap = rippleTex(); m.normalScale = new THREE.Vector2(0.12, 0.12); }
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 lqP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nlqP = position;');
+      Object.assign(sh.uniforms, U, UVU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 lqP; varying vec3 lqW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nlqP = position; lqW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 lqP; uniform float lqFrac, lqTime, lqStir, lqH0, lqRise, lqTrB; uniform vec3 lqAttB, lqColB; ${NOISE}`)
+        varying vec3 lqP; varying vec3 lqW; uniform float lqFrac, lqTime, lqStir, lqH0, lqRise, lqTrB, uvOn; uniform vec3 lqAttB, lqColB; uniform mat4 uvSpotM; uniform sampler2D uvCookie; ${NOISE}
+        float uvBeam(vec3 w) { if (uvOn < 0.5) return 0.0; vec4 q = uvSpotM * vec4(w, 1.0); if (q.w <= 0.0) return 0.0; vec2 u = q.xy / q.w * 0.5 + 0.5;
+          if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) return 0.0; return texture2D(uvCookie, u).r; }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uvBeam(lqW);')
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lqM = lqMask(lqP); diffuseColor.rgb = mix(diffuseColor.rgb, lqColB, lqM);')
         .replace('material.transmission = transmission;', 'material.transmission = mix(transmission, lqTrB, lqM);')
         .replace('material.attenuationColor = attenuationColor;', 'material.attenuationColor = mix(attenuationColor, lqAttB, lqM);');
@@ -360,5 +367,9 @@ export function createVesselVisual(glass) {
     if (fogB.visible) { fogB.scale.set(fg.rB || Rmax, 1, fg.rB || Rmax); fogB.position.y = -glass.y0 - 0.0004; fogB.material.opacity = 0.8 * fg.bottom; }
     return { d, surfY };
   }
-  return { group, update, liquid, materials: M };
+  // świecenie pod lampą UV: barwy (już z jasnością) dla wody, warstwy górnej i dolnej
+  function glow(aq, top, bot) {
+    for (const [mm, c] of [[M, aq], [M2, top], [M3, bot]]) for (const m of [mm.side, mm.cap]) { if (c) m.emissive.setRGB(c[0], c[1], c[2]); else m.emissive.setRGB(0, 0, 0); }
+  }
+  return { group, update, liquid, materials: M, glow };
 }

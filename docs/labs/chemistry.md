@@ -359,6 +359,30 @@ krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie
 tęcza wskaźnika uniwersalnego, reakcja zegarowa, ekstrakcja jodu heksanem, węglowy wąż (cukier + kwas siarkowy), drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
 miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
+## Lampa UV i fluorescencja
+
+- Wybór „Lampa UV” (pasek u góry; w trybie gry — szuflada Czas i widok): UV-A 365 nm (latarka) albo UV-C 254 nm
+  (lampa laboratoryjna). Pracownia gaśnie (światło dzienne, oprawy, dygestorium, niebo; płomienie świecą dalej),
+  latarka w ręce przy kamerze świeci w stronę kursora. Snop jest nierównomierny (tekstura z gorącym środkiem,
+  pierścieniem odbłyśnika i plamami) — ta sama tekstura daje plamę światła (SpotLight.map) i mnoży świecenie cieczy
+  w każdym punkcie (`UVU` w `js/render/chem/liquid.js`).
+- Co świeci i jak jasno — `js/behaviors/chem/fluo.js`: część światła pochłonięta przez fluorofory na drodze przez
+  naczynie (1 − 10^(−Σεc·L)) × wydajność kwantowa / (1 + Σ K_SV·[Q]). Barwa — pasmo emisji wokół maksimum.
+  - fluoresceina: formy z pH (pKa 2,08 / 4,31 / 6,43, Φ 0,18 / 0,30 / 0,37 / 0,93) — w kwasie gaśnie;
+  - chinina: świeci tylko dikation (pKa 4,13, Φ 0,546) — w wodzie prawie nie, po zakwaszeniu jasno niebiesko;
+    jony chlorkowe gaszą (K_SV 75 M⁻¹; jodek — szacunek 136 M⁻¹), więc kwas solny daje słabe świecenie, a siarkowy jasne;
+  - rodamina B: Φ 0,31 w wodzie, 0,70 w etanolu (pośrednio z udziałem etanolu), pomarańczowa;
+  - rozjaśniacz optyczny w płynie do naczyń (typu Tinopal CBS-X, ε z E1%) — niebieski; zawartość 0,1 g/L to szacunek;
+  - nafta i olej roślinny (warstwy): słabo niebieskie — wartości efektywne to szacunki (mieszaniny);
+  - ε przy 365 i 254 nm z PhotochemCAD 2 (chinina przy 254 nm — najbliższy punkt danych, 256 nm).
+- Szkło borokrzemowe przepuszcza UV-A (ok. 0,9), a UV-C prawie wcale: przy 254 nm ciecz świeci tylko oświetlona przez
+  otwór naczynia z góry (korek, szkiełko, chłodnica, zakorkowane butelki — nie).
+- Nowe odczynniki (wkraplacze, „Wskaźniki i barwniki”): fluoresceina sodowa, siarczan chininy, rodamina B — po 1 g/dm³.
+  Fluorofory są w śladowych ilościach jak wskaźniki: nie wchodzą do bilansu ładunków.
+- Tablica pierwiastków: przy jonach, które świecą pod UV (lantanowce, uranyl, Mn²⁺, Cr³⁺, Cu⁺ w ZnS, Tl⁺ w NaI),
+  wiersz „Pod UV” z położeniem emisji, barwą i warunkami (`js/models/atoms/fluorescence.js`).
+- API: `ChemApi.uv(365 | 254 | 0, x, y)` (x, y — kursor we współrzędnych −1…1), `ChemApi.fluo(id, lam)`.
+
 ## API
 
 `ChemApi`: `demo(id)`, `step(i)`, `add(glassId, x, z)`, `list()`, `select(id)`, `reagent(id, klucz, ilość)`,

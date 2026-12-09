@@ -21,7 +21,8 @@ import { createJet, tickLiquids } from '../../render/fluid/liquid.js';
 import { glassware, stopper, labelTex, label, GLASS, watchGlass } from '../../models/chem/glassware.js';
 import { createBurner, hose } from '../../models/chem/burner.js';
 import { createBench } from '../../models/chem/bench.js';
-import { createVesselVisual, fogMaterial } from '../../render/chem/liquid.js';
+import { createVesselVisual, fogMaterial, UVU } from '../../render/chem/liquid.js';
+import { fluoOf, UV_LAMPS, wlRGB } from '../../behaviors/chem/fluo.js';
 import { createCondense, stepCondense, fogOf, massOf, FLUE_H2O } from '../../behaviors/chem/condense.js';
 import { createFoam, createSteam, createFalling } from '../../render/chem/effects.js';
 import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH, REDOX_EQ, FUELS, REAGENT_CATS, reagentCat, VOLATILE, ORG } from '../../behaviors/chem/chem.js';
@@ -39,6 +40,7 @@ import { rack as makeRack, hood as makeHood, cabinet as makeCabinet } from '../.
 import { createAir, captureEff, AIR_LIMITS } from '../../behaviors/chem/air.js';
 import { CATS } from '../../models/atoms/elements.js';
 import { props, phaseAt } from '../../models/atoms/props.js';
+import { ION_FLUO } from '../../models/atoms/fluorescence.js';
 import { loadState } from '../shared/saved.js';
 import { createRigs } from './rigs.js';
 import { spatula as makeSpatula, stirrer as makeStirrer, stirBar, STIRRER, tweezers as makeTweezers, pasteur as makePasteur } from '../../models/chem/instruments.js';
@@ -1007,6 +1009,8 @@ function ptUI() {
     [T('Ciepło molowe', 'Molar heat capacity'), e.cpMol != null ? `${num(e.cpMol, 1)} J/(mol·K)` : '—'], [T('Stopnie utlenienia', 'Oxidation states'), e.ox || '—'],
     [T('Para redoks', 'Redox couple'), e.redox ? `${e.redox.label}  E° = ${e.redox.E >= 0 ? '+' : '−'}${num(Math.abs(e.redox.E), 2)} V` : '—'],
     ...(fl ? [[T('Barwa płomienia', 'Flame colour'), el('b', {}, swatch(fl.col), document.createTextNode(`${fl.nm} nm`))]] : []),
+    // luminescencja jonów pod UV (dane: fluorescence.js)
+    ...(ION_FLUO[e.symbol] || []).map((f) => [T(`Pod UV: ${f.ion}`, `Under UV: ${f.ion}`), el('b', {}, ...(f.vis ? [swatch(wlRGB(f.nm))] : []), document.createTextNode(`${f.nm} nm — ${T(f.pl, f.en)}`))]),
   ]));
   // przewidywanie z reguł dla metali (para M^n+/M): z wodą przy pH 7 i z kwasem, względem wodoru
   if (e.redox && e.redox.n) {
@@ -1508,6 +1512,70 @@ const thermal = createThermal(scene, tempOf);
 $('thermoBar').style.background = THERMAL_CSS;
 $('thermo').onchange = () => { const v = $('thermo').value; if (!v) { thermal.set(false); $('thermoLegend').hidden = true; return; } const r = v.split(',').map(Number); thermal.set(true, r); $('thermoMin').textContent = `${r[0]} °C`; $('thermoMax').textContent = `${r[1]} °C`; $('thermoLegend').hidden = false; };
 
+/* ---------------- lampa UV ---------------- */
+// pracownia w ciemności (światło dzienne, oprawy, dygestorium, niebo — wyłączone; płomienie świecą dalej), latarka
+// w ręce przy kamerze świeci w stronę kursora; snop nierównomierny (tekstura jak z odbłyśnika diody); ciecze świecą
+// z danych fluorescencji (fluo.js) tam, gdzie pada snop — UV-A przechodzi przez szkło, UV-C tylko przez otwór
+const uv = { lam: 0, spot: null, cam: new THREE.PerspectiveCamera(30, 1, 0.02, 8), saved: null, ndc: new THREE.Vector2(0, -0.2), cookie: null, tB: 0 };
+function uvCookie() {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N);
+  let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const blobs = Array.from({ length: 9 }, () => ({ x: (rnd() - 0.5) * 0.9, y: (rnd() - 0.5) * 0.9, r: 0.08 + rnd() * 0.18, k: (rnd() - 0.5) * 0.35 }));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N * 2 - 1, y = (j + 0.5) / N * 2 - 1, r = Math.hypot(x, y);
+    // gorący środek, pierścień odbłyśnika, łagodny brzeg i słabe koncentryczne prążki, do tego plamy nierówności
+    let v = 0.55 * Math.exp(-((r / 0.28) ** 2)) + 0.38 * Math.exp(-(((r - 0.62) / 0.12) ** 2)) + 0.22 * Math.max(0, 1 - r) + 0.05 * Math.cos(r * 38);
+    for (const b of blobs) v *= 1 + b.k * Math.exp(-(((x - b.x) ** 2 + (y - b.y) ** 2) / (b.r * b.r)));
+    v *= 1 - Math.min(1, Math.max(0, (r - 0.82) / 0.18)) ** 1.5;
+    const o = (j * N + i) * 4, q = Math.max(0, Math.min(255, v * 255)); img.data[o] = img.data[o + 1] = img.data[o + 2] = q; img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
+}
+function setUV(lam) {
+  lam = UV_LAMPS[lam] ? +lam : 0; if (lam === uv.lam) return; const was = uv.lam; uv.lam = lam; $('uvLamp').value = String(lam);
+  if (!uv.cookie) uv.cookie = uvCookie();
+  if (lam && !was) {
+    // zgaszenie pracowni (zapamiętane do przywrócenia)
+    const L = []; scene.traverse((o) => { if ((o.isSpotLight || o.isDirectionalLight || o.isHemisphereLight) && o !== uv.spot) L.push([o, o.intensity]); });
+    uv.saved = { L, env: scene.environmentIntensity, bg: scene.background, fog: scene.fog ? scene.fog.color.clone() : null, sky: stage.sky.visible, sunShadow: stage.sun.castShadow };
+    for (const [o] of L) o.intensity = o.isHemisphereLight ? 0.015 : 0;
+    scene.environmentIntensity = 0.012; scene.background = new THREE.Color(0x020304); stage.sky.visible = false; stage.sun.castShadow = false; if (scene.fog) scene.fog.color.set(0x020304);
+    if (!uv.spot) {
+      uv.spot = new THREE.SpotLight(0xffffff, 1, 0, 0.3, 0.25, 2); uv.spot.map = uv.cookie; uv.spot.castShadow = true; uv.spot.shadow.mapSize.set(1024, 1024);
+      uv.spot.shadow.camera.near = 0.03; uv.spot.shadow.camera.far = 6; uv.spot.shadow.bias = -0.0004; scene.add(uv.spot, uv.spot.target);
+    }
+    uv.spot.visible = true;
+  } else if (!lam && was) {
+    const sv = uv.saved; if (sv) { for (const [o, i] of sv.L) o.intensity = i; scene.environmentIntensity = sv.env; scene.background = sv.bg; stage.sky.visible = sv.sky; stage.sun.castShadow = sv.sunShadow; if (sv.fog) scene.fog.color.copy(sv.fog); }
+    uv.spot.visible = false; UVU.uvOn.value = 0; for (const v of vessels) v.vis.glow(null, null, null), v.uvF = null;
+  }
+  if (lam) { const P = UV_LAMPS[lam]; uv.spot.color.setRGB(...P.col); uv.spot.intensity = P.I; uv.tB = 0; }
+}
+const uvRay = new THREE.Raycaster(), uvTmp = new THREE.Vector3();
+function stepUV(dt) {
+  if (!uv.lam) return;
+  // latarka w prawej ręce (przy kamerze), snop w stronę kursora: na blat albo w głąb na odległość kamery od celu
+  uvRay.setFromCamera(uv.ndc, camera); const o = uvRay.ray.origin, d = uvRay.ray.direction;
+  const t = d.y < -0.02 ? (TOP - o.y) / d.y : Infinity, tgt = o.clone().addScaledVector(d, t > 0 && t < 4 ? t : orbit.dist);
+  const hand = new THREE.Vector3(0.12, -0.1, -0.05).applyQuaternion(camera.quaternion).add(camera.position);
+  uv.spot.position.copy(hand); uv.spot.target.position.copy(tgt); uv.spot.target.updateMatrixWorld();
+  uv.cam.fov = THREE.MathUtils.RAD2DEG * 2 * uv.spot.angle; uv.cam.position.copy(hand); uv.cam.up.set(0, 1, 0); uv.cam.lookAt(tgt); uv.cam.updateProjectionMatrix(); uv.cam.updateMatrixWorld();
+  UVU.uvSpotM.value.multiplyMatrices(uv.cam.projectionMatrix, uv.cam.matrixWorldInverse); UVU.uvCookie.value = uv.cookie; UVU.uvOn.value = 1;
+  // jasność fluorescencji z chemii — co 0,3 s (zmienia się powoli); natężenie ze odległości i drogi przez szkło — co klatkę
+  const P = UV_LAMPS[uv.lam], fresh = (uv.tB -= dt) <= 0; if (fresh) uv.tB = 0.3;
+  for (const v of vessels) {
+    if (fresh || !v.uvF) v.uvF = fluoOf(v.mix, uv.lam);
+    const F = v.uvF; if (!F.aq && !F.top && !F.bot) { v.vis.glow(null, null, null); continue; }
+    uvTmp.copy(v.pos).y += 0.03; const dist = uvTmp.distanceTo(hand), dir = uvTmp.sub(hand).normalize();
+    let E = (0.5 / Math.max(0.15, dist)) ** 2 * P.glass;
+    if (uv.lam === 254) { const open = !v.reagent && !v.stopper && !v.cover && !v.cond && !v.metalJar; if (open) E = Math.max(E, (0.5 / Math.max(0.15, dist)) ** 2 * Math.max(0, -dir.y)); }
+    const k = E * 3, c = (f) => (f ? f.rgb.map((x) => x * k) : null);
+    v.vis.glow(c(F.aq), c(F.top), c(F.bot));
+  }
+}
+if (cv) cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); uv.ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); });
+$('uvLamp').onchange = () => setUV(+$('uvLamp').value);
+
 /* ---------------- pętla ---------------- */
 let last = performance.now(), statT = 0;
 function loopFrame(now) {
@@ -1520,6 +1588,7 @@ function loopFrame(now) {
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);
   camera.lookAt(orbit.target);
   stage.follow(new THREE.Vector3(0, TOP, 0), 2.2);
+  stepUV(dt);
   thermal.update(dt);
   stage.render();
   thermal.end();
@@ -1545,6 +1614,8 @@ const api = window.ChemApi = {
   filings: (g = 0.3) => { sprinkleFilings(g); return true; },
   sparks: () => S.sparks || null,
   stir: (id) => { stir(byId(id)); return true; },
+  uv: (lam = 365, x, y) => { setUV(lam); if (x != null) uv.ndc.set(x, y); return uv.lam; },
+  fluo: (id, lam = 365) => fluoOf(byId(id).mix, lam),
   speed: (x) => { S.speed = x; $('speed').value = String(x); return x; },
   busy: () => busy() || falling.busy,
   wait(sec, dt = 1 / 30) { const n = Math.ceil(sec / dt); for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return simT; },

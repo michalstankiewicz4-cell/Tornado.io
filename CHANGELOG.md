@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.66.0 — 2026-12-09
+- Laboratorium chemiczne 0.18.0 i tryb gry 0.2.0 — lampa UV: UV-A 365 nm (latarka) albo UV-C 254 nm; pracownia
+  w ciemności, latarka przy kamerze świeci w stronę kursora nierównomiernym snopem; ciecze świecą z danych
+  fluorescencji (współczynnik absorpcji, wydajność kwantowa form z pH, wygaszanie chlorkiem i jodkiem, rozpuszczalnik):
+  fluoresceina (gaśnie w kwasie), chinina (świeci tylko w kwasie, chlorek gasi), rodamina B (jaśniej w etanolu),
+  płyn do naczyń (rozjaśniacz optyczny), nafta i olej (słabo); UV-C nie przechodzi przez szkło — tylko przez otwór
+  naczynia. Nowe wkraplacze: fluoresceina, siarczan chininy, rodamina B. Tablica pierwiastków: luminescencja jonów
+  pod UV (lantanowce, uranyl, Mn²⁺, Cr³⁺ i inne).
+
 ## 0.65.1 — 2026-12-09
 - Laboratorium chemiczne 0.17.1 i tryb gry 0.1.1 — wydajność: butelki z odczynnikami stojące na półkach (ok. 60) nie
   liczą już chemii w każdej klatce, tylko przez 5 s po ruchu albo uzupełnieniu (stoją zakorkowane, roztwór jest
