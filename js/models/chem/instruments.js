@@ -156,3 +156,59 @@ export function stirBar() {
   g.traverse((o) => { if (o.isMesh) o.userData.doctorOk = 'clash'; });
   return g;
 }
+
+/* ---------------- mikroskop, szkiełko podstawowe i nakrywkowe ---------------- */
+// mikroskop szkolny (monokular, oświetlacz LED w podstawie): podstawa 190 × 130 × 32 mm, statyw (ramię), stolik
+// 125 × 120 mm na wysokości 115 mm z łapkami, rewolwer z obiektywami 4×, 10×, 40× i 100× (immersyjny) — pierścienie
+// barwne wg normy ISO 8578 (czerwony, żółty, jasnoniebieski, biały), tubus pochylony 45°, okular 10× (pole widzenia
+// 18 mm), pokrętła śruby makro- i mikrometrycznej po obu stronach. Wysokość ok. 340 mm.
+export const SCOPE = { stageY: 0.115, stage: [0.125, 0.12], objectives: [[4, 0.10, 0xd0302a, 0.018], [10, 0.25, 0xe8c21a, 0.022], [40, 0.65, 0x6fb6e6, 0.03], [100, 1.25, 0xf2f2f2, 0.033]], fieldNumber: 0.018, eyepiece: 10 };
+export function microscope() {
+  const g = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.4 }), black = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, metalness: 1, roughness: 0.25 });
+  const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  box(0.13, 0.032, 0.19, white, 0, 0.016, 0);                                   // podstawa
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.006, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 0.6, roughness: 0.2 })); lamp.position.set(0, 0.035, 0.02); g.add(lamp);
+  box(0.04, 0.24, 0.05, white, 0, 0.15, -0.07).rotation.x = 0.1;               // ramię
+  box(0.034, 0.05, 0.11, white, 0, 0.285, -0.025);                             // głowica nad stolikiem
+  const stage = box(SCOPE.stage[0], 0.008, SCOPE.stage[1], black, 0, SCOPE.stageY, 0.02);
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.0085, 20), new THREE.MeshStandardMaterial({ color: 0x050505 })); hole.position.set(0, SCOPE.stageY, 0.02); g.add(hole);
+  for (const s of [-1, 1]) { const c = box(0.004, 0.0015, 0.045, chrome, s * 0.035, SCOPE.stageY + 0.005, 0.02); c.rotation.y = s * 0.25; }   // łapki
+  box(0.03, 0.05, 0.03, white, 0, SCOPE.stageY - 0.03, 0.02);                    // kondensor
+  // rewolwer i obiektywy (pod głowicą, nad otworem stolika)
+  const turret = new THREE.Group(); turret.position.set(0, 0.255, 0.02); turret.rotation.x = -0.25; g.add(turret);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 28), chrome); turret.add(disc);
+  SCOPE.objectives.forEach(([, , col, L], i) => {
+    const a = i / 4 * Math.PI * 2, o = new THREE.Group(); o.position.set(Math.sin(a) * 0.018, -0.006, Math.cos(a) * 0.018); o.rotation.x = Math.cos(a) * 0.22; o.rotation.z = -Math.sin(a) * 0.22;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0065, L, 20).translate(0, -L / 2, 0), chrome);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.0087, 0.0087, 0.003, 20).translate(0, -L * 0.3, 0), new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 }));
+    o.add(body, ring); turret.add(o);
+  });
+  // tubus pod 45° i okular
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.09, 24).translate(0, 0.045, 0), white); tube.position.set(0, 0.3, -0.02); tube.rotation.x = Math.PI / 4; g.add(tube);   // okular pochylony ku obserwatorowi (+z)
+  const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.0115, 0.0115, 0.03, 24).translate(0, 0.105, 0), black); eye.position.copy(tube.position); eye.rotation.copy(tube.rotation); g.add(eye);
+  // pokrętła (makro — duże, mikro — małe) po obu stronach ramienia
+  for (const s of [-1, 1]) {
+    const k1 = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.012, 28).rotateZ(Math.PI / 2), black); k1.position.set(s * 0.028, 0.11, -0.065); g.add(k1);
+    const k2 = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.01, 20).rotateZ(Math.PI / 2), black); k2.position.set(s * 0.04, 0.11, -0.065); g.add(k2);
+  }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.doctorOk = 'clash'; } });
+  // obrót rewolweru do wybranego obiektywu (indeks 0–3)
+  const setObjective = (i) => { turret.rotation.y = -i / 4 * Math.PI * 2; };
+  return { group: g, stage, stageTop: SCOPE.stageY + 0.004, setObjective, setLamp: (on) => { lamp.material.emissiveIntensity = on ? 0.6 : 0; } };
+}
+// szkiełko podstawowe 76 × 26 × 1 mm (szkło sodowo-wapniowe, matowe pole do opisu) i nakrywkowe 22 × 22 × 0,17 mm;
+// kropla próbki pod szkiełkiem nakrywkowym — plamka (drop: true)
+export const SLIDE = { L: 0.076, W: 0.026, t: 0.001, cover: 0.022, ct: 0.00017 };
+export function slide() {
+  const g = new THREE.Group();
+  const s = new THREE.Mesh(new THREE.BoxGeometry(SLIDE.L, SLIDE.t, SLIDE.W), glassMat('clear', THREE.FrontSide)); s.position.y = SLIDE.t / 2; s.renderOrder = 14;
+  const frost = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0002, SLIDE.W - 0.001), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.9 })); frost.position.set(-SLIDE.L / 2 + 0.0095, SLIDE.t + 0.0001, 0);
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(SLIDE.cover, SLIDE.ct, SLIDE.cover), glassMat('clear', THREE.FrontSide)); cover.position.set(0.006, SLIDE.t + 0.00003 + SLIDE.ct / 2, 0); cover.renderOrder = 14; cover.visible = false;
+  const drop = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, roughness: 0.1 })); drop.position.set(0.006, SLIDE.t, 0); drop.visible = false; drop.renderOrder = 13;
+  g.add(s, frost, cover, drop);
+  g.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough', 'zfight', 'sliver']; });
+  // r — promień plamki (m; pod szkiełkiem nakrywkowym rozpływa się do jego krawędzi), col — barwa, covered
+  g.userData.setDrop = (r, col, covered) => { drop.visible = r > 0; cover.visible = !!covered; if (r > 0) { drop.scale.set(r, covered ? 0.00003 : Math.min(0.0012, r * 0.35), r); drop.position.y = SLIDE.t + drop.scale.y / 2; if (col) drop.material.color.setRGB(...col); } };
+  return g;
+}

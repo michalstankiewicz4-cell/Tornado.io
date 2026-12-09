@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.73.0 — 2026-12-09
+- Laboratorium modeli 0.4.0: mikroskop szkolny (oświetlacz LED, stolik z łapkami, rewolwer z obiektywami 4×, 10×,
+  40×, 100× w barwach wg ISO 8578, okular 10× pochylony 45°, pokrętła śruby makro i mikro) oraz szkiełko podstawowe
+  76 × 26 mm z nakrywkowym 22 × 22 mm i kroplą próbki.
+
 ## 0.72.0 — 2026-12-09
 - Laboratorium chemiczne 0.24.0 i tryb gry 0.8.0 — gradient temperatury w naczyniu nad płomieniem: gorące dno
   (do ok. 8 °C ponad wrzenie — pęcherzyki przy dnie, zanim zawrze cała ciecz), ciepła góra z prądów konwekcyjnych;

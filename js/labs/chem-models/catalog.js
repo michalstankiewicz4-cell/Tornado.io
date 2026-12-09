@@ -6,7 +6,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { GLASS, glassware, stopper, labelTex, label, watchGlass, WATCH } from '../../models/chem/glassware.js';
 import { createBurner, hose } from '../../models/chem/burner.js';
 import { createStand, attachment, ATTACH, ROD } from '../../models/chem/stand.js';
-import { thermometer, stopcock, rubberStopper, bentTube, spatula, tweezers, pasteur, stirrer, stirBar, THERMO, STIRRER } from '../../models/chem/instruments.js';
+import { thermometer, stopcock, rubberStopper, bentTube, spatula, tweezers, pasteur, stirrer, stirBar, THERMO, STIRRER, microscope, slide, SCOPE, SLIDE } from '../../models/chem/instruments.js';
 import { corkRing, buildDistill, filterPaper, splint } from '../../models/chem/distill.js';
 import { electrode, meter, supply, bridge, wire, ELECTRODE } from '../../models/chem/electro.js';
 import { jarContents } from '../../render/chem/metal-pieces.js';
@@ -89,6 +89,13 @@ tool('tube', 'Rurka odprowadzająca (gięta)', 'Delivery tube (bent)', () => ben
 tool('spatula', 'Łopatka (szpatułka)', 'Spatula', () => G(spatula()));
 tool('tweezers', 'Pęseta', 'Tweezers', () => G(tweezers()));
 tool('pasteur', 'Pipeta Pasteura z gruszką', 'Pasteur pipette with bulb', () => G(pasteur()));
+tool('microscope', 'Mikroskop (obiektywy 4×–100×)', 'Microscope (objectives 4×–100×)', (o) => { const m = microscope(); m.setObjective(+o.obj); m.setLamp(o.lamp); return { root: G(m.group), m }; },
+  () => [['Wysokość stolika', 'Stage height', mm(SCOPE.stageY)], ['Okular', 'Eyepiece', `${SCOPE.eyepiece}× (${mm(SCOPE.fieldNumber)})`], ...SCOPE.objectives.map(([x, na]) => [`Obiektyw ${x}×`, `Objective ${x}×`, `NA ${na} · pole ${(SCOPE.fieldNumber / x * 1000).toFixed(2)} mm`])],
+  [{ key: 'obj', name: 'Obiektyw', nameEn: 'Objective', type: 'select', def: '1', values: SCOPE.objectives.map(([x], i) => [String(i), `${x}×`, `${x}×`]) }, { key: 'lamp', name: 'Oświetlacz', nameEn: 'Illuminator', type: 'check', def: true }],
+  (dt, o, r) => { r.m.setObjective(+o.obj); r.m.setLamp(o.lamp); });
+tool('slide', 'Szkiełko podstawowe z nakrywkowym', 'Microscope slide with cover slip', (o) => { const s = slide(); s.userData.setDrop(o.drop ? (o.cover ? SLIDE.cover / 2 * 0.9 : 0.003) : 0, [0.85, 0.92, 1], o.cover); return G(s); },
+  () => [['Szkiełko podstawowe', 'Slide', `${mm(SLIDE.L)} × ${mm(SLIDE.W)} × ${mm(SLIDE.t)}`], ['Nakrywkowe', 'Cover slip', `${mm(SLIDE.cover)} × ${mm(SLIDE.cover)} × 0,17 mm`]],
+  [{ key: 'drop', name: 'Kropla', nameEn: 'Drop', type: 'check', def: true }, { key: 'cover', name: 'Szkiełko nakrywkowe', nameEn: 'Cover slip', type: 'check', def: true }]);
 tool('splint', 'Łuczywko', 'Wooden splint', (o) => { const s = splint(); s.group.rotation.z = -1.1; s.group.position.y = 0.01; return { root: G(s.group), s }; }, () => [],
   [{ key: 'state', name: 'Stan', nameEn: 'State', type: 'select', def: 'burning', values: [['cold', 'zgaszone', 'out'], ['glowing', 'tlące się', 'glowing'], ['burning', 'płonące', 'burning']] }],
   (dt, o, r) => { r.s.upright(); r.s.update(dt, o.state); });

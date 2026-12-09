@@ -23,7 +23,8 @@ wszystkie naraz (tryb „Wszystkie” — kliknięcie modelu pokazuje go osobno)
 - **Metale w słoikach**: każdy metal z półki (litowce pod olejem parafinowym, granulki, sztabka galu, rtęć
   w grubościennej butelce).
 - **Przyrządy**: termometr (temperatura słupka), kranik biurety (otwarty/zamknięty), korek gumowy (promień szyjki,
-  otwory), rurka odprowadzająca, łopatka, pęseta, pipeta Pasteura, łuczywko (zgaszone, tlące się, płonące).
+  otwory), rurka odprowadzająca, łopatka, pęseta, pipeta Pasteura, łuczywko (zgaszone, tlące się, płonące), mikroskop
+  (obiektyw 4×–100×, oświetlacz), szkiełko podstawowe z nakrywkowym i kroplą.
 - **Palnik, statyw, mieszadło**: palnik Bunsena z trójnogiem, siatką i wężem (gaz i powietrze — płomień na żywo),
   statyw z uchwytem (łapa uniwersalna, łapa do biuret, pierścień z siatką; wysokość), mieszadło magnetyczne
   z dipolikiem (obroty, grzanie — płyta żarzy się).
