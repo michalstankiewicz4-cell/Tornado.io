@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.63.0 — 2026-12-09
+- Laboratorium chemiczne 0.16.0 — skraplanie pary wodnej: na ściankach nad cieczą (szkło ma własną temperaturę,
+  ogrzewa się ciepłem skraplania i obsycha), na szkiełku zegarkowym (nowe przykrycie) i korku, na zimnym dnie nad
+  płomieniem (para ze spalin gazu); krople spływają do cieczy, mgiełka na szkle; prężność pary wodnej z równania
+  Antoine'a.
+- Laboratorium modeli 0.3.0: szkiełko zegarkowe.
+
 ## 0.62.0 — 2026-12-09
 - Laboratorium chemiczne 0.15.0 — zmydlanie oleju ługiem: olej z warstwy reaguje z OH⁻ na granicy faz (szybko
   w emulsji i na gorąco, prawie wcale w spokoju), powstaje mydło (oleinian — pieni się) i glicerol; szybkość z pomiaru

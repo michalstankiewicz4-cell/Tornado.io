@@ -229,6 +229,20 @@ export function stopper(g, kind = 'glass') {
   return grp;
 }
 
+// szkiełko zegarkowe: wycinek sfery (szkło 1,5 mm), wypukłością w dół — średnica d, ugięcie 8 % średnicy; leży na brzegu
+// naczynia (y = 0 — krawędź); kg — masa ze szkła (2500 kg/m³)
+export const WATCH = { t: 0.0015, sag: 0.08 };
+export function watchGlass(d) {
+  const R = d / 2, sag = d * WATCH.sag, t = WATCH.t, n = 10, pts = [];
+  for (let i = 0; i <= n; i++) { const r = R * i / n; pts.push(new THREE.Vector2(Math.max(1e-4, r), -sag * (1 - (r / R) ** 2))); }
+  for (let i = n; i >= 0; i--) { const r = R * i / n; pts.push(new THREE.Vector2(Math.max(1e-4, r), -sag * (1 - (r / R) ** 2) + t)); }
+  const geo = new THREE.LatheGeometry(pts, 48), grp = new THREE.Group();
+  const b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 10; f.renderOrder = 14; grp.add(b, f);
+  grp.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough', 'zfight']; });
+  grp.userData.kg = Math.PI * R * R * t * 2500; grp.userData.sag = sag;
+  return grp;
+}
+
 /* ---------------- etykieta odczynnika ---------------- */
 const HAZ = { corr: 'Żrący', ox: 'Utleniający', tox: 'Toksyczny', env: 'Szkodliwy dla środowiska', flam: 'Łatwopalny', water: 'Z wodą: gaz palny' };
 export function labelTex({ title, formula, sub, hazard, band = '#2d5ea8' }) {

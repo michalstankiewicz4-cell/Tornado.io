@@ -3,7 +3,7 @@
 // opts: [{ key, name, nameEn, type: 'select' | 'check' | 'range', values?: [[v, pl, en]], min, max, step, def }];
 // data: [[pl, en, wartość]] — wymiary i dane z modelu (pojemność, masa szkła…); tick(dt, o) — ruch (płomień, mieszadło).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { GLASS, glassware, stopper, labelTex, label } from '../../models/chem/glassware.js';
+import { GLASS, glassware, stopper, labelTex, label, watchGlass, WATCH } from '../../models/chem/glassware.js';
 import { createBurner, hose } from '../../models/chem/burner.js';
 import { createStand, attachment, ATTACH, ROD } from '../../models/chem/stand.js';
 import { thermometer, stopcock, rubberStopper, bentTube, spatula, tweezers, pasteur, stirrer, stirBar, THERMO, STIRRER } from '../../models/chem/instruments.js';
@@ -83,6 +83,8 @@ tool('stopcock', 'Kranik biurety (PTFE)', 'Burette stopcock (PTFE)', (o) => { co
   [{ key: 'open', name: 'Otwarty', nameEn: 'Open', type: 'check', def: false }], (dt, o, r) => r.s.set(o.open ? 1 : 0));
 tool('rubber', 'Korek gumowy', 'Rubber stopper', (o) => { const s = rubberStopper(o.r / 1000, +o.holes); s.position.y = s.userData.H * 0.62; return G(s); }, (o) => [['Średnica dołu', 'Bottom diameter', mm(o.r / 1000 * 1.84)]],
   [{ key: 'r', name: 'Promień szyjki', nameEn: 'Neck radius', type: 'range', min: 6, max: 20, step: 0.5, def: 11, unit: 'mm' }, { key: 'holes', name: 'Otwory', nameEn: 'Holes', type: 'select', def: '1', values: [['0', 'bez', 'none'], ['1', 'jeden', 'one'], ['2', 'dwa', 'two']] }]);
+tool('watch', 'Szkiełko zegarkowe', 'Watch glass', (o) => { const w = watchGlass(o.d / 1000); w.position.y = w.userData.sag + 0.002; return G(w); }, (o) => [['Średnica', 'Diameter', mm(o.d / 1000)], ['Grubość', 'Thickness', mm(WATCH.t)], ['Masa', 'Mass', `${(Math.PI * (o.d / 2000) ** 2 * WATCH.t * 2500 * 1000).toFixed(0)} g`]],
+  [{ key: 'd', name: 'Średnica', nameEn: 'Diameter', type: 'range', min: 50, max: 120, step: 1, def: 82, unit: 'mm' }]);
 tool('tube', 'Rurka odprowadzająca (gięta)', 'Delivery tube (bent)', () => bentTube([new THREE.Vector3(-0.08, 0.02, 0), new THREE.Vector3(-0.08, 0.14, 0), new THREE.Vector3(0.08, 0.14, 0), new THREE.Vector3(0.08, 0.04, 0)]));
 tool('spatula', 'Łopatka (szpatułka)', 'Spatula', () => G(spatula()));
 tool('tweezers', 'Pęseta', 'Tweezers', () => G(tweezers()));

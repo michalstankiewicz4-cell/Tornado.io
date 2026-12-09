@@ -42,6 +42,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   ciepła reakcji i stałe równowagi), właściwości pierwiastków `js/models/atoms/elements-chem.js` (generator
   `tools/atoms/build-elements-chem.mjs`) i `props.js`, tablica pierwiastków w laboratorium chemicznym. Nowe reakcje
   dopisuje się jako klasę (reguła + dane), nie jako parę substancji; liczby z tablic, nie dobierane do efektu.
+- Warstwy cieczy i skraplanie (2026-12-09): ciecze niemieszające się z wodą `ORG` w `chem.js` (warstwy nad i pod wodą,
+  zmydlanie `SAPONIFY`), metal w stosie warstw (`metals.js`), skraplanie pary wodnej `js/behaviors/chem/condense.js`.
 - Laboratorium modeli sprzętu chemicznego (2026-12-07): `labs/chem-models.html`, katalog `js/labs/chem-models/catalog.js`
   (każdy model ChemKit z ustawieniami; ten sam katalog czyta doktor modeli — nowy model chemiczny dopisuje się tam).
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył

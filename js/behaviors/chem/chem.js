@@ -345,6 +345,9 @@ export const psHex = (T) => Math.exp(HEX.Lv / RG * (1 / HEX.Tb - 1 / (T + 273.15
 function capOf(V, n) { const nE = nEt(n), nS = n.H2SO4 || 0, Vw = Math.max(0, V - Math.min(V, nE / ETOH.molL) - nS * H2SO4L.molV - solV(n)); return Vw * 4180 + nE * ETOH.M * ETOH.cp + nS * H2SO4L.cp; }
 const LV_W = 40700;
 export const psW = (T) => Math.exp(LV_W / RG * (1 / 373.15 - 1 / (T + 273.15)));   // atm
+// prężność pary wodnej nasyconej (atm) — równanie Antoine'a (NIST: log₁₀(p/bar) = 4,6543 − 1435,264/(T − 64,848),
+// 256–373 K; Bridgeman i Aldrich 1964): 0,023 atm w 20 °C, 1 atm w 100 °C
+export const psAnt = (T) => 10 ** (4.6543 - 1435.264 / (T + 273.15 - 64.848)) / 1.01325;
 export const psE = (T) => Math.exp(ETOH.Lv / RG * (1 / ETOH.Tb - 1 / (T + 273.15)));   // atm
 // współczynniki aktywności (van Laar, woda–etanol: A₁₂ = 1,6798 dla etanolu, A₂₁ = 0,9227 dla wody)
 export function gammas(xe) {
@@ -541,6 +544,10 @@ export class Mixture {
   addSpecies(o) { const z = this.main; for (const k in o) addN(z.n, k, o[k]); if (z.V > 0) solveH(z, this.T); }
   addSolid(k, n) { addN(this.main.sed, k, n); }
   removeEtOH(mol) { const nE = this.etoh(); if (nE <= 0) return; const f = Math.min(1, mol / nE); for (const z of this.zones) { const d = (z.n.EtOH || 0) * f; if (!d) continue; addN(z.n, 'EtOH', -d); z.V = Math.max(0, z.V - d / ETOH.molL); } }
+  // prężność pary wodnej nad cieczą (atm) — jak przy parowaniu z powierzchni; 0, gdy wodę przykrywa warstwa organiczna
+  waterP() { if (this.V < 1e-7 || this.layers().top) return 0; const sv = this.solvent(), g = gammas(sv.xe); return Math.min(1.2, psAnt(this.T)) * (1 - sv.xe) * g.w * (1 - sv.xs); }
+  // woda wracająca do cieczy (skropliny ze ścianek): do głównej strefy, w temperaturze T; Q — dodatkowe ciepło (J)
+  addWater(kg, T, Q = 0) { if (kg <= 0 && !Q) return; const C0 = this.heatCap(); if (kg > 0) { this.main.V += kg; this.T = (this.T * C0 + T * kg * 4180) / (C0 + kg * 4180); } if (Q) this.heatJ(Q); }
   // etanol → etanolan (metal z etanolem): ta sama objętość, cząsteczki przechodzą w aniony w głównej strefie
   ethoxideFrom(mol) { const z = this.main, d = Math.min(mol, z.n.EtOH || 0); if (d <= 0) return 0; addN(z.n, 'EtOH', -d); addN(z.n, 'EtO-', d); return d; }
   heatJ(Q) { const C = this.heatCap(); if (C > 0) this.T += Q / C; this.ev.heat += Q; }
@@ -811,7 +818,7 @@ export class Mixture {
         if (mol > 0) { Q -= mol * o.Lv; this.removeOrg(topO, k, mol); ev.vapor += mol * o.M * 0.3; ev.vapO[k] = (ev.vapO[k] || 0) + mol; this.total['vO' + k] = (this.total['vO' + k] || 0) + mol; }
       }
     }
-    const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(1, Math.exp(13.3 - 5150 / (this.T + 273.15))) * (1 - sv.xe) * g.w * (1 - sv.xs);
+    const sv = this.solvent(), g = gammas(sv.xe), ps = Math.min(1, psAnt(this.T)) * (1 - sv.xe) * g.w * (1 - sv.xs);
     // ev.vapW, vapE, vapO, vapS — cała odparowana masa (do chłodnicy i powietrza); ev.vapor — tylko do obrazu pary
     const evap = covered ? 0 : Math.min(sv.Vw * 0.9, this.area0 ? this.area0 * 1.2e-3 * ps * h : 0); if (evap > 0) { Q -= evap * 2.257e6; this.removeWater(evap); ev.vapor += evap * 0.3; ev.vapW += evap; this.total.vaporW = (this.total.vaporW || 0) + evap; }
     if (sv.nE > 0 && this.area0 && !covered) { const kgE = Math.min(sv.nE * ETOH.M * 0.9, this.area0 * 1.2e-3 * 1.23 * Math.min(1.2, psE(this.T)) * sv.xe * g.e * (1 - sv.xs) * h), mol = kgE / ETOH.M; if (mol > 0) { Q -= mol * ETOH.Lv; this.removeEtOH(mol); ev.vapor += kgE * 0.3; ev.vapE += mol; this.total.vaporE = (this.total.vaporE || 0) + mol; } }

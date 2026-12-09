@@ -142,6 +142,12 @@ export function liquidMaterials() {
 }
 
 /* ---------------- warstwy w naczyniu: piana, osad ---------------- */
+// sama ścianka (bez denek) między y1 i y2, tuż przy szkle — mgiełka skroplin
+function wallBand(inner, y1, y2, shrink = 0.0003) {
+  const rAt = (y) => { for (let i = 1; i < inner.length; i++) if (y <= inner[i][1]) { const [r0, a] = inner[i - 1], [r1, b] = inner[i]; return b > a ? r0 + (r1 - r0) * (y - a) / (b - a) : r1; } return inner[inner.length - 1][0]; };
+  const pts = [], n = 12; for (let i = 0; i <= n; i++) { const y = y1 + (y2 - y1) * i / n; pts.push(new THREE.Vector2(Math.max(1e-4, rAt(Math.max(y, 0.0005)) - shrink), y)); }
+  return new THREE.LatheGeometry(pts, 40);
+}
 // bryła obrotowa wnętrza między wysokościami y1 i y2 (pionowo), lekko odsunięta od szkła
 function band(inner, y1, y2, shrink = 0.0004) {
   const rAt = (y) => { for (let i = 1; i < inner.length; i++) if (y <= inner[i][1]) { const [r0, a] = inner[i - 1], [r1, b] = inner[i]; return b > a ? r0 + (r1 - r0) * (y - a) / (b - a) : r1; } return inner[inner.length - 1][0]; };
@@ -157,6 +163,22 @@ function foamTex() {
   let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 900; i++) { const x = r() * 256, y = r() * 256, R = 1.5 + r() ** 3 * 9; const gr = g.createRadialGradient(x - R * 0.3, y - R * 0.3, R * 0.1, x, y, R); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.75, '#e9e9e9'); gr.addColorStop(1, '#a9a9a9'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill(); }
   FOAMTEX = new THREE.CanvasTexture(c); FOAMTEX.wrapS = FOAMTEX.wrapT = THREE.RepeatWrapping; FOAMTEX.colorSpace = THREE.SRGBColorSpace; return FOAMTEX;
+}
+// krople skroplin (mgiełka na szkle): drobne kropelki z jasnym odblaskiem na przezroczystym tle
+let DROPTEX = null;
+export function dropletTex() {
+  if (DROPTEX) return DROPTEX;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 1400; i++) { const x = r() * 256, y = r() * 256, R = 0.8 + r() ** 4 * 5.5; const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.35, R * 0.05, x, y, R); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.5, 'rgba(225,232,240,0.55)'); gr.addColorStop(1, 'rgba(200,210,220,0.15)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill(); }
+  DROPTEX = new THREE.CanvasTexture(c); DROPTEX.wrapS = DROPTEX.wrapT = THREE.RepeatWrapping; DROPTEX.colorSpace = THREE.SRGBColorSpace; return DROPTEX;
+}
+// rysowana w kolejce nieprzezroczystych (jak szkło naczyń, transparent: false) z mieszaniem alfa — przed przednią ścianką
+// szkła (renderOrder 13 < 14), więc widać ją przez szkło
+export function fogMaterial() {
+  const m = new THREE.MeshStandardMaterial({ map: dropletTex(), transparent: false, opacity: 0, depthWrite: false, roughness: 0.15, metalness: 0, color: 0xffffff, side: THREE.DoubleSide });
+  m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendEquation = THREE.AddEquation;   // NormalBlending działa tylko z transparent
+  return m;
 }
 export function foamMaterial() { const t = foamTex(); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 0.6, roughness: 0.55, color: 0xffffff }); }
 
@@ -180,6 +202,10 @@ export function createVesselVisual(glass) {
   for (const mm of [M.side, M.cap]) mm.clippingPlanes = [clipA];
   const botMesh = new THREE.Mesh(L3.geo, [M3.side, M3.cap]); botMesh.renderOrder = 10; botMesh.visible = false; botMesh.frustumCulled = false; botMesh.userData.doctorOk = ['clash', 'seethrough']; group.add(botMesh);
   let lastKey3 = '', dB = 0;
+  // skropliny: mgiełka na ściance nad cieczą (pas od lustra do brzegu) i na zewnętrznym dnie (para ze spalin)
+  const fogW = new THREE.Mesh(new THREE.BufferGeometry(), fogMaterial()); fogW.renderOrder = 13; fogW.visible = false; fogW.userData.doctorOk = ['clash', 'seethrough']; group.add(fogW);
+  const fogB = new THREE.Mesh(new THREE.CircleGeometry(1, 32).rotateX(Math.PI / 2), fogMaterial()); fogB.renderOrder = 13; fogB.visible = false; fogB.userData.doctorOk = ['clash', 'seethrough']; group.add(fogB);
+  let fogKey = '';
   // bąble: srebrzyste kulki (całkowite odbicie na granicy woda–powietrze)
   const NB = 320, bub = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 1, roughness: 0.06, envMapIntensity: 1.6 }), NB);
   bub.count = 0; bub.frustumCulled = false; bub.userData.doctorOk = 'clash'; group.add(bub);
@@ -323,6 +349,15 @@ export function createVesselVisual(glass) {
     const pk = hF.toFixed(4); if (pk !== fillKey) { fillKey = pk; fill.visible = hF > 0.0005; if (fill.visible) { fill.geometry.dispose(); fill.geometry = band(glass.inner, 0.0001, hF, 0.0005); } }
     fill.visible = powder.visible && hF > 0.0005;
     void e; void tmpQ;
+    // skropliny (s.fog: { wall, bottom — zamglenie 0–1, y0 — wysokość lustra całej cieczy w układzie wnętrza, rB — promień dna })
+    const fg = s.fog || {};
+    fogW.visible = (fg.wall || 0) > 0.02 && Hin - (fg.y0 || 0) > 0.003;
+    if (fogW.visible) {
+      const fk = `${(fg.y0 || 0).toFixed(4)}`; if (fk !== fogKey) { fogKey = fk; fogW.geometry.dispose(); fogW.geometry = wallBand(glass.inner, (fg.y0 || 0) + 0.001, Hin - 0.002); const uv = fogW.geometry.attributes.uv; if (uv) { for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 14, uv.getY(i) * 4); uv.needsUpdate = true; } }
+      fogW.material.opacity = 0.55 * fg.wall;
+    }
+    fogB.visible = (fg.bottom || 0) > 0.02;
+    if (fogB.visible) { fogB.scale.set(fg.rB || Rmax, 1, fg.rB || Rmax); fogB.position.y = -glass.y0 - 0.0004; fogB.material.opacity = 0.8 * fg.bottom; }
     return { d, surfY };
   }
   return { group, update, liquid, materials: M };

@@ -312,6 +312,17 @@ mieszadła.
   w rzeczywistości ok. 6 mol/dm³ — γ± z 25 °C) i potem destyluje razem z wodą, kwas octowy częściowo przechodzi do
   destylatu. Zabierają ciepło odparowania (−ΔrH rozpuszczania); trafiają do chłodnicy (destylat, orosienie kolumny)
   albo do powietrza.
+- **Skraplanie** (`js/behaviors/chem/condense.js`): para wodna z cieczy trafia do przestrzeni nad cieczą (prężność
+  cząstkowa z liczby moli). Osiada na każdej powierzchni chłodniejszej od punktu rosy: J = k·A·(p_v − p_nas(T)), k jak
+  przy parowaniu (1,2·10⁻³ kg/(m²·s·atm)); ujemne J — skropliny odparowują. Powierzchnie: ścianka nad cieczą (szkło
+  o grubości ścianki, grzane od gazu w środku, przewodzeniem szkła od linii cieczy i ciepłem skraplania, chłodzone
+  powietrzem pracowni), przykrycie — szkiełko zegarkowe (przycisk w oknie Naczynie; przy przelewaniu zdejmowane samo,
+  gasi płomień) albo korek — oraz zewnętrzne dno nad płomieniem: spaliny metanu z nadmiarem powietrza λ ≈ 1,5
+  (szacunek) mają ok. 13 % pary wodnej, więc zimne naczynie na palniku zachodzi mgłą, aż dno przekroczy ok. 51 °C.
+  Krople trzymają się do ok. 0,1 kg/m², nadmiar spływa do cieczy; para wraca też do cieczy (k·A·p_v) i ucieka otworem
+  (wymiana z pracownią w kilkanaście sekund; pod szkiełkiem 10 razy wolniej, pod korkiem wcale). Obraz: mgiełka kropel
+  na ściance, pod szkiełkiem i na dnie od spodu. Prężność pary wodnej z równania Antoine'a (NIST: 0,023 atm w 20 °C,
+  1 atm w 100 °C) — także przy parowaniu z powierzchni (wcześniej przybliżenie zaniżało ją o ok. 40 %).
 - **Bilans par**: cała odparowana masa (woda, etanol, heksan, lotne substancje) idzie dalej — do chłodnicy albo do
   powietrza pracowni (wcześniej przy parowaniu poniżej wrzenia dalej szło tylko 30 %).
 - **pH całości** (odczyt w oknie Naczynie i na wykresie) liczy się z bilansu ładunków składu wszystkich stref razem.
