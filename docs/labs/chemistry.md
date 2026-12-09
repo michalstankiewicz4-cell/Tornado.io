@@ -165,6 +165,24 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
 - Poprawka: objętość bryły cieczy (`createLiquidGeometry`) liczyła się ok. 3 razy za mała (powierzchnia odejmowała się
   od ścianek) — ciecz była rysowana za wysoko; teraz poziom zgadza się z pojemnością naczynia.
 
+## Pracownia: dygestorium, szafa, szafki, stojaki na probówki
+
+- **Dygestorium** (na prawo od stołu, `js/models/chem/furniture.js`): komora z blatem, przesuwanym oknem i wyciągiem
+  900 m³/h. Naczynia przenosi się na jego blat jak na stół. Okno Dygestorium i powietrze: wyciąg wł./wył., otwarcie
+  okna, prędkość powietrza w otworze i wychwyt oparów.
+- **Powietrze w pracowni** (`js/behaviors/chem/air.js`, 60 m³): gazy i pary z otwartych naczyń — Cl₂, SO₂ (wypierane
+  z gazu nad cieczą i wymieniane z powietrzem), pary rtęci, etanolu i heksanu (bez chłodnicy), CO₂ — trafiają do
+  pracowni; z dygestorium zabiera je wyciąg z wydajnością zależną od prędkości w otworze okna (szacunek liniowy
+  0,15–0,4 m/s, zalecenia EN 14175). Wentylacja ok. 2 wymiany na godzinę, wyciąg dygestorium zasysa powietrze
+  z pracowni. Stężenia w mg/m³ z NDS (np. elektroliza solanki na stole przekracza NDS chloru po kilku minutach;
+  w dygestorium — nie).
+- **Szafa na odczynniki** (na lewo, przy ścianie): przeszklona, na półkach ciała stałe i pierwiastki; otwiera się,
+  gdy sięga się po słoik (albo przyciskiem). Na półkach nad stołem zostały butelki i wkraplacze.
+- **Szafki pod blatem**: drzwiczki na zawiasach, w środku zapas szkła; nowe naczynie z okna Sprzęt wyjmowane jest
+  z najbliższej szafki.
+- **Stojaki na probówki** (2 × 6, drewniane): probówka przeciągnięta nad wolne gniazdo wchodzi do niego; stojak
+  przesuwa się razem z probówkami. Okno Sprzęt: pusty stojak albo stojak z 6 probówkami.
+
 ## Skąd biorą się reakcje (porządek klas)
 
 Nie ma reguł „substancja x + y → efekt”: każdy obraz wynika z policzonego stanu (gaz w molach → bąble i piana,
@@ -279,7 +297,7 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
 `reading(id)` (termometr, biureta, ciśnienie), `stopper(id, 'plug' | 'tube' | null, do)`, `tap(id, otwarcie)`, `save()`, `clear()`, `stirrer(x, z, obroty, grzanie)`, `setStirrer(id, { speed, heat })`, `stirTop(id)`, `place(id, x, y, z)`, `condenser(id, 'distill' | 'reflux' | null, do)`, `receiver(id)`,
 `funnelIn(lejek, naczynie)`, `splint('light' | 'blow' | 'test', id)`, `head(id)`, `info(id)`,
 `metal(id, 'Li' | 'Na' | 'K' | 'Ca' | 'Mg' | 'Al' | 'Zn' | 'Fe' | 'Cu' | 'Ga' | 'Hg', gramy, zNaczynia?)` (pęseta albo pipeta z animacją), `metals(id)` (kawałki:
-masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące), `sep()` (statyw z rozdzielaczem), `shake(id)`, `drain(id, tylkoWoda)`.
+masa, temperatura, faza, stan, płomień, wydzielanie H₂; tlenki, opary rtęci), `electro({ mode: 'galvanic' | 'electrolysis', a, b, ka, kb, closed, v, kc, kn, U })` (składa stanowisko), `cell()` (U, I, SEM, ładunek, reakcje elektrodowe, masy elektrod), `filings(gramy)` (opiłki w płomień), `sparks()` (liczba ziaren, płonące), `sep()` (statyw z rozdzielaczem), `shake(id)`, `drain(id, tylkoWoda)`, `rack(x, z, n)` (stojak z n probówkami), `hood({ fan, sash })`, `air()` (stężenia w pracowni).
 
 ## Do zrobienia (propozycje)
 

@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.59.0 — 2026-12-09
+- Laboratorium chemiczne 0.12.0 — pracownia:
+  - **dygestorium** z wyciągiem i przesuwanym oknem (blat roboczy, prędkość w otworze, wychwyt oparów);
+  - **powietrze w pracowni**: Cl₂, SO₂, pary rtęci, etanolu, heksanu i CO₂ z otwartych naczyń, wentylacja, stężenia
+    względem NDS — w dygestorium wyciąg je zabiera;
+  - **szafa na odczynniki** (ciała stałe i pierwiastki, drzwi otwierają się przy sięganiu po słoik);
+  - **szafki pod blatem** z drzwiczkami i zapasem szkła — nowe naczynia wyjmowane z szafki;
+  - **stojaki na probówki** (2 × 6), probówki wchodzą do gniazd, stojak przesuwa się z nimi.
+- Laboratorium modeli 0.2.0: kategoria Meble i stojaki (stojak, dygestorium, szafa, szafka).
+
 ## 0.58.0 — 2026-12-09
 - Laboratorium chemiczne 0.11.0 — reakcje uporządkowane w ogólne klasy (reguła + dane) zamiast reguł dla jednej reakcji:
   - kinetyka par redoks z literatury (`KIN`): H₂O₂ + I⁻ wg Harcourta–Essona; rozkład H₂O₂ z jodkiem wynika z cyklu

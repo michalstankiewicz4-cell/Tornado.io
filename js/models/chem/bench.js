@@ -1,10 +1,11 @@
 // Stół laboratoryjny (ChemKit): blat z płyty ceramicznej / żywicy epoksydowej (antracyt, 3,0 × 0,9 m, wysokość 0,9 m),
-// szafki z malowanej blachy z uchwytami, nadstawka z dwiema półkami na odczynniki (szkło hartowane na aluminiowych
+// szafki z malowanej blachy z drzwiczkami na zawiasach (cupboards: setOpen 0–1, półki w środku), nadstawka z dwiema półkami na odczynniki (szkło hartowane na aluminiowych
 // słupkach), zawór gazowy na blacie; podłoga z płytek i ściana z tynku. Wysokości i głębokości jak w meblach
 // laboratoryjnych (DIN EN 13150).
 // createBench() → { group, top (y blatu), size: [x, z], shelves: [y półki…], shelfZ, tap (punkt wylotu zaworu) }
 import * as THREE from '../../../vendor/three/three.module.js';
 import { makeMaterial } from '../../render/materials/matkit.js';
+import { cupboard } from './furniture.js';
 
 export function createBench({ W = 3.0, D = 0.9, H = 0.9 } = {}) {
   const group = new THREE.Group(), top = H;
@@ -18,14 +19,14 @@ export function createBench({ W = 3.0, D = 0.9, H = 0.9 } = {}) {
   box(W, 0.03, D, topMat, 0, top - 0.015, 0);
   // szafki: korpus i fronty
   const body = scaled({ kind: 'paint', color: '#d9dcdc', color2: '#b5b9ba', tile: 1, roughness: 0.45, metalness: 0.3, wear: 0.05, dirt: 0.1 }, 1, 1), handle = new THREE.MeshStandardMaterial({ color: 0x9aa0a4, metalness: 1, roughness: 0.3 });
-  box(W - 0.04, top - 0.13, D - 0.06, body, 0, (top - 0.13) / 2 + 0.1, -0.01);
+  // szafki: przegrody z drzwiczkami na zawiasach (otwierają się — w środku zapas szkła), cokół
   box(W - 0.04, 0.1, D - 0.12, new THREE.MeshStandardMaterial({ color: 0x202325, roughness: 0.8 }), 0, 0.05, -0.04);   // cokół
-  const nDoor = 5, dw = (W - 0.06) / nDoor;
+  const nDoor = 5, dw = (W - 0.06) / nDoor, cupboards = [];
   for (let i = 0; i < nDoor; i++) {
-    const x = -W / 2 + 0.03 + dw * (i + 0.5);
-    box(dw - 0.006, top - 0.15, 0.018, body, x, (top - 0.15) / 2 + 0.105, D / 2 - 0.03);
-    const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 12), handle); hd.rotation.z = Math.PI / 2; hd.position.set(x, top - 0.1, D / 2 - 0.006); hd.castShadow = true; group.add(hd);
+    const x = -W / 2 + 0.03 + dw * (i + 0.5), cb = cupboard({ w: dw - 0.004, h: top - 0.14, d: D - 0.08 });
+    cb.group.position.set(x, 0.1, D / 2 - 0.05 - (D - 0.08) / 2); group.add(cb.group); cupboards.push({ ...cb, x, y: 0.1, z: cb.group.position.z });
   }
+  void body; void handle;
   // nadstawka: słupki i dwie półki ze szkła hartowanego (grubość 8 mm)
   const alu = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: 1, roughness: 0.35 }), z0 = -D / 2 + 0.13, shelves = [top + 0.36, top + 0.7];
   for (const x of [-W / 2 + 0.05, -W / 6, W / 6, W / 2 - 0.05]) box(0.03, 0.78, 0.03, alu, x, top + 0.39, -D / 2 + 0.03);
@@ -36,5 +37,5 @@ export function createBench({ W = 3.0, D = 0.9, H = 0.9 } = {}) {
   box(0.012, 0.1, 0.012, brass, tapX, top + 0.05, tapZ).geometry = new THREE.CylinderGeometry(0.007, 0.009, 0.1, 16);
   const lever = box(0.06, 0.008, 0.012, new THREE.MeshStandardMaterial({ color: 0xe8c21a, roughness: 0.4 }), tapX + 0.02, top + 0.1, tapZ);
   const spigot = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.005, 0.04, 12), brass); spigot.rotation.x = Math.PI / 2; spigot.position.set(tapX, top + 0.08, tapZ + 0.02); group.add(spigot);
-  return { group, top, size: [W, D], shelves, shelfZ: z0, tap: new THREE.Vector3(tapX, top + 0.08, tapZ + 0.04), lever };
+  return { group, top, size: [W, D], shelves, shelfZ: z0, tap: new THREE.Vector3(tapX, top + 0.08, tapZ + 0.04), lever, cupboards };
 }

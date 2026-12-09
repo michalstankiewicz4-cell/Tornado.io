@@ -10,6 +10,7 @@ import { thermometer, stopcock, rubberStopper, bentTube, spatula, tweezers, past
 import { corkRing, buildDistill, filterPaper, splint } from '../../models/chem/distill.js';
 import { electrode, meter, supply, bridge, wire, ELECTRODE } from '../../models/chem/electro.js';
 import { jarContents } from '../../render/chem/metal-pieces.js';
+import { rack, hood, cabinet, cupboard, RACK } from '../../models/chem/furniture.js';
 import { REAGENTS, REAGENT_CATS, reagentCat } from '../../behaviors/chem/chem.js';
 import { METALS, SHELF } from '../../behaviors/chem/metals.js';
 import { ELECTRODES } from '../../behaviors/chem/electro.js';
@@ -22,6 +23,7 @@ export const CATS = [
   { id: 'heat', name: 'Palnik, statyw, mieszadło', nameEn: 'Burner, stand, stirrer' },
   { id: 'distill', name: 'Destylacja i sączenie', nameEn: 'Distillation and filtration' },
   { id: 'electro', name: 'Elektrochemia', nameEn: 'Electrochemistry' },
+  { id: 'furniture', name: 'Meble i stojaki', nameEn: 'Furniture and racks' },
 ];
 const mm = (m) => `${(m * 1000).toFixed(m < 0.01 ? 1 : 0)} mm`;
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -116,5 +118,15 @@ MODELS.push({ id: 'electro/supply', cat: 'electro', name: 'Zasilacz laboratoryjn
   build(o) { const s = supply(); s.setText(o.u.toFixed(1), '0.00'); return { root: G(s.group), data: [], tick: () => s.setText((+o.u).toFixed(1), '0.00') }; } });
 MODELS.push({ id: 'electro/bridge', cat: 'electro', name: 'Klucz elektrolityczny (rurka U z żelem)', nameEn: 'Salt bridge (U-tube with gel)', opts: [], build() { return { root: G(bridge(new THREE.Vector3(-0.07, 0.11, 0), new THREE.Vector3(0.07, 0.11, 0), 0.06)), data: [['Opór (w obwodzie)', 'Resistance (in the circuit)', '≈ 200 Ω']] }; } });
 MODELS.push({ id: 'electro/wire', cat: 'electro', name: 'Przewód z wtykami', nameEn: 'Lead with plugs', opts: [{ key: 'red', name: 'Czerwony', nameEn: 'Red', type: 'check', def: true }], build(o) { return { root: G(wire([new THREE.Vector3(-0.1, 0.12, 0), new THREE.Vector3(0.1, 0.03, 0.05)], o.red ? 0xc0201a : 0x1a1a1a, 0)), data: [] }; } });
+
+// meble i stojaki
+MODELS.push({ id: 'furniture/rack', cat: 'furniture', name: 'Stojak na probówki (2 × 6)', nameEn: 'Test-tube rack (2 × 6)', opts: [{ key: 'n', name: 'Probówki', nameEn: 'Test tubes', type: 'range', min: 0, max: 12, step: 1, def: 6 }],
+  build(o) { const r = rack(), root = G(r.group); for (let i = 0; i < Math.min(o.n, r.slots.length); i++) { const g = glassware('tube'); g.group.position.set(r.slots[i].x, r.base, r.slots[i].z); root.add(g.group); } return { root, data: [['Gniazda', 'Slots', `${RACK.rows} × ${RACK.cols}, Ø ${mm(RACK.hole * 2)}`], ['Rozstaw', 'Pitch', mm(RACK.pitch)]] }; } });
+MODELS.push({ id: 'furniture/hood', cat: 'furniture', name: 'Dygestorium (szafa wyciągowa)', nameEn: 'Fume hood', opts: [{ key: 'sash', name: 'Otwarcie okna', nameEn: 'Sash opening', type: 'range', min: 0, max: 0.75, step: 0.01, def: 0.45, unit: 'm' }],
+  build(o) { const h = hood(); h.setSash(o.sash); return { root: G(h.group), data: [['Wyciąg', 'Extraction', `${Math.round(h.Q * 3600)} m³/h`], ['Prędkość w otworze', 'Face velocity', o.sash > 0.01 ? `${(h.Q / (h.open.w * o.sash)).toFixed(2)} m/s` : '—'], ['Komora', 'Chamber', `${mm(h.open.w)} × ${mm(h.height)}`]] }; } });
+MODELS.push({ id: 'furniture/cabinet', cat: 'furniture', name: 'Szafa na odczynniki', nameEn: 'Reagent cabinet', opts: [{ key: 'open', name: 'Drzwi otwarte', nameEn: 'Doors open', type: 'check', def: false }],
+  build(o) { const c = cabinet(); c.setOpen(o.open ? 1 : 0); return { root: G(c.group), data: [['Półki', 'Shelves', String(c.shelves.length)], ['Wymiary', 'Size', `${mm(c.width)} × ${mm(c.depth)}`]] }; } });
+MODELS.push({ id: 'furniture/cupboard', cat: 'furniture', name: 'Szafka pod blatem', nameEn: 'Under-bench cupboard', opts: [{ key: 'open', name: 'Drzwiczki otwarte', nameEn: 'Door open', type: 'check', def: true }],
+  build(o) { const c = cupboard(); c.setOpen(o.open ? 1 : 0); return { root: G(c.group), data: [] }; } });
 
 export const defaults = (m) => Object.fromEntries((m.opts || []).map((q) => [q.key, q.def]));

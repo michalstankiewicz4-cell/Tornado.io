@@ -29,6 +29,8 @@ wszystkie naraz (tryb „Wszystkie” — kliknięcie modelu pokazuje go osobno)
   z dipolikiem (obroty, grzanie — płyta żarzy się).
 - **Destylacja i sączenie**: kolba okrągłodenna z chłodnicą Liebiga (destylacja albo chłodnica zwrotna, woda
   w płaszczu), sączek.
+- **Meble i stojaki**: stojak na probówki (liczba probówek), dygestorium (otwarcie okna, prędkość w otworze),
+  szafa na odczynniki (drzwi), szafka pod blatem (drzwiczki).
 - **Elektrochemia**: elektroda z zaciskiem (Zn, Cu, Fe, Mg, Al, grafit), multimetr, zasilacz (napięcie na
   wyświetlaczu), klucz elektrolityczny, przewód.
 
