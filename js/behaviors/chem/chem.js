@@ -139,6 +139,10 @@ export const SOLIDS = {
   CuSO4: { hyd: { to: 'CuSO4·5H2O', n: 5, db: 'CuSO4(s) + 5 H2O(l) -> CuSO4·5H2O(s)' }, M: 159.61, rho: 3600, col: [0.93, 0.94, 0.91], settle: 0.02, heap: true, f: 'CuSO₄', name: 'siarczan(VI) miedzi(II) bezwodny (biały proszek)', nameEn: 'anhydrous copper(II) sulfate (white powder)' },
   KNO3: { db: 'KNO3(s) -> K+(aq) + NO3-(aq)', sol: { ions: { 'K+': 1, 'NO3-': 1 }, hyd: 0, Ma: 101.10, tab: [[0, 13.3], [10, 20.9], [20, 31.6], [30, 45.8], [40, 63.9], [50, 85.5], [60, 110], [70, 138], [80, 169], [90, 202], [100, 246]] },
     M: 101.10, rho: 2109, col: [0.97, 0.97, 0.97], settle: 0.02, glitter: true, heap: true, f: 'KNO₃', name: 'azotan(V) potasu (bezbarwne igły)', nameEn: 'potassium nitrate (colourless needles)' },
+  // chlorek sodu: rozpuszczalność prawie niezależna od temperatury (CRC: 35,65 g/100 g w 0 °C, 39,07 g w 100 °C) —
+  // krystalizuje przy odparowaniu (sześcienne kryształki)
+  NaCl: { db: 'NaCl(s) -> Na+(aq) + Cl-(aq)', sol: { ions: { 'Na+': 1, 'Cl-': 1 }, hyd: 0, Ma: 58.44, tab: [[0, 35.65], [10, 35.72], [20, 35.89], [30, 36.09], [40, 36.37], [50, 36.69], [60, 37.04], [70, 37.46], [80, 37.93], [90, 38.47], [100, 39.07]] },
+    M: 58.44, rho: 2165, col: [0.97, 0.97, 0.97], settle: 0.02, glitter: true, heap: true, f: 'NaCl', name: 'chlorek sodu (sześcienne kryształki)', nameEn: 'sodium chloride (cubic crystals)' },
   // jod: rozpuszczalność w wodzie z bazy (I₂(s) → I₂(aq): ok. 1,3·10⁻³ mol/dm³ w 25 °C), sublimuje
   I2: { db: 'I2(s) -> I2(aq)', ions: { I2: 1 }, Ksp: Kdb('I2(s) -> I2(aq)'), M: 253.81, rho: 4933, col: [0.18, 0.12, 0.22], settle: 0.02, glitter: true, heap: true, f: 'I₂', name: 'jod (fioletowoczarne kryształy)', nameEn: 'iodine (violet-black crystals)' },
   Mg: { M: 24.31, rho: 1740, col: [0.78, 0.79, 0.8], settle: 0.05, metal: true, f: 'Mg', name: 'magnez (wstążka)', nameEn: 'magnesium (ribbon)' },

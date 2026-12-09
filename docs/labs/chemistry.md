@@ -390,6 +390,24 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
   sekund; chemia liczy się ze średniej. Kamera termowizyjna pokazuje gradient na ściankach (shader z paletą w
   `thermal.js`, `tempOf` zwraca `{ T, grad, y0, y1 }`).
 
+## Mikroskop
+
+- Na lewym końcu stołu: mikroskop (obiektywy 4×, 10×, 40×, 100× immersyjny, okular 10×), szkiełko podstawowe
+  i pipeta Pasteura (`js/labs/chemistry/scope.js`, modele w `instruments.js`).
+- Pipeta: w panelu naczynia „Pipeta → mikroskop” — kropla 40 µl z powierzchni, ze środka albo z dna (z osadem:
+  zasysa osad o objętości pozornej przy upakowaniu ok. 30 %). Masa jest zachowana: kropla ubywa z naczynia.
+- Kropla na szkiełku jest zwykłą mieszaniną (chem.js): paruje (odkryta — całą powierzchnią, pod nakrywkowym — tylko
+  brzegiem), reaguje, a gdy roztwór się zatęży — krystalizuje (np. NaCl w sześciany: rozpuszczalność z tablic CRC,
+  dopisana do klasy soli dobrze rozpuszczalnych); osad opada na szkiełko.
+- Okno okularu (klik w mikroskop, szkiełko albo przycisk „Mikroskop…”): cząstki z chemii kropli — pokrój i typowy
+  rozmiar z `js/behaviors/chem/crystals.js` (PbI₂ — złociste sześciokątne blaszki, PbCl₂ i KNO₃ — igły, AgCl —
+  kłaczki, wodorotlenki — galaretowate skupiska, CaCO₃ — romboedry, drożdże — komórki z pączkami, metale z wypierania —
+  dendryty); liczba w polu widzenia z masy, gęstości i objętości cząstki (pole = 18 mm / powiększenie obiektywu);
+  kryształy rosnące przy odparowaniu zachowują liczbę zarodków i rosną jak (masa)^(1/3). Ruchy Browna:
+  D = kT/(6πηr), lepkość wody z temperatury. Głębia ostrości λ·n/NA² — cząstki poza płaszczyzną ostrości są
+  rozmyte (śruba mikrometryczna). Obiektyw 100× bez olejku immersyjnego daje obraz nieostry i ciemny. Pod lampą UV —
+  obraz fluorescencyjny (ciemne pole, świecąca ciecz, cząstki jako cienie). Pasek skali w µm.
+
 ## Lampa UV i fluorescencja
 
 - Wybór „Lampa UV” (pasek u góry; w trybie gry — szuflada Czas i widok): UV-A 365 nm (latarka) albo UV-C 254 nm

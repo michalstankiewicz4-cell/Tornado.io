@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.74.0 — 2026-12-09
+- Laboratorium chemiczne 0.25.0 i tryb gry 0.9.0 — mikroskop: pipeta Pasteura pobiera kroplę (z powierzchni, ze
+  środka, z dna z osadem), kropla na szkiełko (z nakrywkowym albo bez), szkiełko na stolik; okno okularu z obiektywami
+  4×–100× (immersja olejowa), śrubą mikrometryczną i oświetleniem. Widać osady i kryształy w ich pokroju i rozmiarach,
+  ruchy Browna, opadanie, krystalizację przy odparowaniu kropli, obraz fluorescencyjny pod lampą UV. Chlorek sodu
+  krystalizuje z roztworu (rozpuszczalność z tablic).
+
 ## 0.73.0 — 2026-12-09
 - Laboratorium modeli 0.4.0: mikroskop szkolny (oświetlacz LED, stolik z łapkami, rewolwer z obiektywami 4×, 10×,
   40×, 100× w barwach wg ISO 8578, okular 10× pochylony 45°, pokrętła śruby makro i mikro) oraz szkiełko podstawowe

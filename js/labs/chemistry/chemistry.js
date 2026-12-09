@@ -23,6 +23,7 @@ import { createBurner, hose } from '../../models/chem/burner.js';
 import { createBench } from '../../models/chem/bench.js';
 import { createVesselVisual, fogMaterial, UVU } from '../../render/chem/liquid.js';
 import { mergeStatic } from '../../render/merge-static.js';
+import { createScope } from './scope.js';
 import { fluoOf, UV_LAMPS, wlRGB } from '../../behaviors/chem/fluo.js';
 import { ENV } from '../../behaviors/chem/env.js';
 import { createCondense, stepCondense, fogOf, massOf, FLUE_H2O } from '../../behaviors/chem/condense.js';
@@ -173,6 +174,7 @@ let burnerOn = false, flameTest = 0, flameSalt = null;
 // temperaturze docelowej zawór gazu się zamyka, 1 °C niżej palnik zapala się znowu (zapalarka) — burnerOn to zamiar
 // użytkownika, lit() — czy płomień naprawdę się pali
 let thermoCut = false;
+let scope = null;   // mikroskop, szkiełko, pipeta (scope.js) — tworzony po scenie
 const lit = () => burnerOn && !thermoCut;
 
 /* ---------------- naczynia ---------------- */
@@ -783,6 +785,7 @@ function vesselUI(full = true) {
       const pb = el('button', { type: 'button', textContent: T('Przelej', 'Pour') }); pb.onclick = () => pour(v, byId(+ts.value), +pa.value >= Math.ceil(ml) ? Infinity : +pa.value);
       kids.push(el('div', { className: 'chemRow' }, ts), el('div', { className: 'chemRow' }, pa, po, pb));
     }
+    if (scope) kids.push(...scope.pipetteRow(v));
     // sprzęt: termometr, korek, statyw
     kids.push(el('h3', { className: 'chemH', textContent: T('Termometr, korek, statyw', 'Thermometer, stopper, stand') }));
     const th = rigs.thermoIn(v), tb = el('button', { type: 'button', textContent: th ? T('Wyjmij termometr', 'Take the thermometer out') : T('Włóż termometr', 'Put a thermometer in') });
@@ -1018,7 +1021,7 @@ function clearAll() {
   for (const v of shelfV) { if (v.reagent) refill(v); else if (v.metalJar) v.stockG = METALS[v.metalJar].stock; v.pos.copy(v.home); v.quat.identity(); }
   for (const f of fires.values()) { scene.remove(f.a, f.b, f.light); f.a.material.dispose(); f.b.material.dispose(); } fires.clear();
   oilSpray.life.fill(0); falling.clear && falling.clear(); for (const k in air.c) air.c[k] = 0;
-  splState = 'cold'; splintUI && splintUI();
+  splState = 'cold'; splintUI && splintUI(); if (scope) scope.api.reset();
   setUV(0); if ($('thermo').value) { $('thermo').value = ''; $('thermo').onchange(); }
   S.speed = 1; $('speed').value = '1'; simT = 0;
   hoodFan = true; S.hoodFan = true; HOOD.setSash(0.45); S.sash = 0.45; S.cabOpen = false; hoodUI();
@@ -1703,6 +1706,7 @@ let last = performance.now(), statT = 0;
 function loopFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   simStep(dt);
+  if (scope) scope.step(dt, dt * S.speed);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
   if ((statT += dt) > 0.4) { statT = 0; if (!uiInUse('#elecBox')) elecStats(); if (!uiInUse('#hoodBox')) airStats(); if ($('tsNote')) $('tsNote').textContent = thermoNote(); $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected && !uiInUse('#vessel')) vesselUI(); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
   moveKeys(dt);
@@ -1765,6 +1769,7 @@ const api = window.ChemApi = {
   save: () => { persist(true); return localStorage.getItem(SAVE).length; },
   clear: () => { clearBench(); return true; },
   clearAll: () => { clearAll(); return true; },
+  get scope() { return scope && scope.api; },
   env: (Tc, P) => { setEnv(Tc ?? null, P ?? null); return { T: ENV.T, P: ENV.P, tbWater: bubble(0, 0).T }; },
   condenser: (vid, mode, to = null) => { setCondenser(byId(vid), mode, to); return true; },
   receiver: (vid) => { receiverUnder(byId(vid)); return true; },
@@ -1794,6 +1799,7 @@ glassUI(); burnerUI();
 if (window.LabWindows) for (const w of ['vessel', 'burner', 'glass', 'stand', 'stirrer', 'elements', 'ptable', 'electro', 'hood']) window.LabWindows.show(w, true);
 standUI(); stirUI(); elemUI(); ptUI(); elecUI(); hoodUI();
 if (!restore()) prepDemo(DEMOS[S.demo] ? S.demo : 'elephant');
+scope = createScope({ THREE, scene, camera, cv, TOP, T, num, el, status, SOLIDS, Mixture, ENV, fluoOf, uvLam: () => uv.lam, vesselUI: () => vesselUI() });
 addEventListener('pagehide', () => persist(true));
 requestAnimationFrame(loopFrame);
 // ekran ładowania: kompilacja shaderów (asynchroniczna, gdy przeglądarka to umie) i kilka klatek rozgrzewki — bez tego

@@ -47,6 +47,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Tryb gry laboratorium chemicznego (2026-12-09): `labs/chem-play.html` — to samo laboratorium bez bocznych okien,
   nakładka `js/labs/chemistry/play.js` (zaznaczanie, duch przy przenoszeniu, przelewanie przeciąganiem, pierścień
   czynności, szuflady, menu PPM), wygląd `ui/pages/chem-play.css`, opis `docs/labs/chem-play.md`.
+- Lampa UV, warunki pracowni, mikroskop (2026-12-09): fluorescencja `js/behaviors/chem/fluo.js`, temperatura
+  i ciśnienie `js/behaviors/chem/env.js` (zamarzanie i termostat w `chem.js`/`chemistry.js`), mikroskop z pipetą
+  i szkiełkiem `js/labs/chemistry/scope.js`, pokrój kryształów `js/behaviors/chem/crystals.js`.
 - Laboratorium modeli sprzętu chemicznego (2026-12-07): `labs/chem-models.html`, katalog `js/labs/chem-models/catalog.js`
   (każdy model ChemKit z ustawieniami; ten sam katalog czyta doktor modeli — nowy model chemiczny dopisuje się tam).
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył

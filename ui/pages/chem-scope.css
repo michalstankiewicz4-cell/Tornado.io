@@ -1,0 +1,13 @@
+/* okno okularu mikroskopu (scope.js) — wspólne dla laboratorium chemicznego i trybu gry */
+.chemScope {
+  position: fixed; z-index: 40; inset-block-start: calc(var(--menuH, 32px) + 52px); inset-inline-start: 16px;
+  inline-size: min(560px, 92vw); padding: 10px 12px 12px; border-radius: 12px;
+  background: rgba(14, 17, 21, 0.92); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  color: var(--ink, #d8dde2); backdrop-filter: blur(8px);
+}
+.chemScope header { display: flex; align-items: center; justify-content: space-between; margin-block-end: 6px; }
+.chemScope header b { color: var(--gold, #e0b04a); letter-spacing: 0.02em; }
+.chemScopeX { background: none; border: 0; color: inherit; font-size: 20px; cursor: pointer; }
+.chemScopeView { display: block; inline-size: min(100%, calc(100vh - 340px)); margin-inline: auto; aspect-ratio: 1; border-radius: 50%; background: #000; }
+.chemScopeInfo { margin-block: 6px; font-size: 12px; }
+.chemScopeCtl .btns button.on { outline: 1px solid var(--gold, #e0b04a); }
