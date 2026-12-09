@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.66.4 — 2026-12-09
+- Laboratorium chemiczne 0.18.4 i tryb gry 0.2.4 — wydajność GPU (4/4): ruch bąbli gazu liczy karta (shader
+  wierzchołków, te same wzory wzrostu, wznoszenia i kołysania); procesor zapisuje tylko nowe bąble. Piana i zawiesina
+  zostają na procesorze — mają stan (piętrzenie, opadanie, wir), którego shader sam nie przechowa.
+
 ## 0.66.3 — 2026-12-09
 - Laboratorium chemiczne 0.18.3 i tryb gry 0.2.3 — wydajność GPU (3/4): szkło butelek i słoików z półek i szafy
   (ścianki, korki szklane, pipety) rysowane jako instancje — kilkanaście wywołań zamiast ok. 280; nieruchome części

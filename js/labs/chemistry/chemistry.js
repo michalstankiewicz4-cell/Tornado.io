@@ -1521,6 +1521,7 @@ function elecStats() {
 // temperatura obiektu: kawałki metalu i płomienie (userData.T), naczynia (ścianka ≈ zawartość), mieszadło (płyta),
 // termometr, palnik (płomień, trójnóg z siatką — z żarzenia), łuczywko, para; reszta — temperatura pokoju, niebo zimne
 function tempOf(o) {
+  if (o.userData.gpuShape) return null;   // bąble liczone w shaderze — z płaskim materiałem kamery straciłyby kształt
   if (o === steam.points) return null;   // para — w tej kamerze pomijana (cząstki bez kształtu w podczerwieni)
   if (o === foam.mesh) { let t = 25; for (const v of vessels) if (!v.reagent && (v.foamV > 1e-6 || v.foamOut)) t = Math.max(t, v.mix.T); return t; }   // piana ma temperaturę naczynia, z którego wyszła
   if (o === falling.mesh) return 25;
@@ -1666,7 +1667,8 @@ const api = window.ChemApi = {
   fluo: (id, lam = 365) => fluoOf(byId(id).mix, lam),
   shadows: () => shadow.n,
   merged: () => MERGED,
-  _stage: stage,   // ile razy liczono mapy cieni (test)
+  _stage: stage,
+  cam: (x, y, z, dist, yaw, pitch) => { orbit.target.set(x, y, z); if (dist != null) orbit.dist = dist; if (yaw != null) orbit.yaw = yaw; if (pitch != null) orbit.pitch = pitch; return true; },   // ile razy liczono mapy cieni (test)
   speed: (x) => { S.speed = x; $('speed').value = String(x); return x; },
   busy: () => busy() || falling.busy,
   wait(sec, dt = 1 / 30) { const n = Math.ceil(sec / dt); for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return simT; },

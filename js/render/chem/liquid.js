@@ -214,10 +214,34 @@ export function createVesselVisual(glass) {
   const fogW = new THREE.Mesh(new THREE.BufferGeometry(), fogMaterial()); fogW.renderOrder = 13; fogW.visible = false; fogW.userData.doctorOk = ['clash', 'seethrough']; group.add(fogW);
   const fogB = new THREE.Mesh(new THREE.CircleGeometry(1, 32).rotateX(Math.PI / 2), fogMaterial()); fogB.renderOrder = 13; fogB.visible = false; fogB.userData.doctorOk = ['clash', 'seethrough']; group.add(fogB);
   let fogKey = '';
-  // bąble: srebrzyste kulki (całkowite odbicie na granicy woda–powietrze)
-  const NB = 320, bub = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 1, roughness: 0.06, envMapIntensity: 1.6 }), NB);
-  bub.count = 0; bub.frustumCulled = false; bub.userData.doctorOk = 'clash'; group.add(bub);
-  const B = [];
+  // bąble: srebrzyste kulki (całkowite odbicie na granicy woda–powietrze). Ruch liczy karta w shaderze wierzchołków:
+  // procesor zapisuje tylko nowy bąbel (miejsce startu, promień, chwila narodzin, faza kołysania) do pierścienia NB
+  // miejsc; wzrost (r → R z czasem 1/6 s), wznoszenie (przyspieszenie 3 m/s² do 0,32 m/s), kołysanie i zniknięcie
+  // na powierzchni albo przy ściance — wzory z dawnego kroku na procesorze, w postaci zamkniętej
+  const NB = 320, bubG = new THREE.InstancedBufferGeometry().copy(new THREE.SphereGeometry(1, 10, 8));
+  const aB0 = new THREE.InstancedBufferAttribute(new Float32Array(NB * 4), 4), aB1 = new THREE.InstancedBufferAttribute(new Float32Array(NB * 2).fill(-1), 2);
+  aB0.setUsage(THREE.DynamicDrawUsage); aB1.setUsage(THREE.DynamicDrawUsage); bubG.setAttribute('aB0', aB0); bubG.setAttribute('aB1', aB1);
+  const BU = { uT: { value: 0 }, uD: { value: 0 }, uN: { value: new THREE.Vector3(0, 1, 0) }, uH: { value: glass.H }, uR: { value: Array.from({ length: 16 }, (_, i) => glass.rAt(glass.H * i / 15)) } };
+  const bubM = new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 1, roughness: 0.06, envMapIntensity: 1.6 });
+  bubM.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, BU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec4 aB0; attribute vec2 aB1; uniform float uT, uD, uH; uniform vec3 uN; uniform float uR[16];
+      float bubR(float y) { float f = clamp(y / uH, 0.0, 1.0) * 15.0; int i = int(floor(f)); int j = min(i + 1, 15); return mix(uR[i], uR[j], f - float(i)); }`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float age = uT - aB1.x, R = aB0.w, r = 0.0; vec3 bp = aB0.xyz; float sy = 1.0;
+        if (aB1.x >= 0.0 && age >= 0.0 && age < 4.0) {
+          r = R - 0.6 * R * exp(-6.0 * age);
+          float s = age < 0.106667 ? 1.5 * age * age : 0.0170667 + 0.32 * (age - 0.106667), w = aB1.y + 9.0 * age;
+          bp += uN * s + vec3(-6.0 * R / 9.0 * (cos(w) - cos(aB1.y)), 0.0, 0.005 / 11.7 * (sin(1.3 * w) - sin(1.3 * aB1.y)));
+          sy = 0.85 + 0.15 * sin(w);
+          if (dot(uN, bp) > uD - 0.3 * r * uN.y || length(bp.xz) > bubR(bp.y) * 1.05) r = 0.0;
+        }
+        transformed = transformed * vec3(r, r * sy, r) + bp; }`);
+  };
+  bubM.customProgramCacheKey = () => 'chemBubbleGPU';
+  const bub = new THREE.Mesh(bubG, bubM); bubG.instanceCount = 0; bub.frustumCulled = false; bub.userData.doctorOk = 'clash'; bub.userData.gpuShape = true; group.add(bub);   // gpuShape: kształt z shadera — kamera termowizyjna go pomija
+  let bHead = 0, bUsed = 0, bLast = -10;
   // zawiesina: płatki matowe i błyszczące płytki
   const NP = 700, flakeG = new THREE.IcosahedronGeometry(1, 0).scale(1, 0.55, 0.8), plateG = new THREE.CylinderGeometry(1, 1, 0.12, 6);
   const matte = new THREE.InstancedMesh(flakeG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), NP), glit = new THREE.InstancedMesh(plateG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.55, envMapIntensity: 2 }), NP);
@@ -285,22 +309,18 @@ export function createVesselVisual(glass) {
     // bąble: liczba z wydzielania gazu (objętość na sekundę) i wrzenia
     const gas = Math.max(0, s.gasRate || 0), rate = Math.min(2500, gas * 1.5e8 + (s.boil ? 900 : 0) + (s.hot || 0) * 30);   // drobne pęcherzyki ~1 mm: ok. 1,5·10⁸ na m³ gazu
     const nb = V > 2e-7 ? rate * dt : 0; let spawnN = Math.floor(nb) + (rnd() < nb % 1 ? 1 : 0);
-    while (spawnN-- > 0 && B.length < NB) {
+    let spawned = false;
+    while (spawnN-- > 0) {
       // pęcherzyki z powierzchni kawałka metalu (bubbleAt: [{ x, y, z, r, w }] w układzie cieczy) — udział bubbleAtFrac
       let src = null;
       if (s.bubbleAt && s.bubbleAt.length && rnd() < (s.bubbleAtFrac || 0)) { let W = 0; for (const b of s.bubbleAt) W += b.w; let u = rnd() * W, b = s.bubbleAt[0]; for (const q of s.bubbleAt) { u -= q.w; if (u <= 0) { b = q; break; } } const a = rnd() * 6.2832; src = new THREE.Vector3(b.x + Math.cos(a) * b.r * 0.9, b.y + (rnd() - 0.3) * b.r, b.z + Math.sin(a) * b.r * 0.9); }
       if (!src) src = s.bubbleSrc === 'ribbon' && ribbon.visible ? randIn(0.001, 0.004, 0.5) : s.boil && rnd() < 0.7 ? randIn(0.0008, 0.002, 0.9) : randIn(0.001, Math.max(0.002, d * 0.8), 0.85);
       const big = s.boil ? 0.0015 + rnd() * 0.0035 : 0.0004 + rnd() ** 2 * 0.0016;
-      B.push({ p: src, r: big * 0.4, R: big, v: 0, w: rnd() * 6.28 });
+      const k = bHead; bHead = (bHead + 1) % NB; bUsed = Math.min(NB, bUsed + 1); aB0.setXYZW(k, src.x, src.y, src.z, big); aB1.setXY(k, t, rnd() * 6.28); spawned = true; bLast = t;
     }
-    let nbOut = 0;
-    for (let i = B.length - 1; i >= 0; i--) {
-      const b = B[i]; b.r += (b.R - b.r) * Math.min(1, dt * 6); b.v = Math.min(0.32, b.v + dt * 3); b.w += dt * 9;
-      b.p.addScaledVector(nLoc, b.v * dt); b.p.x += Math.sin(b.w) * 0.0006 * b.R / 0.001 * dt * 10; b.p.z += Math.cos(b.w * 1.3) * 0.0005 * dt * 10;
-      if (b.p.y > surfY(b.p.x, b.p.z) - b.r * 0.3 || !inside(b.p, 1.05)) { B.splice(i, 1); continue; }
-      sc.setScalar(b.r).y *= 0.85 + 0.15 * Math.sin(b.w); m4.compose(b.p, q.identity(), sc); bub.setMatrixAt(nbOut++, m4);
-    }
-    bub.count = nbOut; bub.instanceMatrix.needsUpdate = true;
+    if (spawned) { aB0.needsUpdate = true; aB1.needsUpdate = true; }
+    BU.uT.value = t; BU.uD.value = d; BU.uN.value.copy(nLoc);
+    bubG.instanceCount = bUsed; bub.visible = liquid.visible && t - bLast < 4;
     // zawiesina: liczba cząstek z ilości (pierwiastek — dużo osadu nie daje tysięcy płatków), ruch: opadanie i wir
     const want = { matte: [], glit: [] };
     for (const so of s.solids || []) { if (so.metal || so.foam || so.k === 'Mg' || so.k === 'NaHCO3') continue;   /* kopczyk (heap) — tylko to, co osiadło; zawieszone kryształki pływają */ const n = Math.min(380, Math.round(Math.sqrt(so.susp * 1e7) * (so.glitter ? 4.5 : 1.3))); (so.glitter ? want.glit : want.matte).push([so, n]); }
