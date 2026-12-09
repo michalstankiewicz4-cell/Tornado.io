@@ -240,7 +240,7 @@ export function createVesselVisual(glass) {
         transformed = transformed * vec3(r, r * sy, r) + bp; }`);
   };
   bubM.customProgramCacheKey = () => 'chemBubbleGPU';
-  const bub = new THREE.Mesh(bubG, bubM); bubG.instanceCount = 0; bub.frustumCulled = false; bub.userData.doctorOk = 'clash'; bub.userData.gpuShape = true; group.add(bub);   // gpuShape: kształt z shadera — kamera termowizyjna go pomija
+  const bub = new THREE.Mesh(bubG, bubM); bubG.instanceCount = 0; bub.frustumCulled = false; bub.userData.doctorOk = 'clash'; bub.userData.gpuShape = true; bub.raycast = () => {}; group.add(bub);   // gpuShape: kształt z shadera — kamera termowizyjna go pomija
   let bHead = 0, bUsed = 0, bLast = -10;
   // zawiesina: płatki matowe i błyszczące płytki
   const NP = 700, flakeG = new THREE.IcosahedronGeometry(1, 0).scale(1, 0.55, 0.8), plateG = new THREE.CylinderGeometry(1, 1, 0.12, 6);

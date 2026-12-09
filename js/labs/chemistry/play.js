@@ -63,7 +63,7 @@ export function mountPlay(C) {
   // kopie widocznych siatek (te same geometrie) w układzie korzenia obiektu — bez klonowania userData (ma odwołania cykliczne)
   function makeGhost(root) {
     root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), g = new THREE.Group();
-    root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !shown(o)) return; const m = new THREE.Mesh(o.geometry, ghostMat); m.matrixAutoUpdate = false; m.matrix.multiplyMatrices(inv, o.matrixWorld); m.renderOrder = 30; g.add(m); });
+    root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.geometry.isInstancedBufferGeometry || o.userData.gpuShape || !shown(o)) return;   /* kształt z shadera (bąble) — z płaskim materiałem byłby kulą 1 m */ const m = new THREE.Mesh(o.geometry, ghostMat); m.matrixAutoUpdate = false; m.matrix.multiplyMatrices(inv, o.matrixWorld); m.renderOrder = 30; g.add(m); });
     C.scene.add(g); return g;
   }
   function dropGhost() { if (ghost) { C.scene.remove(ghost); ghost = null; } }

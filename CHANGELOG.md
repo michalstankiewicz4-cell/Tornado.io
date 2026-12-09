@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.75.1 — 2026-12-09
+- Tryb gry 0.10.1 i laboratorium chemiczne 0.26.1 — poprawka: przy przenoszeniu naczynia z bąblami duch pokazywał
+  wielką kulę (siatka bąbli ma kształt z shadera — duch jej teraz nie kopiuje); siatka bąbli nie łapie też kliknięć.
+
 ## 0.75.0 — 2026-12-09
 - Laboratorium chemiczne 0.26.0 i tryb gry 0.10.0 — większe struktury pod mikroskopem: zlepianie osadów koloidalnych
   w skupiska (koagulacja Smoluchowskiego, skupiska poruszają się jako całość), pierścień na brzegu wysychającej kropli,
