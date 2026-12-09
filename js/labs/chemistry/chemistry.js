@@ -23,7 +23,7 @@ import { createBurner, hose } from '../../models/chem/burner.js';
 import { createBench } from '../../models/chem/bench.js';
 import { createVesselVisual } from '../../render/chem/liquid.js';
 import { createFoam, createSteam, createFalling } from '../../render/chem/effects.js';
-import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH, REDOX_EQ, FUELS, REAGENT_CATS, reagentCat, VOLATILE } from '../../behaviors/chem/chem.js';
+import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH, REDOX_EQ, FUELS, REAGENT_CATS, reagentCat, VOLATILE, ORG } from '../../behaviors/chem/chem.js';
 import { METALS, ALKALI, SHELF, METAL_EQ, OXIDANTS, piece, restorePiece, stepMetals, volOf, radOf, ashMass, nice } from '../../behaviors/chem/metals.js';
 import { SPECIES as SP0 } from '../../behaviors/chem/chem.js';
 import { createMetalVisual, jarContents, flameTex } from '../../render/chem/metal-pieces.js';
@@ -613,7 +613,7 @@ addEventListener('change', (e) => { const t = e.target; if (t && (t.tagName === 
 function vesselUI(full = true) {
   const box = $('vessel'), v = selected;
   if (!v) { box.replaceChildren(el('p', { className: 'note', textContent: T('Kliknij naczynie na stole albo dodaj nowe w oknie Szkło.', 'Click a vessel on the bench or add one in the Glassware window.') })); return; }
-  const rep = v.mix.report(), ml = (rep.V + (rep.org ? rep.org.V : 0)) * 1000, look = v.mix.look(v.mix.main);
+  const rep = v.mix.report(), ml = (rep.V + rep.orgs.reduce((a, o) => a + o.V, 0)) * 1000, look = v.mix.look(v.mix.main);
   const kids = [el('h3', { className: 'chemH', textContent: v.name })];
   const ph = rep.pH;
   kids.push(statRows([[T('Objętość', 'Volume'), `${num(ml, ml < 10 ? 1 : 0)} ml${v.g.cap ? ` / ${v.g.cap} ml` : ''}`], [T('Temperatura', 'Temperature'), `${num(rep.T, 1)} °C`], [T('pH', 'pH'), ph === null ? '—' : num(ph, 2) + (rep.phiE > 0.5 ? T(' (w etanolu — orientacyjnie)', ' (in ethanol — approximate)') : '')], ...(rep.phiE > 0.01 ? [[T('Etanol / wrzenie', 'Ethanol / boils at'), `${num(rep.phiE * 100, 0)} ${T("% obj.", "% vol")} · ${num(rep.tb, 1)} °C`]] : []), [T('Barwa', 'Colour'), el('b', {}, swatch(look.turb > 0.2 ? look.tcol : look.T), document.createTextNode(look.turb > 0.3 ? T('mętny', 'cloudy') : look.T.every((x) => x > 0.9) ? T('bezbarwny', 'colourless') : T('klarowny', 'clear')))], ...(heatFor(v) > 0 ? [[T('Grzanie z palnika', 'Burner heating'), `${num(heatFor(v), 0)} W`]] : []), ...(onStirrer(v) ? [[T('Na mieszadle', 'On the stirrer'), `${Math.round(onStirrer(v).speed * STIRRER.rpmMax)} ${T('obr./min', 'rpm')} · ${T('płyta', 'plate')} ${num(onStirrer(v).T, 0)} °C`]] : []), ...(rigs.thermoIn(v) ? [[T('Termometr', 'Thermometer'), `${num(rigs.thermoIn(v).T, 1)} °C`]] : []), ...(v.stopper ? [[T('Ciśnienie nad cieczą', 'Pressure above the liquid'), `${num(v.stopper.P / 1e5, 3)} bar`]] : [])]));
@@ -653,16 +653,20 @@ function vesselUI(full = true) {
       kids.push(statRows([[T('Skraplanie', 'Condensing'), v.cond.rate ? `${num(v.cond.rate * 3.6e6 / 60, 2)} ml/min` : T('brak par', 'no vapour')], [T('Destylat', 'Distillate'), `${num((v.cond.dist || 0) * 1000, 1)} ml`], ...(v.cond.lost ? [[T('Uciekło (para / obok)', 'Lost (vapour / missed)'), `${num(v.cond.lost * 1000, 1)} ml`]] : [])]));
     }
   }
-  // warstwa organiczna (heksan) nad wodą
-  if (rep.org) kids.push(el('h3', { className: 'chemH', textContent: T('Warstwa organiczna (górna)', 'Organic layer (top)') }), statRows([[T('Heksan', 'Hexane'), `${num(rep.org.V * 1000, 1)} ml`], [T('Woda pod nim', 'Water below'), `${num(rep.V * 1000, 1)} ml`],
-    [T('Jod w heksanie', 'Iodine in hexane'), fmtC(rep.org.I2 / rep.org.V)], [T('Jod w wodzie (I₂)', 'Iodine in water (I₂)'), fmtC((v.mix.main.n.I2 || 0) / Math.max(1e-9, rep.V))], ...(v.mix.emul > 0.02 ? [[T('Emulsja', 'Emulsion'), T('rozwarstwia się…', 'separating…')]] : [])]),
-    el('p', { className: 'note', textContent: T('Heksan nie miesza się z wodą i jest lżejszy (0,655 g/cm³) — pływa na wierzchu. Jod przechodzi do niego, aż stosunek stężeń osiągnie K_D = 26; szybko po wstrząśnięciu, bardzo wolno przez spokojną granicę faz.', 'Hexane does not mix with water and is lighter (0.655 g/cm³) — it floats on top. Iodine moves into it until the concentration ratio reaches K_D = 26; quickly after shaking, very slowly across a still interface.') }));
+  // warstwy cieczy niemieszających się z wodą: nad wodą i pod nią (skład, gęstość, jod)
+  for (const o of [...rep.orgs].sort((x, y) => (x.pos === 'top' ? -1 : 1) - (y.pos === 'top' ? -1 : 1))) {
+    const tot = Object.values(o.comp).reduce((a, x) => a + x, 0), comp = Object.entries(o.comp).map(([k, n]) => [T(ORG[k].name, ORG[k].nameEn), `${num(n / ORG[k].molL * 1000, 1)} ml`, n / Math.max(1e-12, tot)]);
+    kids.push(el('h3', { className: 'chemH', textContent: o.pos === 'top' ? T('Warstwa górna (nad wodą)', 'Top layer (above water)') : rep.V > 1e-7 ? T('Warstwa dolna (pod wodą)', 'Bottom layer (below water)') : T('Ciecz organiczna', 'Organic liquid') }),
+      statRows([...comp.map(([n, ml2]) => [n, ml2]), [T('Gęstość', 'Density'), `${num(o.rho, 3)} g/cm³`], ...(o.KD > 0 ? [[T('Jod w warstwie', 'Iodine in the layer'), fmtC(o.I2 / o.V)], [T('Współczynnik podziału jodu', 'Iodine partition coefficient'), num(o.KD, 0)]] : o.I2 > 1e-9 ? [[T('Jod w warstwie', 'Iodine in the layer'), fmtC(o.I2 / o.V)]] : [])]));
+  }
+  if (rep.orgs.length) kids.push(statRows([[T('Woda', 'Water'), `${num(rep.V * 1000, 1)} ml`], [T('Jod w wodzie (I₂)', 'Iodine in water (I₂)'), fmtC((v.mix.main.n.I2 || 0) / Math.max(1e-9, rep.V))], ...(v.mix.emul > 0.02 ? [[T('Emulsja', 'Emulsion'), T('rozwarstwia się…', 'separating…')]] : [])]),
+    el('p', { className: 'note', textContent: T('Ciecze organiczne nie mieszają się z wodą, ale mieszają się ze sobą: warstwa lżejsza od wody pływa, cięższa opada na dno. Stykające się warstwy organiczne zlewają się w jedną — po wstrząśnięciu wszystkie, a gęstość mieszaniny decyduje, czy będzie nad wodą, czy pod nią. Jod przechodzi do warstwy aż do stosunku stężeń K_D.', 'Organic liquids do not mix with water but mix with each other: a layer lighter than water floats, a heavier one sinks. Organic layers in contact merge into one — after shaking, all of them, and the density of the mixture decides whether it ends up above or below the water. Iodine moves into the layer until the concentration ratio reaches K_D.') }));
   // rozdzielacz: kurek (dnem wypływa najpierw dolna warstwa), wstrząsanie
   if (v.sep) {
     const b = v.burette;
     kids.push(el('h3', { className: 'chemH', textContent: T('Rozdzielacz', 'Separatory funnel') }), statRows([[T('Wypływ', 'Flow'), b.flow ? `${num(b.flow * 1e6, 2)} ml/s ${rep.V > 1e-6 ? T('(woda)', '(water)') : T('(heksan)', '(hexane)')}` : T('kurek zamknięty', 'stopcock closed')], [T('Pod wylotem', 'Below the outlet'), b.target ? `${byId(b.target).name} #${b.target}` : T('nic — ciecz na stół', 'nothing — onto the bench')]]));
     const quick = (t, f) => { const q = el('button', { type: 'button', textContent: t }); q.onclick = () => { f(); vesselUI(); }; return q; };
-    kids.push(el('div', { className: 'btns' }, quick(T('Wstrząśnij (z korkiem)', 'Shake (stoppered)'), () => shakeSep(v)), quick(T('Spuść dolną warstwę', 'Drain the bottom layer'), () => { b.open = 1; v.drainAq = true; }), quick(T('Otwórz kurek', 'Open'), () => { b.open = 1; v.drainAq = false; }), quick(T('Zamknij', 'Close'), () => { b.open = 0; v.drainAq = false; })));
+    kids.push(el('div', { className: 'btns' }, quick(T('Wstrząśnij (z korkiem)', 'Shake (stoppered)'), () => shakeSep(v)), quick(T('Spuść dolną warstwę', 'Drain the bottom layer'), () => { b.open = 1; v.drainAq = true; v.drainBot = !!v.mix.layers().bot; }), quick(T('Otwórz kurek', 'Open'), () => { b.open = 1; v.drainAq = false; }), quick(T('Zamknij', 'Close'), () => { b.open = 0; v.drainAq = false; })));
   }
   // biureta: kurek, odczyt, wypływ
   if (v.burette && !v.sep) {
@@ -870,7 +874,7 @@ const DEMOS = {
     steps: [[T('Wlej wodę utlenioną i zamieszaj', 'Pour in the peroxide and stir'), (o) => { pour(o.c, o.b, Infinity); stir(o.b, 2); }]] },
   extract: { name: 'Ekstrakcja jodu heksanem (rozdzielacz)', nameEn: 'Extracting iodine with hexane (separatory funnel)', text: ['W rozdzielaczu 100 ml wody jodowej (żółtobrunatnej) i 30 ml heksanu, który nie miesza się z wodą i pływa na wierzchu. Po wstrząśnięciu ciecze tworzą emulsję, a jod przechodzi do heksanu — współczynnik podziału K_D = 26, więc w heksanie zostaje ok. 89 % jodu: warstwa górna robi się fioletowa, dolna prawie bezbarwna. Po rozwarstwieniu kurkiem spuszcza się dolną (wodną) warstwę do zlewki.', '100 ml of iodine water (yellow-brown) and 30 ml of hexane, which does not mix with water and floats on top, in a separatory funnel. After shaking the liquids form an emulsion and iodine moves into the hexane — the partition coefficient K_D = 26, so about 89 % of the iodine ends up in the hexane: the top layer turns violet, the bottom one almost colourless. Once the layers separate, the bottom (aqueous) layer is drained through the stopcock into a beaker.'],
     setup() { const { v } = newSepStand(new THREE.Vector3(-0.2, TOP, 0.1)); v.mix.add('iodwater', 0.1); v.mix.add('hexane', 0.03); rigs.step(0); const p = rigs.heldPose(v) || v.pos; const b = addGlass('beaker250', new THREE.Vector3(p.x, TOP, p.z)); select(v); return { v, b }; },
-    steps: [[T('Wstrząśnij rozdzielaczem', 'Shake the funnel'), (o) => shakeSep(o.v)], [T('Spuść dolną warstwę', 'Drain the bottom layer'), (o) => { o.v.burette.open = 1; o.v.drainAq = true; }]] },
+    steps: [[T('Wstrząśnij rozdzielaczem', 'Shake the funnel'), (o) => shakeSep(o.v)], [T('Spuść dolną warstwę', 'Drain the bottom layer'), (o) => { o.v.burette.open = 1; o.v.drainAq = true; o.v.drainBot = !!o.v.mix.layers().bot; }]] },
   rainbow: { name: 'Tęcza wskaźnika uniwersalnego', nameEn: 'Universal indicator rainbow', text: ['Trzy zlewki: kwas solny, woda, wodorotlenek sodu. Wskaźnik uniwersalny przybiera barwę zależną od pH — czerwoną w kwasie, zieloną w obojętnym, fioletową w zasadzie. Potem możesz je ze sobą mieszać.', 'Three beakers: hydrochloric acid, water, sodium hydroxide. The universal indicator takes a colour that depends on the pH — red in acid, green when neutral, violet in base. Then you can mix them.'],
     setup() { const a = addGlass('beaker100', new THREE.Vector3(-0.3, TOP, 0.1)), w = addGlass('beaker100', new THREE.Vector3(-0.15, TOP, 0.1)), n = addGlass('beaker100', new THREE.Vector3(0.0, TOP, 0.1)); a.mix.add('HCl', 0.05); w.mix.add('water', 0.05); n.mix.add('NaOH', 0.05); select(w); return { a, w, n }; },
     steps: [[T('Wkrop wskaźnik do kwasu', 'Drop indicator into the acid'), (o) => addReagent(o.a, 'univ', 5)], [T('… do wody', '… into the water'), (o) => addReagent(o.w, 'univ', 5)], [T('… do zasady', '… into the base'), (o) => addReagent(o.n, 'univ', 5)]] },
@@ -884,7 +888,7 @@ const SAVE = KEY + '.bench';
 function snapshot() {
   const G = glassOf(), ix = (v) => G.indexOf(v);
   return {
-    v: G.map((v) => ({ gid: v.gid, pos: v.pos.toArray().map((x) => +x.toFixed(4)), onBurner: v.onBurner, T: +v.mix.T.toFixed(2), zones: v.mix.zones.map((z) => ({ V: z.V, n: z.n, s: z.s, sed: z.sed })), total: v.mix.total, org: v.mix.org.V > 0 ? v.mix.org : null, mgN0: v.mix.mgN0, foamV: v.foamV,
+    v: G.map((v) => ({ gid: v.gid, pos: v.pos.toArray().map((x) => +x.toFixed(4)), onBurner: v.onBurner, T: +v.mix.T.toFixed(2), zones: v.mix.zones.map((z) => ({ V: z.V, n: z.n, s: z.s, sed: z.sed })), total: v.mix.total, orgs: v.mix.orgs.map((b) => ({ V: b.V, n: b.n })), mgN0: v.mix.mgN0, foamV: v.foamV,
       stopper: v.stopper ? { kind: v.stopper.kind, to: v.stopper.to ? ix(byId(v.stopper.to)) : -1, n: v.stopper.nHead } : null, open: v.burette ? v.burette.open : 0, cake: v.cake || null, onV: v.onV ? ix(byId(v.onV)) : -1, cond: v.cond ? { mode: v.cond.mode, to: v.cond.to ? ix(byId(v.cond.to)) : -1, water: v.cond.water } : null, head: v.head || null,
       metals: v.metals.map((p) => ({ sym: p.sym, m: p.m, mi: p.mi, T: +p.T.toFixed(2), liq: p.liq, nuc: p.nuc, ox: p.ox, x: p.x, z: p.z, form: p.form, am: p.am, tree: p.tree, treeK: p.treeK, coat: p.coat, coatCol: p.coatCol })), ash: v.ash, hgVap: v.hgVap || 0 })),
     st: rigs.stands.map((st) => ({ pos: st.pos.toArray(), yaw: st.yaw, atts: st.atts.map((a) => ({ kind: a.kind, h: a.h, yaw: a.yaw, holds: a.holds ? ix(byId(a.holds)) : -1 })) })),
@@ -905,7 +909,7 @@ function restore() {
     v.mix.T = +q.T || 20; v.mix.zones = (q.zones || []).map((z) => ({ V: +z.V || 0, n: { ...z.n }, s: { ...z.s }, sed: { ...z.sed }, h: 1e-7, oh: 1e-7, pH: 7, a0: 0, a2: 0, hac: 0 })); if (!v.mix.zones.length) v.mix.empty();
     Object.assign(v.mix.total, q.total || {}); v.mix.mgN0 = q.mgN0 || 0; v.foamV = q.foamV || 0; v.onBurner = !!q.onBurner;
     if (v.burette) v.burette.open = +q.open || 0;
-    if (q.org && q.org.V > 0) { v.mix.org = { V: +q.org.V, n: { ...q.org.n } }; }
+    v.mix.orgs = [...(q.orgs || []), ...(q.org && q.org.V > 0 ? [q.org] : [])].map((b) => ({ V: +b.V, n: { ...b.n } })); if (v.mix.orgs.length) v.mix.normalize();
     v.metals = (q.metals || []).filter((p) => METALS[p.sym] && p.m > 0).map(restorePiece); v.ash = { ...(q.ash || {}) }; v.hgVap = +q.hgVap || 0;
   }
   D.v.forEach((q, i) => { const v = V[i]; if (!v) return; if (q.cake && v.cake) v.cake = { ...q.cake }; if (q.onV >= 0 && V[q.onV]) v.onV = V[q.onV].id; if (q.cond) { setCondenser(v, q.cond.mode, q.cond.to >= 0 && V[q.cond.to] ? V[q.cond.to].id : null); v.cond.water = q.cond.water !== false; } if (q.head) v.head = { ...q.head }; });
@@ -1083,9 +1087,11 @@ function stepCondenser(v, dt, cdt) {
   const c = v.cond, f = condFrame(v), key = `${f.neck.toArray().map((x) => x.toFixed(3))}|${f.dir.x.toFixed(2)},${f.dir.z.toFixed(2)}|${c.mode}|${c.water}`;
   if (key !== c.key) { c.key = key; if (c.obj) scene.remove(c.obj.group); c.obj = buildDistill({ neck: f.neck, dir: f.dir, mode: c.mode, water: c.water }); scene.add(c.obj.group); }
   // cała odparowana masa: woda, etanol i lotne substancje rozpuszczone (HCl, NH₃, kwas octowy, jod)
-  let vw = (v.ev && v.ev.vapW || 0) * cdt, ve = (v.ev && v.ev.vapE || 0) * cdt, vs = {};
+  let vw = (v.ev && v.ev.vapW || 0) * cdt, ve = (v.ev && v.ev.vapE || 0) * cdt, vs = {}, vo = {};
   if (v.ev && v.ev.vapS) for (const k in v.ev.vapS) vs[k] = v.ev.vapS[k] * cdt;
-  const vsKg = () => VOLATILE.reduce((a, X) => a + (vs[X.k] || 0) * X.M, 0);
+  if (v.ev && v.ev.vapO) for (const k in v.ev.vapO) vo[k] = v.ev.vapO[k] * cdt;
+  const vsKg = () => VOLATILE.reduce((a, X) => a + (vs[X.k] || 0) * X.M, 0) + Object.entries(vo).reduce((a, [k, n]) => a + n * ORG[k].M, 0);
+  const orgParcel = () => { const n = {}; let V = 0; for (const k in vo) if (vo[k] > 0) { n[k] = vo[k]; V += vo[k] / ORG[k].molL; } return V > 0 ? [{ V, n }] : []; };
   let vap = (vw + ve * ETOH.M + vsKg()) / Math.max(1e-9, cdt);
   // kolumna frakcyjna: para przechodzi przez półki; orosienie wraca do kolby, z góry idzie para wzbogacona w etanol;
   // termometr w nasadce nagrzewa się parą (bez przepływu par stygnie)
@@ -1093,20 +1099,21 @@ function stepCondenser(v, dt, cdt) {
     c.col = c.col || createColumn();
     const nIn = vw / 0.018015 + ve, r = c.col.step(cdt, { nW: vw / 0.018015, nE: ve }, 20), flow = (r.top.nW + r.top.nE) / Math.max(1e-9, cdt);
     // lotne substancje rozpuszczone idą przez kolumnę razem z parą: na górę w stosunku przepływu pary, reszta z orosieniem
-    const fTop = nIn > 0 ? Math.min(1, (r.top.nW + r.top.nE) / nIn) : 0, back = {}; for (const k in vs) { back[k] = vs[k] * (1 - fTop); vs[k] *= fTop; }
-    if (r.reflux.nW + r.reflux.nE > 0 || Object.keys(back).length) v.mix.pourIn({ V: r.reflux.nW * 0.018015 + r.reflux.nE / ETOH.molL, n: { ...(r.reflux.nE > 0 ? { EtOH: r.reflux.nE } : {}), ...back }, s: {}, sed: {}, T: c.col.plates[0].T });
+    const fTop = nIn > 0 ? Math.min(1, (r.top.nW + r.top.nE) / nIn) : Object.keys(vo).length ? 1 : 0, back = {}, backO = {}; for (const k in vs) { back[k] = vs[k] * (1 - fTop); vs[k] *= fTop; } for (const k in vo) { backO[k] = vo[k] * (1 - fTop); vo[k] *= fTop; }
+    const bO = Object.entries(backO).filter(([, n]) => n > 0), bOrg = bO.length ? [{ V: bO.reduce((a, [k, n]) => a + n / ORG[k].molL, 0), n: Object.fromEntries(bO) }] : [];
+    if (r.reflux.nW + r.reflux.nE > 0 || Object.keys(back).length || bOrg.length) v.mix.pourIn({ V: r.reflux.nW * 0.018015 + r.reflux.nE / ETOH.molL, n: { ...(r.reflux.nE > 0 ? { EtOH: r.reflux.nE } : {}), ...back }, orgs: bOrg, s: {}, sed: {}, T: c.col.plates[0].T });
     c.Tth = c.Tth ?? 20; c.Tth += ((r.Ttop != null && flow > 2e-5 ? r.Ttop : 20) - c.Tth) * Math.min(1, cdt * (flow > 2e-5 ? 0.5 : 0.01));
     vw = r.top.nW * 0.018015; ve = r.top.nE; vap = (vw + ve * ETOH.M + vsKg()) / Math.max(1e-9, cdt);
     if (vw + ve > 0) { c.dE = (c.dE || 0) + ve; c.dW = (c.dW || 0) + vw / 0.018015; }
   }
   c.rate = vap;   // kg/s
   if (vap <= 0) return;
-  const kg = vap * cdt, parcel = (T0) => ({ V: vw + ve / ETOH.molL, n: { ...(ve > 0 ? { EtOH: ve } : {}), ...vs }, s: {}, sed: {}, T: T0 });   // destylat: woda, etanol i lotne substancje z par
+  const kg = vap * cdt, parcel = (T0) => ({ V: vw + ve / ETOH.molL, n: { ...(ve > 0 ? { EtOH: ve } : {}), ...vs }, orgs: orgParcel(), s: {}, sed: {}, T: T0 });   // destylat: woda, etanol, lotne substancje i ciecze organiczne z par
   // bez wody chłodzącej pary uchodzą z chłodnicy do powietrza pracowni
-  if (!c.water) { steam.emit(c.obj.end, 0.004, 30 + vap * 3e5, dt); c.lost = (c.lost || 0) + kg; if (ve > 0) emit(v, 'EtOH', ve); for (const X of VOLATILE) if (vs[X.k]) emit(v, X.air, vs[X.k]); return; }
+  if (!c.water) { steam.emit(c.obj.end, 0.004, 30 + vap * 3e5, dt); c.lost = (c.lost || 0) + kg; if (ve > 0) emit(v, 'EtOH', ve); for (const X of VOLATILE) if (vs[X.k]) emit(v, X.air, vs[X.k]); for (const k in vo) if (ORG[k].air) emit(v, ORG[k].air, vo[k]); return; }
   if (c.mode === 'reflux') { v.mix.pourIn(parcel(70)); return; }
   const dst = c.to ? byId(c.to) : null, E = c.obj.end, hit = dst && Math.hypot(dst.pos.x - E.x, dst.pos.z - E.z) < dst.g.rim.r && E.y > dst.pos.y + dst.g.y0;
-  const pv = parcel(28).V; if (hit) dst.mix.pourIn(parcel(28)); else c.lost = (c.lost || 0) + pv;
+  const pv = parcel(28).V + orgParcel().reduce((a, b) => a + b.V, 0); if (hit) dst.mix.pourIn(parcel(28)); else c.lost = (c.lost || 0) + pv;
   c.dist = (c.dist || 0) + (hit ? pv : 0);
   c.acc = (c.acc || 0) + kg / 5e-5; while (c.acc > 1) { c.acc -= 1; falling.add(E.clone(), 0.0019, [0.85, 0.92, 1], hit ? (dst.surfW ?? dst.pos.y + dst.g.y0) : TOP); }
 }
@@ -1190,7 +1197,7 @@ function simStep(dt) {
     // gazy z elektrod (elektroliza, ogniwo): do gazu nad cieczą i do bąbli przy elektrodach
     if (v.extGasMol && v.ev) { let s = 0; for (const k in v.extGasMol) { const r = v.extGasMol[k] / Math.max(1e-6, cdt); v.ev.gasMol[k] = (v.ev.gasMol[k] || 0) + r; s += r; v.mix.total[k] = (v.mix.total[k] || 0) + v.extGasMol[k]; } v.ev.gas += s; v.ev.metalGas = (v.ev.metalGas || 0) + s; v.bubbleAt = (v.bubbleAt || []).concat(v.elecBub || []); v.extGasMol = null; }
     if (v.stopper && v.ev) rigs.stopperGas(v, v.ev, cdt, dt);
-    if (v.burette) { rigs.stepBurette(v, dt, buretteJet); if (v.until && rigs.buretteReading(v) >= v.until) { v.burette.open = 0; v.until = null; } if (v.drainAq && v.mix.V < 2e-6) { v.burette.open = 0; v.drainAq = false; status(T('Dolna warstwa spuszczona — kurek zamknięty.', 'Bottom layer drained — stopcock closed.')); } }
+    if (v.burette) { rigs.stepBurette(v, dt, buretteJet); if (v.until && rigs.buretteReading(v) >= v.until) { v.burette.open = 0; v.until = null; } if (v.drainAq && (v.drainBot ? !v.mix.layers().bot : v.mix.V < 2e-6)) { v.burette.open = 0; v.drainAq = false; status(T('Dolna warstwa spuszczona — kurek zamknięty.', 'Bottom layer drained — stopcock closed.')); } }
     if (v.cake) stepFunnel(v, dt, cdt);
     if (v.cond) stepCondenser(v, dt, cdt);
     if (v.cork) v.cork.visible = !v.heldBy && !v.anim && Math.abs(v.pos.y - TOP) < 0.002;
@@ -1232,7 +1239,7 @@ function simStep(dt) {
   metalLight.intensity = lightBest > 0 ? Math.min(0.035, lightBest) * (0.85 + 0.15 * Math.sin(simT * 31)) : 0;
   stepElectro(cdt, dt);
   // pary rozpuszczalników z otwartych naczyń (bez chłodnicy) do powietrza; spaliny z płonących cieczy
-  for (const v of vessels) if (!v.reagent && v.ev && !v.cond && !v.stopper) { if (v.ev.vapE) emit(v, 'EtOH', v.ev.vapE * cdt); if (v.ev.vapH) emit(v, 'C6H14', v.ev.vapH * cdt); if (v.ev.vapS) for (const X of VOLATILE) if (v.ev.vapS[X.k]) emit(v, X.air, v.ev.vapS[X.k] * cdt); }
+  for (const v of vessels) if (!v.reagent && v.ev && !v.cond && !v.stopper) { if (v.ev.vapE) emit(v, 'EtOH', v.ev.vapE * cdt); for (const k in v.ev.vapO) if (ORG[k].air) emit(v, ORG[k].air, v.ev.vapO[k] * cdt); if (v.ev.vapS) for (const X of VOLATILE) if (v.ev.vapS[X.k]) emit(v, X.air, v.ev.vapS[X.k] * cdt); }
   stepAir(cdt, dt);
   for (const v of vessels) stepFire(v, cdt, dt);
   rigs.step(dt);
@@ -1285,7 +1292,8 @@ function stepFire(v, cdt, dt) {
   if (!v.fire && !v.reagent && v.mix.Vtot > 1e-6) {
     if (v.metals && v.metals.some((p) => p.burn)) ignite(v, T('płonący metal', 'burning metal'));
     else if (burnerOn && v.ev) {
-      const Qv = ((v.ev.vapE || 0) + (v.ev.vapH || 0)) * gasVolume(1, v.mix.T), fv = v.mix.fuelVapour();
+      let nF = v.ev.vapE || 0; for (const k in v.ev.vapO || {}) if (ORG[k].fuel) nF += v.ev.vapO[k];
+      const Qv = nF * gasVolume(1, v.mix.T), fv = v.mix.fuelVapour();
       if (Qv > 0 && fv.x >= fv.lfl) {
         const r = Math.sqrt(Qv / (Math.PI * 0.2 * fv.lfl)), mouth = new THREE.Vector3(0, v.g.rim.y, 0).applyQuaternion(v.quat).add(v.pos);
         const lum = Math.max(0, 1 - S.air / 0.35), H = 0.06 + S.gas * 0.06 + lum * 0.07, fy = Math.max(TOP + 0.1365, Math.min(TOP + 0.1365 + H, mouth.y));
@@ -1455,7 +1463,7 @@ const api = window.ChemApi = {
   pour: (a, b, ml = Infinity) => { pour(byId(a), byId(b), ml); return true; },
   sep: () => { const o = newSepStand(); return o.v.id; },
   shake: (id) => { shakeSep(byId(id)); return true; },
-  drain: (id, aqOnly = true) => { const v = byId(id); v.burette.open = 1; v.drainAq = aqOnly; return true; },
+  drain: (id, aqOnly = true) => { const v = byId(id); v.burette.open = 1; v.drainAq = aqOnly; v.drainBot = aqOnly && !!v.mix.layers().bot; return true; },
   heat: (id, on = true) => { toBurner(byId(id), on); return true; },
   burner: (o = {}) => { if ('on' in o) burnerOn = o.on; if ('gas' in o) S.gas = o.gas; if ('air' in o) S.air = o.air; burnerUI(); return { on: burnerOn, W: heatW() }; },
   flameTest: (k) => { doFlameTest(k); return true; },

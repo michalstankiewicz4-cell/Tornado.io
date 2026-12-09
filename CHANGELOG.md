@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.60.0 — 2026-12-09
+- Laboratorium chemiczne 0.13.0 — warstwy cieczy:
+  - nowe ciecze niemieszające się z wodą: olej roślinny, olej parafinowy, nafta, dichlorometan (dane z tablic);
+  - warstwy nad wodą i pod nią według gęstości; stykające się ciecze organiczne zlewają się (po wstrząśnięciu
+    mieszanina idzie nad albo pod wodę zależnie od gęstości);
+  - paruje tylko warstwa na wierzchu, wrzenie z sumy prężności stykających się warstw (heksan z wodą ok. 61 °C,
+    dichlorometan z wodą ok. 38 °C), destylat organiczny skrapla się jako osobna warstwa;
+  - podział jodu między wodę a każdą warstwę (K_D z pomiaru albo z rozpuszczalności jodu), nafta palna, dichlorometan
+    i nafta w powietrzu pracowni (NDS); rozdzielacz spuszcza dolną warstwę — także dichlorometan.
+
 ## 0.59.1 — 2026-12-09
 - Laboratorium chemiczne 0.12.1 — bilans masy:
   - parowanie poniżej wrzenia: cała odparowana woda, etanol i heksan trafiają do chłodnicy albo do powietrza pracowni

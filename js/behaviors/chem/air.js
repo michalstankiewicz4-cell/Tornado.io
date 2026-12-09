@@ -17,6 +17,8 @@ export const AIR_LIMITS = {
   NH3: { M: 17.03, nds: 14, ndsch: 28, name: 'amoniak', nameEn: 'ammonia', f: 'NH₃' },
   AcOH: { M: 60.05, nds: 25, ndsch: 50, name: 'kwas octowy', nameEn: 'acetic acid', f: 'CH₃COOH' },
   I2: { M: 253.8, nds: 0.5, ndsch: 1, name: 'pary jodu', nameEn: 'iodine vapour', f: 'I₂' },
+  DCM: { M: 84.93, nds: 88, ndsch: 353, name: 'dichlorometan', nameEn: 'dichloromethane', f: 'CH₂Cl₂' },
+  kero: { M: 170.3, nds: 100, ndsch: 300, name: 'nafta', nameEn: 'kerosene', f: 'nafta' },
 };
 // wydajność wychwytu w zależności od prędkości w otworze okna (m/s)
 export const captureEff = (vFace) => Math.max(0, Math.min(1, (vFace - 0.15) / 0.25));

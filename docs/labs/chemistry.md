@@ -154,12 +154,25 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   nagrzewa się i traci ciepło (12 W/(m²·K)) — część par skrapla się i spływa do kolby (orosienie). Termometr w nasadce,
   skład cieczy na półkach i destylatu. Wolne ogrzewanie: ok. 88 % masowo etanolu przy 78,6 °C; mocne — gorszy
   rozdział; po wyczerpaniu etanolu temperatura na górze rośnie do 100 °C. Granica — azeotrop.
-- **Rozdzielacz i heksan** (warstwa organiczna `org` w `Mixture`, statyw z rozdzielaczem w oknie Sprzęt): heksan nie
-  miesza się z wodą i pływa na wierzchu (rysowany jako druga ciecz przycięta płaszczyzną powierzchni wody); woda pod
-  nim nie paruje, heksan paruje i wrze w 68,7 °C. Jod: I₂ + I⁻ ⇌ I₃⁻ (stała z bazy, ok. 700), rozpuszczalność w wodzie
-  z bazy (1,3·10⁻³ mol/dm³), podział między heksan i wodę K_D = 26 (J. Chem. Educ. 1978) — szybko po wstrząśnięciu
-  (emulsja rozwarstwia się w kilkanaście sekund), wolno przez spokojną granicę. Kurek spuszcza najpierw dolną warstwę;
-  „Spuść dolną warstwę” zamyka go, gdy woda wypłynie. Na półce: heksan, woda jodowa, jod. Pokaz „Ekstrakcja jodu heksanem”.
+- **Warstwy cieczy** (`ORG` i `orgs` w `Mixture`): heksan, nafta (model: n-dodekan), olej parafinowy, olej roślinny
+  (model: trioleinian glicerolu) i dichlorometan nie mieszają się z wodą, ale mieszają się ze sobą. W naczyniu są
+  co najwyżej dwie warstwy organiczne: lżejsza od wody nad nią, cięższa pod nią (gęstość ze składu; gęstość wody
+  z rozpuszczonymi solami). Stykające się warstwy zlewają się — olej, woda i dichlorometan dają trzy warstwy, a po
+  wstrząśnięciu olej rozpuszcza się w dichlorometanie i mieszanina (1,12 g/cm³) opada pod wodę. Dane z tablic (CRC,
+  NIST): gęstość, ciepło molowe, temperatura wrzenia, ciepło parowania, prężność par (nafta: 18 Pa w 25 °C), dyfuzja
+  par w powietrzu. Paruje tylko warstwa na wierzchu (Raoult w warstwie; strumień ∝ D^(2/3) jak dla wody) — woda pod
+  olejem i dichlorometan pod wodą nie parują. Wrzenie: suma prężności stykających się warstw = 1 atm (heksan z wodą
+  ok. 61 °C, dichlorometan z wodą ok. 38 °C — rzeczywiste azeotropy heterogeniczne 61,6 i 38,1 °C); para ma skład
+  z prężności cząstkowych i skrapla się w chłodnicy jako osobna warstwa destylatu. Emulsja rozwarstwia się tym wolniej,
+  im mniejsza różnica gęstości (prawo Stokesa). Jod: I₂ + I⁻ ⇌ I₃⁻ (stała z bazy, ok. 700), rozpuszczalność w wodzie
+  z bazy, współczynnik podziału heksan 26 (J. Chem. Educ. 1978), pozostałe z rozpuszczalności jodu (S_org·ρ/S_woda,
+  CRC — dla heksanu daje 25): dichlorometan 172, nafta i olej parafinowy jak n-heptan (ok. 40); olej roślinny bez
+  danych (jod przyłącza się do wiązań podwójnych) — bez podziału. Nafta pali się (granica wybuchowości 0,6 %,
+  0,039 kg/(m²·s)); oleje są nielotne. Powietrze: dichlorometan (NDS 88 mg/m³), nafta (100 mg/m³). Rozdzielacz
+  (statyw z rozdzielaczem w oknie Sprzęt): kurek spuszcza najpierw dolną warstwę; „Spuść dolną warstwę” zamyka go,
+  gdy ta warstwa wypłynie (woda albo dichlorometan). Pokaz „Ekstrakcja jodu heksanem”.
+  Uproszczenia: wzajemna rozpuszczalność (dichlorometan w wodzie 13 g/L) pominięta; dolewana ciecz organiczna od razu
+  trafia do swojej warstwy (bez mieszania się po drodze).
 - **Kategorie odczynników**: listy wyboru i półki pogrupowane (rozpuszczalniki, kwasy, zasady, sole, utleniacze
   i reduktory, wskaźniki i barwniki, ciała stałe, inne — `REAGENT_CATS`).
 - Poprawka: objętość bryły cieczy (`createLiquidGeometry`) liczyła się ok. 3 razy za mała (powierzchnia odejmowała się
