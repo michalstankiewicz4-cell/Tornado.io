@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.61.0 — 2026-12-09
+- Laboratorium chemiczne 0.14.0 — metal w warstwach cieczy: kawałek zatrzymuje się na granicy z pierwszą cieczą
+  cięższą od siebie (z pęcherzykami wodoru), reaguje tylko częścią stykającą się z wodą — sód między olejem a wodą
+  podskakuje i reaguje powoli, potas pływa po oleju roślinnym, a w nafcie opada do wody; pod olejem metal nie matowieje.
+
 ## 0.60.0 — 2026-12-09
 - Laboratorium chemiczne 0.13.0 — warstwy cieczy:
   - nowe ciecze niemieszające się z wodą: olej roślinny, olej parafinowy, nafta, dichlorometan (dane z tablic);

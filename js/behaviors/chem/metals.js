@@ -16,7 +16,7 @@
 // piece(sym, kg, T) → kawałek; stepMetals(S, dt) → zdarzenia; METALS — dane; METAL_EQ — równania do panelu.
 import { bySymbol } from '../../models/atoms/elements.js';
 import { props } from '../../models/atoms/props.js';
-import { FLAME_SALTS } from './chem.js';
+import { FLAME_SALTS, orgRho } from './chem.js';
 import { rxn, SUBST, parseRxn } from './substances.js';
 
 const RG = 8.314, F = 96485;
@@ -200,12 +200,27 @@ function stepAmalgam(S, dt, { wet, fw, EH, out, rxnAdd }) {
   if (hg.am) { const wt = amalgamInfo(hg).reduce((s_, a) => s_ + a.wt, 0); hg.liq = wt > 0.02 && hg.T < 100 ? 0 : 1; }
 }
 
-// S = { pieces, ash, mix, geo: { rAt(y), d, rim }, head, Vh, open, gasVolume, stir }
+// warstwy cieczy od dna: [{ y0, y1, rho (kg/m³), aq }] — dolna organiczna, wodna, górna organiczna (geo.yAt: objętość → wysokość)
+function layerStack(mix, geo) {
+  if (!geo.yAt || !(geo.d > 0)) return [];
+  const L = mix.layers(), off = geo.mb || 0, out = []; let V = off, y = 0;
+  const push = (dV, rho, aq) => { if (dV <= 1e-9) return; V += dV; const y1 = Math.min(geo.d, geo.yAt(V)); out.push({ y0: y, y1, rho: rho * 1000, aq }); y = y1; };
+  push(L.bot ? L.bot.V / 1000 : 0, L.bot ? orgRho(L.bot) : 1, false);
+  push(mix.V / 1000, mix.rhoAq(), true);
+  push(L.top ? L.top.V / 1000 : 0, L.top ? orgRho(L.top) : 1, false);
+  if (out.length) out[out.length - 1].y1 = geo.d;
+  return out;
+}
+// udział wysokości kuli [y − r, y + r] w warstwie
+const overlap = (y, r, a, b) => Math.max(0, Math.min(y + r, b) - Math.max(y - r, a)) / (2 * r);
+// S = { pieces, ash, mix, geo: { rAt(y), d, rim, yAt(V), mb }, head, Vh, open, gasVolume, stir }
 export function stepMetals(S, dt) {
   const out = { H2: 0, O2: 0, O2used: 0, hg: 0, react: {}, boom: null };
   const { pieces, mix, geo } = S; if (dt <= 0) return out;
   const rxnAdd = (k, n) => { out.react[k] = (out.react[k] || 0) + n / dt; };
   const sv = mix.solvent(), wet = sv.V > 2e-6 && geo.d > 0.0008, rhoL = sv.rho * 1000, fw = sv.V > 0 ? sv.Vw / sv.V : 0;
+  // stos warstw (bez geometrii objętości — sama warstwa wodna o wysokości d)
+  const stack = layerStack(mix, geo).length ? layerStack(mix, geo) : wet ? [{ y0: 0, y1: geo.d, rho: rhoL, aq: true }] : [], inLiq = stack.length > 0 && geo.d > 0.0008;
   // roztwór: pH, stężenia jonów (mol/L), potencjał wodoru przy tym pH (Nernst)
   const tot = wet ? mix.totals().n : {}, conc = (k) => (sv.V > 0 ? (tot[k] || 0) / sv.V : 0), zm = mix.main;
   if (wet) mix.pH();
@@ -229,18 +244,26 @@ export function stepMetals(S, dt) {
     for (let i = 0; i < nsub && p.m > 0; i++) {
       // powierzchnia: kawałek ≈ kula o tej objętości; wstążka (magnez 3 × 0,2 mm) — obie strony paska
       const rad = radOf(p), rhoP = rhoOf(p), As = p.form === 'ribbon' ? 2 * p.m / (rhoP * 0.0002) : 4 * Math.PI * rad * rad, Tl = mix.T;
-      // położenie w pionie: dno, pływanie albo unoszenie przez pęcherzyki
-      let sub = 1;
-      if (wet) {
-        const Vp = volOf(p), Vb = g0 * S.gasVolume(1, Tl) * (p.state === 'float' ? 0.005 : 0.3), rEff = p.m / (Vp + Vb), up = rEff < rhoL;
-        const yF = geo.d - rad * (2 * Math.min(1, rhoP / rhoL) - 1), yB = rad, target = up ? Math.max(yB, yF) : yB;
+      // położenie w pionie w stosie warstw: kawałek (z przyczepionymi pęcherzykami) opada przez ciecze lżejsze od siebie
+      // i zatrzymuje się na granicy z pierwszą cięższą — na wierzchu (pływa), na granicy dwóch cieczy (np. sód między
+      // olejem a wodą) albo na dnie; zanurzenie w dolnej cieczy f = (ρ − ρ_góra)/(ρ_dół − ρ_góra). Reaguje tylko ta część
+      // powierzchni, która styka się z warstwą wodną
+      let sub = 1, wAir = 0;
+      if (inLiq) {
+        const Vp = volOf(p), Vb = g0 * S.gasVolume(1, Tl) * (p.state === 'float' ? 0.005 : 0.3), rEff = p.m / (Vp + Vb);
+        let rest = -1; for (let j = stack.length - 1; j >= 0; j--) if (rEff < stack[j].rho) { rest = j; break; }
+        const yB = rad; let target = yB, rhoTop = rhoL;
+        if (rest >= 0) { const rb = stack[rest].rho, ra = rest === stack.length - 1 ? 1.2 : stack[rest + 1].rho, f = Math.min(1, Math.max(0, (rhoP - ra) / (rb - ra))); target = Math.max(yB, stack[rest].y1 - rad * (2 * f - 1)); rhoTop = rb; }
         if (p.y < 0) p.y = Math.max(yB, Math.min(geo.d + rad, target));
-        const sp = Math.min(0.12, 1.2 * Math.abs(rhoL - rEff) / rhoL + 0.01) * h;
+        const sp = Math.min(0.12, 1.2 * Math.abs(rhoTop - rEff) / rhoTop + 0.01) * h;
         p.y += Math.sign(target - p.y) * Math.min(Math.abs(target - p.y), sp);
-        p.state = up && p.y >= yF - 2e-4 ? 'float' : p.y <= yB + 2e-4 ? 'sunk' : 'swim';
-        if (p.state === 'float') sub = Math.min(1, Math.max(0.05, rhoP / rhoL));
+        const near = Math.abs(p.y - target) < 2e-4;
+        p.state = rest === stack.length - 1 && p.y >= target - 2e-4 ? 'float' : near && rest >= 0 && target > yB + 1e-4 ? 'inter' : p.y <= yB + 2e-4 ? 'sunk' : 'swim';
+        sub = 0; for (const Lr of stack) if (Lr.aq) sub += overlap(p.y, rad, Lr.y0, Lr.y1);
+        wAir = overlap(p.y, rad, geo.d, geo.d + 1);
+        if (p.state === 'float' && stack[stack.length - 1].aq) sub = Math.min(sub, Math.max(0.05, rhoP / rhoL));
       } else { p.state = 'dry'; p.y = p.liq < 0.5 ? rad : Math.min(rad, D.puddle / 2); }
-      if (wet && reactive(D) && R.water) {
+      if (wet && sub > 0.001 && reactive(D) && R.water) {
         // reakcje z roztworem: woda, kwas, etanol, jony metali szlachetniejszych
         const film = D.alkali && p.state === 'float' && fw > 0.3 ? 0.5 : 1, Ac = As * sub * film, TK = Tl + 273.15;
         const arr = (Ea) => Math.exp(-Ea / RG * (1 / TK - 1 / 293.15)), molten = p.liq > 0.5 ? 2 : 1;
@@ -285,16 +308,18 @@ export function stepMetals(S, dt) {
         if (p.tree) for (const k in p.tree) { const f = Math.min(1, (0.0003 + 0.01 * (S.stir || 0) + 0.2 * Math.min(1, (p.gas || 0) * 50)) * h), d = p.tree[k] * f; if (d > 0) { p.tree[k] -= d; mix.addSolid(k, d); } }
         // chłodzenie przez ciecz (przez parę i wodór przy dużym wydzielaniu — gorzej); małe kawałki chłodzą się lepiej
         const hh = (p.state === 'float' ? 2500 : 4000) * Math.sqrt(0.003 / Math.max(5e-4, rad)) * (p.pinned > 0.3 ? 0.45 : 1), C = p.m * D.cp;
-        const Al = p.state === 'float' ? As * sub : As, q = hh * Al * (p.T - Tl) * h, qq = Math.sign(q) * Math.min(Math.abs(q), Math.abs(p.T - Tl) * C * 0.9);
+        const Al = As * Math.max(sub, 1 - wAir), q = hh * Al * (p.T - Tl) * h, qq = Math.sign(q) * Math.min(Math.abs(q), Math.abs(p.T - Tl) * C * 0.9);
         heat(p, -qq); mix.heatJ(qq);
         if (D.ignW && p.state === 'float' && p.T > D.ignW) p.burn = true; else if (p.burn && (p.T < (D.ignW || 0) - 150 || p.state !== 'float')) p.burn = false;
         if (p.burn && p.liq > 0.5 && (p.mi || p.m) > (D.boom || Infinity) && p.m > 0.3 * (p.mi || p.m)) { out.boom = p; break; }
         if (D.alkali) p.ox = Math.max(0, p.ox - h * 2);
         else if (pH < 3) p.ox = Math.max(0, p.ox - h * 0.02);   // nalot tlenku rozpuszcza się w kwasie
-      } else if (wet) {
-        // metal bez reakcji z tym roztworem (rtęć, gal w wodzie): wymiana ciepła
+      } else if (inLiq) {
+        // metal bez reakcji z cieczą, w której jest (rtęć, gal w wodzie, sód pod olejem parafinowym — chroniony przed
+        // powietrzem i wilgocią): wymiana ciepła; część wystająca w powietrze matowieje
         const A = p.liq > 0.5 && p.state === 'sunk' ? Math.PI * Math.min(geo.rAt(rad), Math.sqrt(volOf(p) / (Math.PI * D.puddle))) ** 2 * 2 : As, C = p.m * D.cp, q = 600 * A * (p.T - Tl) * h, qq = Math.sign(q) * Math.min(Math.abs(q), Math.abs(p.T - Tl) * C * 0.9);
         heat(p, -qq); mix.heatJ(qq); p.burn = false;
+        if (D.alkali && wAir > 0.02 && p.T < D.mp + 400) p.ox = Math.min(1, p.ox + h / D.tauOx * wAir);
       } else {
         // na sucho: ciepło od szkła (styk z dnem i powietrze w naczyniu)
         const C = p.m * D.cp, A = D.alkali && p.liq < 0.5 ? As * 0.5 : Math.PI * Math.min(geo.rAt(D.puddle), Math.sqrt(volOf(p) / (Math.PI * D.puddle))) ** 2, q = (D.alkali && p.liq < 0.5 ? 200 : 400) * A * (p.T - Tl) * h, qq = Math.sign(q) * Math.min(Math.abs(q), Math.abs(p.T - Tl) * C * 0.9);

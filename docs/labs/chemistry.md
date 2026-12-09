@@ -246,6 +246,13 @@ mieszadła.
   k_e·(1 − φ_w). Pływający kawałek styka się z wodą częścią zanurzoną (na poduszce wodoru — połową), tonący całym.
   Produkty: kationy do roztworu (pH, fenoloftaleina), H₂ do naczynia (bąble z kawałka pod cieczą, gaz nad cieczą,
   łuczywko), woda albo etanol ubywa.
+- **Metal w warstwach cieczy**: kawałek (razem z przyczepionymi pęcherzykami wodoru) opada przez ciecze lżejsze od
+  siebie i zatrzymuje się na granicy z pierwszą cięższą: na wierzchu, na granicy dwóch cieczy albo na dnie; zanurzenie
+  w dolnej cieczy f = (ρ − ρ_góra)/(ρ_dół − ρ_góra). Reaguje tylko ta część powierzchni, która styka się z warstwą wodną.
+  Sód (0,97) w oleju albo nafcie nad wodą opada na granicę z wodą, reaguje od spodu, pęcherzyki wodoru unoszą go w olej,
+  tam przestaje reagować, traci pęcherzyki i opada z powrotem — podskakuje i reaguje kilka razy wolniej niż w samej
+  wodzie, bez zapłonu (brak powietrza). Potas (0,86) pływa po oleju roślinnym (0,915) i nie sięga wody, w nafcie (0,75)
+  opada do wody. Lit pływa po każdej z tych cieczy. Metal pod olejem parafinowym nie matowieje (przechowywanie).
 - **Ciepło kawałka**: 15 % ciepła reakcji zostaje w pływającym kawałku (8 % w zanurzonym), reszta w cieczy;
   chłodzenie h·A·ΔT (h 2500–4000 W/(m²·K) × √(3 mm / r) — małe kawałki chłodzą się lepiej, przyciśnięty do ścianki —
   ok. dwa razy gorzej). Topnienie z ciepłem topnienia w temperaturze topnienia. Zapłon nad wodą, gdy kawałek jest tak

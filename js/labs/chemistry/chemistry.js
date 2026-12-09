@@ -433,7 +433,7 @@ function metalBottomVol(v) { let s = 0; for (const p of v.metals) if (p.state ==
 function stepVesselMetals(v, cdt, dt) {
   const V = v.mix.Vtot / 1000, d = V > 2e-9 ? v.g.yAt(V + metalBottomVol(v)) : 0, head = v.head || (v.head = { O2: 0.21, H2: 0, CO2: 0.0004 });
   const Vh = Math.max(2e-6, v.g.volMax - V - metalBottomVol(v));
-  const o = stepMetals({ pieces: v.metals, ash: v.ash, mix: v.mix, geo: { rAt: v.g.rAt, d, rim: v.g.rim.r }, head, Vh, open: !v.stopper, gasVolume, stir: v.stir }, cdt);
+  const o = stepMetals({ pieces: v.metals, ash: v.ash, mix: v.mix, geo: { rAt: v.g.rAt, d, rim: v.g.rim.r, yAt: v.g.yAt, mb: metalBottomVol(v) }, head, Vh, open: !v.stopper, gasVolume, stir: v.stir }, cdt);
   const ev = v.ev; let sub = 0; v.bubbleAt = [];
   for (const p of v.metals) if (p.gas > 0 && p.state !== 'float') { sub += p.gas; v.bubbleAt.push({ x: p.x, y: p.y, z: p.z, r: radOf(p), w: p.gas }); }
   if (ev) { ev.gasMol.H2 += o.H2; ev.gasMol.O2 += o.O2; ev.gas += sub + o.O2; ev.metalGas = sub; for (const k in o.react) ev.react[k] = (ev.react[k] || 0) + o.react[k]; }
