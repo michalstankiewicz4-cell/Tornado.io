@@ -1,4 +1,5 @@
-// Powietrze w pracowni i dygestorium. Gazy i pary uchodzące z naczyń (Cl₂, SO₂, pary rtęci, etanolu i heksanu, CO₂)
+// Powietrze w pracowni i dygestorium. Gazy i pary uchodzące z naczyń (Cl₂, SO₂, pary rtęci, etanolu i heksanu, CO₂,
+// lotne substancje z roztworów: HCl, NH₃, kwas octowy, jod)
 // trafiają do powietrza pracowni (objętość 60 m³), chyba że naczynie stoi w dygestorium z włączonym wyciągiem — wtedy
 // wyciąg zabiera je z wydajnością zależną od prędkości powietrza w otworze okna (v = Q / (szerokość · otwarcie);
 // EN 14175: zwykle 0,3–0,5 m/s; przy małej prędkości opary wydostają się z komory — szacunek liniowy 0,15–0,4 m/s).
@@ -12,6 +13,10 @@ export const AIR_LIMITS = {
   C6H14: { M: 86.18, nds: 72, ndsch: null, name: 'heksan', nameEn: 'hexane', f: 'C₆H₁₄' },
   EtOH: { M: 46.07, nds: 1900, ndsch: null, name: 'etanol', nameEn: 'ethanol', f: 'C₂H₅OH' },
   CO2: { M: 44.01, nds: 9000, ndsch: 27000, name: 'dwutlenek węgla', nameEn: 'carbon dioxide', f: 'CO₂' },
+  HCl: { M: 36.46, nds: 5, ndsch: 10, name: 'chlorowodór', nameEn: 'hydrogen chloride', f: 'HCl' },
+  NH3: { M: 17.03, nds: 14, ndsch: 28, name: 'amoniak', nameEn: 'ammonia', f: 'NH₃' },
+  AcOH: { M: 60.05, nds: 25, ndsch: 50, name: 'kwas octowy', nameEn: 'acetic acid', f: 'CH₃COOH' },
+  I2: { M: 253.8, nds: 0.5, ndsch: 1, name: 'pary jodu', nameEn: 'iodine vapour', f: 'I₂' },
 };
 // wydajność wychwytu w zależności od prędkości w otworze okna (m/s)
 export const captureEff = (vFace) => Math.max(0, Math.min(1, (vFace - 0.15) / 0.25));

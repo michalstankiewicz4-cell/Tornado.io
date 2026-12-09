@@ -260,7 +260,8 @@ export function stepMetals(S, dt) {
           if (dn > 1e-16) {
             p.m -= dn * D.M;
             if (fW > 0) mix.removeWater(dn * fW * D.n * 0.018015);
-            if (fE > 0) mix.removeEtOH(dn * fE * D.n);
+            // z etanolu powstaje etanolan (dalej dochodzi do równowagi z wodą i OH⁻ — chem.js, ETO)
+            if (fE > 0) mix.ethoxideFrom(dn * fE * D.n);
             mix.addSpecies({ [D.ion]: dn });
             let P = dn * (fW * -R.water.dH + fA * -R.acid.dH + fE * (D.dHe || 0));
             const h2 = dn * (fW + fA + fE) * D.n / 2;

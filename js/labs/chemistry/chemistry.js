@@ -23,7 +23,7 @@ import { createBurner, hose } from '../../models/chem/burner.js';
 import { createBench } from '../../models/chem/bench.js';
 import { createVesselVisual } from '../../render/chem/liquid.js';
 import { createFoam, createSteam, createFalling } from '../../render/chem/effects.js';
-import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH, REDOX_EQ, FUELS, REAGENT_CATS, reagentCat } from '../../behaviors/chem/chem.js';
+import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume, ETOH, REDOX_EQ, FUELS, REAGENT_CATS, reagentCat, VOLATILE } from '../../behaviors/chem/chem.js';
 import { METALS, ALKALI, SHELF, METAL_EQ, OXIDANTS, piece, restorePiece, stepMetals, volOf, radOf, ashMass, nice } from '../../behaviors/chem/metals.js';
 import { SPECIES as SP0 } from '../../behaviors/chem/chem.js';
 import { createMetalVisual, jarContents, flameTex } from '../../render/chem/metal-pieces.js';
@@ -35,7 +35,7 @@ import { stepCell, ELECTRODES, electrodeMass0, restPotential } from '../../behav
 import { SUBST } from '../../behaviors/chem/substances.js';
 import { createColumn } from '../../behaviors/chem/column.js';
 import { rack as makeRack, hood as makeHood, cabinet as makeCabinet } from '../../models/chem/furniture.js';
-import { createAir, captureEff } from '../../behaviors/chem/air.js';
+import { createAir, captureEff, AIR_LIMITS } from '../../behaviors/chem/air.js';
 import { CATS } from '../../models/atoms/elements.js';
 import { props, phaseAt } from '../../models/atoms/props.js';
 import { loadState } from '../shared/saved.js';
@@ -683,7 +683,9 @@ function vesselUI(full = true) {
   if (rep.ions.length) { kids.push(el('h3', { className: 'chemH', textContent: T('Skład roztworu', 'Solution') })); kids.push(statRows(rep.ions.sort((a, b) => b.c - a.c).slice(0, 10).map((q) => [SPECIES[q.k] ? SPECIES[q.k].f : q.k, fmtC(q.c)]))); }
   if (rep.solids.length) { kids.push(el('h3', { className: 'chemH', textContent: T('Osady i ciała stałe', 'Precipitates and solids') })); kids.push(statRows(rep.solids.map((q) => [T(SOLIDS[q.k].name, SOLIDS[q.k].nameEn), `${num(q.g, q.g < 0.1 ? 3 : 2)} g`]))); }
   const tot = v.mix.total, gas = [['CO2', 'CO₂'], ['O2', 'O₂'], ['H2', 'H₂'], ['SO2', 'SO₂'], ['Cl2', 'Cl₂']].filter(([k]) => tot[k] > 1e-6);
-  if (gas.length || tot.vapor > 1e-5 || tot.vaporE > 1e-4) kids.push(statRows([...gas.map(([k, f]) => [T(`Wydzielony ${f}`, `${f} given off`), gasVolume(tot[k], 20) < 1e-4 ? `${num(gasVolume(tot[k], 20) * 1e6, 1)} ml` : `${num(gasVolume(tot[k], 20) * 1000, 2)} l`]), ...(tot.vapor > 1e-5 ? [[T('Odparowana woda', 'Water boiled off'), `${num(tot.vapor * 1000, 1)} ml`]] : []), ...(tot.vaporE > 1e-4 ? [[T('Odparowany etanol', 'Ethanol evaporated'), `${num(tot.vaporE / ETOH.molL * 1000, 1)} ml`]] : [])]));
+  // odparowane: woda (parowanie i wrzenie), etanol, lotne substancje rozpuszczone (mg)
+  const vW = tot.vaporW || tot.vapor || 0, volRows = VOLATILE.filter((X) => (tot['v' + X.air] || 0) * X.M > 1e-6).map((X) => { const L = AIR_LIMITS[X.air], mg = tot['v' + X.air] * X.M * 1e6; return [T(`Uleciało ${L.f}`, `${L.f} given off`), mg < 1000 ? `${num(mg, 1)} mg` : `${num(mg / 1000, 2)} g`]; });
+  if (gas.length || vW > 1e-5 || tot.vaporE > 1e-4 || volRows.length) kids.push(statRows([...gas.map(([k, f]) => [T(`Wydzielony ${f}`, `${f} given off`), gasVolume(tot[k], 20) < 1e-4 ? `${num(gasVolume(tot[k], 20) * 1e6, 1)} ml` : `${num(gasVolume(tot[k], 20) * 1000, 2)} l`]), ...(vW > 1e-5 ? [[T('Odparowana woda', 'Water evaporated'), `${num(vW * 1000, 1)} ml`]] : []), ...(tot.vaporE > 1e-4 ? [[T('Odparowany etanol', 'Ethanol evaporated'), `${num(tot.vaporE / ETOH.molL * 1000, 1)} ml`]] : []), ...volRows]));
   // metale w naczyniu
   if (v.metals && (v.metals.length || Object.keys(v.ash).length || v.hgVap)) {
     kids.push(el('h3', { className: 'chemH', textContent: T('Metale', 'Metals') }));
@@ -1080,21 +1082,28 @@ function condFrame(v) {
 function stepCondenser(v, dt, cdt) {
   const c = v.cond, f = condFrame(v), key = `${f.neck.toArray().map((x) => x.toFixed(3))}|${f.dir.x.toFixed(2)},${f.dir.z.toFixed(2)}|${c.mode}|${c.water}`;
   if (key !== c.key) { c.key = key; if (c.obj) scene.remove(c.obj.group); c.obj = buildDistill({ neck: f.neck, dir: f.dir, mode: c.mode, water: c.water }); scene.add(c.obj.group); }
-  let vap = (v.ev && v.ev.vapor) || 0, vw = (v.ev && v.ev.vapW || 0) * cdt, ve = (v.ev && v.ev.vapE || 0) * cdt;
+  // cała odparowana masa: woda, etanol i lotne substancje rozpuszczone (HCl, NH₃, kwas octowy, jod)
+  let vw = (v.ev && v.ev.vapW || 0) * cdt, ve = (v.ev && v.ev.vapE || 0) * cdt, vs = {};
+  if (v.ev && v.ev.vapS) for (const k in v.ev.vapS) vs[k] = v.ev.vapS[k] * cdt;
+  const vsKg = () => VOLATILE.reduce((a, X) => a + (vs[X.k] || 0) * X.M, 0);
+  let vap = (vw + ve * ETOH.M + vsKg()) / Math.max(1e-9, cdt);
   // kolumna frakcyjna: para przechodzi przez półki; orosienie wraca do kolby, z góry idzie para wzbogacona w etanol;
   // termometr w nasadce nagrzewa się parą (bez przepływu par stygnie)
   if (c.mode === 'column') {
     c.col = c.col || createColumn();
-    const r = c.col.step(cdt, { nW: vw / 0.018015, nE: ve }, 20), flow = (r.top.nW + r.top.nE) / Math.max(1e-9, cdt);
-    if (r.reflux.nW + r.reflux.nE > 0) v.mix.pourIn({ V: r.reflux.nW * 0.018015 + r.reflux.nE / ETOH.molL, n: r.reflux.nE > 0 ? { EtOH: r.reflux.nE } : {}, s: {}, sed: {}, T: c.col.plates[0].T });
+    const nIn = vw / 0.018015 + ve, r = c.col.step(cdt, { nW: vw / 0.018015, nE: ve }, 20), flow = (r.top.nW + r.top.nE) / Math.max(1e-9, cdt);
+    // lotne substancje rozpuszczone idą przez kolumnę razem z parą: na górę w stosunku przepływu pary, reszta z orosieniem
+    const fTop = nIn > 0 ? Math.min(1, (r.top.nW + r.top.nE) / nIn) : 0, back = {}; for (const k in vs) { back[k] = vs[k] * (1 - fTop); vs[k] *= fTop; }
+    if (r.reflux.nW + r.reflux.nE > 0 || Object.keys(back).length) v.mix.pourIn({ V: r.reflux.nW * 0.018015 + r.reflux.nE / ETOH.molL, n: { ...(r.reflux.nE > 0 ? { EtOH: r.reflux.nE } : {}), ...back }, s: {}, sed: {}, T: c.col.plates[0].T });
     c.Tth = c.Tth ?? 20; c.Tth += ((r.Ttop != null && flow > 2e-5 ? r.Ttop : 20) - c.Tth) * Math.min(1, cdt * (flow > 2e-5 ? 0.5 : 0.01));
-    vw = r.top.nW * 0.018015; ve = r.top.nE; vap = (vw + ve * ETOH.M) / Math.max(1e-9, cdt);
+    vw = r.top.nW * 0.018015; ve = r.top.nE; vap = (vw + ve * ETOH.M + vsKg()) / Math.max(1e-9, cdt);
     if (vw + ve > 0) { c.dE = (c.dE || 0) + ve; c.dW = (c.dW || 0) + vw / 0.018015; }
   }
   c.rate = vap;   // kg/s
   if (vap <= 0) return;
-  const kg = vap * cdt, parcel = (T0) => ({ V: vw + ve / ETOH.molL, n: ve > 0 ? { EtOH: ve } : {}, s: {}, sed: {}, T: T0 });   // destylat: woda i etanol z par
-  if (!c.water) { steam.emit(c.obj.end, 0.004, 30 + vap * 3e5, dt); c.lost = (c.lost || 0) + kg; return; }
+  const kg = vap * cdt, parcel = (T0) => ({ V: vw + ve / ETOH.molL, n: { ...(ve > 0 ? { EtOH: ve } : {}), ...vs }, s: {}, sed: {}, T: T0 });   // destylat: woda, etanol i lotne substancje z par
+  // bez wody chłodzącej pary uchodzą z chłodnicy do powietrza pracowni
+  if (!c.water) { steam.emit(c.obj.end, 0.004, 30 + vap * 3e5, dt); c.lost = (c.lost || 0) + kg; if (ve > 0) emit(v, 'EtOH', ve); for (const X of VOLATILE) if (vs[X.k]) emit(v, X.air, vs[X.k]); return; }
   if (c.mode === 'reflux') { v.mix.pourIn(parcel(70)); return; }
   const dst = c.to ? byId(c.to) : null, E = c.obj.end, hit = dst && Math.hypot(dst.pos.x - E.x, dst.pos.z - E.z) < dst.g.rim.r && E.y > dst.pos.y + dst.g.y0;
   const pv = parcel(28).V; if (hit) dst.mix.pourIn(parcel(28)); else c.lost = (c.lost || 0) + pv;
@@ -1223,7 +1232,7 @@ function simStep(dt) {
   metalLight.intensity = lightBest > 0 ? Math.min(0.035, lightBest) * (0.85 + 0.15 * Math.sin(simT * 31)) : 0;
   stepElectro(cdt, dt);
   // pary rozpuszczalników z otwartych naczyń (bez chłodnicy) do powietrza; spaliny z płonących cieczy
-  for (const v of vessels) if (!v.reagent && v.ev && !v.cond && !v.stopper) { if (v.ev.vapE) emit(v, 'EtOH', v.ev.vapE * cdt); if (v.ev.vapH) emit(v, 'C6H14', v.ev.vapH * cdt); }
+  for (const v of vessels) if (!v.reagent && v.ev && !v.cond && !v.stopper) { if (v.ev.vapE) emit(v, 'EtOH', v.ev.vapE * cdt); if (v.ev.vapH) emit(v, 'C6H14', v.ev.vapH * cdt); if (v.ev.vapS) for (const X of VOLATILE) if (v.ev.vapS[X.k]) emit(v, X.air, v.ev.vapS[X.k] * cdt); }
   stepAir(cdt, dt);
   for (const v of vessels) stepFire(v, cdt, dt);
   rigs.step(dt);

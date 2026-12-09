@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.59.1 — 2026-12-09
+- Laboratorium chemiczne 0.12.1 — bilans masy:
+  - parowanie poniżej wrzenia: cała odparowana woda, etanol i heksan trafiają do chłodnicy albo do powietrza pracowni
+    (wcześniej tylko 30 %, reszta znikała; obłok par przy palniku liczy się teraz z pełnego strumienia);
+  - lotne substancje rozpuszczone (HCl, NH₃, kwas octowy, jod) uchodzą z parą — prężność z prawa Henry’ego ze stałych
+    z bazy, HCl z aktywności (γ± z tablicy); do destylatu, orosienia kolumny albo powietrza (nowe NDS);
+  - etanolan C₂H₅O⁻ jako osobna substancja w równowadze C₂H₅OH + OH⁻ ⇄ C₂H₅O⁻ + H₂O (K = 0,65) — woda i etanol
+    wracają po dolaniu wody;
+  - pH całego naczynia z bilansu ładunków składu wszystkich stref (świeża kropla nie zmienia odczytu).
+
 ## 0.59.0 — 2026-12-09
 - Laboratorium chemiczne 0.12.0 — pracownia:
   - **dygestorium** z wyciągiem i przesuwanym oknem (blat roboczy, prędkość w otworze, wychwyt oparów);

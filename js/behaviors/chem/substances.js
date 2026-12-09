@@ -77,6 +77,11 @@ export const SUBST = {
   'C12H22O11(aq)': D(-2220.3, null, null, { name: 'sacharoza (rozpuszczona)', nameEn: 'sucrose (dissolved)' }),
   'CH4(g)': D(-74.6, -50.5, 186.3, { cp: 35.7, name: 'metan', nameEn: 'methane' }),
   'Hg(g)': D(61.4, 31.8, 175.0, { cp: 20.8, name: 'pary rtęci', nameEn: 'mercury vapour' }),
+  // gazy lotnych substancji rozpuszczonych — z nich prężności nad roztworem (prawo Henry’ego: ΔrG rozpuszczania gazu)
+  'HCl(g)': D(-92.31, -95.30, 186.91, { cp: 29.1, name: 'chlorowodór', nameEn: 'hydrogen chloride' }),
+  'NH3(g)': D(-45.9, -16.4, 192.8, { cp: 35.1, name: 'amoniak', nameEn: 'ammonia' }),
+  'CH3COOH(g)': D(-432.25, -374.0, 282.5, { cp: 63.4, name: 'pary kwasu octowego', nameEn: 'acetic acid vapour' }),
+  'I2(g)': D(62.42, 19.33, 260.69, { cp: 36.9, name: 'pary jodu', nameEn: 'iodine vapour' }),
   // metale (substancje proste)
   'Li(s)': D(0, 0, 29.1, { cp: 24.8 }), 'Na(s)': D(0, 0, 51.3, { cp: 28.2 }), 'K(s)': D(0, 0, 64.7, { cp: 29.6 }),
   'Mg(s)': D(0, 0, 32.7, { cp: 24.9 }), 'Ca(s)': D(0, 0, 41.6, { cp: 25.9 }), 'Al(s)': D(0, 0, 28.3, { cp: 24.2 }),

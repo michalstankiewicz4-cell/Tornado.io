@@ -171,7 +171,8 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   900 m³/h. Naczynia przenosi się na jego blat jak na stół. Okno Dygestorium i powietrze: wyciąg wł./wył., otwarcie
   okna, prędkość powietrza w otworze i wychwyt oparów.
 - **Powietrze w pracowni** (`js/behaviors/chem/air.js`, 60 m³): gazy i pary z otwartych naczyń — Cl₂, SO₂ (wypierane
-  z gazu nad cieczą i wymieniane z powietrzem), pary rtęci, etanolu i heksanu (bez chłodnicy), CO₂ — trafiają do
+  z gazu nad cieczą i wymieniane z powietrzem), pary rtęci, etanolu i heksanu (bez chłodnicy albo z chłodnicą bez
+  wody), CO₂ oraz lotne substancje z roztworów (HCl, NH₃, kwas octowy, jod — NDS 5, 14, 25 i 0,5 mg/m³) — trafiają do
   pracowni; z dygestorium zabiera je wyciąg z wydajnością zależną od prędkości w otworze okna (szacunek liniowy
   0,15–0,4 m/s, zalecenia EN 14175). Wentylacja ok. 2 wymiany na godzinę, wyciąg dygestorium zasysa powietrze
   z pracowni. Stężenia w mg/m³ z NDS (np. elektroliza solanki na stole przekracza NDS chloru po kilku minutach;
@@ -227,7 +228,7 @@ mieszadła.
 | Hg | 13,53 | −38,8 / 356,7 °C | tonie, nie reaguje | tonie, nie reaguje | paruje (opary trujące), wrze w 356,7 °C |
 
 - **Reakcja** 2 M + 2 H₂O → 2 MOH + H₂ (Li −222,6, Na −184, K −196,5 kJ/mol) albo z etanolem → etanolan + H₂ (ok.
-  −135…−150 kJ/mol; etanolan w modelu to kation i bilans ładunków, jak wodorotlenek): szybkość = k · zwilżona
+  −135…−150 kJ/mol; etanolan C₂H₅O⁻ zapisany osobno, patrz Etanol): szybkość = k · zwilżona
   powierzchnia; k z temperatury cieczy (Ea ≈ 20 kJ/mol), stopiony metal ×2; z mieszaniną woda–etanol k = k_w·φ_w² +
   k_e·(1 − φ_w). Pływający kawałek styka się z wodą częścią zanurzoną (na poduszce wodoru — połową), tonący całym.
   Produkty: kationy do roztworu (pH, fenoloftaleina), H₂ do naczynia (bąble z kawałka pod cieczą, gaz nad cieczą,
@@ -270,6 +271,23 @@ mieszadła.
   (etanol 2440 J/(kg·K)), parowanie z prężności par i aktywności (van Laar dla woda–etanol), wrzenie w temperaturze
   pęcherzyka mieszaniny (woda 100 °C, etanol 78,3 °C, azeotrop ok. 78,2 °C), para bogatsza w etanol — destylat
   w chłodnicy niesie etanol. pH w roztworze głównie etanolowym jest orientacyjne (bilans ładunków jak w wodzie).
+- **Etanolan**: etanol jest bardzo słabym kwasem — C₂H₅OH + OH⁻ ⇄ C₂H₅O⁻ + H₂O, K = 0,65 (stężenia molowe; Ballinger
+  i Long 1960, pKa 15,93 względem wody 15,74). W bilansie ładunków zasada rozdziela się na OH⁻ i etanolan; zapisany
+  podział dochodzi do tej równowagi, a woda przybywa albo ubywa zgodnie z równaniem (masa się zgadza). Lit w etanolu
+  96 % daje głównie etanolan (ok. 80 % zasady); kropla wody w 0,5 l nic nie zmienia, dużo wody przeprowadza go
+  w wodorotlenek i etanol.
+- **Lotne substancje rozpuszczone** (`VOLATILE`): HCl, NH₃, kwas octowy i jod uchodzą z parą przy parowaniu i wrzeniu.
+  Prężność nad roztworem p = a / K(T), K — stała rozpuszczania gazu z bazy (ΔrG, ΔrH; np. NH₃ 59, I₂ 3,3, kwas octowy
+  8,8·10³ mol/(dm³·bar), HCl 1,9·10⁶ mol²/(dm⁶·bar)); a — aktywność postaci lotnej: wolny NH₃ i niezdysocjowany kwas
+  octowy (z pH), I₂ (bez I₃⁻), chlorowodór [H⁺][Cl⁻]·γ±² (γ± z tablicy HCl, Hamer i Wu 1972). Przy wrzeniu na mol pary
+  wodnej przypada p_i / (1 atm − Σp); z powierzchni — ten sam współczynnik wymiany co para wodna. Wynik: amoniak
+  wygotowuje się w kilka minut, jod przechodzi z parą wodną, kwas solny zatęża się do ok. 5 mol/dm³ (azeotrop
+  w rzeczywistości ok. 6 mol/dm³ — γ± z 25 °C) i potem destyluje razem z wodą, kwas octowy częściowo przechodzi do
+  destylatu. Zabierają ciepło odparowania (−ΔrH rozpuszczania); trafiają do chłodnicy (destylat, orosienie kolumny)
+  albo do powietrza.
+- **Bilans par**: cała odparowana masa (woda, etanol, heksan, lotne substancje) idzie dalej — do chłodnicy albo do
+  powietrza pracowni (wcześniej przy parowaniu poniżej wrzenia dalej szło tylko 30 %).
+- **pH całości** (odczyt w oknie Naczynie i na wykresie) liczy się z bilansu ładunków składu wszystkich stref razem.
 - **Mieszanie**: świeżo wlana porcja to osobna strefa, wymieniająca się z resztą (szybciej przy mieszaniu i bąblach);
   reakcje biegną w każdej strefie — osad rodzi się tam, gdzie spotkały się roztwory.
 - **Barwa**: ε w trzech pasmach (R, G, B), droga światła = średnica naczynia; wskaźniki: fenoloftaleina (pKa 9,4),
