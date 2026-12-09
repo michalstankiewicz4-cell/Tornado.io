@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.67.0 — 2026-12-09
+- Laboratorium chemiczne 0.19.0 i tryb gry 0.3.0 — ekran ładowania: karta z postępem do czasu skompilowania shaderów
+  (asynchronicznie) i ustabilizowania się klatek, więc start nie klatkuje; to samo przy pierwszym włączeniu lampy UV
+  (nowe światło z cieniem zmienia shadery).
+
 ## 0.66.4 — 2026-12-09
 - Laboratorium chemiczne 0.18.4 i tryb gry 0.2.4 — wydajność GPU (4/4): ruch bąbli gazu liczy karta (shader
   wierzchołków, te same wzory wzrostu, wznoszenia i kołysania); procesor zapisuje tylko nowe bąble. Piana i zawiesina

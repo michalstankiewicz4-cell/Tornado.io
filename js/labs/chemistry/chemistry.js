@@ -1572,6 +1572,8 @@ function setUV(lam) {
     if (!uv.spot) {
       uv.spot = new THREE.SpotLight(0xffffff, 1, 0, 0.3, 0.25, 2); uv.spot.map = uv.cookie; uv.spot.castShadow = true; uv.spot.shadow.mapSize.set(1024, 1024);
       uv.spot.shadow.camera.near = 0.03; uv.spot.shadow.camera.far = 6; uv.spot.shadow.bias = -0.0004; scene.add(uv.spot, uv.spot.target);
+      // nowe światło z cieniem zmienia shadery wszystkich materiałów — kompilacja z kartą ładowania zamiast klatkowania
+      if (window.LabLoad) window.LabLoad.run(T('Lampa UV…', 'UV lamp…'), async (step) => { await step(T('Kompilacja shaderów', 'Compiling shaders'), 0.5); await stage.renderer.compileAsync(scene, camera); });
     }
     uv.spot.visible = true;
   } else if (!lam && was) {
@@ -1718,6 +1720,20 @@ standUI(); stirUI(); elemUI(); ptUI(); elecUI(); hoodUI();
 if (!restore()) prepDemo(DEMOS[S.demo] ? S.demo : 'elephant');
 addEventListener('pagehide', () => persist(true));
 requestAnimationFrame(loopFrame);
+// ekran ładowania: kompilacja shaderów (asynchroniczna, gdy przeglądarka to umie) i kilka klatek rozgrzewki — bez tego
+// pierwsze sekundy klatkują, bo materiały kompilują się przy pierwszym rysowaniu
+(async () => {
+  const L = window.LabLoad; if (!L) return;
+  try {
+    await L.step(T('Kompilacja shaderów', 'Compiling shaders'), 0.9);
+    await stage.renderer.compileAsync(scene, camera);
+    await L.step(T('Pierwsze klatki', 'First frames'), 0.97);
+    const t0 = performance.now(); let n = 0, prev = t0;
+    // rozgrzewka: do 12 kolejnych równych klatek (poniżej 50 ms) albo najwyżej 4 s
+    await new Promise((res) => { const f = (t) => { n = t - prev < 50 ? n + 1 : 0; prev = t; if (n >= 12 || t - t0 > 4000) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  } catch (e) { console.warn(e); }
+  L.done();
+})();
 // tryb gry: nakładka na scenę (zaznaczanie, przenoszenie z duchem, przelewanie przeciąganiem, pierścień czynności)
 if (PLAY) import('./play.js').then((m) => m.mountPlay({
   THREE, scene, camera, cv, ray, mouse, pointer, orbit, TOP, UP, hooks, T, num, el, $, status,
