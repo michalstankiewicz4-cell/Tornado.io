@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.75.0 — 2026-12-09
+- Laboratorium chemiczne 0.26.0 i tryb gry 0.10.0 — większe struktury pod mikroskopem: zlepianie osadów koloidalnych
+  w skupiska (koagulacja Smoluchowskiego, skupiska poruszają się jako całość), pierścień na brzegu wysychającej kropli,
+  kryształy szkieletowe i dendrytyczne przy szybkim odparowaniu, druzy (zarodki przy istniejących kryształach), front
+  krystalizacji cofający się do środka kropli; przesuwanie stolika przeciąganiem obrazu; kropla paruje z szybkością
+  dyfuzji pary.
+
 ## 0.74.0 — 2026-12-09
 - Laboratorium chemiczne 0.25.0 i tryb gry 0.9.0 — mikroskop: pipeta Pasteura pobiera kroplę (z powierzchni, ze
   środka, z dna z osadem), kropla na szkiełko (z nakrywkowym albo bez), szkiełko na stolik; okno okularu z obiektywami

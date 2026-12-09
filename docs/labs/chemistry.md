@@ -407,6 +407,19 @@ miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczy
   D = kT/(6πηr), lepkość wody z temperatury. Głębia ostrości λ·n/NA² — cząstki poza płaszczyzną ostrości są
   rozmyte (śruba mikrometryczna). Obiektyw 100× bez olejku immersyjnego daje obraz nieostry i ciemny. Pod lampą UV —
   obraz fluorescencyjny (ciemne pole, świecąca ciecz, cząstki jako cienie). Pasek skali w µm.
+- Większe struktury z procesów w kropli (`js/labs/chemistry/scope-field.js`; cząstki w układzie kropli, okular
+  ogląda wycinek, stolik przesuwa się przeciąganiem obrazu):
+  - zlepianie: osady koloidalne złożone z jednostek (ok. 0,6–4,5 µm, `prim` w crystals.js) sklejają się przy
+    zetknięciu w ruchach Browna; skupiska z czasu od pobrania — Smoluchowski, średnio 1 + ½·k·N₀·t jednostek,
+    k = 8kT/3η; skupisko porusza się jako całość (promień r·n^(1/1,8));
+  - pierścień na brzegu odkrytej, wysychającej kropli: ułamek osadzony przy linii zwilżania 0,8·(1 − V/V₀) (linia
+    przypięta), istniejące cząstki dryfują ku brzegowi; pod szkiełkiem nakrywkowym bez pierścienia;
+  - pokrój kryształów z szybkości odparowania: wolno — płaskie ściany, szybciej (> 1/600 s⁻¹) — szkieletowe
+    (schodkowe), bardzo szybko (> 1/120 s⁻¹) — dendryty i wachlarze igieł (progi — szacunki);
+  - druzy: ok. 60 % nowych zarodków powstaje przy istniejących kryształach; liczba zarodków rośnie z przyrostem masy,
+    starsze kryształy są większe (rozmiar ∝ √wiek, suma objętości = masa kryształów);
+  - front krystalizacji: zarodki przy brzegu cieczy, który cofa się do środka (R·√(V/V₀), linia przerywana);
+  - odkryta kropla paruje jak przy dyfuzji pary wokół płaskiej czaszy (dm/dt = 4·R·D·c_s).
 
 ## Lampa UV i fluorescencja
 
