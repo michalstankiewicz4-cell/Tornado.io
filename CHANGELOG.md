@@ -1,5 +1,21 @@
 # Zmiany
 
+## 0.79.0 — 2026-12-14
+- Nowe laboratorium „Cięcie kamienia” 0.1.0 (`labs/stone-cut.html`, kategoria Geologia): z widoku pierwszej osoby przy
+  pile do kamienia na mokro — prawa ręka włącza piłę (silnik 2900 min⁻¹, rozruch i wybieg, pompka — strugi wody z dwóch
+  dysz na wieniec), obie ręce przepychają agat na przesuwnym stole przez tarczę (rozbryzg tam, gdzie wieniec wychodzi
+  z kamienia, i film wody zrywany z odsłoniętego wieńca; kamień mokrzeje), wyłączenie, podniesienie obu połówek
+  przekrojem do oczu (chwyt zmienia się w trakcie: kciuk na brzegu przekroju), woda kapie z kamienia. Odmiana, kamień,
+  wielkość (6–10 cm), tempo ×0,5/×1/×2, pauza, od nowa; rozglądanie przeciąganiem.
+- Piła do kamienia na mokro (`js/models/workshop/stone-saw.js`): wanna z wodą, prowadnice, stół przesuwny ze szczeliną,
+  tarcza diamentowa 250 × 1,6 × 25,4 mm (wieniec 2,2 mm — rzaz; tekstura ostra i rozmyta po kącie), silnik z żebrami,
+  osłona z dyszami, pompka z wężykiem, włącznik I / O. Doktor: `workshop/stone-saw` czysto.
+- Dłonie z przegubami (`js/models/human/fps-hands.js`): proporcje palców z LifeKit (GameLaboratory), 3 paliczki
+  w palcu, kciuk z kością śródręcza, paznokcie; chwyt — palce zginają się po kolei w stawach do dotknięcia przedmiotu;
+  przedramię z podwiniętym rękawem, IK łokcia. Doktor: `human/fps-hand-…` czysto.
+- Z GameLaboratory: LiquidKit (`js/render/fluid/liquid.js` — strugi z dysz) i `js/core/units.js`.
+- AgateKit: `shape` — kształt bryły (punkt skorupy w kierunku, czy punkt leży w połówce) do chwytu i styku z tarczą.
+
 ## 0.78.1 — 2026-12-14
 - Laboratorium skał i minerałów 0.3.1 — futro tygrysa usunięte (włosy mocno spowalniały): tygrysie oko ma zwykłą
   skorupę skały; usunięte też skopiowane do niego pliki SkinKit (`js/render/skin/skinkit.js`, `js/core/rng.js`,

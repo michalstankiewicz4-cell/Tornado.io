@@ -156,6 +156,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2a2430", "#0e0c10"], "svg": "<ellipse cx=\"100\" cy=\"68\" rx=\"62\" ry=\"46\" fill=\"#5e554c\"/><ellipse cx=\"100\" cy=\"68\" rx=\"56\" ry=\"40\" fill=\"#8fa3b8\"/><ellipse cx=\"100\" cy=\"68\" rx=\"48\" ry=\"33\" fill=\"#e8ecef\"/><ellipse cx=\"100\" cy=\"68\" rx=\"42\" ry=\"28\" fill=\"#4f6074\"/><ellipse cx=\"100\" cy=\"68\" rx=\"34\" ry=\"21\" fill=\"#bac6d2\"/><ellipse cx=\"100\" cy=\"68\" rx=\"28\" ry=\"16\" fill=\"#7b3db8\"/><path d=\"M80 68L88 58L92 70ZM96 62L104 52L108 66ZM110 70L118 60L120 72Z\" fill=\"#c9b3e0\"/>" }
     },
     {
+      "file": "labs/stone-cut.html",
+      "cat": "earth",
+      "name": "Cutting a stone",
+      "namePl": "Cięcie kamienia",
+      "doc": "docs/labs/stone-cut.md",
+      "desc": "First-person view at a wet stone saw (250 mm diamond blade, water from two nozzles onto the rim, sliding table): jointed hands switch the saw on, push an agate through the blade — water sprays where the rim leaves the stone — switch it off and lift both halves to the eyes, cut face first, dripping wet. The kind of agate, the stone, its size and the pace can be chosen.",
+      "descPl": "Z widoku pierwszej osoby przy pile do kamienia na mokro (tarcza diamentowa 250 mm, woda z dwóch dysz na wieniec, przesuwny stół): dłonie z przegubami włączają piłę, przepychają agat przez tarczę — woda pryska tam, gdzie wieniec wychodzi z kamienia — wyłączają ją i podnoszą obie połówki przekrojem do oczu, mokre, z kapiącą wodą. Do wyboru odmiana agatu, kamień, wielkość i tempo.",
+      "kind": "lab",
+      "kit": "SawKit, HandKit",
+      "phrases": ["piła", "cięcie", "kamień", "agat", "ręce", "dłonie", "woda", "pierwsza osoba", "FPS", "warsztat"],
+      "saved": ["tornado.stonecut."],
+      "art": { "bg": ["#2a3442", "#0e1116"], "svg": "<rect x=\"40\" y=\"70\" width=\"120\" height=\"30\" fill=\"#2f5fa8\"/><circle cx=\"100\" cy=\"72\" r=\"30\" fill=\"#b9bec2\"/><circle cx=\"100\" cy=\"72\" r=\"8\" fill=\"#4a4c4f\"/><rect x=\"40\" y=\"66\" width=\"120\" height=\"6\" fill=\"#c9cdd1\"/><ellipse cx=\"122\" cy=\"58\" rx=\"14\" ry=\"11\" fill=\"#6b5d4e\"/><path d=\"M84 44q4-8 8 0M78 40q3-6 6 0\" stroke=\"#9fd0e6\" stroke-width=\"2\" fill=\"none\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

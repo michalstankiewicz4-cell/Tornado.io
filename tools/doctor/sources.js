@@ -142,3 +142,11 @@ for (const k of Object.keys(AGATE_KINDS)) for (const [seed, detail] of [[7, 1], 
   models.push({ id: `rocks/agate-${k}-${seed}${detail !== 1 ? '-d' + detail : ''}`, label: `Agat: ${AGATE_KINDS[k].namePl} (kamień ${seed}, szczegóły ${detail})`, family: 'rocks',
     build: () => done(makeAgate({ kind: k, seed, detail }).group, { planeEps: 0.0002 }) });
 }
+
+// scena cięcia kamienia: piła do kamienia na mokro (js/models/workshop/stone-saw.js) i dłoń z przegubami
+// (js/models/human/fps-hands.js) w kilku ułożeniach
+import { makeStoneSaw } from '../../js/models/workshop/stone-saw.js';
+import { makeHand, POSES as HAND_POSES } from '../../js/models/human/fps-hands.js';
+models.push({ id: 'workshop/stone-saw', label: 'Piła do kamienia na mokro (tarcza 250 mm)', family: 'workshop', build: () => done(makeStoneSaw().group, { planeEps: 0.0004 }) });
+for (const p of Object.keys(HAND_POSES)) models.push({ id: `human/fps-hand-${p}`, label: `Dłoń z przegubami (${p})`, family: 'human',
+  build: () => { const h = makeHand({ skin: new THREE.MeshStandardMaterial({ color: 0xc58c63 }), nail: new THREE.MeshStandardMaterial({ color: 0xe6b9a8 }) }); h.pose(HAND_POSES[p]); h.root.matrixAutoUpdate = true; const g = new THREE.Group(); g.add(h.root); return done(g); } });

@@ -27,6 +27,7 @@ pokazuje laboratorium modeli `labs/chem-models.html`, które ma przycisk badania
 ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mech/`.
 Przecięty agat (`rocks/…` — każda odmiana z `js/models/rocks/agate.js`, dwa kamienie, szczegóły 1 i 0,6); laboratorium
 skał i minerałów ma przycisk badania doktorem.
+Piła do kamienia na mokro (`workshop/stone-saw`) i dłoń z przegubami w ułożeniach z `POSES` (`human/fps-hand-…`).
 
 ## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
 

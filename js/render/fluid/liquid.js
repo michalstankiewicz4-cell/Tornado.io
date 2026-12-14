@@ -7,7 +7,8 @@
 //   createRipples(material?)             — kręgi na powierzchni: r.add(x, y, z, siła); r.update(dt)
 import * as THREE from '../../../vendor/three/three.module.js';
 
-const G0 = 9.81, TEX = [];
+import { G as G0 } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+const TEX = [];
 // mapa normalnych z sumy fal o całkowitych częstotliwościach (kafel bez szwów)
 function rippleNormalTex(seed = 1, size = 256, waves = 18) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), img = x.createImageData(size, size), h = new Float32Array(size * size);
@@ -26,7 +27,25 @@ function rippleNormalTex(seed = 1, size = 256, waves = 18) {
 let BASE = null;
 const baseTex = () => BASE || (BASE = rippleNormalTex(7));
 // tekstura z przesuwem (własne przesunięcie, wspólny obraz); speed — [u, v] na sekundę
-function animTex(repeat = 1, speed = [0.02, 0.013]) { const t = baseTex().clone(); t.needsUpdate = true; t.repeat.set(repeat, repeat); t.userData.speed = speed; TEX.push(t); return t; }
+function animTex(repeat = 1, speed = [0.02, 0.013]) {
+  const t = baseTex().clone(); t.needsUpdate = true; t.repeat.set(repeat, repeat); t.userData.speed = speed; t.userData.owned = true; TEX.push(t);
+  t.addEventListener('dispose', () => { const i = TEX.indexOf(t); if (i >= 0) TEX.splice(i, 1); });   // zwolniona gdziekolwiek — wypada z tickLiquids
+  return t;
+}
+// zwolnienie cieczy, która odpada (geometrie, materiały, ich tekstury z przesuwem — wypadają też z tickLiquids)
+export function disposeLiquid(root) {
+  const seen = new Set();
+  root.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();
+    if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
+    for (const m of o.material ? [].concat(o.material) : []) {
+      if (seen.has(m)) continue; seen.add(m);
+      for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture && t !== BASE) { const i = TEX.indexOf(t); if (i >= 0) TEX.splice(i, 1); t.dispose(); } }
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture && u.value !== BASE) u.value.dispose();
+      m.dispose();
+    }
+  });
+}
 export function tickLiquids(dt) { for (const t of TEX) { t.offset.x = (t.offset.x + t.userData.speed[0] * dt) % 1; t.offset.y = (t.offset.y + t.userData.speed[1] * dt) % 1; } }
 
 // woda: kolor przy grubej warstwie z pochłaniania (czerwony ginie najszybciej) — przejrzysta, lekko błękitna w głębi
@@ -115,7 +134,7 @@ export function createJet({ d = 0.008, kind = 'water', seg = 64, radial = 14, dr
     dropMesh.instanceMatrix.needsUpdate = true;
     ripples.update(dt);
   }
-  return { group, update, material: mat };
+  return { group, update, material: mat, dispose: () => disposeLiquid(group) };
 }
 
 /* ---------------- kręgi na powierzchni ---------------- */

@@ -1,0 +1,382 @@
+// Cięcie kamienia — scena z widoku pierwszej osoby: warsztat, piła do kamienia na mokro (js/models/workshop/stone-saw.js),
+// agat (js/models/rocks/agate.js) w dwóch połówkach złożonych w całą bryłę, ręce z przegubami (js/models/human/fps-hands.js).
+// Przebieg: włączenie piły (silnik i pompka — woda z dysz na tarczę), chwyt kamienia oburącz, pchanie stołu przez tarczę
+// (rozbryzg wody z miejsca, w którym wieniec wychodzi z kamienia), cofnięcie, wyłączenie, podniesienie obu połówek
+// przekrojem do oczu (woda kapie z kamienia). Woda: LiquidKit z GameLaboratory (js/render/fluid/liquid.js).
+// Czas skrócony: prawdziwe cięcie agatu 10 cm trwa kilka–kilkanaście minut (posuw ok. 0,1–0,3 mm/s), tu 10 s.
+// Dla AI: StoneCutApi.
+import * as THREE from '../../../vendor/three/three.module.js';
+import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
+import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
+import { createJet, waterMaterial, tickLiquids } from '../../render/fluid/liquid.js';
+import { G } from '../../core/units.js';
+import { makeStoneSaw, worldUV, SAW } from '../../models/workshop/stone-saw.js';
+import { makeArm, POSES, lerpPose } from '../../models/human/fps-hands.js';
+import { AGATE_KINDS, makeAgate } from '../../models/rocks/agate.js';
+import { loadState } from '../shared/saved.js';
+import { T, translateDom } from '../building/lang.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
+const KEY = 'tornado.stonecut.v1';
+const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1 },
+  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2] });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
+translateDom();
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const seg = (t, a, b) => ease((t - a) / (b - a));
+
+/* ---------------- renderer, warsztat ---------------- */
+const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight });
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('view').append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, 0.02, 30);
+const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.2, vignette: 0.4, grain: 0.04 });
+scene.background = new THREE.Color(0x1a1b1d);
+const mat = (key, over = {}) => makeMaterial({ ...PRESETS[key], ...over }).material;
+const MATS = { concrete: mat('concrete'), plaster: mat('plaster'), planks: mat('planks', { tile: 1, planks: 8 }), painted: mat('hull', { color: '#2f5fa8', color2: '#1d3a66', wear: 0.3, dirt: 0.3, rust: 0.05 }),
+  steel: mat('brushed'), alu: mat('aluminium'), dark: mat('plate', { color: '#3a3d42', color2: '#24272b' }), canvas: mat('canvas', { color: '#3e5568', color2: '#2a3a48' }) };
+const BENCH = 0.8;   // wysokość blatu stołu warsztatowego
+const plane = (w, h, m, tile) => { const g = worldUV(new THREE.PlaneGeometry(w, h), tile); const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o; };
+{
+  const floor = plane(8, 8, MATS.concrete, 3); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const wall = plane(8, 3.2, MATS.plaster, 2); wall.position.set(0, 1.6, -0.75); scene.add(wall);
+  const side = plane(4, 3.2, MATS.plaster, 2); side.rotation.y = Math.PI / 2; side.position.set(-1.6, 1.6, 0.6); scene.add(side);
+  // stół warsztatowy: blat z desek, nogi z profili stalowych, półka
+  const top = new THREE.Mesh(worldUV(new THREE.BoxGeometry(1.6, 0.04, 0.75), 2), MATS.planks); top.position.set(0, BENCH - 0.02, -0.05); top.castShadow = top.receiveShadow = true; scene.add(top);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(worldUV(new THREE.BoxGeometry(0.05, BENCH - 0.04, 0.05), 1), MATS.dark); l.position.set(sx * 0.74, (BENCH - 0.04) / 2, -0.05 + sz * 0.32); l.castShadow = true; scene.add(l); }
+  const shelf = new THREE.Mesh(worldUV(new THREE.BoxGeometry(1.5, 0.025, 0.66), 2), MATS.planks); shelf.position.set(0, 0.18, -0.05); shelf.receiveShadow = shelf.castShadow = true; scene.add(shelf);
+  // lampa warsztatowa LED nad stołem
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.12), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e6, emissiveIntensity: 4 })); lamp.position.set(0, 2.25, -0.1); scene.add(lamp);
+}
+const sun = new THREE.DirectionalLight(0xfff2e2, 2.4); sun.position.set(0.4, 2.3, 0.5); sun.target.position.set(0, BENCH, -0.05);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -0.7, right: 0.7, top: 0.7, bottom: -0.7, near: 0.5, far: 4 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.01;
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xdfe6ee, 0x2a2622, 0.45));
+{ // mapa otoczenia: pokój z lampą (odbicia na stali, wodzie i wypolerowanym kamieniu)
+  const pm = new THREE.PMREMGenerator(renderer), room = new THREE.Scene();
+  room.add(new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), new THREE.MeshBasicMaterial({ color: 0x3a3936, side: THREE.BackSide })));
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff4e6).multiplyScalar(8), side: THREE.DoubleSide })); p.position.set(0, 1.4, 0); p.rotation.x = Math.PI / 2; room.add(p);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdfe9ff).multiplyScalar(2) })); w.position.set(-2.9, 0.6, 0.5); w.rotation.y = Math.PI / 2; room.add(w);
+  scene.environment = pm.fromScene(room, 0.02).texture;
+}
+
+/* ---------------- piła, woda ---------------- */
+const saw = makeStoneSaw({ mats: { painted: MATS.painted, steel: MATS.steel, alu: MATS.alu } });
+saw.group.position.set(0, BENCH + 0.012, -0.08); scene.add(saw.group);
+const SAWO = saw.group.position;
+const toW = (v) => v.clone().add(SAWO);   // piła nie jest obrócona — do świata tylko przesunięcie
+const tub = new THREE.Mesh(saw.waterGeo, waterMaterial({ repeat: 4, tint: 0x9a9c90, depth: 0.035, normal: 0.25 })); tub.position.set(0, saw.waterY, 0); tub.renderOrder = 1; saw.group.add(tub);
+// strugi z dysz (LiquidKit); kręgi na wodzie wyłączone — struga trafia w wieniec tarczy, nie w lustro wody
+const jets = saw.nozzles.map(() => { const j = createJet({ d: 0.004, drops: 90 }); for (const c of j.group.children) if (c.isGroup) c.visible = false; scene.add(j.group); return j; });
+// rozbryzg i krople z kamienia: kulki wydłużone wzdłuż prędkości, woda mętna od pyłu
+const NDROP = 900, dropMat = new THREE.MeshPhysicalMaterial({ color: 0xe9ecec, roughness: 0.06, transmission: 0.45, thickness: 0.002, ior: 1.33, clearcoat: 1, transparent: true, opacity: 0.9 });
+const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), dropMat, NDROP); drops.frustumCulled = false; drops.count = NDROP; scene.add(drops);
+const D = Array.from({ length: NDROP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: 0, life: -1, floor: 0 }));
+const spawn = (p, v, r, floor) => { const o = D.find((x) => x.life < 0); if (!o) return; o.p.copy(p); o.v.copy(v); o.r = r; o.life = 0; o.floor = floor; };
+{ const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < NDROP; i++) drops.setMatrixAt(i, z); }
+
+/* ---------------- kamień: dwie połówki złożone w bryłę ---------------- */
+// holder.matrix — układ modelu połówki w świecie (lewa z odbiciem x: ta sama połówka odbita lustrzanie)
+let halves = [], grip = null, kindNote = '';
+const MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1);
+function disposeTree(o) { o.traverse((x) => { if (x.geometry) x.geometry.dispose(); if (x.material) for (const m of [].concat(x.material)) m.dispose(); }); }
+function buildStone() {
+  for (const h of halves) { scene.remove(h.holder); h.built.dispose(); disposeTree(h.holder); }
+  halves = [0, 1].map((i) => {
+    const built = makeAgate({ kind: S.kind, seed: S.seed, size: S.size, detail: 0.8 }, T), holder = new THREE.Group();
+    holder.matrixAutoUpdate = false; holder.add(built.group); scene.add(holder);
+    built.group.traverse((o) => { if (o.isMesh) { o.castShadow = o.name !== 'quartz'; o.receiveShadow = true; } });
+    return { built, holder, side: i === 0 ? 1 : -1, rind: built.group.getObjectByName('rind') };
+  });
+  kindNote = halves[0].built.note;
+  const shape = halves[0].built.shape;
+  // dół bryły (najniższy punkt skorupy) — kamień leży na macie stołu; środek bryły nad szczeliną (płaszczyzna cięcia x = 0)
+  const p = halves[0].rind.geometry.attributes.position; let minY = 0, minX = 0, maxX = 0;
+  for (let i = 0; i < p.count; i++) { minY = Math.min(minY, p.getY(i)); minX = Math.min(minX, p.getX(i)); maxX = Math.max(maxX, p.getX(i)); }
+  stone.lift = -minY + 0.003; stone.depth = (maxX - minX) / 2;
+  grip = { push: makeGrip(shape, GRIPS.push), show: makeGrip(shape, GRIPS.show) };
+  wet(0);
+}
+const stone = { lift: 0, depth: 0.045, zOn: 0.05 };   // zOn — środek kamienia na stole (z w układzie stołu)
+// zmoczony kamień: skorupa ciemniejsza i bardziej błyszcząca
+function wet(w) { for (const h of halves) { const m = h.rind.material; m.color.setScalar(1 - 0.35 * w); m.roughness = 0.93 - 0.5 * w; } }
+
+// układ modelu połówki na stole: R — przekrój do −x (bryła po +x), L — odbicie; model −x = do przodu (od operatora)
+const RY = (a) => new THREE.Matrix4().makeRotationY(a);
+function onTable(h, sep) {
+  const M = new THREE.Matrix4().copy(saw.table.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(h.side * sep, saw.tableTop + stone.lift, stone.zOn));
+  return h.side > 0 ? M.multiply(RY(-Math.PI / 2)) : M.multiply(RY(Math.PI / 2)).multiply(MIRROR);
+}
+
+/* ---------------- ręce ---------------- */
+const skin = new THREE.MeshPhysicalMaterial({ color: 0xc58c63, roughness: 0.5, sheen: 0.5, sheenColor: 0xff9e80, sheenRoughness: 0.55, clearcoat: 0.05 });   // ton „Medium” z LifeKit
+const nail = new THREE.MeshPhysicalMaterial({ color: 0xe6b9a8, roughness: 0.3, clearcoat: 0.6 });
+const sleeve = MATS.canvas; for (const t of ['map', 'normalMap', 'roughnessMap']) if (sleeve[t]) { sleeve[t].wrapS = sleeve[t].wrapT = THREE.RepeatWrapping; sleeve[t].repeat.set(4, 5); }
+const arms = [makeArm({ side: 1, skin, nail, sleeve }), makeArm({ side: -1, skin, nail, sleeve })];
+for (const a of arms) scene.add(a.group);
+
+// chwyt połówki (w układzie modelu) opuszkami — kamień 6–10 cm przy dłoni 19 cm. Wnętrze dłoni `gap` od skorupy
+// w kierunku dp (od środka przekroju), palce w kierunku F (rzut na skorupę), kciuk tam, gdzie wypada (oś X dłoni);
+// palce i kciuk zginają się, aż opuszki dotkną kamienia, i nie wchodzą za płaszczyznę z = zMax (przekrój, tarcza).
+//   pchanie: dłonie po bokach, palce do przodu, kciuki na wierzchu, opuszki ≥ 2 cm od płaszczyzny cięcia
+//   oglądanie: dłoń z boku u dołu, wskazujący i środkowy z tyłu na skorupie, serdeczny i mały podwinięte, kciuk na brzegu przekroju
+const GRIPS = { push: { dp: [0.5, 0, -1], F: [-1, -0.25, 0], gap: 0.026, zMax: -0.02 },
+  show: { dp: [0.75, -0.5, -0.45], F: [-0.25, 1, -0.2], gap: 0.012, zMax: 0.004, thumbFace: true, start: { f: [POSES.flat.f[0], POSES.flat.f[1], [1.3, 1.5, 0.9, -0.04], [1.35, 1.5, 0.9, -0.08]], t: [0.4, 0.1, 0.1, 0.1] } } };
+function makeGrip(shape, g) {
+  const dp = new THREE.Vector3(...g.dp).normalize(), s = shape.point(dp);
+  const e = 0.02, a = shape.point(dp.clone().add(new THREE.Vector3(e, 0, 0))).sub(s), b = shape.point(dp.clone().add(new THREE.Vector3(0, e, 0))).sub(s);
+  let n = new THREE.Vector3().crossVectors(a, b).normalize(); if (n.dot(dp) < 0) n.negate();   // normalna skorupy (na zewnątrz)
+  const F = new THREE.Vector3(...g.F), Z = n.clone().negate(), Y = F.clone().addScaledVector(Z, -F.dot(Z)).normalize(), X = new THREE.Vector3().crossVectors(Y, Z);
+  const palmC = new THREE.Vector3(0, 0.05, 0.0185);   // środek wnętrza dłoni w układzie dłoni
+  const R = new THREE.Matrix4().makeBasis(X, Y, Z), o = s.clone().addScaledVector(n, g.gap).sub(palmC.clone().applyMatrix4(R));
+  const Gm = R.clone().setPosition(o);
+  const hand = arms[0].hand, keep = hand.root.matrix.clone();
+  const local = (p) => p.clone().applyMatrix4(Gm);
+  const pose = hand.solveGrip((p, r) => { const q = local(p); return q.z > g.zMax + r || shape.contains(q, r); }, g.start || { f: POSES.flat.f, t: [0.2, 0.1, 0.1, 0.1] }, undefined,
+    // kciuk: przy oglądaniu może wejść na brzeg przekroju (opiera się o niego), przy pchaniu — jak palce
+    g.thumbFace ? (p, r) => shape.contains(local(p), r) : undefined);
+  hand.root.matrix.copy(keep);
+  return { M: Gm, pose };
+}
+
+/* ---------------- kamera: oczy stojącego człowieka przed stołem ---------------- */
+const EYE = new THREE.Vector3(0, 1.62, 0.44);
+const body = new THREE.Matrix4().makeTranslation(EYE.x, EYE.y, EYE.z);   // ciało przodem do −z
+const bodyPt = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(body);
+const SHOULDER = (side) => bodyPt(side * 0.2, -0.29, 0.08), POLE = (side) => new THREE.Vector3(side * 0.75, -1, 0.35).normalize();
+const lookAt = new THREE.Vector3(0, BENCH + 0.15, 0), lookCur = lookAt.clone(); let yawOff = 0, pitchOff = 0;
+
+// położenia dłoni bez przedmiotu: spoczynek (przed sobą, nisko), przycisk (opuszka palca wskazującego na przycisku)
+function basis(X, Y, Z, o) { return new THREE.Matrix4().makeBasis(X.clone().normalize(), Y.clone().normalize(), Z.clone().normalize()).setPosition(o); }
+function restM(side) {
+  const Y = new THREE.Vector3(-0.25, -0.35, -1).normalize(), Z = new THREE.Vector3(-0.55, -0.8, 0.1); Z.addScaledVector(Y, -Z.dot(Y)).normalize();
+  const M = basis(new THREE.Vector3().crossVectors(Y, Z), Y, Z, bodyPt(0.17, -0.5, -0.3));
+  return side > 0 ? M : new THREE.Matrix4().copy(MIRROR).multiply(M).multiply(MIRROR);   // lewa: odbicie względem płaszczyzny ciała x = 0
+}
+const pointTip = (() => { const h = arms[0].hand, keep = h.current; h.pose(POSES.point); const t = h.points().tips[0]; h.pose(keep); return t; })();
+function switchM(name, press) {
+  const b = saw.buttons[name], at = b.at.clone().add(new THREE.Vector3(0, 0, 0.004 * (1 - press) - 0.003 * press)).applyMatrix4(b.mesh.parent.matrixWorld);
+  const Y = new THREE.Vector3(-0.1, -0.5, -1).normalize(), X = new THREE.Vector3(-1, 0, 0.1); X.addScaledVector(Y, -X.dot(Y)).normalize(); const Z = new THREE.Vector3().crossVectors(X, Y);
+  const R = basis(X, Y, Z, new THREE.Vector3()); return R.setPosition(at.sub(pointTip.clone().applyMatrix4(R)));
+}
+// dłoń na połówce: chwyt do pchania, w trakcie podnoszenia przechodzi w chwyt do oglądania
+const regrip = (tt) => seg(tt, TL.lift[0], TL.lift[1] - 0.6);
+const gripM = (h, tt) => new THREE.Matrix4().copy(h.holder.matrix).multiply(blendM(grip.push.M, grip.show.M, regrip(tt), 1));
+const gripP = (tt) => lerpPose(grip.push.pose, grip.show.pose, regrip(tt));
+// mieszanie macierzy dłoni (lewa — z odbiciem: rozkład po zdjęciu odbicia)
+const _p = [new THREE.Vector3(), new THREE.Vector3()], _q = [new THREE.Quaternion(), new THREE.Quaternion()], _s = new THREE.Vector3();
+function blendM(A, B, s, side) {
+  const a = side < 0 ? A.clone().multiply(MIRROR) : A, b = side < 0 ? B.clone().multiply(MIRROR) : B;
+  a.decompose(_p[0], _q[0], _s); b.decompose(_p[1], _q[1], _s);
+  const M = new THREE.Matrix4().compose(_p[0].lerp(_p[1], s), _q[0].slerp(_q[1], s), new THREE.Vector3(1, 1, 1));
+  return side < 0 ? M.multiply(MIRROR) : M;
+}
+
+/* ---------------- przebieg (sekundy) ---------------- */
+const TL = { swOn: [0.8, 1.8, 2.25, 2.7], grabR: [2.7, 3.9], grabL: [1.6, 3.2], push: [4.2, 14.2], back: [14.4, 16.2], swOff: [16.4, 17.4, 17.85, 18.3], regrabR: [18.3, 19.4], lift: [19.8, 22.8], end: 31 };
+const Z0 = 0.13, ZEND = -0.055 - stone.zOn + 0.05;   // stół: początek (kamień przed tarczą) i koniec (kamień za osią tarczy)
+let t = 0, playing = true, motorOn = false, pumpOn = false, rps = 0, cutDone = false, wetness = 0, lastSpray = 0;
+function tableZ(tt) {
+  if (tt < TL.push[0]) return Z0;
+  if (tt < TL.push[1]) return Z0 + (ZEND - Z0) * ((tt - TL.push[0]) / (TL.push[1] - TL.push[0]) * 0.92 + seg(tt, TL.push[0], TL.push[1]) * 0.08);   // posuw równy (ręce pchają jednostajnie)
+  return ZEND + (Z0 - ZEND) * seg(tt, TL.back[0], TL.back[1]);
+}
+// położenie połówek przed oczami (w układzie ciała): przekrojem do oczu, trochę do siebie nawzajem, lekkie kołysanie
+function showM(h, tt) {
+  const sway = Math.sin((tt - TL.lift[1]) * 0.9) * 0.12 * seg(tt, TL.lift[1], TL.lift[1] + 1.5);
+  const pos = bodyPt(h.side * 0.068, -0.07, -0.27), toEye = EYE.clone().sub(pos).normalize();
+  const Z = toEye.applyAxisAngle(new THREE.Vector3(0, 1, 0), h.side * 0.18 + sway), Y = new THREE.Vector3(0, 1, 0).addScaledVector(Z, -Z.y).normalize(), X = new THREE.Vector3().crossVectors(Y, Z);
+  const M = basis(X, Y, Z, pos); return h.side > 0 ? M : M.multiply(MIRROR);
+}
+// stan sceny w chwili tt (dt — krok, do wody i obrotów)
+function step(tt, dt) {
+  // przyciski i zasilanie
+  const pOn = seg(tt, TL.swOn[1], TL.swOn[2]) * (1 - seg(tt, TL.swOn[2], TL.swOn[3])), pOff = seg(tt, TL.swOff[1], TL.swOff[2]) * (1 - seg(tt, TL.swOff[2], TL.swOff[3]));
+  saw.press('on', pOn); saw.press('off', pOff);
+  motorOn = tt >= (TL.swOn[1] + TL.swOn[2]) / 2 && tt < (TL.swOff[1] + TL.swOff[2]) / 2; pumpOn = motorOn;
+  // silnik: rozruch τ = 0,5 s, wybieg τ = 2,5 s (tarcza w wodzie hamuje szybciej niż na sucho)
+  const target = motorOn ? SAW.rpm / 60 : 0; rps += (target - rps) * (1 - Math.exp(-dt / (motorOn ? 0.5 : 2.5))); if (!motorOn && rps < 0.05) rps = 0;
+  saw.setSpin(rps); saw.tick(dt);
+  saw.setTable(tableZ(tt)); saw.group.updateMatrixWorld(true);
+  // połówki
+  const sep = (cutDone ? 0.5 * saw.kerf : 0) + 0.003 * seg(tt, TL.back[0], TL.back[1]);
+  for (const h of halves) {
+    const Mt = onTable(h, sep);
+    if (tt < TL.lift[0]) h.holder.matrix.copy(Mt);
+    else {
+      // podniesienie: najpierw w górę nad tarczę, potem ku oczom (łuk), obrót przekrojem do siebie
+      const s = seg(tt, TL.lift[0], TL.lift[1]), A = Mt.clone().premultiply(new THREE.Matrix4().makeTranslation(0, 0.12 * Math.sin(Math.PI * Math.min(1, s * 1.6)) * (1 - s), 0));
+      h.holder.matrix.copy(blendM(A, showM(h, tt), s, h.side));
+    }
+    h.holder.matrixWorldNeedsUpdate = true;
+  }
+  scene.updateMatrixWorld(true);
+  // dłonie: cel z przebiegu, płynne przejścia
+  const R = arms[0], L = arms[1];
+  const hR = halves[0], hL = halves[1];
+  let MR, PR;
+  if (tt < TL.swOn[0]) { MR = restM(1); PR = POSES.relaxed; }
+  else if (tt < TL.swOn[1]) { const s = seg(tt, TL.swOn[0], TL.swOn[1]); MR = blendM(restM(1), switchM('on', 0), s, 1); PR = lerpPose(POSES.relaxed, POSES.point, s); }
+  else if (tt < TL.grabR[0]) { MR = switchM('on', pOn); PR = POSES.point; }
+  else if (tt < TL.swOff[0]) { const s = seg(tt, TL.grabR[0], TL.grabR[1]); MR = blendM(switchM('on', 0), gripM(hR, tt), s, 1); PR = lerpPose(POSES.point, gripP(tt), s); }
+  else if (tt < TL.swOff[1]) { const s = seg(tt, TL.swOff[0], TL.swOff[1]); MR = blendM(gripM(hR, tt), switchM('off', 0), s, 1); PR = lerpPose(gripP(tt), POSES.point, s); }
+  else if (tt < TL.regrabR[0]) { MR = switchM('off', pOff); PR = POSES.point; }
+  else { const s = seg(tt, TL.regrabR[0], TL.regrabR[1]); MR = blendM(switchM('off', 0), gripM(hR, tt), s, 1); PR = lerpPose(POSES.point, gripP(tt), s); }
+  const sL = seg(tt, TL.grabL[0], TL.grabL[1]), ML = blendM(restM(-1), gripM(hL, tt), sL, -1), PL = lerpPose(POSES.relaxed, gripP(tt), sL);
+  R.hand.pose(PR); L.hand.pose(PL);
+  R.update(SHOULDER(1), MR, POLE(1)); L.update(SHOULDER(-1), ML, POLE(-1));
+  // gdzie patrzy: na włącznik, na kamień przy tarczy, na połówki w dłoniach
+  const swW = saw.buttons.on.mesh.getWorldPosition(new THREE.Vector3()), stoneW = new THREE.Vector3().setFromMatrixPosition(hR.holder.matrix).add(new THREE.Vector3(-0.02, 0.01, -0.02)), showW = bodyPt(0, -0.07, -0.27);
+  if (tt < TL.swOn[0] - 0.3) lookAt.copy(stoneW);
+  else if (tt < TL.grabR[0]) lookAt.copy(swW).lerp(stoneW, 0.6);
+  else if (tt < TL.swOff[0] - 0.2) lookAt.copy(stoneW).lerp(toW(saw.bladeC.clone().setY(saw.bladeC.y + saw.bladeR * 0.6)), 0.4);
+  else if (tt < TL.regrabR[0]) lookAt.copy(swW).lerp(stoneW, 0.65);
+  else if (tt < TL.lift[0] + 0.3) lookAt.copy(stoneW);
+  else {   // za połówkami w dłoniach
+    const mid = new THREE.Vector3().setFromMatrixPosition(hR.holder.matrix).add(new THREE.Vector3().setFromMatrixPosition(halves[1].holder.matrix)).multiplyScalar(0.5);
+    lookAt.copy(mid).lerp(showW, seg(tt, TL.lift[1] - 0.5, TL.lift[1] + 0.5));
+  }
+  return { hR };
+}
+
+/* ---------------- woda: dysze, rozbryzg z cięcia, krople z kamienia ---------------- */
+const bladeW = () => toW(saw.bladeC);
+// punkty wieńca (od tyłu przez szczyt do przodu); wewnątrz kamienia? — w układzie modelu prawej połówki (x tuż obok 0)
+function rimContact(h) {
+  const inv = new THREE.Matrix4().copy(h.holder.matrix).invert(), c = bladeW(), R = saw.bladeR, out = [], free = [], p = new THREE.Vector3();
+  let prev = false, any = false;
+  for (let th = -2; th <= 2; th += 0.02) {   // od tyłu przez szczyt do przodu, aż pod blat
+    p.set(0.0006, c.y + R * Math.cos(th), c.z + R * Math.sin(th)).applyMatrix4(inv);
+    const ins = h.built.shape.contains(p); any = any || ins;
+    if (prev && !ins) out.push(th);   // wieniec wychodzi z kamienia (kierunek obrotu: rosnący kąt)
+    else if (!ins && th > -0.7 && th < 1.0 && c.y + R * Math.cos(th) > SAWO.y + saw.tableTop + 0.004) free.push(th);   // odsłonięty wieniec nad stołem
+    prev = ins;
+  }
+  return { exits: out, free, any };
+}
+const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q2 = new THREE.Quaternion(), _sc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+function water(tt, dt) {
+  const vRim = 2 * Math.PI * saw.bladeR * rps;   // prędkość wieńca [m/s]
+  // strugi z dysz na wieniec (pompka: wydatek ok. 1,5 l/min na dyszę → v ≈ 1,2 m/s przy Ø 4 mm); gdy kamień pod dyszą — na kamień
+  const stoneTopAt = (x, z) => { const h = halves[0]; const inv = new THREE.Matrix4().copy(h.holder.matrix).invert(); for (let y = SAWO.y + saw.tableTop + 0.11; y > SAWO.y + saw.tableTop; y -= 0.002) { if (h.built.shape.contains(_v.set(Math.abs(x) + 0.0006, y, z).applyMatrix4(inv))) return y; } return -Infinity; };
+  saw.nozzles.forEach((nz, i) => {
+    const o = toW(nz.origin), hitY = Math.max(SAWO.y + nz.hitY, tt < TL.lift[0] ? stoneTopAt(o.x * 0.5, o.z - 0.012) : -Infinity);
+    jets[i].update(dt, { origin: o, dir: nz.dir, v: pumpOn ? 1.2 : 0, floorY: hitY, on: pumpOn, g: G });
+  });
+  // rozbryzg: woda z wieńca odrywa się tam, gdzie wieniec wychodzi z kamienia — stycznie, wolniej niż wieniec (film wody
+  // ścinany z tarczy), i mgiełka z boków tarczy; ilość ∝ obrotom
+  if (rps > 2 && tt < TL.lift[0]) {
+    const { exits, free, any } = rimContact(halves[0]);
+    if (any) { if (wetness < 1) { wetness = Math.min(1, wetness + dt * 0.8); wet(wetness); } lastSpray = tt; }
+    const c = bladeW(), R = saw.bladeR, rate = Math.min(1, rps / 48) * 900 * dt;
+    for (const th of exits) for (let k = 0; k < rate / Math.max(1, exits.length); k++) {
+      const p = new THREE.Vector3((Math.random() - 0.5) * 0.004, c.y + R * Math.cos(th), c.z + R * Math.sin(th)), tang = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
+      const sp = vRim * (0.05 + Math.random() * 0.1), v = tang.multiplyScalar(sp).add(new THREE.Vector3((Math.random() - 0.5) * 1.6, Math.random() * 0.8, (Math.random() - 0.5) * 0.8));
+      spawn(p, v, 0.0006 + Math.random() * 0.0012, SAWO.y + saw.waterY);
+    }
+    // film wody na tarczy (z wanny i z dysz) zrywany z odsłoniętego wieńca nad stołem — „pióropusz” w stronę operatora
+    const film = Math.min(1, rps / 48) * 260 * dt;
+    for (let k = 0; k < film && free.length; k++) {
+      const th = free[Math.floor(Math.random() * free.length)], p = new THREE.Vector3((Math.random() - 0.5) * 0.003, c.y + R * Math.cos(th), c.z + R * Math.sin(th)), tang = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
+      spawn(p, tang.multiplyScalar(vRim * (0.03 + Math.random() * 0.05)).add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.4, 0)), 0.0004 + Math.random() * 0.0008, SAWO.y + saw.waterY);
+    }
+  }
+  if (!cutDone && tt > TL.push[0] && rimContact(halves[0]).any === false && tt > TL.push[0] + 2) cutDone = true;
+  // krople z mokrego kamienia w dłoniach
+  if (wetness > 0.5 && tt > TL.lift[0]) for (const h of halves) if (Math.random() < dt * (tt < TL.lift[1] + 4 ? 3 : 1)) {
+    const rp = h.rind.geometry.attributes.position; let lo = null;
+    for (let k = 0; k < 40; k++) { const i = Math.floor(Math.random() * rp.count); const q = new THREE.Vector3().fromBufferAttribute(rp, i).applyMatrix4(h.holder.matrix); if (!lo || q.y < lo.y) lo = q; }
+    spawn(lo, new THREE.Vector3(0, -0.05, 0), 0.0016 + Math.random() * 0.0008, BENCH);
+  }
+  // ruch kropel: grawitacja, opór powietrza dla drobnych; znikają w wodzie wanny albo na blacie
+  for (let i = 0; i < NDROP; i++) {
+    const o = D[i];
+    if (o.life < 0) continue;
+    o.life += dt; o.v.y -= G * dt; o.v.multiplyScalar(Math.exp(-dt * (o.r < 0.001 ? 3 : 0.6))); o.p.addScaledVector(o.v, dt);
+    if (o.p.y < o.floor || o.life > 3) { o.life = -1; _m.makeScale(0, 0, 0); drops.setMatrixAt(i, _m); continue; }
+    const sp = o.v.length(), st = 1 + Math.min(2, sp * 0.4); _q2.setFromUnitVectors(UP, sp > 1e-4 ? _v.copy(o.v).divideScalar(sp) : UP);
+    _m.compose(o.p, _q2, _sc.set(o.r / Math.sqrt(st), o.r * st, o.r / Math.sqrt(st))); drops.setMatrixAt(i, _m);
+  }
+  drops.instanceMatrix.needsUpdate = true;
+  tickLiquids(dt);
+}
+
+/* ---------------- okna, pasek ---------------- */
+function setUI() {
+  const kinds = el('div', { className: 'kinds' });
+  for (const [id, k] of Object.entries(AGATE_KINDS)) { const b = el('button', { type: 'button', textContent: T(k.namePl, k.name), className: id === S.kind ? 'on' : '' }); b.onclick = () => { S.kind = id; save(); restart(true); }; kinds.append(b); }
+  const r = el('input', { type: 'range', min: 6, max: 10, step: 1, value: Math.round(S.size * 100) }), out = el('output', { textContent: `${Math.round(S.size * 100)} cm` });
+  r.oninput = () => { out.textContent = `${r.value} cm`; }; r.onchange = () => { S.size = +r.value / 100; save(); restart(true); };
+  const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { S.seed = Math.max(1, Math.round(+seed.value || 1)); save(); restart(true); };
+  const sp = el('div', { className: 'seg' }); for (const v of [0.5, 1, 2]) { const b = el('button', { type: 'button', textContent: `×${String(v).replace('.', ',')}`, className: v === S.speed ? 'on' : '' }); b.onclick = () => { S.speed = v; save(); setUI(); }; sp.append(b); }
+  $('cutSet').replaceChildren(el('h3', { textContent: T('Kamień', 'Stone') }), kinds,
+    el('div', { className: 'row' }, el('span', { textContent: T('Wielkość', 'Size') }), r, out),
+    el('div', { className: 'row' }, el('span', { textContent: T('Kamień nr', 'Stone no.') }), seed, el('span')),
+    el('h3', { textContent: T('Tempo', 'Pace') }), sp, el('p', { className: 'note', textContent: kindNote }));
+}
+function hud() {
+  const rpm = Math.round(rps * 60), feed = t > TL.push[0] && t < TL.push[1] ? Math.abs(ZEND - Z0) / (TL.push[1] - TL.push[0]) * 1000 : 0;
+  $('status').textContent = `${T('Tarcza', 'Blade')} ${rpm} min⁻¹ · ${T('pompka', 'pump')} ${pumpOn ? T('wł.', 'on') : T('wył.', 'off')} · ${T('posuw', 'feed')} ${feed.toFixed(0)} mm/s · ${T('czas skrócony', 'time compressed')} · ${t.toFixed(1)} s`;
+  $('play').textContent = playing ? T('Pauza', 'Pause') : T('Dalej', 'Play');
+}
+function restart(rebuild) {
+  if (rebuild) buildStone(); else wet(0);
+  t = 0; rps = 0; cutDone = false; wetness = 0; lastSpray = 0; playing = true; yawOff = pitchOff = 0;
+  for (const o of D) o.life = -1;
+  setUI(); step(0, 0); lookCur.copy(lookAt);
+}
+
+/* ---------------- kamera, sterowanie ---------------- */
+const cv = renderer.domElement; let drag = null;
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; yawOff -= (e.clientX - drag.x) * 0.004; pitchOff = Math.max(-0.8, Math.min(0.8, pitchOff - (e.clientY - drag.y) * 0.004)); drag.x = e.clientX; drag.y = e.clientY; });
+cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('dblclick', () => { yawOff = pitchOff = 0; });
+function placeCamera(dt) {
+  lookCur.lerp(lookAt, 1 - Math.exp(-dt * 3));
+  // głowa: patrzy na cel, lekki oddech; przesunięcie myszą
+  const breath = Math.sin(t * 1.6) * 0.003;
+  camera.position.copy(EYE).add(new THREE.Vector3(0, breath, 0));
+  camera.lookAt(lookCur); camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), yawOff); camera.rotateX(pitchOff);
+}
+function resize() { const v = VS(); renderer.setSize(v.w, v.h, false); camera.aspect = v.w / v.h; camera.updateProjectionMatrix(); look.resize(v.w, v.h); }
+addEventListener('resize', resize); resize();
+$('play').onclick = () => { playing = !playing; hud(); };
+$('restart').onclick = () => restart(false);
+
+/* ---------------- pętla ---------------- */
+let last = performance.now(), running = true;
+function frame(now, fixedDt) {
+  const real = fixedDt !== undefined ? fixedDt : Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = playing ? real * S.speed : 0;
+  if (playing) t = Math.min(TL.end, t + dt);
+  step(t, dt); water(t, dt); placeCamera(real); hud();
+  if (window.LabPerf) window.LabPerf.begin(renderer);
+  look.render(scene, camera);
+  if (window.LabPerf) window.LabPerf.end(renderer);
+}
+function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
+
+// StoneCutApi: seek(t) — przewinięcie (kroki po 1/30 s), state(), set({ kind, seed, size, speed }), restart(),
+// pause(true) i frame(dt) — zrzuty bez pętli
+window.StoneCutApi = {
+  timeline: TL,
+  seek(tt) { restart(false); playing = true; const sp = S.speed; S.speed = 1; while (t < tt - 1e-6) { const d = Math.min(1 / 30, tt - t); t += d; step(t, d); water(t, d); placeCamera(d); } S.speed = sp; lookCur.copy(lookAt); return this.state(); },
+  state: () => ({ t, rps, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
+  set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
+  restart: () => restart(false), pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
+  objects: () => ({ saw, arms, halves, scene }),
+};
+
+buildStone(); restart(false);
+renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
+(function defaultWindows() {
+  const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
+  const K = 'tornado.stonecut.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  if (done) return;
+  for (const w of ['info', 'perf']) W.show(w, false);
+  W.show('settings', true);
+  try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ }
+})();
+requestAnimationFrame(loop);

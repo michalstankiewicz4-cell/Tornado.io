@@ -273,7 +273,11 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     if (camera && light) { camera.updateMatrixWorld(); U.agLightV.value.copy(lv.copy(light).normalize().transformDirection(camera.matrixWorldInverse)); }
   };
   const dispose = () => { bandTex.dispose(); if (layerTex !== bandTex) layerTex.dispose(); };
-  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose };
+  // kształt bryły w układzie modelu: point(d) — punkt skorupy w kierunku d; contains(p, m) — czy p leży w połówce
+  // (z ≤ 0, wewnątrz skorupy) powiększonej o m (chwyt palców, styk z tarczą)
+  const dd = new THREE.Vector3();
+  const shape = { point: (dir) => S.point(dd.copy(dir).normalize()), contains: (p, m = 0) => { if (p.z > m) return false; const L = p.length(); if (L < 1e-6) return true; return L <= S.point(dd.copy(p).divideScalar(L)).length() + m; } };
+  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose, shape };
 }
 
 // półsfera jednostkowa z ≤ 0 o równej gęstości wierzchołków: pierścienie od obwodu (n punktów, kąty 2πk/n — obwód
