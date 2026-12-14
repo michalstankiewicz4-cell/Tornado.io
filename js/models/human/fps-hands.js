@@ -6,7 +6,7 @@
 // Układ dłoni (prawej): początek w nadgarstku, +Y ku palcom, +Z wnętrze dłoni, +X strona kciuka; lewa = odbicie
 // prawej (macierz z odbiciem x — tę samą dłoń można „przyłożyć” do odbitego lustrzanie przedmiotu).
 //
-// makeArm({ side, tone, sleeve }) → { group, hand: { root, pose(P), points(), solveGrip(inside) }, update(shoulder, M, pole) }
+// makeArm({ side, skin, armSkin, nail, sleeve }) → { group, hand: { root, pose(P), points(), solveGrip(inside) }, update(shoulder, M, pole) }
 //   M — macierz dłoni w świecie (z odbiciem dla lewej), shoulder — bark w świecie, pole — kierunek łokcia
 //   POSES — ułożenia palców: relaxed, point, flat, fist
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -118,12 +118,12 @@ export function makeHand({ skin, nail }) {
   return { root, pose, points, solveGrip, get current() { return cur; } };
 }
 
-export function makeArm({ side = 1, skin, nail, sleeve }) {
+export function makeArm({ side = 1, skin, armSkin = skin, nail, sleeve }) {
   const group = new THREE.Group(); group.name = side > 0 ? 'armR' : 'armL';
   const hand = makeHand({ skin, nail }); group.add(hand.root);
   const mk = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; m.name = name; m.userData.doctorOk = ['clash']; m.matrixAutoUpdate = false; group.add(m); return m; };
   // przedramię: skóra od nadgarstka do połowy, dalej podwinięty rękaw (mankiet z wałkiem materiału)
-  const skinFore = mk(taperTube(0.03, 0.021, 0.041, 0.036, 28, 10, true), skin, 'forearm');
+  const skinFore = mk(taperTube(0.03, 0.021, 0.041, 0.036, 28, 10, true), armSkin, 'forearm');
   const sleeveFore = mk(taperTube(0.05, 0.046, 0.052, 0.048, 28, 4, true), sleeve, 'sleeveForearm');
   const cuff = mk(new THREE.TorusGeometry(1, 0.22, 10, 32).rotateX(Math.PI / 2), sleeve, 'cuff');
   const upper = mk(taperTube(0.054, 0.05, 0.058, 0.055, 28, 4, true), sleeve, 'sleeveUpper');

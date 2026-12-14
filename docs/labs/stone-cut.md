@@ -58,6 +58,17 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 - Kamień mokrzeje przy pierwszym styku z tarczą (skorupa ciemniejsza i błyszcząca), a w dłoniach kapie z niego woda.
 - Cięcie kończy się, gdy cały przekrój kamienia znalazł się w zasięgu tarczy (wieniec nie przechodzi już przez kamień).
 
+## Szlam
+
+- Ilość pyłu rośnie z obciążeniem tarczy (styk z kamieniem, posuw). Agat to kwarc — pył jasnoszary.
+- Woda w wannie: mętna woda rozprasza światło na drobinach — przezroczystość spada do 20 %, odcień jasnoszary
+  (mleczny), krótsza droga pochłaniania.
+- Mata stołu: płótno 512 × 512 nad matą (przesuwa się ze stołem) — plamy tam, gdzie spadają krople rozbryzgu, i ślad
+  mokrego kamienia pod połówkami; szczelina na tarczę zostaje czysta.
+- Dłonie: plamy szlamu z szumu w układzie każdej części dłoni (trzymają się skóry, gdy palce się ruszają), zasięg do
+  45 % skóry, mokre — błyszczą. Przedramiona osobnym materiałem, bez szlamu.
+- Od nowa — wszystko czyste.
+
 ## Dźwięk
 
 - SfxKit i mikser z GameLaboratory (`js/audio/sfx/sfxkit.js`, `js/audio/mixer.js`, kopie). Nowy dźwięk ciągły
@@ -87,6 +98,5 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 
 ## Propozycje (niezrobione)
 
-- Szlam: woda w wannie mętnieje w trakcie cięcia, osad pyłu na stole i na dłoniach.
 - Imadło / sanki do małych kamieni (bezpieczniej niż palcami).
 - Sterowanie samemu (klawiatura / mysz zamiast przebiegu).

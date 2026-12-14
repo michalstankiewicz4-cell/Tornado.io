@@ -70,6 +70,35 @@ const SAWO = saw.group.position;
 const toW = (v) => v.clone().add(SAWO);   // piła nie jest obrócona — do świata tylko przesunięcie
 const tub = new THREE.Mesh(saw.waterGeo, waterMaterial({ repeat: 4, tint: 0x9a9c90, depth: 0.035, normal: 0.25 })); tub.position.set(0, saw.waterY, 0); tub.renderOrder = 1; saw.group.add(tub);
 // strugi z dysz (LiquidKit); kręgi na wodzie wyłączone — struga trafia w wieniec tarczy, nie w lustro wody
+/* ---------------- szlam: pył agatu (SiO₂, jasnoszary) w wodzie, na stole i na dłoniach ---------------- */
+// mud — ile kamienia przecięto (0…1, rośnie z obciążeniem tarczy): woda w wannie mętnieje (krótsza droga pochłaniania,
+// mleczny odcień); krople i mokry kamień zostawiają na macie stołu jasne plamy (rysunek na płótnie, przesuwa się ze stołem);
+// na dłoniach plamy szlamu w stałych miejscach skóry (szum w układzie paliczka), rosną z rozbryzgiem
+const MUD = { water: 0, hands: 0 };
+const TUB0 = { dist: 0.035, col: new THREE.Color(0x9a9c90) }, TUB1 = { dist: 0.004, col: new THREE.Color(0xd9d8d0) };
+// mętna woda rozprasza światło na drobinach (mleczna), nie tylko pochłania: mniej przezroczystości, jasnoszary odcień
+const MILK = new THREE.Color(0xc4c3bb);
+function mudWater(m) { MUD.water = m; const w = tub.material, k = Math.min(1, m * 1.5); w.transmission = 1 - 0.8 * k; w.color.setRGB(1, 1, 1).lerp(MILK, k); w.attenuationDistance = TUB0.dist + (TUB1.dist - TUB0.dist) * k; w.attenuationColor.copy(TUB0.col).lerp(TUB1.col, k); w.roughness = 0.02 + 0.1 * k; }
+const deposit = (() => {
+  const W = 512, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const L = SAW.tableL - 0.02, Wd = SAW.tableW - 0.01, plane = new THREE.Mesh(new THREE.PlaneGeometry(Wd, L).rotateX(-Math.PI / 2), m);
+  plane.position.y = saw.tableTop + 0.0026; plane.renderOrder = 2; plane.receiveShadow = true; saw.table.add(plane);
+  const uv = (lx, lz) => [(lx / Wd + 0.5) * W, (lz / L + 0.5) * W];
+  let dirty = false;
+  return {
+    clear() { x.clearRect(0, 0, W, W); tex.needsUpdate = true; },
+    // plama w układzie stołu (lx, lz), promień w metrach, krycie; szczelina na tarczę zostaje czysta
+    splat(lx, lz, r, a = 0.35) {
+      if (Math.abs(lx) < SAW.slot / 2 + 0.004 || Math.abs(lx) > Wd / 2 || Math.abs(lz) > L / 2) return;
+      const [u, v] = uv(lx, lz), R = r / Wd * W, g = x.createRadialGradient(u, v, 0, u, v, R);
+      g.addColorStop(0, `rgba(190,189,182,${a})`); g.addColorStop(0.7, `rgba(182,181,174,${a * 0.6})`); g.addColorStop(1, 'rgba(182,181,174,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(u, v, R, 0, Math.PI * 2); x.fill(); dirty = true;
+    },
+    flush() { if (dirty) { tex.needsUpdate = true; dirty = false; } },
+  };
+})();
 const jets = saw.nozzles.map(() => { const j = createJet({ d: 0.004, drops: 90 }); for (const c of j.group.children) if (c.isGroup) c.visible = false; scene.add(j.group); return j; });
 // rozbryzg i krople z kamienia: kulki wydłużone wzdłuż prędkości, woda mętna od pyłu
 const NDROP = 900, dropMat = new THREE.MeshPhysicalMaterial({ color: 0xe9ecec, roughness: 0.06, transmission: 0.45, thickness: 0.002, ior: 1.33, clearcoat: 1, transparent: true, opacity: 0.9 });
@@ -112,10 +141,27 @@ function onTable(h, sep) {
 }
 
 /* ---------------- ręce ---------------- */
-const skin = new THREE.MeshPhysicalMaterial({ color: 0xc58c63, roughness: 0.5, sheen: 0.5, sheenColor: 0xff9e80, sheenRoughness: 0.55, clearcoat: 0.05 });   // ton „Medium” z LifeKit
+const skin = new THREE.MeshPhysicalMaterial({ color: 0xc58c63, roughness: 0.5, sheen: 0.5, sheenColor: 0xff9e80, sheenRoughness: 0.55, clearcoat: 0.05 });
+// szlam na skórze: plamy z szumu w układzie części dłoni (trzymają się skóry, gdy ręka się rusza), ich zasięg — uMud
+const MUD_U = { uMud: { value: 0 } };
+skin.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, MUD_U);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMudP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMudP = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 vMudP; uniform float uMud; float mudGrit = 0.0;
+    float mh(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    float mn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(mh(i), mh(i + vec3(1,0,0)), f.x), mix(mh(i + vec3(0,1,0)), mh(i + vec3(1,1,0)), f.x), f.y), mix(mix(mh(i + vec3(0,0,1)), mh(i + vec3(1,0,1)), f.x), mix(mh(i + vec3(0,1,1)), mh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+    { float n = mn(vMudP * 180.0) * 0.55 + mn(vMudP * 700.0) * 0.45; mudGrit = smoothstep(1.0 - uMud, 1.25 - uMud, n) * step(0.001, uMud);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.69), mudGrit * 0.5); }`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, mudGrit);');   // mokry szlam błyszczy
+};
+skin.customProgramCacheKey = () => 'skinMud';   // ton „Medium” z LifeKit
 const nail = new THREE.MeshPhysicalMaterial({ color: 0xe6b9a8, roughness: 0.3, clearcoat: 0.6 });
 const sleeve = MATS.canvas; for (const t of ['map', 'normalMap', 'roughnessMap']) if (sleeve[t]) { sleeve[t].wrapS = sleeve[t].wrapT = THREE.RepeatWrapping; sleeve[t].repeat.set(4, 5); }
-const arms = [makeArm({ side: 1, skin, nail, sleeve }), makeArm({ side: -1, skin, nail, sleeve })];
+const armSkin = skin.clone(); armSkin.onBeforeCompile = () => {}; armSkin.customProgramCacheKey = () => 'armSkin';   // przedramię bez szlamu (rozbryzg na dłonie)
+const arms = [makeArm({ side: 1, skin, armSkin, nail, sleeve }), makeArm({ side: -1, skin, armSkin, nail, sleeve })];
 for (const a of arms) scene.add(a.group);
 
 // chwyt połówki (w układzie modelu) opuszkami — kamień 6–10 cm przy dłoni 19 cm. Wnętrze dłoni `gap` od skorupy
@@ -278,6 +324,10 @@ function water(tt, dt) {
     const { exits, free, any } = rimContact(halves[0]);
     if (any) { if (wetness < 1) { wetness = Math.min(1, wetness + dt * 0.8); wet(wetness); } lastSpray = tt; }
     cutLoad += ((any ? 0.55 + 0.45 * Math.min(1, feedNow / 0.019) : 0) - cutLoad) * Math.min(1, dt * 12);
+    // szlam: ilość pyłu ∝ obciążeniu (przecięty kamień); dłonie — od rozbryzgu przy kamieniu
+    if (any) { mudWater(Math.min(1, MUD.water + cutLoad * dt * 0.12)); MUD.hands = Math.min(0.45, MUD.hands + cutLoad * dt * 0.05); MUD_U.uMud.value = MUD.hands;
+      // mokry kamień zostawia ślad na macie: pod połówkami, przy krawędzi przekroju
+      if (Math.random() < dt * 20) for (const sx of [-1, 1]) deposit.splat(sx * (0.008 + Math.random() * stone.depth * 0.6), stone.zOn + (Math.random() - 0.5) * stone.depth * 1.6, 0.004 + Math.random() * 0.008, 0.12); }
     const c = bladeW(), R = saw.bladeR, rate = Math.min(1, rps / 48) * 900 * dt;
     for (const th of exits) for (let k = 0; k < rate / Math.max(1, exits.length); k++) {
       const p = new THREE.Vector3((Math.random() - 0.5) * 0.004, c.y + R * Math.cos(th), c.z + R * Math.sin(th)), tang = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
@@ -303,11 +353,17 @@ function water(tt, dt) {
     const o = D[i];
     if (o.life < 0) continue;
     o.life += dt; o.v.y -= G * dt; o.v.multiplyScalar(Math.exp(-dt * (o.r < 0.001 ? 3 : 0.6))); o.p.addScaledVector(o.v, dt);
+    // kropla spada na matę stołu — plama szlamu (stół się przesuwa: układ stołu)
+    if (!o.drip && o.v.y < 0 && o.p.y < SAWO.y + saw.tableTop + 0.003 && o.p.y > SAWO.y + saw.tableTop - 0.01) {
+      const lx = o.p.x - SAWO.x, lz = o.p.z - SAWO.z - saw.table.position.z;
+      if (Math.abs(lx) > SAW.slot / 2 && Math.abs(lx) < SAW.tableW / 2 && Math.abs(lz) < SAW.tableL / 2) { deposit.splat(lx, lz, o.r * 3 + 0.002, 0.3); o.life = 4; }
+    }
     if (o.p.y < o.floor || o.life > 3) { if (o.drip && o.p.y < o.floor) dripSound(o.p); o.life = -1; _m.makeScale(0, 0, 0); drops.setMatrixAt(i, _m); continue; }
     const sp = o.v.length(), st = 1 + Math.min(2, sp * 0.4); _q2.setFromUnitVectors(UP, sp > 1e-4 ? _v.copy(o.v).divideScalar(sp) : UP);
     _m.compose(o.p, _q2, _sc.set(o.r / Math.sqrt(st), o.r * st, o.r / Math.sqrt(st))); drops.setMatrixAt(i, _m);
   }
   drops.instanceMatrix.needsUpdate = true;
+  deposit.flush();
   tickLiquids(dt);
 }
 
@@ -352,6 +408,7 @@ function hud() {
 function restart(rebuild) {
   if (rebuild) buildStone(); else wet(0);
   t = 0; rps = 0; cutDone = false; wetness = 0; lastSpray = 0; playing = true; yawOff = pitchOff = 0;
+  mudWater(0); MUD.hands = 0; MUD_U.uMud.value = 0; deposit.clear();
   for (const o of D) o.life = -1;
   setUI(); step(0, 0); lookCur.copy(lookAt);
 }
@@ -393,7 +450,7 @@ function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 window.StoneCutApi = {
   timeline: TL,
   seek(tt) { seeking = true; restart(false); playing = true; const sp = S.speed; S.speed = 1; while (t < tt - 1e-6) { const d = Math.min(1 / 30, tt - t); t += d; step(t, d); water(t, d); placeCamera(d); } S.speed = sp; lookCur.copy(lookAt); seeking = false; return this.state(); },
-  state: () => ({ t, rps, load: cutLoad, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
+  state: () => ({ t, rps, load: cutLoad, mud: { ...MUD }, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
   set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
   restart: () => restart(false), pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
   objects: () => ({ saw, arms, halves, scene }),

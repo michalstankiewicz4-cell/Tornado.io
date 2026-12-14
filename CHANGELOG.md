@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.81.0 — 2026-12-14
+- Cięcie kamienia 0.3.0 — szlam: pył agatu (SiO₂, jasnoszary) — woda w wannie mętnieje w trakcie cięcia (rozpraszanie
+  na drobinach: mniej przezroczysta, mleczna), krople i mokry kamień zostawiają jasne plamy na macie stołu (przesuwają się
+  ze stołem, szczelina na tarczę czysta), na dłoniach plamy szlamu przyklejone do skóry (szum w układzie części dłoni,
+  mokry — błyszczy; przedramię bez). Ilość pyłu ∝ obciążeniu tarczy; Od nowa — czysto.
+
 ## 0.80.0 — 2026-12-14
 - Cięcie kamienia 0.2.0 — dźwięk: SfxKit i mikser skopiowane z GameLaboratory (`js/audio/sfx/sfxkit.js`,
   `js/audio/mixer.js`) z nowym dźwiękiem ciągłym „stonesaw” (piła do kamienia na mokro: buczenie silnika 100 Hz,
