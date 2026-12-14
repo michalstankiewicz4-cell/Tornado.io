@@ -47,11 +47,22 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 | Agat onyksowy z Urugwaju | szare przy ścianach, poziome warstwy na dnie | mała, nad warstwami, kwarc |
 | Geoda ametystowa | cienka skorupa agatowa | prawie cała, szczyty ametystu |
 
+## Na podstawce
+
+- Każda połówka leży tam, gdzie sama by się ułożyła: środek masy liczony z bryły zamkniętej skorupą i przekrojem minus
+  pustka (czworościany z punktu na płaszczyźnie cięcia), potem „kołysanie” od położenia startowego (przekrój odchylony
+  o 0,42 rad w stronę widza) do minimum wysokości środka masy nad podparciem — stabilna równowaga. Najniższy punkt
+  skorupy na aksamicie; „góra” przekroju od widza.
+- Dwie połówki: obok siebie według rzeczywistego obrysu (po obrocie) z odstępem 6 mm, rozłożone o ±0,14 rad.
+- Aksamit (promień 10,4 cm) i cokół rosną, gdy kamienie by się nie zmieściły (zapas 1,5 cm).
+- `RocksApi.state().rest` — najniższy punkt i obrys każdej połówki, `pedR` — promień aksamitu (test: każda odmiana,
+  3 wielkości, 1 i 2 połówki, 3 kamienie — zawsze na aksamicie, bez nachodzenia).
+
 ## Okno i pasek
 
 - Pasek: **Połówka / Obie połówki** (druga to lustrzane odbicie pierwszej, rozłożone jak książka), **Inny kamień**
   (nowe ziarno tej samej odmiany), **Obracaj**, **Na przekrój**.
-- Okno Kamień: odmiana, wielkość (cm), numer kamienia (ziarno), szczegóły (szybka / zwykła / wysoka), światło: studio
+- Okno Kamień (domyślnie jedyny otwarty panel; raz — potem zostaje układ użytkownika): odmiana, wielkość (cm), numer kamienia (ziarno), szczegóły (szybka / zwykła / wysoka), światło: studio
   (softboksy), okno (dzień), reflektor (ciemno).
 - Panel informacji: opis odmiany, minerał, twardość 6,5–7, gęstość 2,58–2,64 g/cm³, wymiary i masa połówki (z bryły,
   chalcedon 2610 kg/m³), liczba kryształów, warstwy poziome, trójkąty; przycisk **Zbadaj doktorem modeli**.

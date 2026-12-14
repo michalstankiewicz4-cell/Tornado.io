@@ -7,3 +7,4 @@
 #rockSet .kinds button { text-align: start; }
 #rockSet .kinds button.on { border-color: var(--accent); color: var(--accent); }
 #rockInfo .note { margin-block: 6px; }
+#rockSet .seg button.on { border-color: var(--accent); color: var(--accent); }

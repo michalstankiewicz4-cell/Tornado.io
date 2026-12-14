@@ -72,37 +72,89 @@ function setLight(kind) {
 /* ---------------- kamień ---------------- */
 const turn = new THREE.Group(); turn.position.y = TOP; scene.add(turn);
 let cur = null;   // { halves: [{ built, holder }], data, tris, note }
-const TILT = 0.42;   // połówka oparta o podpórkę, przekrój odchylony do tyłu
+const TILT = 0.42;   // położenie startowe: przekrój odchylony o tyle od poziomu w stronę widza; dalej kamień sam się układa
+const VELVET = 0.104;   // promień aksamitu przy podstawce domyślnej
 function disposeTree(o) { o.traverse((x) => { if (x.geometry) x.geometry.dispose(); if (x.material) { const ms = Array.isArray(x.material) ? x.material : [x.material]; for (const m of ms) m.dispose(); } }); }
+
+// wierzchołki siatki w układzie uchwytu (holder bez obrotu): skorupa (cała zewnętrzna powierzchnia poza przekrojem)
+function meshPoints(mesh, holder, every = 1) {
+  holder.updateMatrixWorld(true); const M = new THREE.Matrix4().copy(holder.matrixWorld).invert().multiply(mesh.matrixWorld), p = mesh.geometry.attributes.position, out = [];
+  for (let i = 0; i < p.count; i += every) out.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(M));
+  return out;
+}
+// środek masy połówki: bryła zamknięta skorupą i przekrojem (z = 0) minus pustka — czworościany z punktu na
+// płaszczyźnie cięcia (przekrój nic nie wnosi), chalcedon jednorodny; kryształy pominięte (mała masa)
+function centerOfMass(built, holder) {
+  holder.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(holder.matrixWorld).invert(), o = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  const part = (mesh) => {
+    const M = inv.clone().multiply(mesh.matrixWorld), p = mesh.geometry.attributes.position, ix = mesh.geometry.index.array, c = new THREE.Vector3(); let V = 0;
+    o.set(0, 0, 0).applyMatrix4(M);   // punkt na płaszczyźnie cięcia (początek układu modelu)
+    for (let t = 0; t < ix.length; t += 3) {
+      A.fromBufferAttribute(p, ix[t]).applyMatrix4(M).sub(o); B.fromBufferAttribute(p, ix[t + 1]).applyMatrix4(M).sub(o); C.fromBufferAttribute(p, ix[t + 2]).applyMatrix4(M).sub(o);
+      const v = A.dot(B.clone().cross(C)) / 6; V += v; c.addScaledVector(A.clone().add(B).add(C), v / 4);
+    }
+    return { V, c: c.divideScalar(V || 1).add(o) };
+  };
+  const out = part(built.group.getObjectByName('rind')), cavM = built.group.getObjectByName('cavity');
+  if (!cavM) return out.c;
+  const cav = part(cavM);   // ściana pustki zwrócona do środka — objętość liczona tym samym wzorem
+  const Vc = Math.abs(cav.V), Vo = Math.abs(out.V);
+  return out.c.clone().multiplyScalar(Vo).addScaledVector(cav.c, -Vc).divideScalar(Math.max(1e-12, Vo - Vc));
+}
+// stabilne położenie na płaskim blacie: kamień kołysze się, aż środek masy jest najniżej — szukamy minimum
+// wysokości środka masy nad podparciem h(u) = max (v − c)·u po kierunkach „w dół” u, zaczynając od położenia startowego
+function restDown(pts, c, u0) {
+  const h = (u) => { let m = -1e9; for (const v of pts) { const d = (v.x - c.x) * u.x + (v.y - c.y) * u.y + (v.z - c.z) * u.z; if (d > m) m = d; } return m; };
+  const u = u0.clone().normalize(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), q = new THREE.Vector3(); let best = h(u);
+  for (let step = 0.12; step > 0.0015; ) {
+    t1.set(1, 0, 0); if (Math.abs(u.x) > 0.9) t1.set(0, 1, 0); t1.sub(u.clone().multiplyScalar(t1.dot(u))).normalize(); t2.crossVectors(u, t1);
+    let moved = false;
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; q.copy(u).addScaledVector(t1, Math.cos(a) * step).addScaledVector(t2, Math.sin(a) * step).normalize(); const v = h(q); if (v < best - 1e-7) { best = v; u.copy(q); moved = true; break; } }
+    if (!moved) step *= 0.5;
+  }
+  return u;
+}
+// obrót uchwytu: kierunek u modelu w dół, „góra” przekroju (oś y modelu) od widza (−z świata), potem obrót wokół pionu
+function restQuat(u, yUp, yaw) {
+  const up = u.clone().negate(), back = yUp.clone().addScaledVector(up, -yUp.dot(up)); if (back.lengthSq() < 1e-6) back.set(0, 0, -1).addScaledVector(up, -up.z);
+  back.normalize(); const right = new THREE.Vector3().crossVectors(back, up);
+  const E = new THREE.Matrix4().makeBasis(right, up, back), W = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
+  return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw).multiply(new THREE.Quaternion().setFromRotationMatrix(W.multiply(E.transpose())));
+}
 function build() {
   if (cur) for (const h of cur.halves) { turn.remove(h.holder); disposeTree(h.holder); h.built.uniforms.agBand.value.dispose(); h.built.uniforms.agLayer.value.dispose(); }
-  turn.rotation.y = 0;
+  turn.rotation.y = 0; turn.updateMatrixWorld(true);
   const spec = { kind: S.kind, seed: S.seed, size: S.size, detail: S.detail }, halves = [];
   for (let i = 0; i < S.halves; i++) {
     const built = makeAgate(spec, T), holder = new THREE.Group(), inner = new THREE.Group();
     // druga połówka to lustrzane odbicie pierwszej (piła zabiera tylko ok. 1–2 mm)
     if (i === 1) { built.group.scale.z = -1; inner.rotation.y = Math.PI; }
-    inner.add(built.group); holder.add(inner); holder.rotation.set(-TILT, S.halves > 1 ? (i === 0 ? 0.14 : -0.14) : 0, 0, 'YXZ'); turn.add(holder);   // dwie: rozłożone jak książka
+    inner.add(built.group); holder.add(inner); turn.add(holder);
     built.group.traverse((o) => { if (o.isMesh && o.name !== 'face' && o.name !== 'quartz') o.castShadow = true; });
-    halves.push({ built, holder });
+    // położenie: kamień leży na blacie tam, gdzie sam się ułoży (środek masy nad podparciem)
+    const rind = built.group.getObjectByName('rind'), pts = meshPoints(rind, holder, 3), com = centerOfMass(built, holder);
+    const M = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().copy(holder.matrixWorld).invert().multiply(built.group.matrixWorld));
+    const n = new THREE.Vector3(0, 0, 1).applyMatrix3(M).normalize(), yM = new THREE.Vector3(0, 1, 0).applyMatrix3(M).normalize();   // normalna przekroju i „góra” przekroju w uchwycie
+    const u0 = n.clone().multiplyScalar(-Math.cos(TILT)).addScaledVector(yM, -Math.sin(TILT));
+    const u = restDown(pts, com, u0);
+    holder.quaternion.copy(restQuat(u, yM, S.halves > 1 ? (i === 0 ? 0.14 : -0.14) : 0));   // dwie: rozłożone jak książka
+    halves.push({ built, holder, pts });
   }
-  // na aksamicie: dół każdej połówki na blacie podstawki, połówki obok siebie
-  const box = new THREE.Box3(), sz = new THREE.Vector3();
-  let x = 0; const gap = S.size * 0.12, widths = [];
-  for (const h of halves) { h.holder.position.set(0, 0, 0); h.holder.updateMatrixWorld(true); halfBox(h.built, box).getSize(sz); widths.push(sz.x); }
-  const total = widths.reduce((s, w) => s + w, 0) + gap * (halves.length - 1);
+  // na aksamicie: najniższy punkt skorupy na blacie, połówki obok siebie wg rzeczywistego obrysu z odstępem
+  const gap = 0.006, boxes = halves.map((h) => { h.holder.position.set(0, 0, 0); h.holder.updateMatrix(); const b = new THREE.Box3(); for (const v of h.pts) b.expandByPoint(v.clone().applyMatrix4(h.holder.matrix)); return b; });
+  const total = boxes.reduce((s, b) => s + b.max.x - b.min.x, 0) + gap * (halves.length - 1);
+  let x = -total / 2, R = 0;
   halves.forEach((h, i) => {
-    h.holder.updateMatrixWorld(true); const b = halfBox(h.built, new THREE.Box3());
-    const c = b.getCenter(new THREE.Vector3()), local = turn.worldToLocal(c.clone());
-    const tx = -total / 2 + x + widths[i] / 2; x += widths[i] + gap;
-    h.holder.position.set(tx - local.x, -(b.min.y - turn.position.y) + 0.0005, -local.z + (halves.length > 1 ? 0.01 : 0));
+    const b = boxes[i], w = b.max.x - b.min.x, cz = (b.min.z + b.max.z) / 2;
+    h.holder.position.set(x - b.min.x, -b.min.y, -cz); x += w + gap;
+    for (const [px, pz] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.max.z]]) R = Math.max(R, Math.hypot(px + h.holder.position.x, pz - cz));
   });
+  // podstawka: aksamit większy, gdy kamienie by się nie zmieściły (zapas 1,5 cm)
+  const k = Math.max(1, (R + 0.015) / VELVET); ped.scale.set(k, 1, k);
   const B = halves[0].built;
-  cur = { halves, data: B.data, tris: halves.reduce((s, h) => s + h.built.tris, 0), note: B.note };
+  cur = { halves, data: B.data, tris: halves.reduce((s, h) => s + h.built.tris, 0), note: B.note, R };
   setUI(); info();
 }
-// obrys połówki w świecie (skorupa — cała bryła poza przekrojem)
-const halfBox = (built, box) => { const rind = built.group.getObjectByName('rind'); rind.updateMatrixWorld(true); return box.setFromObject(rind, true); };
 
 /* ---------------- okna ---------------- */
 function setUI() {
@@ -144,7 +196,7 @@ async function rebuild() {
 
 /* ---------------- kamera ---------------- */
 const orbit = { target: new THREE.Vector3(0, TOP + 0.04, 0), dist: 0.42, yaw: 0, pitch: 0.32 };
-function fit() { const s = S.size * (S.halves > 1 ? 1.7 : 1); Object.assign(orbit, { dist: Math.max(0.16, s * 3.4), yaw: 0, pitch: 0.3 }); orbit.target.set(0, TOP + S.size * 0.35, 0); }
+function fit() { const r = cur ? cur.R : S.size; Object.assign(orbit, { dist: Math.max(0.16, r * 3.6), yaw: 0, pitch: 0.62 }); orbit.target.set(0, TOP + S.size * 0.2, 0); }
 const cv = renderer.domElement; let drag = null;
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; });
@@ -189,12 +241,21 @@ $('fit').onclick = fit;
 window.RocksApi = {
   kinds: () => Object.keys(AGATE_KINDS),
   set(o = {}) { for (const k of ['kind', 'seed', 'size', 'detail', 'halves']) if (o[k] !== undefined) S[k] = o[k]; save(); build(); if (o.light) setLight(o.light); if (o.fit !== false) fit(); return this.state(); },
-  state: () => ({ kind: S.kind, seed: S.seed, size: S.size, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),
+  state: () => ({ rest: cur && cur.halves.map((h) => { h.holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h.built.group.getObjectByName('rind'), true); return { minY: +(b.min.y - TOP).toFixed(5), x: [+b.min.x.toFixed(4), +b.max.x.toFixed(4)], z: [+b.min.z.toFixed(4), +b.max.z.toFixed(4)] }; }), pedR: +(VELVET * ped.scale.x).toFixed(3), kind: S.kind, seed: S.seed, size: S.size, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),
   view(target, dist = 0.4, yaw = 0, pitch = 0.3) { if (target) orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
   pause(on) { running = !on; }, frame: () => frame(performance.now()), doctor: () => runDoctor(),
 };
 
 setLight(S.light); build(); fit();
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
-if (window.LabWindows) window.LabWindows.show('settings', true);
+// domyślne okna: z bocznych paneli tylko Kamień (lewy); raz — potem zostaje to, co ustawi użytkownik.
+// Okna powstają po wczytaniu strony (ui/shell/windows.js, DOMContentLoaded), więc czekamy, aż LabWindows je ma
+(function defaultWindows() {
+  const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
+  const K = 'tornado.rocks.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  if (done) return;
+  for (const w of ['info', 'camera', 'perf']) W.show(w, false);
+  W.show('settings', true);
+  try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ }
+})();
 requestAnimationFrame(loop);

@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.77.0 — 2026-12-14
+- Laboratorium skał i minerałów 0.2.0 — kamienie zawsze leżą na podstawce: każda połówka układa się sama w stabilnym
+  położeniu (środek masy z bryły minus pustka, kołysanie do najniższego środka masy nad podparciem), najniższy punkt
+  skorupy na aksamicie; dwie połówki obok siebie wg rzeczywistego obrysu z odstępem 6 mm — nie nachodzą na siebie;
+  aksamit i cokół rosną, gdy kamienie by się nie zmieściły. Domyślnie z bocznych paneli otwarte tylko okno Kamień
+  (raz — potem zostaje układ użytkownika); zaznaczone światło podświetlone.
+
 ## 0.76.1 — 2026-12-14
 - Laboratorium skał i minerałów 0.1.1 — poprawki: skorupa i ściana pustki na siatce o równej gęstości (pierścienie
   z liczbą punktów malejącą ku biegunowi, `hemiSphere`) — tekstura skorupy nie zbiega się już w jednym punkcie z tyłu
