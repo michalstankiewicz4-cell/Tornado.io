@@ -17,14 +17,14 @@
 #studioUI .fcProgress[hidden] { display: none; }
 #studioUI .fcProgress progress { inline-size: 100%; accent-color: var(--cat-film); }
 /* oś czasu */
-#timeline { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 132px; display: grid; grid-template-columns: 64px 1fr;
+#timeline { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 152px; display: grid; grid-template-columns: 64px 1fr;
   background: var(--glass); border-block-start: 1px solid var(--line); font-size: 11px; user-select: none; }
-#timeline .tlLabels { display: grid; grid-template-rows: 22px 62px 34px; color: var(--dim); border-inline-end: 1px solid var(--line); }
+#timeline .tlLabels { display: grid; grid-template-rows: 22px 62px 20px 34px; color: var(--dim); border-inline-end: 1px solid var(--line); }
 #timeline .tlLabels span { display: flex; align-items: center; padding-inline-start: 8px; }
-#tlTracks { position: relative; display: grid; grid-template-rows: 22px 62px 34px; overflow: hidden; }
+#tlTracks { position: relative; display: grid; grid-template-rows: 22px 62px 20px 34px; overflow: hidden; }
 #tlRuler { position: relative; cursor: ew-resize; border-block-end: 1px solid var(--line); }
 #tlRuler .tlTick { position: absolute; inset-block-start: 4px; margin-inline-start: 4px; padding-inline-start: 3px; border-inline-start: 1px solid var(--line2); color: var(--dim); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
-#tlShots, #tlTitles { position: relative; margin-inline-start: 4px; }
+#tlShots, #tlTitles, #tlKeys { position: relative; margin-inline-start: 4px; }
 #tlShots .tlShot { position: absolute; inset-block: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-inline: 6px;
   border-radius: 6px; background: var(--field); border: 1px solid var(--line2); cursor: pointer; }
 #tlShots .tlShot b { color: var(--head); font-weight: 600; white-space: nowrap; }
@@ -51,3 +51,19 @@
 :is([data-window="film"], [data-window="record"], [data-window="titles"], [data-window="shot"]) .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
 [data-window="record"] #recLink { display: block; margin-block: 6px; color: var(--accent); word-break: break-all; }
 [data-window="record"] #recLink[hidden] { display: none; }
+/* klatki kluczowe */
+#tlKeys .tlKey { position: absolute; inset-block-start: 2px; transform: translateX(-50%); font-style: normal; font-size: 12px; line-height: 16px; color: var(--cat-film); cursor: ew-resize; }
+#tlKeys .tlKey.world { color: var(--accent); cursor: pointer; }
+.row.keyed { grid-template-columns: 110px 1fr 46px 26px; }
+.row.keyed button.key { min-inline-size: 0; padding: 0 6px; line-height: 20px; color: var(--dim); background: transparent; border-color: transparent; }
+.row.keyed button.key.has { color: var(--cat-film); }
+.row.keyed button.key.on { color: var(--cat-film); border-color: var(--cat-film); }
+#shotBox textarea, #actionBox textarea { inline-size: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 11px; }
+#actionBox input[type="number"] { inline-size: 7em; }
+#keysBox .kTrack { margin-block-end: 10px; }
+#keysBox .kTrack .row { display: flex; gap: 6px; align-items: center; }
+#keysBox .kTrack .row b { flex: 1; color: var(--head); font-weight: 500; }
+#keysBox .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-block-start: 4px; }
+#keysBox .chip { display: inline-flex; }
+#keysBox .chip button { padding-inline: 6px; font-family: var(--mono); font-size: 10px; }
+#keysBox button.x { color: var(--dim); }

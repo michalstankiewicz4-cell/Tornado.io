@@ -39,15 +39,33 @@ Rysowane na płótnie 2D w kadrze filmu i nakładane na gotowy obraz (tonemappin
 tytuł (środek, duży), napis dialogowy (na dole, z obrysem), podpis miejsca (lewy dolny róg), napisy końcowe (środek,
 małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 
+## Animacja
+
+- **Klatki kluczowe ujęcia** (`shot.anim`, czas od początku ujęcia): ogniskowa, ostrość, przysłona, parametry
+  urządzenia, korekcja barwna. W oknie Ujęcie ◇ przy suwaku dodaje klucz w chwili głowicy (◆ — jest, kliknięcie
+  usuwa); gdy parametr ma klucze, przesunięcie suwaka zmienia klucz w tej chwili. Podklatki liczą klucze w swojej
+  chwili, więc np. ruch kranu z kluczy rozmywa się poprawnie.
+- **Krzywe** (AnimKit `js/render/film/anim.js`): łagodnie — każdy klucz to przystanek; płynnie — przez klucze bez
+  zatrzymań (Hermite z nachyleniami Catmulla–Roma); liniowo; skokowo.
+- **Akcja** (okno Akcja, czas świata): trasa auta — prosto drogą w kółko, zawracanie albo własne punkty `world.points`;
+  prędkość z kluczy `world.speedKeys` (km/h, ujemna — cofanie) — droga to całka prędkości (Simpson co 1/120 s),
+  kierunek ze stycznej trasy, skręt kół z krzywizny (Ackermann w RoadKit), światła stopu przy hamowaniu; siła trąby
+  z kluczy `world.tornadoKeys`.
+- **Ścieżka kamery**: urządzenie „Po ścieżce” (`shot.path` — punkty [x, y, z], w świecie albo względem auta), postęp
+  bez kluczy od 0 do 1 przez całe ujęcie (PathKit `js/render/film/path.js`).
+
 ## Format projektu (JSON)
 
 ```json
 { "title": "…", "fps": 24, "aspect": "2.39", "sensor": "s35", "angle": 180,
-  "world": { "speed": 60, "paint": 0, "lights": true, "tornado": 0.6, "weather": "overcast", "sunEl": 18, "sunAz": 230 },
+  "world": { "speed": 60, "paint": 0, "lights": true, "tornado": 0.6, "weather": "overcast", "sunEl": 18, "sunAz": 230,
+             "route": "road|uturn|custom", "points": [[-1.45, -60], [-1.45, 40]], "start": null,
+             "speedKeys": { "ease": "smooth", "keys": [{ "t": 0, "v": 50 }, { "t": 7, "v": 15 }] }, "tornadoKeys": null },
   "shots": [ { "name": "…", "dur": 4, "world": null, "rig": "tracking", "params": { "side": 8.5 },
                "lens": { "focal": 35, "stop": 2.8, "focus": "auto" },
                "grade": { "exposure": 0, "temperature": 0, "tint": 0, "contrast": 1, "saturation": 1 },
-               "in": { "type": "cut|dissolve|fade", "dur": 1 }, "out": { "type": "cut|fade", "dur": 1 } } ],
+               "in": { "type": "cut|dissolve|fade", "dur": 1 }, "out": { "type": "cut|fade", "dur": 1 },
+               "path": [[6, 2.5, -14], [9, 4, -4]], "anim": { "lens.focal": { "ease": "smooth", "keys": [{ "t": 0, "v": 28 }, { "t": 9, "v": 55 }] } } } ],
   "titles": [ { "text": "…", "at": 1, "dur": 3, "kind": "title|subtitle|caption|credits" } ],
   "audio": { "engine": 1, "wind": 1, "tornado": 1 } }
 ```
@@ -60,10 +78,11 @@ wartości domyślne.
 - `project()` — kopia projektu; `load(p)` — wczytanie (po `normalizeProject`);
 - `seek(T)` — czas filmu → `{ T, a, b, mix, fade }`; `play(on)`, `pause(on)` (pętla), `frame(add)` — jedna klatka;
 - `select(k)`, `layout()` — ujęcia z czasem filmu (`start`, `end`) i świata (`world`);
+- `key(k, path, t, v)` — klucz ujęcia k; `worldKey('speed' | 'tornado', t, v)` — klucz akcji; `ease(k, path, rodzaj)`;
 - `set({ samples, res, refine, guides, recW, recRate, recSamples, recAudio })`; `record()`, `stopRecording()`.
 
 ## Dalej (plan studia)
 
-Klatki kluczowe i ścieżki ruchu (punkt 4), człowiek za kierownicą i mowa (punkt 5), narzędzia AI — scenariusz w JSON
+Człowiek za kierownicą i mowa (punkt 5), narzędzia AI — scenariusz w JSON
 (ten sam format projektu), storyboard, lekarz filmu (punkt 6), film „Łowcy burz” (punkt 7). Muzyka w ścieżce dźwięku —
 po skopiowaniu MusicKit z GameLaboratory.

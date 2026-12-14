@@ -8,6 +8,7 @@
 // focusAt(t, ctx, P, pose) — odległość ostrości przy śledzeniu, gdy ujęcie ma własną (kamera na aucie: kierowca albo droga);
 // bez niej śledzenie ostrzy na śledzony obiekt.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { cachedPath } from './path.js';
 
 const UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), V = new THREE.Vector3(), W = new THREE.Vector3();
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -70,6 +71,19 @@ export const RIGS = {
       return lookPose(e, tg);
     },
     focusAt(t, c, P, p) { return P.back ? V.copy(c.eye).applyMatrix4(c.body.matrixWorld).distanceTo(p.position) : 25; } },
+  path: { label: 'Po ścieżce (dron, steadicam)', note: 'Kamera leci po ścieżce przez punkty (krzywa Catmulla–Roma mierzona długością łuku): postęp 0…1 to miejsce na ścieżce — w studiu domyślnie od początku do końca ujęcia albo z klatek kluczowych. Punkty w świecie albo względem auta (x — w lewo od auta, y — w górę, z — do przodu).',
+    params: [['progress', 'Postęp na ścieżce', 0, 1, 0.01, 0, ''], ['car', 'Względem auta', 0, 1, 1, 1, ''], ['aim', 'Patrz na auto', 0, 1, 1, 1, '']],
+    pose(t, c, P) {
+      const pts = Array.isArray(P.points) && P.points.length >= 2 ? P.points : PATH_DEFAULT, path = cachedPath(pts);
+      const q = path.at(clamp(P.progress, 0, 1) * path.length), s = c.subject(t), e = new THREE.Vector3();
+      let tg;
+      if (P.car) {
+        const f = s.forward, side = new THREE.Vector3().crossVectors(UP, f).normalize();
+        const map = (v, out) => out.copy(s.position).setY(0).addScaledVector(side, v.x).addScaledVector(UP, v.y).addScaledVector(f, v.z);
+        map(q.position, e); tg = P.aim ? s.position.clone() : map(q.position.clone().addScaledVector(q.tangent, 5), new THREE.Vector3());
+      } else { e.copy(q.position); tg = P.aim ? s.position.clone() : q.position.clone().addScaledVector(q.tangent, 5); }
+      return lookPose(e, tg);
+    } },
   pov: { label: 'Oczy kierowcy', note: 'Z miejsca kierowcy: przed nami deska, kierownica i droga przez szybę. Rusza się razem z nadwoziem.',
     params: [['look', 'Spojrzenie w bok', -60, 60, 1, 0, '°'], ['down', 'W dół', -10, 30, 1, 6, '°']],
     pose(t, c, P) {
@@ -80,4 +94,6 @@ export const RIGS = {
     focusAt: () => 25 },   // ostrość na drogę przed autem
 };
 export const RIG_IDS = Object.keys(RIGS);
+// ścieżka domyślna (względem auta): od tyłu z lewej, nad dachem, przed maskę i na prawy bok
+export const PATH_DEFAULT = [[6, 2.5, -14], [9, 4, -4], [6, 6, 8], [-2, 5, 14], [-9, 3, 6]];
 export const rigDefaults = (id) => Object.fromEntries((RIGS[id].params || []).map((p) => [p[0], p[5]]));

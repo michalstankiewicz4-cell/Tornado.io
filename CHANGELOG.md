@@ -1,5 +1,20 @@
 # Zmiany
 
+## 0.88.0 — 2026-12-14
+- Studio filmowe 0.2.0 — animacja: klatki kluczowe (AnimKit `js/render/film/anim.js`) dla parametrów ujęcia —
+  ogniskowa (najazd), ostrość (przeciąganie ostrości), parametry urządzenia, korekcja barwna — przycisk ◇/◆ przy
+  suwaku w chwili głowicy, suwak pokazuje wartość z kluczy; krzywe: łagodnie (przystanki), płynnie (Catmull–Rom),
+  liniowo, skokowo; wiersz „Klucze” na osi czasu (kliknięcie — przewinięcie, przeciąganie — inna chwila); okno Klucze
+  (lista, krzywa, usuwanie). Akcja (okno Akcja): kierowca Poloneza na trasie — prosto drogą, zawracanie (łuk ok. 4,6 m,
+  skręt kół 28,6° przy granicy 35,5°) albo własne punkty; prędkość z klatek kluczowych w czasie świata (ujemna —
+  cofanie), droga z całki prędkości, kierunek ze stycznej, skręt kół z krzywizny (atan(rozstaw osi · krzywizna)),
+  światła stopu przy hamowaniu; siła trąby z kluczy; obroty silnika w nagraniu z prędkości w danej chwili. Podklatki
+  liczą klucze w swojej chwili (ruch z kluczy rozmywa się poprawnie). Przykład „Zawracanie (animacja)”.
+  `FilmStudioApi.key`, `worldKey`, `ease`.
+- Kamera filmowa 0.3.0 — urządzenie „Po ścieżce (dron, steadicam)”: kamera po krzywej przez punkty (PathKit
+  `js/render/film/path.js` — Catmull–Rom dośrodkowa, długość łuku, krzywizna), w świecie albo względem auta,
+  patrzy na auto albo wzdłuż ścieżki. Plan zdjęciowy: kierowca (`set.drive`).
+
 ## 0.87.0 — 2026-12-14
 - Nowe laboratorium „Studio filmowe” 0.1.0 (`labs/film-studio.html`, kategoria Film): montaż na osi czasu — ujęcia
   po kolei, każde z własnym urządzeniem (RigKit), obiektywem, czasem akcji (ciągła albo ustawiona) i korekcją barwną

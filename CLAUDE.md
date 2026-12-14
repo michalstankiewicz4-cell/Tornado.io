@@ -80,6 +80,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   montaż jako dane (EditKit `js/render/film/edit.js`: projekt JSON, `normalizeProject`, `layout`, `at`, napisy),
   złożenie klatki (CompositeKit `js/render/film/composite.js`: korekcja, przenikanie, czerń, napisy), plan zdjęciowy
   wspólny z kamerą (`js/labs/film-camera/set.js`). Nowe pole projektu — w `normalizeProject` (tylko poprawne wartości).
+  Animacja: klatki kluczowe AnimKit `js/render/film/anim.js` (ujęcie: `shot.anim`, akcja: `world.speedKeys`,
+  `tornadoKeys`), ścieżki PathKit `js/render/film/path.js`, kierowca `set.drive` (droga z całki prędkości, skręt
+  z krzywizny trasy) — wszystko z czasu, bez pamięci między klatkami.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

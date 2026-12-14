@@ -56,6 +56,7 @@ chwili (`pose(t, ctx, P) → { position, quaternion }`, parametry w `RIGS[id].pa
 | Z ręki | operator przy drodze, odwraca się za autem; drżenie z sumy sinusów (ta sama chwila — ten sam obraz) |
 | Z auta obok | kamera na drugim aucie jadącym równo (tracking) |
 | Na masce | przyssawka na masce: przez szybę na kierowcę albo przed auto |
+| Po ścieżce | kamera po krzywej przez punkty (PathKit), w świecie albo względem auta; postęp 0…1 |
 | Oczy kierowcy | z fotela kierowcy, spojrzenie w bok i w dół |
 
 ## Zapis do MP4 (RecordKit, SoundtrackKit)

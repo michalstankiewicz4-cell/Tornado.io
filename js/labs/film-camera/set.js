@@ -1,8 +1,13 @@
 // Plan zdjęciowy kamery filmowej i studia: wiejska droga (StreetKit), drzewa (PlantKit, instancje), FSO Polonez 1500
 // jadący równo prawym pasem w kółko po odcinku 1600 m, trąba na polach ok. 900 m od drogi. Wszystko, co się rusza,
 // ustawia się z czasu świata (setWorld(t)) — podklatki pytają o dowolną chwilę.
-// createSet(stage, { speed() → km/h, lights() → bool, paint }) → { car, tornado, TWIST, LANE, wind, subject(t), setWorld(t),
-//   reset(t), ctx (dla ujęć RigKit), eye, setPaint(i), stepTornado(dt, camera), engineAt(v), sounds(worldTime) }
+// createSet(stage, { speed() → km/h, lights() → bool, paint, z0 }) → { car, tornado, TWIST, LANE, wind, subject(t), setWorld(t),
+//   reset(t), ctx (dla ujęć RigKit), eye, setPaint(i), stepTornado(dt, camera), engineAt(v), sounds(worldTime),
+//   drive({ route, speedKeys, start }) — kierowca: trasa przez punkty [[x, z]…] (null — prosto prawym pasem, w kółko)
+//   i prędkość z klatek kluczowych (km/h w czasie świata, ujemna — cofanie; null — stała speed()); start — metry od
+//   początku trasy w chwili 0; speedAt(t) (m/s) }
+// Kierowca: droga z całki prędkości, położenie i kierunek ze ścieżki (PathKit), skręt kół z krzywizny (Ackermann
+// w RoadKit: kąt = atan(rozstaw osi · krzywizna)), światła stopu przy hamowaniu i cofania przy jeździe wstecz (RoadKit).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { groundDisc } from '../../world/ground.js';
 import { buildStreet, PROFILES } from '../../models/streets/streetkit.js';
@@ -10,6 +15,8 @@ import { growPlant, plantMaterials, windUniforms } from '../../models/plants/pla
 import { build as buildPolonez, info as POLONEZ } from '../../models/road/cars/polonez.js';
 import { createTornado } from '../../envs/sky/tornado.js';
 import { WEATHER } from '../../core/stage.js';
+import { makePath } from '../../render/film/path.js';
+import { sample, integral } from '../../render/film/anim.js';
 
 export { POLONEZ };
 const LOOP = 1600, HALF = LOOP / 2;   // odcinek jazdy w kółko (droga ma ±900 m)
@@ -57,24 +64,39 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
   const eye = new THREE.Vector3(POLONEZ.seat.x, 1.19, -0.2);   // oczy kierowcy w układzie nadwozia (siedzisko 0,62 m + tułów i głowa)
   const tornado = createTornado(scene);
   const TWIST = [-520, 760];   // trąba na polach z przodu po lewej, ok. 900 m od drogi
-  const v = () => speed() / 3.6;
-  const carZ = (t) => { const d = Z0 + HALF + v() * t; return ((d % LOOP) + LOOP) % LOOP - HALF; };
-  const subj = { position: new THREE.Vector3(), forward: new THREE.Vector3(0, 0, 1) };
-  const subject = (t) => { subj.position.set(LANE, 0.72, carZ(t)); return subj; };
+  // kierowca: trasa i prędkość
+  const STRAIGHT = [[LANE, -HALF], [LANE, HALF]];
+  let D = null;
+  function drive({ route = null, speedKeys = null, start = null } = {}) {
+    const pts = Array.isArray(route) && route.length >= 2 ? route : STRAIGHT;
+    const path = makePath(pts), loop = pts === STRAIGHT;
+    const keys = speedKeys && speedKeys.keys && speedKeys.keys.length ? speedKeys : null;
+    D = { path, loop, keys, dist: keys ? integral(keys, 1 / 3.6) : null, s0: start ?? (loop ? Z0 + HALF : 0) };
+  }
+  drive({});
+  const speedAt = (t) => { const v0 = D.keys ? sample(D.keys, t) / 3.6 : speed() / 3.6; if (D.loop) return v0; const s = D.s0 + (D.dist ? D.dist(t) : v0 * t); return (s <= 0 && v0 < 0) || (s >= D.path.length && v0 > 0) ? 0 : v0; };
+  const distAt = (t) => D.s0 + (D.dist ? D.dist(t) : speed() / 3.6 * t);   // droga (m) — także dla obrotu kół
+  const along = (t) => { const s = distAt(t); return D.loop ? ((s % LOOP) + LOOP) % LOOP : Math.max(0, Math.min(D.path.length, s)); };
+  const subj = { position: new THREE.Vector3(), forward: new THREE.Vector3(0, 0, 1) }, q = { position: new THREE.Vector3(), tangent: new THREE.Vector3() };
+  const subject = (t) => { D.path.at(along(t), q); subj.position.copy(q.position).setY(0.72); subj.forward.copy(q.tangent).setY(0).normalize(); return subj; };
   let lastT = 0;
-  // świat w chwili t: auto na drodze, koła obrócone o przejechaną drogę, zawieszenie, wiatr w drzewach
+  // świat w chwili t: auto na trasie, kierunek ze stycznej, skręt z krzywizny, koła obrócone o przejechaną drogę,
+  // zawieszenie, wiatr w drzewach
   function setWorld(t) {
-    car.group.position.set(LANE, 0, carZ(t));
-    car.update(t, Math.max(0, Math.min(0.05, t - lastT)), { speed: v(), contact: () => 0, lights: lights() });
+    const s = along(t); D.path.at(s, q);
+    car.group.position.set(q.position.x, 0, q.position.z); car.group.rotation.y = Math.atan2(q.tangent.x, q.tangent.z);
+    const k = D.loop ? 0 : D.path.curvature(s), steer = Math.atan(POLONEZ.wheelbase * k) / 0.62;   // 0.62 — największy skręt RoadKit (steerMax)
+    car.update(t, Math.max(0, Math.min(0.05, t - lastT)), { speed: speedAt(t), steer, contact: () => 0, lights: lights() });
     lastT = t;
-    for (const w of car.wheels) w.spin.rotation.x = (Z0 + v() * t) / w.R;
+    const rolled = D.loop ? distAt(t) : Math.max(0, Math.min(D.path.length, distAt(t)));
+    for (const w of car.wheels) w.spin.rotation.x = rolled / w.R;
     car.group.updateMatrixWorld(true);
     wind.uTime.value = t;
   }
   const ctx = { subject, get body() { return car.body; }, eye };
   const envOf = () => ({ at: TWIST, groundAt: () => 0, isWater: () => false, light: stage.light ? Math.min(1, stage.light.day + 0.2) : 1, fog: scene.fog });
   return {
-    car, tornado, TWIST, LANE, wind, eye, ctx, subject, setWorld, engineAt,
+    car, tornado, TWIST, LANE, wind, eye, ctx, subject, setWorld, engineAt, drive, speedAt,
     reset(t = 0) { lastT = t; },
     setPaint(i) { if (POLONEZ.paints[i]) car.setPaint(POLONEZ.paints[i][1]); },
     setTornado(s) { tornado.set(s > 0 ? { strength: s, kind: 'land' } : null); },
@@ -83,7 +105,7 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
     // gains: { engine, wind, tornado } — głośności ścieżek (0 — bez)
     sounds(world, { weather = 'fair', tornado: tw = 0, gains = {} } = {}) {
       const w0 = WEATHER[weather] || WEATHER.fair, g = { engine: 1, wind: 1, tornado: 1, ...gains }, out = [];
-      if (g.engine > 0) out.push({ sound: 'engine', params: () => engineAt(v()), at: (t) => subject(world(t)).position.clone().setY(0.6).addScaledVector(subj.forward, 1.5), ref: 6, gain: 0.9 * g.engine });
+      if (g.engine > 0) out.push({ sound: 'engine', params: (t) => engineAt(Math.abs(speedAt(world(t)))), at: (t) => subject(world(t)).position.clone().setY(0.6).addScaledVector(subj.forward, 1.5), ref: 6, gain: 0.9 * g.engine });
       if (g.wind > 0) out.push({ sound: 'wind', params: () => ({ strength: Math.min(1, w0.wind / 22), gusts: 0.6 }), gain: 0.5 * g.wind });
       if (tw > 0 && g.tornado > 0) out.push({ sound: 'wind', params: () => ({ strength: 1, gusts: 0.3 }), at: () => new THREE.Vector3(TWIST[0], 30, TWIST[1]), ref: 120 * tw, gain: 1.4 * g.tornado });
       return out;
