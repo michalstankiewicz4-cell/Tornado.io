@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.82.0 — 2026-12-14
+- Cięcie kamienia 0.4.0 — imadło: okno „Trzymanie kamienia”: palcami albo w imadle. Imadło do piły
+  (`js/models/workshop/saw-vise.js`): szczęki z gumowymi nakładkami ściskają kamień z boków, śruba z gwintem lewym
+  i prawym (skok 6 mm — szczęki zbliżają się symetrycznie, kamień zostaje nad szczeliną), korbka z prawej, śruba
+  i gałki do pchania nad kamieniem z tyłu, wyżej niż tarcza. Przebieg w imadle: zaciśnięcie korbką (lewa ręka trzyma
+  gałkę), dopiero potem włączenie, pchanie za gałki, wyłączenie, poluzowanie, połówki do oczu. Dłonie — ścieżki celów
+  (każdy cel liczony w chwili, przedmiot może się ruszać). Doktor: `workshop/saw-vise-…` czysto.
+
 ## 0.81.0 — 2026-12-14
 - Cięcie kamienia 0.3.0 — szlam: pył agatu (SiO₂, jasnoszary) — woda w wannie mętnieje w trakcie cięcia (rozpraszanie
   na drobinach: mniej przezroczysta, mleczna), krople i mokry kamień zostawiają jasne plamy na macie stołu (przesuwają się

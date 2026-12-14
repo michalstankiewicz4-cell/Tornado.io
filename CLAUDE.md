@@ -64,7 +64,7 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   pustki, geody z kwarcem i ametystem; prawdziwa geometria połówki, bez płaszczyzn przycinania — pod doktora),
   laboratorium `labs/rocks.html` (opis `docs/labs/rocks.md`), doktor `python3 tools/doctor.py rocks/`.
 - Cięcie kamienia (2026-12-14): scena z widoku pierwszej osoby `labs/stone-cut.html` (`js/labs/stone-cut/`, opis
-  `docs/labs/stone-cut.md`) — piła do kamienia na mokro `js/models/workshop/stone-saw.js`, dłonie z przegubami i IK
+  `docs/labs/stone-cut.md`) — piła do kamienia na mokro `js/models/workshop/stone-saw.js`, imadło `saw-vise.js`, dłonie z przegubami i IK
   `js/models/human/fps-hands.js` (proporcje z LifeKit GameLaboratory), woda LiquidKit `js/render/fluid/liquid.js`
   i `js/core/units.js` (kopie z GameLaboratory); doktor `workshop/`, `human/`. Dźwięk: SfxKit i mikser z GameLaboratory
   (`js/audio/`) z nowym dźwiękiem `stonesaw` — do przeniesienia z powrotem.

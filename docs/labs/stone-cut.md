@@ -24,6 +24,17 @@ agat przez tarczę, wyłącza piłę i podnosi obie połówki przekrojem do oczu
   w wannie i przezroczysty wężyk.
 - Włącznik I (zielony) i O (czerwony) na przedniej ściance; skok przycisku 5 mm.
 
+## Imadło
+
+- `js/models/workshop/saw-vise.js` — `makeSawVise({ halfW, cy, mats })` → `{ group, setOpen(d), setCrank(a), knobs, crankKnob }`.
+- Dwie szczęki (aluminium, nakładki gumowe) na stopkach po obu stronach szczeliny, na wysokości środka kamienia;
+  dotykają boków kamienia w najszerszym miejscu. Śruba z gwintem lewym i prawym, skok 6 mm: szczęki zbliżają się
+  symetrycznie, kamień zostaje nad szczeliną (płaszczyzna cięcia x = 0). Rozwarcie 8 mm, docisk 1,2 mm (guma).
+- Śruba, słupki i gałki do pchania z tyłu kamienia, 12,5 cm nad stołem — wyżej niż tarcza (9,5 cm) i niż przód osłony
+  na końcu posuwu.
+- Przebieg w imadle (s): prawa do korbki 0,8–1,8, zaciśnięcie 1,9–3,1 (lewa trzyma gałkę od 1,0), włącznik 3,3–5,1,
+  pchanie za gałki 6,4–16,4, cofnięcie, wyłączenie 18,6–20,5, poluzowanie 21,4–22,4, połówki 22,2–23,4, do oczu 23,8–26,8.
+
 ## Ręce
 
 - Proporcje z LifeKit (GameLaboratory, człowiek 1,75 m): palce 86 / 96 / 89 / 71 mm, grubość 9,2–8,0 mm, paliczki
@@ -83,20 +94,19 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 ## Okno i pasek
 
 - Pasek: Pauza / Dalej, Dźwięk, Od nowa, stan (obroty, pompka, posuw, czas).
-- Okno „Kamień i tempo” (domyślnie jedyny otwarty panel, raz): odmiana agatu, kamień nr, wielkość 6–10 cm (tarcza
+- Okno „Kamień i tempo” (domyślnie jedyny otwarty panel, raz): trzymanie (palcami / w imadle), odmiana agatu, kamień nr, wielkość 6–10 cm (tarcza
   wystaje 9,5 cm nad stół), tempo ×0,5 / ×1 / ×2.
 - Przeciągnij — rozglądanie, dwuklik — powrót.
 
 ## Doktor modeli
 
-`python3 tools/doctor.py workshop/` (piła) i `human/` (dłoń w ułożeniach `relaxed`, `point`, `flat`, `fist`) — czysto.
+`python3 tools/doctor.py workshop/` (piła, imadło rozwarte i zaciśnięte) i `human/` (dłoń w ułożeniach `relaxed`, `point`, `flat`, `fist`) — czysto.
 
 ## API (`window.StoneCutApi`)
 
-`timeline`, `seek(t)` (przewinięcie krokami 1/30 s), `state()`, `set({ kind, seed, size, speed })`, `restart()`,
+`timeline` (przebieg wybranego trzymania), `seek(t)` (przewinięcie krokami 1/30 s), `state()`, `set({ kind, seed, size, speed, hold })`, `restart()`,
 `pause(true)` i `frame(dt)` (zrzuty bez pętli), `objects()`.
 
 ## Propozycje (niezrobione)
 
-- Imadło / sanki do małych kamieni (bezpieczniej niż palcami).
 - Sterowanie samemu (klawiatura / mysz zamiast przebiegu).

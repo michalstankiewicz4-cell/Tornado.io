@@ -150,3 +150,6 @@ import { makeHand, POSES as HAND_POSES } from '../../js/models/human/fps-hands.j
 models.push({ id: 'workshop/stone-saw', label: 'Piła do kamienia na mokro (tarcza 250 mm)', family: 'workshop', build: () => done(makeStoneSaw().group, { planeEps: 0.0004 }) });
 for (const p of Object.keys(HAND_POSES)) models.push({ id: `human/fps-hand-${p}`, label: `Dłoń z przegubami (${p})`, family: 'human',
   build: () => { const h = makeHand({ skin: new THREE.MeshStandardMaterial({ color: 0xc58c63 }), nail: new THREE.MeshStandardMaterial({ color: 0xe6b9a8 }) }); h.pose(HAND_POSES[p]); h.root.matrixAutoUpdate = true; const g = new THREE.Group(); g.add(h.root); return done(g); } });
+// imadło do piły (js/models/workshop/saw-vise.js): rozwarte i zaciśnięte
+import { makeSawVise } from '../../js/models/workshop/saw-vise.js';
+for (const [nm, d] of [['open', 0.008], ['closed', -0.0012]]) models.push({ id: `workshop/saw-vise-${nm}`, label: `Imadło do piły (${nm})`, family: 'workshop', build: () => { const v = makeSawVise({ halfW: 0.045, cy: 0.04 }); v.setOpen(d); return done(v.group, { planeEps: 0.0004 }); } });

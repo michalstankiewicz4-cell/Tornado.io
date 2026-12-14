@@ -11,6 +11,7 @@ import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
 import { createJet, waterMaterial, tickLiquids } from '../../render/fluid/liquid.js';
 import { G } from '../../core/units.js';
 import { makeStoneSaw, worldUV, SAW } from '../../models/workshop/stone-saw.js';
+import { makeSawVise } from '../../models/workshop/saw-vise.js';
 import { makeArm, POSES, lerpPose } from '../../models/human/fps-hands.js';
 import { AGATE_KINDS, makeAgate } from '../../models/rocks/agate.js';
 import { mixer } from '../../audio/mixer.js';
@@ -21,8 +22,8 @@ import { T, translateDom } from '../building/lang.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'tornado.stonecut.v1';
-const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1, sound: true },
-  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2], sound: (v) => typeof v === 'boolean' });
+const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1, sound: true, hold: 'hands' },
+  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2], sound: (v) => typeof v === 'boolean', hold: ['hands', 'vise'] });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 translateDom();
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -125,11 +126,17 @@ function buildStone() {
   // dół bryły (najniższy punkt skorupy) — kamień leży na macie stołu; środek bryły nad szczeliną (płaszczyzna cięcia x = 0)
   const p = halves[0].rind.geometry.attributes.position; let minY = 0, minX = 0, maxX = 0;
   for (let i = 0; i < p.count; i++) { minY = Math.min(minY, p.getY(i)); minX = Math.min(minX, p.getX(i)); maxX = Math.max(maxX, p.getX(i)); }
-  stone.lift = -minY + 0.003; stone.depth = (maxX - minX) / 2;
+  let minZ = 0; for (let i = 0; i < p.count; i++) minZ = Math.min(minZ, p.getZ(i));
+  stone.lift = -minY + 0.003; stone.depth = (maxX - minX) / 2; stone.halfW = -minZ;
+  // imadło: szczęki na wysokości środka kamienia, dotykają boków (najszerszego miejsca)
+  if (vise) { saw.table.remove(vise.group); disposeTree(vise.group); }
+  vise = makeSawVise({ halfW: stone.halfW, cy: stone.lift, mats: { alu: MATS.alu, steel: MATS.steel } });
+  vise.group.position.set(0, saw.tableTop + 0.0025, stone.zOn); vise.group.visible = S.hold === 'vise'; saw.table.add(vise.group);
   grip = { push: makeGrip(shape, GRIPS.push), show: makeGrip(shape, GRIPS.show) };
   wet(0);
 }
-const stone = { lift: 0, depth: 0.045, zOn: 0.05 };   // zOn — środek kamienia na stole (z w układzie stołu)
+let vise = null;
+const stone = { lift: 0, depth: 0.045, zOn: 0.05, halfW: 0.045 };   // zOn — środek kamienia na stole (z w układzie stołu)
 // zmoczony kamień: skorupa ciemniejsza i bardziej błyszcząca
 function wet(w) { for (const h of halves) { const m = h.rind.material; m.color.setScalar(1 - 0.35 * w); m.roughness = 0.93 - 0.5 * w; } }
 
@@ -222,7 +229,18 @@ function blendM(A, B, s, side) {
 }
 
 /* ---------------- przebieg (sekundy) ---------------- */
-const TL = { swOn: [0.8, 1.8, 2.25, 2.7], grabR: [2.7, 3.9], grabL: [1.6, 3.2], push: [4.2, 14.2], back: [14.4, 16.2], swOff: [16.4, 17.4, 17.85, 18.3], regrabR: [18.3, 19.4], lift: [19.8, 22.8], end: 31 };
+// dłonie: kamień trzymany palcami; imadło: najpierw zaciśnięcie korbką, potem włączenie, pchanie za gałki imadła,
+// wyłączenie, poluzowanie, połówki do oczu (dłonie daleko od tarczy)
+const TLS = {
+  hands: { swOn: [0.8, 1.8, 2.25, 2.7], grabR: [2.7, 3.9], grabL: [1.6, 3.2], push: [4.2, 14.2], back: [14.4, 16.2], swOff: [16.4, 17.4, 17.85, 18.3], regrabR: [18.3, 19.4], lift: [19.8, 22.8], end: 31 },
+  vise: { crankR: [0.8, 1.8], clamp: [1.9, 3.1], knobL: [1.0, 2.2], swOn: [3.3, 4.2, 4.65, 5.1], grabR: [5.1, 6.0], push: [6.4, 16.4], back: [16.6, 18.4], swOff: [18.6, 19.6, 20.05, 20.5],
+    crankR2: [20.5, 21.3], unclamp: [21.4, 22.4], regrabR: [22.4, 23.4], grabL: [22.2, 23.4], lift: [23.8, 26.8], end: 34 },
+};
+let TL = TLS[S.hold];
+// imadło: rozwarcie szczęk (każdej, od kamienia) i obrót korbki — gwint lewy i prawy o skoku 6 mm
+const VOPEN = 0.008, VCLOSE = -0.0012, VPITCH = 0.006;
+const viseOpen = (tt) => (S.hold !== 'vise' ? VOPEN : VOPEN + (VCLOSE - VOPEN) * (seg(tt, TL.clamp[0], TL.clamp[1]) - seg(tt, TL.unclamp[0], TL.unclamp[1])));
+const crankA = (tt) => (VOPEN - viseOpen(tt)) / VPITCH * Math.PI * 2;
 const Z0 = 0.13, ZEND = -0.055 - stone.zOn + 0.05;   // stół: początek (kamień przed tarczą) i koniec (kamień za osią tarczy)
 let t = 0, playing = true, motorOn = false, pumpOn = false, rps = 0, cutDone = false, wetness = 0, lastSpray = 0, cutLoad = 0;
 const clicked = { on: false, off: false };
@@ -237,6 +255,33 @@ function showM(h, tt) {
   const pos = bodyPt(h.side * 0.068, -0.07, -0.27), toEye = EYE.clone().sub(pos).normalize();
   const Z = toEye.applyAxisAngle(new THREE.Vector3(0, 1, 0), h.side * 0.18 + sway), Y = new THREE.Vector3(0, 1, 0).addScaledVector(Z, -Z.y).normalize(), X = new THREE.Vector3().crossVectors(Y, Z);
   const M = basis(X, Y, Z, pos); return h.side > 0 ? M : M.multiply(MIRROR);
+}
+// gałki imadła (dłoń z góry, palce do przodu, zaciśnięta) i gałka korbki (dłoń z boku, palce w dół)
+const KNOB_P = lerpPose(POSES.relaxed, POSES.fist, 0.75), CRANK_P = lerpPose(POSES.relaxed, POSES.fist, 0.85);
+const palmC = new THREE.Vector3(0, 0.05, 0.0185);
+function placePalm(X, Y, Z, at) { const R = basis(X, Y, Z, new THREE.Vector3()); return R.setPosition(at.clone().sub(palmC.clone().applyMatrix4(R))); }
+function knobM(side) {
+  const at = vise.knobs.R.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.004, 0.004));
+  const M = placePalm(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, -0.25, -1).normalize(), new THREE.Vector3(0, -1, 0.25).normalize(), at);
+  return side > 0 ? M : new THREE.Matrix4().copy(MIRROR).multiply(M).multiply(MIRROR);   // imadło symetryczne względem x = 0 (jak ciało)
+}
+function crankM() { const at = vise.crankKnob.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0.016, 0, 0)); return placePalm(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0), new THREE.Vector3(-1, 0, 0), at); }
+// ścieżka dłoni: [{ t0, t1, M(tt), P(tt) }] — od t0 do t1 przejście od poprzedniego celu do tego
+function follow(track, tt, side) {
+  let i = 0; while (i + 1 < track.length && track[i + 1].t0 <= tt) i++;
+  const c = track[i]; if (i === 0) return { M: c.M(tt), P: c.P(tt) };
+  const p = track[i - 1], s = seg(tt, c.t0, c.t1);
+  return s >= 1 ? { M: c.M(tt), P: c.P(tt) } : { M: blendM(p.M(tt), c.M(tt), s, side), P: lerpPose(p.P(tt), c.P(tt), s) };
+}
+function tracks(pOn, pOff) {
+  const k = (t0, t1, M, P) => ({ t0, t1, M, P: typeof P === 'function' ? P : () => P });
+  const rest = (sd) => k(0, 0, () => restM(sd), POSES.relaxed), swOn = (a) => k(a[0], a[1], () => switchM('on', pOn), POSES.point), swOff = (a) => k(a[0], a[1], () => switchM('off', pOff), POSES.point);
+  const grip = (h, a) => k(a[0], a[1], (tt) => gripM(h, tt), gripP);
+  if (S.hold === 'vise') return {
+    R: [rest(1), k(TL.crankR[0], TL.crankR[1], crankM, CRANK_P), swOn(TL.swOn), k(TL.grabR[0], TL.grabR[1], () => knobM(1), KNOB_P), swOff(TL.swOff), k(TL.crankR2[0], TL.crankR2[1], crankM, CRANK_P), grip(halves[0], TL.regrabR)],
+    L: [rest(-1), k(TL.knobL[0], TL.knobL[1], () => knobM(-1), KNOB_P), grip(halves[1], TL.grabL)],
+  };
+  return { R: [rest(1), swOn(TL.swOn), grip(halves[0], TL.grabR), swOff(TL.swOff), grip(halves[0], TL.regrabR)], L: [rest(-1), grip(halves[1], TL.grabL)] };
 }
 // stan sceny w chwili tt (dt — krok, do wody i obrotów)
 function step(tt, dt) {
@@ -263,23 +308,19 @@ function step(tt, dt) {
     h.holder.matrixWorldNeedsUpdate = true;
   }
   scene.updateMatrixWorld(true);
-  // dłonie: cel z przebiegu, płynne przejścia
+  // imadło
+  if (vise) { vise.setOpen(viseOpen(tt)); vise.setCrank(crankA(tt)); vise.group.updateMatrixWorld(true); }
+  // dłonie: ścieżki celów z przebiegu (każdy cel liczony w chwili tt — przedmiot może się ruszać), płynne przejścia
   const R = arms[0], L = arms[1];
   const hR = halves[0], hL = halves[1];
-  let MR, PR;
-  if (tt < TL.swOn[0]) { MR = restM(1); PR = POSES.relaxed; }
-  else if (tt < TL.swOn[1]) { const s = seg(tt, TL.swOn[0], TL.swOn[1]); MR = blendM(restM(1), switchM('on', 0), s, 1); PR = lerpPose(POSES.relaxed, POSES.point, s); }
-  else if (tt < TL.grabR[0]) { MR = switchM('on', pOn); PR = POSES.point; }
-  else if (tt < TL.swOff[0]) { const s = seg(tt, TL.grabR[0], TL.grabR[1]); MR = blendM(switchM('on', 0), gripM(hR, tt), s, 1); PR = lerpPose(POSES.point, gripP(tt), s); }
-  else if (tt < TL.swOff[1]) { const s = seg(tt, TL.swOff[0], TL.swOff[1]); MR = blendM(gripM(hR, tt), switchM('off', 0), s, 1); PR = lerpPose(gripP(tt), POSES.point, s); }
-  else if (tt < TL.regrabR[0]) { MR = switchM('off', pOff); PR = POSES.point; }
-  else { const s = seg(tt, TL.regrabR[0], TL.regrabR[1]); MR = blendM(switchM('off', 0), gripM(hR, tt), s, 1); PR = lerpPose(POSES.point, gripP(tt), s); }
-  const sL = seg(tt, TL.grabL[0], TL.grabL[1]), ML = blendM(restM(-1), gripM(hL, tt), sL, -1), PL = lerpPose(POSES.relaxed, gripP(tt), sL);
-  R.hand.pose(PR); L.hand.pose(PL);
-  R.update(SHOULDER(1), MR, POLE(1)); L.update(SHOULDER(-1), ML, POLE(-1));
+  const tr = tracks(pOn, pOff);
+  const a = follow(tr.R, tt, 1), b = follow(tr.L, tt, -1);
+  R.hand.pose(a.P); L.hand.pose(b.P);
+  R.update(SHOULDER(1), a.M, POLE(1)); L.update(SHOULDER(-1), b.M, POLE(-1));
   // gdzie patrzy: na włącznik, na kamień przy tarczy, na połówki w dłoniach
   const swW = saw.buttons.on.mesh.getWorldPosition(new THREE.Vector3()), stoneW = new THREE.Vector3().setFromMatrixPosition(hR.holder.matrix).add(new THREE.Vector3(-0.02, 0.01, -0.02)), showW = bodyPt(0, -0.07, -0.27);
   if (tt < TL.swOn[0] - 0.3) lookAt.copy(stoneW);
+  else if (S.hold === 'vise' && tt >= TL.swOff[1] + 0.5 && tt < TL.regrabR[0]) lookAt.copy(stoneW).add(new THREE.Vector3(0.05, 0.03, 0.04));   // poluzowanie imadła
   else if (tt < TL.grabR[0]) lookAt.copy(swW).lerp(stoneW, 0.6);
   else if (tt < TL.swOff[0] - 0.2) lookAt.copy(stoneW).lerp(toW(saw.bladeC.clone().setY(saw.bladeC.y + saw.bladeR * 0.6)), 0.4);
   else if (tt < TL.regrabR[0]) lookAt.copy(swW).lerp(stoneW, 0.65);
@@ -394,7 +435,8 @@ function setUI() {
   r.oninput = () => { out.textContent = `${r.value} cm`; }; r.onchange = () => { S.size = +r.value / 100; save(); restart(true); };
   const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { S.seed = Math.max(1, Math.round(+seed.value || 1)); save(); restart(true); };
   const sp = el('div', { className: 'seg' }); for (const v of [0.5, 1, 2]) { const b = el('button', { type: 'button', textContent: `×${String(v).replace('.', ',')}`, className: v === S.speed ? 'on' : '' }); b.onclick = () => { S.speed = v; save(); setUI(); }; sp.append(b); }
-  $('cutSet').replaceChildren(el('h3', { textContent: T('Kamień', 'Stone') }), kinds,
+  const hs = el('div', { className: 'seg' }); for (const [v, pl, en] of [['hands', 'Palcami', 'By hand'], ['vise', 'W imadle', 'In a vise']]) { const b = el('button', { type: 'button', textContent: T(pl, en), className: v === S.hold ? 'on' : '' }); b.onclick = () => { S.hold = v; save(); restart(true); }; hs.append(b); }
+  $('cutSet').replaceChildren(el('h3', { textContent: T('Trzymanie kamienia', 'Holding the stone') }), hs, el('h3', { textContent: T('Kamień', 'Stone') }), kinds,
     el('div', { className: 'row' }, el('span', { textContent: T('Wielkość', 'Size') }), r, out),
     el('div', { className: 'row' }, el('span', { textContent: T('Kamień nr', 'Stone no.') }), seed, el('span')),
     el('h3', { textContent: T('Tempo', 'Pace') }), sp, el('p', { className: 'note', textContent: kindNote }));
@@ -406,7 +448,9 @@ function hud() {
   $('sound').textContent = S.sound ? T('Dźwięk: wł.', 'Sound: on') : T('Dźwięk: wył.', 'Sound: off');
 }
 function restart(rebuild) {
+  TL = TLS[S.hold];
   if (rebuild) buildStone(); else wet(0);
+  if (vise) vise.group.visible = S.hold === 'vise';
   t = 0; rps = 0; cutDone = false; wetness = 0; lastSpray = 0; playing = true; yawOff = pitchOff = 0;
   mudWater(0); MUD.hands = 0; MUD_U.uMud.value = 0; deposit.clear();
   for (const o of D) o.life = -1;
@@ -448,10 +492,10 @@ function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 // StoneCutApi: seek(t) — przewinięcie (kroki po 1/30 s), state(), set({ kind, seed, size, speed }), restart(),
 // pause(true) i frame(dt) — zrzuty bez pętli
 window.StoneCutApi = {
-  timeline: TL,
+  get timeline() { return TL; },
   seek(tt) { seeking = true; restart(false); playing = true; const sp = S.speed; S.speed = 1; while (t < tt - 1e-6) { const d = Math.min(1 / 30, tt - t); t += d; step(t, d); water(t, d); placeCamera(d); } S.speed = sp; lookCur.copy(lookAt); seeking = false; return this.state(); },
   state: () => ({ t, rps, load: cutLoad, mud: { ...MUD }, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
-  set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
+  set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed', 'hold']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
   restart: () => restart(false), pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
   objects: () => ({ saw, arms, halves, scene }),
 };
