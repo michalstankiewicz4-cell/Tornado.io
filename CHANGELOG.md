@@ -1,5 +1,19 @@
 # Zmiany
 
+## 0.87.0 — 2026-12-14
+- Nowe laboratorium „Studio filmowe” 0.1.0 (`labs/film-studio.html`, kategoria Film): montaż na osi czasu — ujęcia
+  po kolei, każde z własnym urządzeniem (RigKit), obiektywem, czasem akcji (ciągła albo ustawiona) i korekcją barwną
+  (ekspozycja, temperatura, odcień, kontrast, nasycenie — w świetle liniowym, przed tonemappingiem); przejścia: cięcie,
+  przenikanie, z czerni, do czerni; napisy: tytuł, dialogowy, podpis miejsca, końcowe (wejście i zejście 0,35 s);
+  ścieżki dźwięku w nagraniu (silnik, wiatr, trąba — głośność, cisza razem z czernią); cały film do MP4. Oś czasu:
+  przewijanie po linijce, wybór ujęcia, długość przeciąganiem krawędzi, napisy przeciąganiem; pasek: Graj, ⏮,
+  + Ujęcie (powiela), Usuń, ◀ ▶ (kolejność), ← → klatka. Projekt jako dane (EditKit `js/render/film/edit.js`) —
+  zapisany w przeglądarce, Pobierz / Wczytaj JSON, przykład „Łowcy burz — próba” (5 ujęć, 21,5 s). Złożenie klatki:
+  CompositeKit `js/render/film/composite.js`. `FilmStudioApi`.
+- Kamera filmowa 0.2.1 — plan zdjęciowy wydzielony do `js/labs/film-camera/set.js` (wspólny ze studiem); odcinek jazdy
+  1600 m (było 420 m) i drzewa wzdłuż całej drogi; miejsca statywu, wózka, kranu i operatora w zakresie ±800 m.
+- ShootKit: przesunięcie środka widoku (`cx`, `cy` — kadr nad osią czasu); SoundtrackKit: głośność całości `gain(t)`.
+
 ## 0.86.0 — 2026-12-14
 - Kamera filmowa 0.2.0 — zapis filmu do MP4 (okno „Nagranie”, przycisk „● Nagraj MP4” na pasku): klatka po klatce
   w stałym kroku czasu (1 / liczba klatek), w kadrze z okna Obiektyw bez pasów (np. 1920 × 804 przy 2,39 : 1),

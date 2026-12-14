@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Studio filmowe — montaż, przejścia, napisy, MP4 | Tornado.io</title>
+<meta name="description" content="Tornado.io: studio filmowe — oś czasu z ujęciami kamery filmowej (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), przejścia (cięcie, przenikanie, z czerni, do czerni), korekcja barwna ujęcia, napisy, ścieżki dźwięku i zapis całego filmu do MP4.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/film-camera.css">
+<link rel="stylesheet" href="../ui/pages/film-studio.css">
+</head>
+<!-- Studio filmowe (js/labs/film-studio/): EditKit, CompositeKit, ShootKit, RecordKit, SoundtrackKit (js/render/film/), plan zdjęciowy js/labs/film-camera/set.js. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div id="timeline">
+  <div class="tlLabels"><span>Czas</span><span>Obraz</span><span>Napisy</span></div>
+  <div id="tlTracks"><div id="tlRuler" title="Kliknij albo przeciągnij — przewijanie"></div><div id="tlShots"></div><div id="tlTitles"></div><i id="tlHead"></i></div>
+</div>
+<div class="bar">
+  <button type="button" id="home" title="Na początek (Home)">⏮</button>
+  <button type="button" id="play" title="Spacja; ← → — klatka">Graj</button>
+  <b class="tc" id="tc">00:00:00</b>
+  <button type="button" id="addShot" title="Powiel zaznaczone ujęcie za nim">+ Ujęcie</button>
+  <button type="button" id="delShot" title="Usuń zaznaczone ujęcie">Usuń</button>
+  <button type="button" id="left" title="Przesuń ujęcie wcześniej">◀</button>
+  <button type="button" id="right" title="Przesuń ujęcie później">▶</button>
+  <button type="button" id="recBar" title="Cały film do MP4 (ustawienia: okno Nagranie)">● Nagraj MP4</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Studio filmowe</h2>
+  <p class="stdText">Montaż filmu z ujęć kamery filmowej: na osi czasu ujęcia po kolei, każde z własnym urządzeniem (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), obiektywem i korekcją barwną; przejścia — cięcie, przenikanie, z czerni i do czerni; napisy; ścieżki dźwięku. Akcja domyślnie ciągła — każde ujęcie zaczyna się tam, gdzie skończyło poprzednie. Cały film zapisuje się do MP4.</p>
+</aside>
+<aside class="panel" data-window="shot" data-title="Shot" data-title-pl="Ujęcie" data-side="left"><div id="shotBox"></div></aside>
+<aside class="panel" data-window="titles" data-title="Titles" data-title-pl="Napisy" data-side="left"><div id="titleBox"></div>
+  <p class="note">Napis na osi czasu: przeciągnij — przesunięcie, kliknij — wybór. Tytuł na środku, napis dialogowy na dole, podpis miejsca w rogu, napisy końcowe małe na środku; każdy wchodzi i schodzi w 0,35 s.</p>
+</aside>
+<aside class="panel" data-window="film" data-title="Film" data-title-pl="Film" data-side="right">
+  <div class="row"><span>Tytuł</span><input type="text" id="pTitle" maxlength="120"><output></output></div>
+  <div class="row"><span>Długość</span><b id="pLen">—</b><output></output></div>
+  <div class="row"><span>Klatki</span><select id="pFps"></select><output></output></div>
+  <div class="row"><span>Kadr</span><select id="pAspect"></select><output></output></div>
+  <div class="row"><span>Sensor</span><select id="pSensor"></select><output></output></div>
+  <div class="row"><span>Kąt migawki</span><input type="range" id="pAngle" min="0" max="360" step="5"><output id="pAngleV"></output></div>
+  <h3>Plan zdjęciowy</h3>
+  <div class="row"><span>Prędkość auta</span><input type="range" id="pSpeed" min="0" max="150" step="5"><output id="pSpeedV"></output></div>
+  <div class="row"><span>Lakier</span><select id="pPaint"></select><output></output></div>
+  <label class="chk"><input type="checkbox" id="pLights"> Światła mijania</label>
+  <div class="row"><span>Trąba w tle</span><input type="range" id="pTornado" min="0" max="1" step="0.05"><output id="pTornadoV"></output></div>
+  <h3>Projekt</h3>
+  <div class="btns"><button type="button" id="pSave">Pobierz JSON</button><button type="button" id="pLoad">Wczytaj JSON</button><button type="button" id="pSample">Przykład</button></div>
+  <input type="file" id="pFile" accept=".json,application/json" hidden>
+  <p class="note" id="pMsg">Projekt zapisuje się w przeglądarce sam; plik JSON — żeby go przenieść albo zachować.</p>
+</aside>
+<aside class="panel" data-window="audio" data-title="Sound" data-title-pl="Dźwięk" data-side="right"><div id="audioBox"></div>
+  <p class="note">Ścieżki w nagraniu MP4: silnik Poloneza (obroty z prędkości), wiatr z pogody, huk trąby z jej miejsca. Głośność z odległości do kamery ujęcia, strona w stereo z kierunku patrzenia; przy wyciemnieniu dźwięk cichnie razem z obrazem. W podglądzie bez dźwięku.</p>
+</aside>
+<aside class="panel" data-window="preview" data-title="Preview" data-title-pl="Podgląd" data-side="right">
+  <div class="row"><span>Podklatki</span><input type="range" id="samples" min="1" max="32" step="1"><output id="samplesV"></output></div>
+  <div class="row"><span>Rozdzielczość</span><input type="range" id="res" min="0.25" max="1" step="0.05"><output id="resV"></output></div>
+  <label class="chk"><input type="checkbox" id="refine"> Doszlifuj zatrzymany obraz</label>
+  <label class="chk"><input type="checkbox" id="guides"> Linie trójpodziału</label>
+</aside>
+<aside class="panel" data-window="record" data-title="Recording" data-title-pl="Nagranie" data-side="left">
+  <div class="row"><span>Rozdzielczość</span><select id="recW"></select><output></output></div>
+  <div class="row"><span>Jakość</span><select id="recRate"></select><output></output></div>
+  <div class="row"><span>Podklatki</span><input type="number" id="recSamples" min="1" max="256" step="1"><output>/ kl.</output></div>
+  <label class="chk"><input type="checkbox" id="recAudio"> Dźwięk</label>
+  <div class="row"><span>Plik</span><b id="recSize">—</b><output></output></div>
+  <div class="btns"><button type="button" id="recGo">● Nagraj MP4</button><button type="button" id="recStop" disabled>Przerwij</button></div>
+  <p class="note" id="recMsg"></p>
+  <a id="recLink" hidden></a>
+  <p class="note">Cały film klatka po klatce w stałym kroku czasu, z przejściami, korekcją i napisami — tak jak w podglądzie, tylko z większą liczbą podklatek. Nagrywanie działa w Chrome, Edge i Firefox 130+ na stronie https.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/film-studio/film-studio.js"></script>
+</body>
+</html>

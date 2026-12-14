@@ -6,12 +6,8 @@
 // Dla AI: FilmCameraApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage, WEATHER } from '../../core/stage.js';
-import { groundDisc } from '../../world/ground.js';
 import { loadState, pick } from '../shared/saved.js';
-import { buildStreet, PROFILES } from '../../models/streets/streetkit.js';
-import { growPlant, plantMaterials, windUniforms } from '../../models/plants/plantkit.js';
-import { build as buildPolonez, info as POLONEZ } from '../../models/road/cars/polonez.js';
-import { createTornado } from '../../envs/sky/tornado.js';
+import { createSet, POLONEZ } from './set.js';
 import { SENSORS, ASPECTS, PRIMES, STOPS, fov, frameOnSensor, depthOfField, hyperfocal, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
 import { createShoot } from '../../render/film/shoot.js';
 import { RIGS, RIG_IDS, rigDefaults, lookPose } from '../../render/film/rigs.js';
@@ -49,55 +45,15 @@ if (window.LabLoad) window.LabLoad.step('Scena', 0.1);
 const stage = createStage($('view'), { far: 4000 });
 const { scene, camera, renderer } = stage;
 renderer.shadowMap.autoUpdate = false;   // mapa cienia liczona raz na klatkę (pierwsza podklatka), nie w każdej
-scene.add(groundDisc(1200, 3));
-const LANE = -PROFILES.village.laneW / 2;   // prawy pas przy jeździe w +Z (+X to lewa strona auta)
-scene.add(buildStreet([[0, -900], [0, 900]], PROFILES.village).group);
-
-// drzewa przy drodze: kilka odmian (brzoza, dąb, sosna), każda jako instancje — wiatr z czasu klatki
-const wind = windUniforms(); wind.uWind.value = 0.7;
-{
-  const rnd = (() => { let s = 7; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })();
-  const kinds = [['birch', 2], ['oak', 2], ['pine', 2]], spots = [];
-  for (let i = 0; i < 90; i++) { const sd = rnd() < 0.5 ? -1 : 1; spots.push([sd * (14 + rnd() * 140 * rnd()), -500 + rnd() * 1000, rnd() * 6.283, 0.8 + rnd() * 0.45]); }
-  let n = 0;
-  for (const [sp, vars] of kinds) {
-    const mats = plantMaterials(sp, wind);
-    for (let v = 0; v < vars; v++) {
-      const g = growPlant(sp, { seed: 31 + v * 17 + sp.length, size: 1, detail: 0.8 }), mine = spots.filter((_, i) => i % (kinds.length * vars) === n); n++;
-      const M4 = new THREE.Matrix4(), q = new THREE.Quaternion();
-      for (const [geo, mat, depth] of [[g.bark, mats.bark, mats.barkDepth], [g.leaf, mats.leaf, mats.leafDepth]]) {
-        if (!geo) continue;
-        const im = new THREE.InstancedMesh(geo, mat, mine.length); im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth;
-        mine.forEach(([x, z, a, s], i) => im.setMatrixAt(i, M4.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(s, s, s))));
-        im.computeBoundingSphere(); scene.add(im);
-      }
-    }
-  }
-}
-if (window.LabLoad) window.LabLoad.step('Polonez', 0.5);
-let car = buildPolonez({ paint: POLONEZ.paints[S.paint][1] }); scene.add(car.group);
-const EYE = new THREE.Vector3(POLONEZ.seat.x, 1.19, -0.2);   // oczy kierowcy w układzie nadwozia (siedzisko 0,62 m + tułów i głowa)
-const tornado = createTornado(scene);
-const TWIST = [-520, 760];   // trąba na polach z przodu po lewej, ok. 900 m od drogi
-
-/* ---------------- czas, auto, ujęcie ---------------- */
-const LOOP = 420, Z0 = -70;   // auto jeździ w kółko po odcinku 420 m; na starcie 70 m przed środkiem
-let t = 0, playing = true, lastCarT = 0, dirty = true;
+if (window.LabLoad) window.LabLoad.step('Plan zdjęciowy', 0.3);
+const set = createSet(stage, { speed: () => S.speed, lights: () => S.lights, paint: S.paint });
+const { car, subject, setWorld } = set;
+let t = 0, playing = true, dirty = true;
 const v = () => S.speed / 3.6;
-const carZ = (tt) => { const d = Z0 + 210 + v() * tt; return ((d % LOOP) + LOOP) % LOOP - 210; };
-const subj = { position: new THREE.Vector3(), forward: new THREE.Vector3(0, 0, 1) };
-const subject = (tt) => { subj.position.set(LANE, 0.72, carZ(tt)); return subj; };
-// świat w chwili tt: auto na drodze, koła obrócone o przejechaną drogę, zawieszenie, wiatr w drzewach
-function setWorld(tt) {
-  car.group.position.set(LANE, 0, carZ(tt));
-  car.update(tt, Math.max(0, Math.min(0.05, tt - lastCarT)), { speed: v(), contact: () => 0, lights: S.lights });
-  lastCarT = tt;
-  for (const w of car.wheels) w.spin.rotation.x = (Z0 + v() * tt) / w.R;
-  car.group.updateMatrixWorld(true);
-  wind.uTime.value = tt;
-}
+const subj = subject(0);
+
 const orbit = { yaw: 2.4, pitch: 0.18, dist: 9 };
-const ctx = { subject, get body() { return car.body; }, eye: EYE };
+const ctx = set.ctx;
 function pose(tt) {
   setWorld(tt);
   if (S.rig === 'free') {
@@ -197,7 +153,7 @@ for (const k of Object.keys(SL)) {
 }
 for (const k of ['rig', 'sensor', 'aspect', 'weather']) $(k).onchange = () => { S[k] = $(k).value; if (k === 'weather') sky(); changed(k === 'rig'); };
 $('rate').onchange = () => { S.fps = +$('rate').value; changed(); };
-$('paint').onchange = () => { S.paint = +$('paint').value; car.setPaint(POLONEZ.paints[S.paint][1]); changed(); };
+$('paint').onchange = () => { S.paint = +$('paint').value; set.setPaint(S.paint); changed(); };
 for (const k of ['af', 'refine', 'guides', 'lights']) $(k).onchange = () => { S[k] = $(k).checked; changed(); };
 function rigParams() {
   const R = RIGS[S.rig], P = S.rigs[S.rig];
@@ -221,9 +177,9 @@ function show(rebuildRig = true) {
   if (rebuildRig) rigParams();
 }
 function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz }); }
-function setTornado() { tornado.set(S.tornado > 0 ? { strength: S.tornado, kind: 'land' } : null); }
+function setTornado() { set.setTornado(S.tornado); }
 $('play').onclick = () => { playing = !playing; dirty = true; show(false); };
-$('restart').onclick = () => { t = 0; lastCarT = 0; dirty = true; };
+$('restart').onclick = () => { t = 0; set.reset(0); dirty = true; };
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); $('play').onclick(); }
@@ -238,15 +194,6 @@ cv.addEventListener('wheel', (e) => { if (S.rig !== 'free') return; e.preventDef
 addEventListener('resize', () => { dirty = true; });
 
 /* ---------------- nagranie do MP4 ---------------- */
-// silnik Poloneza: obroty z prędkości przez skrzynię (przełożenia przybliżone, 4 biegi) i przekładnię główną;
-// bieg najwyższy, przy którym obroty nie spadają poniżej 1600/min
-const GEARS = [3.75, 2.2, 1.4, 1.0], FINAL = 4.1;
-function engineAt(speed) {
-  if (speed < 0.5) return { rpm: POLONEZ.sounds.engine.idle, load: 0.1, cylinders: POLONEZ.sounds.engine.cylinders };
-  const wheelRps = speed / (2 * Math.PI * 0.288);
-  let rpm = 0; for (const g of GEARS) { rpm = wheelRps * 60 * g * FINAL; if (g === GEARS[GEARS.length - 1] || wheelRps * 60 * GEARS[GEARS.indexOf(g) + 1] * FINAL < 1600) break; }
-  return { rpm: Math.min(POLONEZ.sounds.engine.redline, rpm), load: 0.35, cylinders: POLONEZ.sounds.engine.cylinders };
-}
 let rec = null;   // trwające nagranie: { abort, poses }
 const prog = el('div', { className: 'fcProgress', hidden: true }, el('b', { textContent: 'Nagrywanie' }), el('progress', { max: 1, value: 0 }), el('span'));
 ui.append(prog);
@@ -262,11 +209,11 @@ async function record() {
   renderer.setPixelRatio(1); renderer.setSize(w, h, false); stage.look.resize(w, h);
   const started = performance.now();
   try {
-    lastCarT = t0;
+    set.reset(t0);
     const r = await recordMovie({ width: even(w), height: even(h), fps, frames: n, bitrate: S.recRate * 1e6, signal: ac.signal,
       drawFrame(i) {
         t = t0 + i / fps;
-        tornado.update(i ? 1 / fps : 0, camera, { at: TWIST, groundAt: () => 0, isWater: () => false, light: stage.light ? Math.min(1, stage.light.day + 0.2) : 1, fog: scene.fog });
+        set.stepTornado(i ? 1 / fps : 0, camera);
         renderFrame(false, { w, h, samples: S.recSamples });
         rec.poses.push({ position: camera.position.clone(), quaternion: camera.quaternion.clone() });
         return renderer.domElement;
@@ -276,12 +223,7 @@ async function record() {
       audio: S.recAudio ? () => {
         msg('Dźwięk…');
         const poses = rec.poses, at = (tt) => poses[Math.max(0, Math.min(poses.length - 1, Math.floor(tt * fps + 1e-6)))];
-        const w0 = WEATHER[S.weather] || WEATHER.fair;
-        return renderSoundtrack({ duration: n / fps, listener: at, sources: [
-          { sound: 'engine', params: () => engineAt(v()), at: (tt) => subject(t0 + tt).position.clone().setY(0.6).addScaledVector(subj.forward, 1.5), ref: 6, gain: 0.9 },
-          { sound: 'wind', params: () => ({ strength: Math.min(1, w0.wind / 22), gusts: 0.6 }), gain: 0.5 },
-          ...(S.tornado > 0 ? [{ sound: 'wind', params: () => ({ strength: 1, gusts: 0.3 }), at: () => new THREE.Vector3(TWIST[0], 30, TWIST[1]), ref: 120 * S.tornado, gain: 1.4 }] : []),
-        ] });
+        return renderSoundtrack({ duration: n / fps, listener: at, sources: set.sounds((tt) => t0 + tt, { weather: S.weather, tornado: S.tornado }) });
       } : null,
     });
     const url = URL.createObjectURL(r.blob), d = new Date(), z = (x) => String(x).padStart(2, '0'), name = `kamera-filmowa-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.mp4`;
@@ -296,7 +238,7 @@ async function record() {
     return { error: e.message || String(e) };
   } finally {
     renderer.setPixelRatio(was.pr); stage.resize();
-    t = was.t; playing = was.playing; lastCarT = t; dirty = true; rec = null; prog.hidden = true;
+    t = was.t; playing = was.playing; set.reset(t); dirty = true; rec = null; prog.hidden = true;
     $('recGo').disabled = false; $('recStop').disabled = true;
   }
 }
@@ -319,7 +261,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (running && !rec) {
     if (playing) t += dt;
-    tornado.update(playing ? dt : 0, camera, { at: TWIST, groundAt: () => 0, isWater: () => false, light: stage.light ? Math.min(1, stage.light.day + 0.2) : 1, fog: scene.fog });
+    set.stepTornado(playing ? dt : 0, camera);
     if (playing || dirty) { renderFrame(false); dirty = false; }
     else if (S.refine && shoot.count < 256) renderFrame(true);   // zatrzymany obraz: kolejne podklatki — coraz gładsza głębia i ruch
   }
@@ -331,7 +273,7 @@ function loop(now) {
 // record() — nagranie MP4 z ustawień okna Nagranie (recFrom, recLen, recW, recRate, recSamples, recAudio) → { size, url, … }
 window.FilmCameraApi = {
   rigs: Object.fromEntries(RIG_IDS.map((k) => [k, { label: RIGS[k].label, params: RIGS[k].params.map((p) => p[0]) }])),
-  set(o = {}) { const bad = pick(S, DEFAULTS, o, CHOICES); if (o.weather !== undefined || o.sunEl !== undefined || o.sunAz !== undefined) sky(); if (o.tornado !== undefined) setTornado(); if (o.paint !== undefined) car.setPaint(POLONEZ.paints[S.paint][1]); changed(true); return { ...this.state(), rejected: bad }; },
+  set(o = {}) { const bad = pick(S, DEFAULTS, o, CHOICES); if (o.weather !== undefined || o.sunEl !== undefined || o.sunAz !== undefined) sky(); if (o.tornado !== undefined) setTornado(); if (o.paint !== undefined) set.setPaint(S.paint); changed(true); return { ...this.state(), rejected: bad }; },
   rig(id, params = {}) {
     if (!Object.hasOwn(RIGS, id)) throw new Error(`FilmCameraApi.rig: nie ma ujęcia „${id}” (są: ${RIG_IDS.join(', ')})`);
     S.rig = id; const P = S.rigs[id], bad = [];
@@ -339,7 +281,7 @@ window.FilmCameraApi = {
     changed(true); return { rig: id, params: { ...P }, rejected: bad };
   },
   orbit(yaw, pitch, dist) { for (const [k, val] of [['yaw', yaw], ['pitch', pitch], ['dist', dist]]) if (Number.isFinite(val)) orbit[k] = val; dirty = true; return { ...orbit }; },
-  seek(tt) { if (!(Number.isFinite(tt) && tt >= 0 && tt < 36000)) throw new Error('FilmCameraApi.seek: czas w sekundach, 0…36000'); t = tt; lastCarT = tt; setWorld(tt); dirty = true; return this.state(); },
+  seek(tt) { if (!(Number.isFinite(tt) && tt >= 0 && tt < 36000)) throw new Error('FilmCameraApi.seek: czas w sekundach, 0…36000'); t = tt; set.reset(tt); setWorld(tt); dirty = true; return this.state(); },
   pause(on = true) { running = !on; },
   frame(add = false) { return renderFrame(!!add); },
   refine(n = 64) { let k = 0; for (let i = 0; i < 64 && shoot.count < Math.min(256, n); i++) k += renderFrame(true); return { added: k, samples: shoot.count }; },
@@ -347,11 +289,11 @@ window.FilmCameraApi = {
   state: () => ({ t, playing, rig: S.rig, focal: S.focal, stop: S.stop, focus: lastFocus, af: S.af, fps: S.fps, angle: S.angle, exposure: exposureTime(S.angle, S.fps), samples: shoot.count, car: car.group.position.toArray() }),
   dof() { const c = SENSORS[S.sensor].coc; return { ...depthOfField(S.focal, S.stop, c, lastFocus), coc: c, focus: lastFocus }; },
   record: () => record(), stopRecording() { if (rec) rec.abort(); return !!rec; },
-  objects: () => ({ scene, car, stage, shoot }),
+  objects: () => ({ scene, car, stage, shoot, set }),
 };
 
 sky(); setTornado(); show(); recInfo(); setWorld(0);
-for (let i = 0; i < 40; i++) tornado.update(0.25, camera, { at: TWIST, groundAt: () => 0, isWater: () => false });   // trąba od razu widoczna (narasta przez kilka sekund)
+for (let i = 0; i < 40; i++) set.stepTornado(0.25, camera);   // trąba od razu widoczna (narasta przez kilka sekund)
 if (window.LabLoad) window.LabLoad.step('Gotowe', 1);
 // przy pierwszej wizycie: okna Ujęcie i Obiektyw (po lewej i po prawej), reszta z menu Okna
 (function defaultWindows() {

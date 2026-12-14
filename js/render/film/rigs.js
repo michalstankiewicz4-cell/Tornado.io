@@ -29,13 +29,13 @@ export const RIGS = {
   free: { label: 'Wolna (orbita)', note: 'Kamera do rozglądania się: przeciągnij — obrót wokół auta, kółko — odległość. Bez ruchu własnego.',
     params: [] },
   tripod: { label: 'Statyw', note: 'Kamera na statywie przy drodze. Z panoramą obraca się za autem (głowica płynna), bez niej auto przejeżdża przez nieruchomy kadr.',
-    params: [['side', 'Od osi drogi', -30, 30, 0.5, -9, 'm'], ['height', 'Wysokość', 0.3, 6, 0.1, 1.5, 'm'], ['at', 'Miejsce przy drodze', -150, 150, 1, 0, 'm'], ['pan', 'Panorama za autem', 0, 1, 1, 1, '']],
+    params: [['side', 'Od osi drogi', -30, 30, 0.5, -9, 'm'], ['height', 'Wysokość', 0.3, 6, 0.1, 1.5, 'm'], ['at', 'Miejsce przy drodze', -800, 800, 1, 0, 'm'], ['pan', 'Panorama za autem', 0, 1, 1, 1, '']],
     pose(t, c, P) { const e = V.set(P.side, P.height, P.at), s = c.subject(t); return lookPose(e, P.pan ? W.copy(s.position) : W.set(0, P.height * 0.6, P.at)); } },
   dolly: { label: 'Wózek (dolly)', note: 'Wózek na szynach równoległych do drogi: rusza, gdy auto się zbliża, i jedzie za nim do końca toru.',
-    params: [['side', 'Od osi drogi', -20, 20, 0.5, -6, 'm'], ['height', 'Wysokość', 0.3, 3, 0.1, 1.2, 'm'], ['at', 'Środek toru', -150, 150, 1, 0, 'm'], ['length', 'Długość toru', 2, 40, 1, 12, 'm']],
+    params: [['side', 'Od osi drogi', -20, 20, 0.5, -6, 'm'], ['height', 'Wysokość', 0.3, 3, 0.1, 1.2, 'm'], ['at', 'Środek toru', -800, 800, 1, 0, 'm'], ['length', 'Długość toru', 2, 40, 1, 12, 'm']],
     pose(t, c, P) { const s = c.subject(t), z = P.at + clamp((s.position.z - P.at) * 0.5, -P.length / 2, P.length / 2); return lookPose(V.set(P.side, P.height, z), s.position); } },
   crane: { label: 'Kran (wysięgnik)', note: 'Kamera na końcu wysięgnika: gdy auto przejeżdża, ramię podnosi się od drogi wysoko w górę.',
-    params: [['side', 'Od osi drogi', -30, 30, 0.5, -8, 'm'], ['at', 'Miejsce', -150, 150, 1, 0, 'm'], ['arm', 'Długość ramienia', 2, 15, 0.5, 7, 'm'], ['column', 'Kolumna', 0.5, 4, 0.1, 1.6, 'm']],
+    params: [['side', 'Od osi drogi', -30, 30, 0.5, -8, 'm'], ['at', 'Miejsce', -800, 800, 1, 0, 'm'], ['arm', 'Długość ramienia', 2, 15, 0.5, 7, 'm'], ['column', 'Kolumna', 0.5, 4, 0.1, 1.6, 'm']],
     pose(t, c, P) {
       const s = c.subject(t), k = smooth((s.position.z - P.at + 30) / 70), el = -0.15 + 1.15 * k;   // kąt ramienia od poziomu
       return lookPose(V.set(P.side + Math.sign(P.side || 1) * P.arm * Math.cos(el) * 0.3, P.column + P.arm * Math.sin(el), P.at - P.arm * Math.cos(el) * 0.6), s.position);
@@ -48,7 +48,7 @@ export const RIGS = {
       return lookPose(e, W.copy(s.position).addScaledVector(s.forward, 8));
     } },
   handheld: { label: 'Z ręki', note: 'Operator stoi przy drodze z kamerą na ramieniu i odwraca się za autem; obraz lekko pływa i drży.',
-    params: [['side', 'Od osi drogi', -30, 30, 0.5, -4.5, 'm'], ['at', 'Miejsce', -150, 150, 1, 6, 'm'], ['amount', 'Drżenie', 0, 3, 0.05, 0.8, '°'], ['freq', 'Tempo drżenia', 0.2, 3, 0.05, 1, '×']],
+    params: [['side', 'Od osi drogi', -30, 30, 0.5, -4.5, 'm'], ['at', 'Miejsce', -800, 800, 1, 6, 'm'], ['amount', 'Drżenie', 0, 3, 0.05, 0.8, '°'], ['freq', 'Tempo drżenia', 0.2, 3, 0.05, 1, '×']],
     pose(t, c, P) {
       const s = c.subject(t), [a, b, r] = shake(t, P.freq), d = P.amount * Math.PI / 180;
       const e = V.set(P.side + a * 0.03 * P.amount, 1.62 + b * 0.02 * P.amount, P.at + r * 0.02 * P.amount);

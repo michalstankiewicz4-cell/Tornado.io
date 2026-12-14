@@ -1,0 +1,53 @@
+/* Studio filmowe: oś czasu na dole widoku, okna Ujęcie i Napisy (nakładka kadru: ui/pages/film-camera.css) */
+#studioUI { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#studioUI .fcBar { position: absolute; background: #000; }
+#studioUI .fcFrame { position: absolute; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+#studioUI .fcLine { position: absolute; display: none; background: rgba(255, 255, 255, 0.22); }
+#studioUI .fcFrame.guides .fcLine { display: block; }
+#studioUI .fcLine.l0, #studioUI .fcLine.l1 { inset-block: 0; inline-size: 1px; }
+#studioUI .fcLine.l0 { inset-inline-start: 33.333%; }
+#studioUI .fcLine.l1 { inset-inline-start: 66.667%; }
+#studioUI .fcLine.l2, #studioUI .fcLine.l3 { inset-inline: 0; block-size: 1px; }
+#studioUI .fcLine.l2 { inset-block-start: 33.333%; }
+#studioUI .fcLine.l3 { inset-block-start: 66.667%; }
+#studioUI .fcTag { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.86); font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+#studioUI .fcProgress { position: absolute; inset-inline-start: 50%; inset-block-start: 40%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 8px;
+  min-inline-size: 320px; padding: 14px 18px; border-radius: var(--r); background: rgba(10, 12, 16, 0.86); color: var(--head); font-size: 12px; }
+#studioUI .fcProgress[hidden] { display: none; }
+#studioUI .fcProgress progress { inline-size: 100%; accent-color: var(--cat-film); }
+/* oś czasu */
+#timeline { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 132px; display: grid; grid-template-columns: 64px 1fr;
+  background: var(--glass); border-block-start: 1px solid var(--line); font-size: 11px; user-select: none; }
+#timeline .tlLabels { display: grid; grid-template-rows: 22px 62px 34px; color: var(--dim); border-inline-end: 1px solid var(--line); }
+#timeline .tlLabels span { display: flex; align-items: center; padding-inline-start: 8px; }
+#tlTracks { position: relative; display: grid; grid-template-rows: 22px 62px 34px; overflow: hidden; }
+#tlRuler { position: relative; cursor: ew-resize; border-block-end: 1px solid var(--line); }
+#tlRuler .tlTick { position: absolute; inset-block-start: 4px; margin-inline-start: 4px; padding-inline-start: 3px; border-inline-start: 1px solid var(--line2); color: var(--dim); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+#tlShots, #tlTitles { position: relative; margin-inline-start: 4px; }
+#tlShots .tlShot { position: absolute; inset-block: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-inline: 6px;
+  border-radius: 6px; background: var(--field); border: 1px solid var(--line2); cursor: pointer; }
+#tlShots .tlShot b { color: var(--head); font-weight: 600; white-space: nowrap; }
+#tlShots .tlShot span { color: var(--dim); white-space: nowrap; font-size: 10px; }
+#tlShots .tlShot.sel { border-color: var(--cat-film); box-shadow: inset 0 0 0 1px var(--cat-film); }
+#tlShots .tlIn, #tlShots .tlOut { position: absolute; inset-block: 0; pointer-events: none; }
+#tlShots .tlIn { inset-inline-start: 0; }
+#tlShots .tlOut { inset-inline-end: 0; }
+#tlShots .tlIn.dissolve { background: linear-gradient(90deg, rgba(255, 107, 107, 0.45), transparent); }
+#tlShots .tlIn.fade { background: linear-gradient(90deg, #000, transparent); }
+#tlShots .tlOut.fade { background: linear-gradient(270deg, #000, transparent); }
+#tlShots .tlEdge { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 7px; cursor: ew-resize; background: rgba(255, 255, 255, 0.08); }
+#tlTitles .tlTitle { position: absolute; inset-block: 5px; overflow: hidden; padding-inline: 6px; line-height: 22px; white-space: nowrap; border-radius: 5px;
+  background: rgba(242, 184, 75, 0.16); border: 1px solid rgba(242, 184, 75, 0.45); color: var(--head); cursor: grab; }
+#tlTitles .tlTitle.sel { border-color: var(--accent); background: rgba(242, 184, 75, 0.32); }
+#tlHead { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--cat-film); pointer-events: none; }
+.bar .tc { font-family: var(--mono); font-weight: 500; color: var(--head); min-inline-size: 11em; }
+/* okna */
+#shotBox input[type="text"], #titleBox textarea { inline-size: 100%; box-sizing: border-box; }
+#shotBox input[type="number"], #titleBox input[type="number"] { inline-size: 6em; }
+#titleBox .tlList { display: flex; flex-direction: column; gap: 4px; margin-block-end: 6px; }
+#titleBox .tlList button { text-align: start; }
+#titleBox .tlList button.on { border-color: var(--accent); color: var(--accent); }
+:is([data-window="film"], [data-window="record"], [data-window="titles"], [data-window="shot"]) .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
+[data-window="record"] #recLink { display: block; margin-block: 6px; color: var(--accent); word-break: break-all; }
+[data-window="record"] #recLink[hidden] { display: none; }

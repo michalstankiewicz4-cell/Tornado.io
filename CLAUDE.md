@@ -76,6 +76,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   pytają o dowolną chwilę w czasie otwarcia migawki), nie przyrostami z klatki na klatkę. Zapis do MP4: RecordKit
   `js/render/film/record.js` (WebCodecs, mp4-muxer w `vendor/mp4-muxer/`), dźwięk offline SoundtrackKit
   `js/render/film/sound.js` (SfxKit `loopInto` — do przeniesienia z powrotem).
+- Studio filmowe (2026-12-14): `labs/film-studio.html` (`js/labs/film-studio/`, opis `docs/labs/film-studio.md`) —
+  montaż jako dane (EditKit `js/render/film/edit.js`: projekt JSON, `normalizeProject`, `layout`, `at`, napisy),
+  złożenie klatki (CompositeKit `js/render/film/composite.js`: korekcja, przenikanie, czerń, napisy), plan zdjęciowy
+  wspólny z kamerą (`js/labs/film-camera/set.js`). Nowe pole projektu — w `normalizeProject` (tylko poprawne wartości).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

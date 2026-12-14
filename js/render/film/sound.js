@@ -3,14 +3,15 @@
 // Co krok (domyślnie 1/50 s) kontekst staje (suspend), dostaje nowe parametry dźwięków, głośność z odległości
 // (to samo prawo co mikser: pełna do ref, dalej ref / (ref + 1,2 · (d − ref))) i stronę w stereo, i liczy dalej.
 // renderSoundtrack({ duration, sampleRate, step, listener(t) → { position, quaternion },
-//   sources: [{ sound, params(t) → {…}, at(t) → Vector3 | null (null — bez miejsca, np. wiatr wokół), gain, ref }] }) → AudioBuffer
+//   sources: [{ sound, params(t) → {…}, at(t) → Vector3 | null (null — bez miejsca, np. wiatr wokół), gain, ref }],
+//   gain(t) — głośność całości 0…1 (np. wyciszenie razem z obrazem) }) → AudioBuffer
 import * as THREE from '../../../vendor/three/three.module.js';
 import { loopInto } from '../../audio/sfx/sfxkit.js';
 
 const ROLLOFF = 1.2;   // jak js/audio/mixer.js
 export const distanceGain = (d, ref) => (d <= ref ? 1 : ref / (ref + ROLLOFF * (d - ref)));
 
-export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 / 50, listener, sources = [] }) {
+export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 / 50, listener, sources = [], gain = null }) {
   if (!(duration > 0 && duration <= 3600)) throw new Error('renderSoundtrack: długość 0…3600 s');
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * sampleRate), sampleRate);
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
@@ -26,15 +27,16 @@ export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 
     for (const x of live) {
       if (x.s.params) x.h.set(x.s.params(t));
       x.h.tick(t);
-      let gain = x.s.gain ?? 1, p = 0;
+      let gv = x.s.gain ?? 1, p = 0;
       const at = x.s.at ? x.s.at(t) : null;
       if (at) {
         rel.copy(at).sub(L.position); const d = rel.length();
-        gain *= distanceGain(d, x.s.ref || 10);
+        gv *= distanceGain(d, x.s.ref || 10);
         rel.applyQuaternion(inv); p = d > 0.01 ? Math.max(-0.85, Math.min(0.85, rel.x / d)) : 0;   // w prawo od kamery — prawy kanał
       }
-      x.g.gain.setTargetAtTime(gain, t, 0.02); x.pan.pan.setTargetAtTime(p, t, 0.02);
+      x.g.gain.setTargetAtTime(gv, t, 0.02); x.pan.pan.setTargetAtTime(p, t, 0.02);
     }
+    if (gain) master.gain.setTargetAtTime(0.8 * Math.max(0, gain(t)), t, 0.02);
   };
   update(0);
   const q = 128 / sampleRate;   // kontekst staje tylko na granicy bloku 128 próbek

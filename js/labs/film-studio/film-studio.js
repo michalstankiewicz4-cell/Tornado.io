@@ -1,0 +1,379 @@
+// Studio filmowe: montaż na osi czasu z ujęć kamery filmowej — ujęcia po kolei (każde z własnym urządzeniem,
+// obiektywem i korekcją barwną), przejścia (cięcie, przenikanie, z czerni, do czerni), napisy (tytuł, dialog, podpis
+// miejsca, napisy końcowe), ścieżki dźwięku (silnik, wiatr, trąba) i zapis całego filmu do MP4. Projekt to dane
+// (EditKit js/render/film/edit.js) — zapisany w przeglądarce, do pobrania i wczytania jako JSON.
+// Plan zdjęciowy wspólny z kamerą filmową (js/labs/film-camera/set.js). Dla AI: FilmStudioApi.
+import * as THREE from '../../../vendor/three/three.module.js';
+import { createStage, WEATHER } from '../../core/stage.js';
+import { loadState, pick } from '../shared/saved.js';
+import { createSet, POLONEZ } from '../film-camera/set.js';
+import { SENSORS, ASPECTS, STOPS, frameOnSensor, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
+import { createShoot } from '../../render/film/shoot.js';
+import { RIGS, RIG_IDS, rigDefaults } from '../../render/film/rigs.js';
+import { createComposite } from '../../render/film/composite.js';
+import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS } from '../../render/film/edit.js';
+import { recordMovie, canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
+import { renderSoundtrack } from '../../render/film/sound.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
+const KEY = 'tornado.filmstudio.v1', PKEY = 'tornado.filmstudio.project.v1';
+const FPS = [24, 25, 30, 48, 60];
+const DEFAULTS = { samples: 4, res: 0.6, refine: true, guides: false, recW: 1920, recRate: 16, recSamples: 16, recAudio: true };
+const CHOICES = { samples: (v) => Number.isInteger(v) && v >= 1 && v <= 64, res: (v) => v >= 0.25 && v <= 1, refine: (v) => typeof v === 'boolean', guides: (v) => typeof v === 'boolean',
+  recW: (v) => Object.hasOwn(RESOLUTIONS, String(v)), recRate: (v) => Object.hasOwn(BITRATES, String(v)), recSamples: (v) => Number.isInteger(v) && v >= 1 && v <= 256, recAudio: (v) => typeof v === 'boolean' };
+const S = loadState(KEY, DEFAULTS, CHOICES);
+const saveUI = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
+let P = (() => { try { const raw = localStorage.getItem(PKEY); return normalizeProject(raw ? JSON.parse(raw) : SAMPLE); } catch { return normalizeProject(SAMPLE); } })();
+const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* prywatny tryb */ } };
+let sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
+
+/* ---------------- świat ---------------- */
+if (window.LabLoad) window.LabLoad.step('Plan zdjęciowy', 0.3);
+const stage = createStage($('view'), { far: 4000 });
+const { scene, camera, renderer } = stage;
+renderer.shadowMap.autoUpdate = false;   // mapa cienia raz na podklatkę „pierwszą” (ShootKit onSub)
+const set = createSet(stage, { speed: () => P.world.speed, lights: () => P.world.lights, paint: P.world.paint, z0: -300 });
+const shootA = createShoot(renderer), shootB = createShoot(renderer), comp = createComposite(renderer);
+const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const NEAR = 0.05, FAR = 4000;
+function applyWorld() { stage.setSky({ weather: P.world.weather, sunEl: P.world.sunEl, sunAz: P.world.sunAz }); set.setTornado(P.world.tornado); set.setPaint(P.world.paint); }
+
+/* ---------------- klatka montażu ---------------- */
+const TLH = () => ($('timeline') ? $('timeline').offsetHeight : 0);
+// kadr filmu w widoku (nad osią czasu) albo cały plik (nagranie): rozmiar, położenie, przesunięcie środka
+function frameRect(out) {
+  if (out) return { vw: out.w, vh: out.h, x: 0, y: 0, w: out.w, h: out.h };
+  const vs = stage.size(), H = Math.max(40, vs.h - TLH()), a = ASPECTS[P.aspect].a, va = vs.w / H;
+  const w = va > a ? H * a : vs.w, h = va > a ? H : vs.w / a;
+  return { vw: vs.w, vh: vs.h, x: (vs.w - w) / 2, y: (H - h) / 2, w, h };
+}
+// połowa kąta widoku (cały widok) i przesunięcie środka dla ogniskowej ujęcia
+function optics(R, shot) {
+  const a = ASPECTS[P.aspect].a, sen = frameOnSensor(SENSORS[P.sensor], a), tanWf = sen.w / 2 / shot.lens.focal, tanHf = tanWf / a;
+  const tanW = tanWf * R.vw / R.w, tanH = tanHf * R.vh / R.h, dy = R.y + R.h / 2 - R.vh / 2, dx = R.x + R.w / 2 - R.vw / 2;
+  return { tanW, tanH, cx: -dx * 2 * tanW / R.vw, cy: dy * 2 * tanH / R.vh };
+}
+const poseOf = (shot, world) => { set.setWorld(world); return RIGS[shot.rig].pose(world, set.ctx, shot.params); };
+function focusOf(shot, world, p) {
+  if (shot.lens.focus !== 'auto') return shot.lens.focus;
+  const R = RIGS[shot.rig]; if (R.focusAt) return Math.max(0.3, R.focusAt(world, set.ctx, shot.params, p));
+  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quaternion);
+  return Math.max(0.3, set.subject(world).position.clone().sub(p.position).dot(f));
+}
+function shootOne(shoot, view, R, add, samples) {
+  const shot = view.shot, O = optics(R, shot), p = poseOf(shot, view.world), focus = focusOf(shot, view.world, p);
+  return { n: shoot.render(scene, {
+    t: view.world, exposure: exposureTime(P.angle, P.fps), samples, add, maxAdd: 256,
+    aperture: apertureDiameter(shot.lens.focal, shot.lens.stop), focus, ...O, near: NEAR, far: FAR,
+    pose: (tt) => poseOf(shot, tt), onSub: (c, first) => { stage.sky.position.copy(c.position); if (first) renderer.shadowMap.needsUpdate = true; },
+  }), p, O, focus };
+}
+let lastInfo = null;
+function renderAt(Tf, { add = false, out = null } = {}) {
+  const R = frameRect(out), r = at(P, Tf, L), pr = out ? 1 : renderer.getPixelRatio();
+  const bw = Math.round(R.vw * pr * (out ? 1 : S.res)), bh = Math.round(R.vh * pr * (out ? 1 : S.res));
+  shootA.resize(bw, bh); if (r.b) shootB.resize(bw, bh);
+  const samples = out ? out.samples : S.samples;
+  if (window.LabPerf) window.LabPerf.begin(renderer);
+  if (r.b) shootOne(shootB, r.b, R, add, samples);
+  const A = shootOne(shootA, r.a, R, add, samples);
+  // kamera sceny w pozycji ujęcia A: słońce na ekranie, kopuła nieba, cień wokół auta
+  camera.position.copy(A.p.position); camera.quaternion.copy(A.p.quaternion); camera.updateMatrixWorld(true);
+  camera.projectionMatrix.makePerspective((-A.O.tanW + A.O.cx) * NEAR, (A.O.tanW + A.O.cx) * NEAR, (A.O.tanH + A.O.cy) * NEAR, (-A.O.tanH + A.O.cy) * NEAR, NEAR, FAR);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  stage.prepare(camera); stage.follow(set.subject(r.a.world).position, 70);
+  comp.render(shootA.texture, r.a.shot.grade, r.b ? shootB.texture : null, r.b ? r.b.shot.grade : null, r.mix, r.fade, bw, bh);
+  stage.look.render(comp.show, qCam);
+  // napisy w kadrze (w pikselach płótna)
+  const db = renderer.getDrawingBufferSize(new THREE.Vector2()), k = db.x / R.vw;
+  if (comp.overlay(db.x, db.y, (g) => drawTitles(g, { x: R.x * k, y: R.y * k, w: R.w * k, h: R.h * k }, P, Tf))) comp.drawOverlay();
+  if (window.LabPerf) window.LabPerf.end(renderer);
+  lastInfo = { r, A, R };
+  if (!out) hud();
+  return { pose: A.p, fade: r.fade, k: r.k };
+}
+
+/* ---------------- nakładka: pasy, dane, oś czasu ---------------- */
+const ui = el('div', { id: 'studioUI' });
+const bars = [0, 1, 2, 3].map(() => el('div', { className: 'fcBar' }));
+const box = el('div', { className: 'fcFrame' }, ...[0, 1, 2, 3].map((i) => el('i', { className: 'fcLine l' + i })));
+const tag = el('div', { className: 'fcTag' });
+const prog = el('div', { className: 'fcProgress', hidden: true }, el('b', { textContent: 'Nagrywanie filmu' }), el('progress', { max: 1, value: 0 }), el('span'));
+box.append(tag); ui.append(...bars, box, prog); $('view').append(ui);
+const tl = $('timeline'); $('view').append(tl);
+function hud() {
+  if (!lastInfo) return;
+  const { R, r, A } = lastInfo, H = R.vh - TLH();
+  const rects = [[0, 0, R.vw, R.y], [0, R.y + R.h, R.vw, H - R.y - R.h], [0, R.y, R.x, R.h], [R.x + R.w, R.y, R.vw - R.x - R.w, R.h]];
+  bars.forEach((b, i) => { const [x, y, w, h] = rects[i]; Object.assign(b.style, { insetInlineStart: x + 'px', insetBlockStart: y + 'px', inlineSize: Math.max(0, w) + 'px', blockSize: Math.max(0, h) + 'px' }); });
+  Object.assign(box.style, { insetInlineStart: R.x + 'px', insetBlockStart: R.y + 'px', inlineSize: R.w + 'px', blockSize: R.h + 'px' });
+  box.classList.toggle('guides', S.guides);
+  const s = r.a.shot;
+  tag.textContent = `${r.k + 1}. ${s.name} · ${RIGS[s.rig].label} · ${s.lens.focal} mm · f/${s.lens.stop} · ostrość ${A.focus.toFixed(1)} m${r.b ? ' · przenikanie' : ''}${r.fade > 0.001 ? ' · czerń ' + Math.round(r.fade * 100) + ' %' : ''}`;
+  $('tc').textContent = `${tc(T)} / ${tc(total)}`;
+  $('status').textContent = `${shootA.count} podkl. · ${Math.round(S.res * 100)} %`;
+  playhead();
+}
+const tc = (s) => { const f = Math.floor(s * P.fps + 1e-6), fr = f % P.fps, sec = Math.floor(f / P.fps); return [Math.floor(sec / 60), sec % 60, fr].map((x) => String(x).padStart(2, '0')).join(':'); };
+
+/* ---------------- oś czasu ---------------- */
+const pps = () => { const w = $('tlTracks').clientWidth - 8; return w / Math.max(1, total); };
+function buildTimeline() {
+  const k = pps(), ruler = $('tlRuler'), shots = $('tlShots'), titles = $('tlTitles');
+  const step = [0.5, 1, 2, 5, 10, 30, 60].find((s) => s * k >= 48) || 60;
+  ruler.replaceChildren(...Array.from({ length: Math.floor(total / step) + 1 }, (_, i) => { const m = el('span', { className: 'tlTick', textContent: `${i * step} s` }); m.style.insetInlineStart = i * step * k + 'px'; return m; }));
+  shots.replaceChildren(...L.map((x) => {
+    const s = x.shot, b = el('div', { className: 'tlShot' + (x.k === sel ? ' sel' : ''), title: `${s.name} — ${RIGS[s.rig].label}, ${s.lens.focal} mm, ${s.dur} s` });
+    b.style.insetInlineStart = x.start * k + 'px'; b.style.inlineSize = Math.max(4, s.dur * k) + 'px';
+    b.append(el('b', { textContent: `${x.k + 1}. ${s.name}` }), el('span', { textContent: `${RIGS[s.rig].label} · ${s.lens.focal} mm · ${s.dur} s` }));
+    if (s.in.type !== 'cut') { const tIn = el('i', { className: 'tlIn ' + s.in.type, title: TRANSITIONS_IN[s.in.type] }); tIn.style.inlineSize = Math.min(s.dur, s.in.dur) * k + 'px'; b.append(tIn); }
+    if (s.out.type !== 'cut') { const tOut = el('i', { className: 'tlOut fade', title: TRANSITIONS_OUT[s.out.type] }); tOut.style.inlineSize = Math.min(s.dur, s.out.dur) * k + 'px'; b.append(tOut); }
+    const edge = el('i', { className: 'tlEdge', title: 'Przeciągnij — długość ujęcia' }); b.append(edge);
+    b.onpointerdown = (e) => {
+      if (e.target === edge) { dragEdge(e, x); return; }
+      sel = x.k; selTitle = -1; T = x.start + (s.in.type === 'dissolve' ? s.in.dur : 0) + 0.001; playing = false; dirty = true; buildTimeline(); showShot(); showTitles();
+    };
+    return b;
+  }));
+  titles.replaceChildren(...P.titles.map((t, i) => {
+    const b = el('div', { className: 'tlTitle ' + t.kind + (i === selTitle ? ' sel' : ''), textContent: t.text.split('\n')[0], title: `${TITLE_KINDS[t.kind]}: ${t.text}` });
+    b.style.insetInlineStart = t.at * k + 'px'; b.style.inlineSize = Math.max(4, t.dur * k) + 'px';
+    b.onpointerdown = (e) => dragTitle(e, i);
+    return b;
+  }));
+  playhead();
+}
+function playhead() { const k = pps(); $('tlHead').style.insetInlineStart = (4 + T * k) + 'px'; }
+const snap = (x) => Math.round(x * P.fps) / P.fps;
+function dragEdge(e, x) {
+  e.stopPropagation(); const k = pps(), x0 = e.clientX, d0 = x.shot.dur; const tgt = e.target; tgt.setPointerCapture(e.pointerId);
+  tgt.onpointermove = (m) => { P.shots[x.k].dur = Math.max(0.25, snap(d0 + (m.clientX - x0) / k)); changedProject(false); };
+  tgt.onpointerup = () => { tgt.onpointermove = tgt.onpointerup = null; changedProject(); };
+}
+function dragTitle(e, i) {
+  const k = pps(), x0 = e.clientX, a0 = P.titles[i].at, tgt = e.currentTarget; tgt.setPointerCapture(e.pointerId);
+  selTitle = i; showTitles(); let moved = false;
+  tgt.onpointermove = (m) => { if (Math.abs(m.clientX - x0) > 2) moved = true; P.titles[i].at = Math.max(0, snap(a0 + (m.clientX - x0) / k)); tgt.style.insetInlineStart = P.titles[i].at * k + 'px'; dirty = true; };
+  tgt.onpointerup = () => { tgt.onpointermove = tgt.onpointerup = null; if (!moved) { T = P.titles[i].at + Math.min(1, P.titles[i].dur / 2); playing = false; } changedProject(); };
+}
+// przewijanie: kliknięcie i przeciąganie po linijce
+$('tlRuler').onpointerdown = (e) => {
+  const r = $('tlRuler'), go = (ev) => { T = Math.max(0, Math.min(total - 1e-3, (ev.clientX - r.getBoundingClientRect().left - 4) / pps())); playing = false; dirty = true; };
+  r.setPointerCapture(e.pointerId); go(e); r.onpointermove = go; r.onpointerup = () => { r.onpointermove = r.onpointerup = null; };
+};
+
+/* ---------------- zmiany projektu ---------------- */
+function changedProject(rebuild = true) {
+  P = normalizeProject(P); L = layout(P); total = duration(P);
+  sel = Math.min(sel, P.shots.length - 1); if (selTitle >= P.titles.length) selTitle = -1;
+  T = Math.min(T, total - 1e-3); dirty = true; saveP();
+  buildTimeline(); if (rebuild) { showShot(); showTitles(); showFilm(); }
+  recInfo();
+}
+const opt = (sel0, entries) => sel0.replaceChildren(...entries.map(([k, l]) => el('option', { value: k, textContent: l })));
+const LOGF = [8, 600];
+const fToS = (f) => Math.log(f / LOGF[0]) / Math.log(LOGF[1] / LOGF[0]) * 1000, sToF = (x) => Math.round(LOGF[0] * Math.pow(LOGF[1] / LOGF[0], x / 1000));
+function row(label, input, out) { return el('div', { className: 'row' }, el('span', { textContent: label }), input, out || el('output')); }
+function slider(lo, hi, step, val, fmt, on) { const o = el('output', { textContent: fmt(val) }), r = el('input', { type: 'range', min: lo, max: hi, step, value: val }); r.oninput = () => { o.textContent = fmt(+r.value); on(+r.value); }; return [r, o]; }
+// okno Ujęcie: wszystko o zaznaczonym ujęciu
+function showShot() {
+  const s = P.shots[sel], cur = () => P.shots[sel], set1 = (fn) => { fn(cur()); changedProject(false); };   // zawsze bieżące ujęcie (projekt po zmianie jest czyszczony od nowa)
+  const name = el('input', { type: 'text', value: s.name, maxLength: 60 }); name.onchange = () => set1((x) => { x.name = name.value; });
+  const rig = el('select'); opt(rig, RIG_IDS.filter((k) => k !== 'free').map((k) => [k, RIGS[k].label])); rig.value = s.rig;
+  rig.onchange = () => { cur().rig = rig.value; cur().params = rigDefaults(rig.value); changedProject(); };
+  const dur = el('input', { type: 'number', min: 0.25, max: 600, step: 0.25, value: s.dur }); dur.onchange = () => set1((x) => { x.dur = +dur.value; });
+  const cont = el('input', { type: 'checkbox', checked: s.world === null }), wt = el('input', { type: 'number', min: 0, max: 36000, step: 0.5, value: s.world ?? L[sel].world, disabled: s.world === null });
+  cont.onchange = () => { cur().world = cont.checked ? null : L[sel].world; changedProject(); };
+  wt.onchange = () => set1((x) => { x.world = +wt.value; });
+  const params = RIGS[s.rig].params.map(([k, label, lo, hi, step, , unit]) => {
+    if (lo === 0 && hi === 1 && step === 1) { const c = el('input', { type: 'checkbox', checked: !!s.params[k] }); c.onchange = () => set1((x) => { x.params[k] = c.checked ? 1 : 0; }); return el('label', { className: 'chk' }, c, document.createTextNode(' ' + label)); }
+    return row(label, ...slider(lo, hi, step, s.params[k], (v) => `${v} ${unit}`, (v) => set1((x) => { x.params[k] = v; })));
+  });
+  const [fr, fo] = slider(0, 1000, 1, fToS(s.lens.focal), (v) => `${sToF(v)} mm`, (v) => set1((x) => { x.lens.focal = sToF(v); }));
+  const stop = el('select'); opt(stop, STOPS.map((n) => [String(n), 'f/' + n])); stop.value = String(STOPS.reduce((a, b) => (Math.abs(b - s.lens.stop) < Math.abs(a - s.lens.stop) ? b : a)));
+  stop.onchange = () => set1((x) => { x.lens.stop = +stop.value; });
+  const af = el('input', { type: 'checkbox', checked: s.lens.focus === 'auto' });
+  const [qr, qo] = slider(0.3, 100, 0.1, s.lens.focus === 'auto' ? 10 : s.lens.focus, (v) => `${v} m`, (v) => set1((x) => { x.lens.focus = v; af.checked = false; }));
+  af.onchange = () => set1((x) => { x.lens.focus = af.checked ? 'auto' : +qr.value; });
+  const tin = el('select'); opt(tin, Object.entries(TRANSITIONS_IN)); tin.value = s.in.type; tin.onchange = () => { cur().in.type = tin.value; changedProject(); };
+  const tinD = el('input', { type: 'number', min: 0.04, max: 10, step: 0.25, value: s.in.dur }); tinD.onchange = () => set1((x) => { x.in.dur = +tinD.value; });
+  const tout = el('select'); opt(tout, Object.entries(TRANSITIONS_OUT)); tout.value = s.out.type; tout.onchange = () => { cur().out.type = tout.value; changedProject(); };
+  const toutD = el('input', { type: 'number', min: 0.04, max: 10, step: 0.25, value: s.out.dur }); toutD.onchange = () => set1((x) => { x.out.dur = +toutD.value; });
+  const GL = { exposure: ['Ekspozycja', (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} EV`], temperature: ['Temperatura', (v) => v.toFixed(2)], tint: ['Odcień', (v) => v.toFixed(2)], contrast: ['Kontrast', (v) => v.toFixed(2)], saturation: ['Nasycenie', (v) => v.toFixed(2)] };
+  const grade = Object.keys(GRADE).map((k) => row(GL[k][0], ...slider(GRADE_RANGE[k][0], GRADE_RANGE[k][1], 0.01, s.grade[k], GL[k][1], (v) => set1((x) => { x.grade[k] = v; }))));
+  const gReset = el('button', { type: 'button', textContent: 'Bez korekcji' }); gReset.onclick = () => { cur().grade = { ...GRADE }; changedProject(); };
+  $('shotBox').replaceChildren(
+    el('h3', { textContent: `Ujęcie ${sel + 1} z ${P.shots.length}` }), row('Nazwa', name), row('Urządzenie', rig), el('p', { className: 'note', textContent: RIGS[s.rig].note }), ...params,
+    row('Długość', dur, el('output', { textContent: 's' })), el('label', { className: 'chk' }, cont, document.createTextNode(' Akcja ciągła (od końca poprzedniego)')), row('Czas akcji', wt, el('output', { textContent: 's' })),
+    el('h3', { textContent: 'Obiektyw' }), row('Ogniskowa', fr, fo), row('Przysłona', stop), el('label', { className: 'chk' }, af, document.createTextNode(' Ostrość za autem (śledzenie)')), row('Ostrość', qr, qo),
+    el('h3', { textContent: 'Przejścia' }), row('Na początku', tin), row('Czas', tinD, el('output', { textContent: 's' })), row('Na końcu', tout), row('Czas', toutD, el('output', { textContent: 's' })),
+    el('h3', { textContent: 'Korekcja barwna' }), ...grade, el('div', { className: 'btns' }, gReset));
+}
+// okno Napisy
+function showTitles() {
+  const list = P.titles.map((t, i) => { const b = el('button', { type: 'button', className: i === selTitle ? 'on' : '', textContent: `${t.at.toFixed(1)} s · ${t.text.split('\n')[0].slice(0, 28)}` }); b.onclick = () => { selTitle = i; T = t.at + Math.min(1, t.dur / 2); playing = false; dirty = true; showTitles(); buildTimeline(); }; return b; });
+  const add = el('button', { type: 'button', textContent: '+ Napis' }); add.onclick = () => { P.titles.push(normalizeTitle({ text: 'Nowy napis', at: snap(T), dur: 3, kind: 'subtitle' })); selTitle = P.titles.length - 1; changedProject(); };
+  const kids = [el('div', { className: 'tlList' }, ...list), el('div', { className: 'btns' }, add)];
+  if (selTitle >= 0) {
+    const t = P.titles[selTitle], cur = () => P.titles[selTitle], up = () => changedProject(false);
+    const text = el('textarea', { value: t.text, rows: 2, maxLength: 400 }); text.oninput = () => { cur().text = text.value; dirty = true; }; text.onchange = up;
+    const kind = el('select'); opt(kind, Object.entries(TITLE_KINDS)); kind.value = t.kind; kind.onchange = () => { cur().kind = kind.value; up(); };
+    const atI = el('input', { type: 'number', min: 0, max: 36000, step: 0.25, value: t.at }); atI.onchange = () => { cur().at = +atI.value; up(); };
+    const durI = el('input', { type: 'number', min: 0.25, max: 600, step: 0.25, value: t.dur }); durI.onchange = () => { cur().dur = +durI.value; up(); };
+    const del = el('button', { type: 'button', textContent: 'Usuń napis' }); del.onclick = () => { P.titles.splice(selTitle, 1); selTitle = -1; changedProject(); };
+    kids.push(el('h3', { textContent: 'Napis' }), text, row('Rodzaj', kind), row('Od', atI, el('output', { textContent: 's' })), row('Przez', durI, el('output', { textContent: 's' })), el('div', { className: 'btns' }, del));
+  }
+  $('titleBox').replaceChildren(...kids);
+}
+// okno Film: projekt, kadr, migawka, świat
+function showFilm() {
+  $('pTitle').value = P.title; $('pFps').value = String(P.fps); $('pAspect').value = P.aspect; $('pSensor').value = P.sensor;
+  $('pAngle').value = P.angle; $('pAngleV').textContent = `${P.angle}° (${shutterText(exposureTime(P.angle, P.fps))})`;
+  $('pSpeed').value = P.world.speed; $('pSpeedV').textContent = `${P.world.speed} km/h`; $('pPaint').value = String(P.world.paint); $('pLights').checked = P.world.lights;
+  $('pTornado').value = P.world.tornado; $('pTornadoV').textContent = P.world.tornado > 0 ? Math.round(P.world.tornado * 100) + ' %' : 'brak';
+  $('weather').value = P.world.weather; for (const k of ['sunEl', 'sunAz']) { $(k).value = P.world[k]; $(k + 'V').textContent = P.world[k] + '°'; }
+  $('pLen').textContent = `${P.shots.length} ujęć · ${total.toFixed(2)} s · ${Math.round(total * P.fps)} klatek`;
+  $('audioBox').replaceChildren(...Object.entries(TRACKS).map(([k, label]) => row(label, ...slider(0, 2, 0.05, P.audio[k], (v) => (v > 0 ? `${Math.round(v * 100)} %` : 'wył.'), (v) => { P.audio[k] = v; saveP(); }))));
+}
+opt($('pFps'), FPS.map((f) => [String(f), `${f} kl./s`])); opt($('pAspect'), Object.entries(ASPECTS).map(([k, a]) => [k, a.label])); opt($('pSensor'), Object.entries(SENSORS).map(([k, s]) => [k, s.label]));
+opt($('pPaint'), POLONEZ.paints.map(([n], i) => [String(i), n])); opt($('weather'), Object.entries(WEATHER).map(([k, w]) => [k, w.label || k]));
+$('pTitle').onchange = () => { P.title = $('pTitle').value; changedProject(false); };
+$('pFps').onchange = () => { P.fps = +$('pFps').value; changedProject(); };
+$('pAspect').onchange = () => { P.aspect = $('pAspect').value; changedProject(); };
+$('pSensor').onchange = () => { P.sensor = $('pSensor').value; changedProject(); };
+$('pAngle').oninput = () => { P.angle = +$('pAngle').value; changedProject(); };
+$('pSpeed').oninput = () => { P.world.speed = +$('pSpeed').value; changedProject(); };
+$('pPaint').onchange = () => { P.world.paint = +$('pPaint').value; set.setPaint(P.world.paint); changedProject(); };
+$('pLights').onchange = () => { P.world.lights = $('pLights').checked; changedProject(); };
+$('pTornado').oninput = () => { P.world.tornado = +$('pTornado').value; set.setTornado(P.world.tornado); changedProject(); };
+$('weather').onchange = () => { P.world.weather = $('weather').value; applyWorld(); changedProject(); };
+for (const k of ['sunEl', 'sunAz']) $(k).oninput = () => { P.world[k] = +$(k).value; applyWorld(); changedProject(); };
+// projekt jako plik JSON
+$('pSave').onclick = () => { const b = new Blob([JSON.stringify(P, null, 2)], { type: 'application/json' }), a = el('a', { href: URL.createObjectURL(b), download: (P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') + '.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('pLoad').onclick = () => $('pFile').click();
+$('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) return; try { load(JSON.parse(await f.text())); $('pMsg').textContent = `Wczytano „${P.title}”.`; } catch (e) { $('pMsg').textContent = 'To nie jest projekt filmu (JSON): ' + e.message; } $('pFile').value = ''; };
+$('pSample').onclick = () => { load(SAMPLE); $('pMsg').textContent = 'Wczytano przykład.'; };
+function load(p) { P = normalizeProject(p); sel = 0; selTitle = -1; T = 0; applyWorld(); changedProject(); }
+// okno Podgląd
+for (const [k, f] of [['samples', (v) => String(v)], ['res', (v) => Math.round(v * 100) + ' %']]) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); dirty = true; saveUI(); }; }
+for (const k of ['refine', 'guides']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; dirty = true; saveUI(); }; }
+
+/* ---------------- pasek: odtwarzanie i ujęcia ---------------- */
+function setPlay(on) { playing = on; if (playing && T >= total - 1e-3) T = 0; $('play').textContent = playing ? 'Pauza' : 'Graj'; dirty = true; }
+$('play').onclick = () => setPlay(!playing);
+$('home').onclick = () => { T = 0; dirty = true; };
+$('addShot').onclick = () => { const c = JSON.parse(JSON.stringify(P.shots[sel])); c.name = `${c.name} (2)`; c.world = null; c.in = { type: 'cut', dur: 1 }; c.out = { type: 'cut', dur: 1 }; P.shots.splice(sel + 1, 0, c); sel++; changedProject(); T = L[sel].start + 0.001; };
+$('delShot').onclick = () => { if (P.shots.length < 2) return; P.shots.splice(sel, 1); sel = Math.max(0, sel - 1); changedProject(); };
+$('left').onclick = () => { if (sel < 1) return; [P.shots[sel - 1], P.shots[sel]] = [P.shots[sel], P.shots[sel - 1]]; sel--; changedProject(); };
+$('right').onclick = () => { if (sel >= P.shots.length - 1) return; [P.shots[sel + 1], P.shots[sel]] = [P.shots[sel], P.shots[sel + 1]]; sel++; changedProject(); };
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
+  else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') { e.preventDefault(); setPlay(false); T = Math.max(0, Math.min(total - 1e-3, snap(T) + (e.code === 'ArrowRight' ? 1 : -1) / P.fps)); }
+  else if (e.code === 'Home') { T = 0; dirty = true; }
+});
+addEventListener('resize', () => { dirty = true; buildTimeline(); });
+if (window.LabView && window.LabView.onChange) window.LabView.onChange(() => { dirty = true; buildTimeline(); });
+
+/* ---------------- nagranie całego filmu ---------------- */
+let rec = null;
+const even = (x) => Math.round(x / 2) * 2;
+async function record() {
+  if (rec) return null;
+  if (!canRecord()) { $('recMsg').textContent = 'Ta przeglądarka nie ma WebCodecs — nagrywanie działa w Chrome, Edge i Firefox 130+.'; return null; }
+  const { w, h } = frameSize(+S.recW, ASPECTS[P.aspect].a), fps = P.fps, n = Math.max(1, Math.round(total * fps));
+  const ac = new AbortController(); rec = { abort: () => ac.abort(), poses: [], fades: [], worlds: [] };
+  const was = { T, playing, pr: renderer.getPixelRatio() };
+  playing = false; $('recGo').disabled = true; $('recBar').disabled = true; $('recStop').disabled = false; $('recLink').hidden = true; prog.hidden = false;
+  const msg = (x) => { $('recMsg').textContent = x; prog.lastChild.textContent = x; };
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); stage.look.resize(w, h);
+  const started = performance.now();
+  try {
+    set.reset(L[0].world);
+    const r = await recordMovie({ width: even(w), height: even(h), fps, frames: n, bitrate: S.recRate * 1e6, signal: ac.signal,
+      drawFrame(i) {
+        T = i / fps; set.stepTornado(i ? 1 / fps : 0, camera);
+        const f = renderAt(T, { out: { w, h, samples: S.recSamples } });
+        rec.poses.push({ position: f.pose.position.clone(), quaternion: f.pose.quaternion.clone() }); rec.fades.push(f.fade); rec.worlds.push(at(P, T, L).a.world);
+        return renderer.domElement;
+      },
+      onProgress(i, N) { prog.children[1].value = i / N; const e = (performance.now() - started) / 1000; msg(`Klatka ${i} / ${N} · ${tc(i / fps)} · zostało ok. ${Math.round(e / i * (N - i))} s`); },
+      // dźwięk po obrazie: słuchacz w kamerze każdej klatki, akcja w czasie świata ujęcia, cisza razem z czernią
+      audio: S.recAudio ? () => {
+        msg('Dźwięk…');
+        const idx = (tt) => Math.max(0, Math.min(rec.poses.length - 1, Math.floor(tt * fps + 1e-6)));
+        return renderSoundtrack({ duration: n / fps, listener: (tt) => rec.poses[idx(tt)], gain: (tt) => 1 - rec.fades[idx(tt)],
+          sources: set.sounds((tt) => rec.worlds[idx(tt)], { weather: P.world.weather, tornado: P.world.tornado, gains: P.audio }) });
+      } : null,
+    });
+    const d = new Date(), z = (x) => String(x).padStart(2, '0'), base = (P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') || 'film';
+    const name = `${base}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.mp4`, url = URL.createObjectURL(r.blob), a = $('recLink');
+    if (a.href) URL.revokeObjectURL(a.href);
+    a.href = url; a.download = name; a.textContent = `Pobierz ${name} (${(r.blob.size / 1048576).toFixed(1)} MB)`; a.hidden = false;
+    msg(`Gotowe: ${w} × ${h}, ${r.frames} kl. (${r.seconds.toFixed(1)} s), obraz ${r.video}${r.audio ? ', dźwięk ' + r.audio : ''}, ${((performance.now() - started) / 1000).toFixed(0)} s liczenia.`);
+    a.click();
+    return { size: r.blob.size, video: r.video, audio: r.audio, frames: r.frames, width: w, height: h, url, name };
+  } catch (e) {
+    msg(e.name === 'AbortError' ? 'Przerwano nagrywanie.' : 'Błąd: ' + (e.message || e));
+    if (e.name !== 'AbortError' && window.LabLog) window.LabLog.add('error', 'Nagrywanie MP4: ' + (e.message || e));
+    return { error: e.message || String(e) };
+  } finally {
+    renderer.setPixelRatio(was.pr); stage.resize();
+    T = was.T; playing = was.playing; dirty = true; rec = null; prog.hidden = true;
+    $('recGo').disabled = false; $('recBar').disabled = false; $('recStop').disabled = true;
+  }
+}
+opt($('recW'), Object.entries(RESOLUTIONS)); opt($('recRate'), Object.entries(BITRATES));
+function recInfo() {
+  $('recW').value = String(S.recW); $('recRate').value = String(S.recRate); $('recAudio').checked = S.recAudio; if (document.activeElement !== $('recSamples')) $('recSamples').value = S.recSamples;
+  const { w, h } = frameSize(+S.recW, ASPECTS[P.aspect].a); $('recSize').textContent = `${w} × ${h} · ${Math.round(total * P.fps)} kl. · ${P.fps} kl./s · ${total.toFixed(1)} s`;
+}
+$('recW').onchange = () => { S.recW = +$('recW').value; recInfo(); saveUI(); };
+$('recRate').onchange = () => { S.recRate = +$('recRate').value; saveUI(); };
+$('recSamples').oninput = () => { const x = Math.round(+$('recSamples').value); if (CHOICES.recSamples(x)) { S.recSamples = x; recInfo(); saveUI(); } };
+$('recAudio').onchange = () => { S.recAudio = $('recAudio').checked; saveUI(); };
+$('recGo').onclick = () => record(); $('recStop').onclick = () => rec && rec.abort();
+$('recBar').onclick = () => { if (window.LabWindows) window.LabWindows.show('record', true); record(); };
+
+/* ---------------- pętla ---------------- */
+let last = performance.now(), running = true;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (running && !rec) {
+    if (playing) { T += dt; if (T >= total) { T = total - 1e-3; setPlay(false); } }
+    set.stepTornado(playing ? dt : 0, camera);
+    if (playing || dirty) { renderAt(T); dirty = false; }
+    else if (S.refine && shootA.count < 256) renderAt(T, { add: true });
+  }
+  requestAnimationFrame(loop);
+}
+
+// FilmStudioApi: project() — kopia projektu (JSON, format EditKit), load(p) — wczytanie (tylko poprawne pola), seek(T),
+// play(on), pause(on) — pętla, frame() — jedna klatka, select(k), layout() — ujęcia w czasie filmu i świata, record()
+window.FilmStudioApi = {
+  project: () => JSON.parse(JSON.stringify(P)),
+  load(p) { if (!p || typeof p !== 'object') throw new Error('FilmStudioApi.load: projekt to obiekt (format: docs/labs/film-studio.md)'); load(p); return this.project(); },
+  seek(t) { if (!(Number.isFinite(t) && t >= 0)) throw new Error('FilmStudioApi.seek: czas filmu w sekundach ≥ 0'); T = Math.min(t, total - 1e-3); dirty = true; return { T, ...at(P, T, L) }; },
+  play(on = true) { setPlay(!!on); }, pause(on = true) { running = !on; },
+  frame(add = false) { renderAt(T, { add }); return { T, samples: shootA.count }; },
+  select(k) { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length)) throw new Error(`FilmStudioApi.select: ujęcie 0…${P.shots.length - 1}`); sel = k; changedProject(); return P.shots[k]; },
+  layout: () => L.map((x) => ({ k: x.k, name: x.shot.name, start: x.start, end: x.end, world: x.world })),
+  set(o = {}) { const bad = pick(S, DEFAULTS, o, CHOICES); dirty = true; saveUI(); recInfo(); return { ...S, rejected: bad }; },
+  record: () => record(), stopRecording() { if (rec) rec.abort(); return !!rec; },
+  objects: () => ({ scene, stage, set, shootA, shootB, comp }),
+};
+
+applyWorld(); set.setWorld(L[0].world);
+for (let i = 0; i < 40; i++) set.stepTornado(0.25, camera);   // trąba od razu widoczna
+showShot(); showTitles(); showFilm(); recInfo();
+requestAnimationFrame(() => { buildTimeline(); dirty = true; });
+if (window.LabLoad) window.LabLoad.step('Gotowe', 1);
+(function defaultWindows() {
+  const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
+  const K = 'tornado.filmstudio.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  if (done) return;
+  W.show('shot', true); W.show('film', true); W.show('titles', true);
+  try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ }
+})();
+requestAnimationFrame(loop);

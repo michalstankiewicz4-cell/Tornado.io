@@ -8,7 +8,8 @@
 // createShoot(renderer) → { render(scene, o), texture, count, resize(w, h), dispose() }
 //   o: { t — czas klatki (s, koniec otwarcia migawki), exposure — czas otwarcia (s), samples — podklatki na klatkę,
 //        add — dołożyć podklatki do poprzedniej klatki (zatrzymany obraz doszlifowuje się), aperture — średnica otworu (m),
-//        focus — odległość ostrości (m), tanW, tanH — połowa kadru widoku na odległość 1 m, near, far,
+//        focus — odległość ostrości (m), tanW, tanH — połowa kadru widoku na odległość 1 m, cx, cy — przesunięcie
+//        środka widoku (przesuw obiektywu, w tych samych jednostkach; + w prawo / w górę), near, far,
 //        pose(time) → { position, quaternion } — świat i kamera w chwili time (laboratorium ustawia, co się rusza),
 //        maxAdd — najwięcej podklatek łącznie przy doszlifowaniu, onSub(camera, first) — przed każdą podklatką (first:
 //        pierwsza w tym wywołaniu) }
@@ -77,7 +78,7 @@ export function createShoot(renderer) {
     right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
     cam.position.addScaledVector(right, ax).addScaledVector(up, ay); cam.updateMatrixWorld(true);
     // ostrosłup ścięty: płaszczyzna ostrości (odległość focus) w tych samych pikselach; do tego ułamek piksela
-    const n = o.near, sx = -ax / o.focus + s.pixel[0] * 2 * o.tanW / W, sy = -ay / o.focus + s.pixel[1] * 2 * o.tanH / H;
+    const n = o.near, sx = -ax / o.focus + s.pixel[0] * 2 * o.tanW / W + (o.cx || 0), sy = -ay / o.focus + s.pixel[1] * 2 * o.tanH / H + (o.cy || 0);
     cam.projectionMatrix.makePerspective((-o.tanW + sx) * n, (o.tanW + sx) * n, (o.tanH + sy) * n, (-o.tanH + sy) * n, n, o.far);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     if (o.onSub) o.onSub(cam, j === o.first);
