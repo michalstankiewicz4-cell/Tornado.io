@@ -90,17 +90,18 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
   const S = shapeOf(spec), group = new THREE.Group();   // połówka z ≤ 0, przekrój w płaszczyźnie z = 0 patrzy w +z
   const det = spec.detail; let tris = 0;
   const d = new THREE.Vector3(), cc = new THREE.Color();
-  // półsfera z ≤ 0 z obwodem dokładnie w kierunkach obrysu przekroju (w kolumn = NA kątów) — skorupa i pustka
-  // domykają się z powierzchnią cięcia bez szczeliny
-  const halfSphere = (w, h) => new THREE.SphereGeometry(1, w, h, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2);
+  // półsfera z ≤ 0 z obwodem dokładnie w kierunkach obrysu przekroju (NA kątów) — skorupa i pustka domykają się
+  // z powierzchnią cięcia bez szczeliny. Siatka o równej gęstości (hemiSphere), bez bieguna, w którym zbiegałyby się
+  // wąskie trójkąty (i barwa skorupy liczona na wierzchołkach)
+  const halfSphere = (w) => hemiSphere(w);
   /* powierzchnia cięcia: siatka biegunowa; dla każdego wierzchołka odległość od ściany (pasma fortyfikacyjne)
      i odległość wzdłuż promienia (granica pustki — zgodna z powierzchnią pustki w bryle) */
   const NA = Math.round(540 * det), NR = Math.round(110 * det), out = [];
   for (let a = 0; a < NA; a++) { const t = a / NA * Math.PI * 2; out.push(S.point(new THREE.Vector3(Math.cos(t), Math.sin(t), 0))); }
 
   /* skorupa: zwietrzała skała z limonitem, celadonitem i wżerami */
-  const sg = halfSphere(NA, Math.round(70 * det)), pos = sg.attributes.position, col = new Float32Array(pos.count * 3);
-  const base = new THREE.Color(0x5e554c), rust = new THREE.Color(0x7a5236), green = new THREE.Color(0x56604c), dark = new THREE.Color(0x3a332c);
+  const sg = halfSphere(NA), pos = sg.attributes.position, col = new Float32Array(pos.count * 3);
+  const base = new THREE.Color(0x4f473f), rust = new THREE.Color(0x6e4a31), green = new THREE.Color(0x4a5442), dark = new THREE.Color(0x2c2722);
   for (let i = 0; i < pos.count; i++) {
     d.fromBufferAttribute(pos, i); if (Math.abs(d.z) < 1e-9) d.z = 0; d.normalize(); const p = S.point(d); pos.setXYZ(i, p.x, p.y, d.z === 0 ? 0 : p.z);
     const a = S.N.fbm(d.x * 4 + 11, d.y * 4, d.z * 4, 3), g = S.N.fbm(d.x * 7, d.y * 7 + 21, d.z * 7, 2), pit = Math.max(0, S.N(d.x * 46 + 9, d.y * 46, d.z * 46) - 0.28);
@@ -142,8 +143,10 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
   const ys = out.map((O) => O.y), ymin = Math.min(...ys), ymax = Math.max(...ys);
   let cymin = 1e9, cymax = -1e9; if (K.cavity) for (let a = 0; a < NA; a++) { const O = out[a], L = Math.hypot(O.x, O.y), y = O.y * (1 - wallR[a] / L); if (wallR[a] < L * 0.98) { cymin = Math.min(cymin, y); cymax = Math.max(cymax, y); } }
   const level = K.level && cymax > cymin ? cymin + (cymax - cymin) * K.level : -1e3, Umax = Math.min(maxD, wall) * 1.03;
-  const bandTex = bandTexture(K.pal, K.thin, Umax, R), layerTex = K.layer ? bandTexture(K.layer, 0.45, ymax - ymin, R) : bandTex;
-  const U = { agBand: { value: bandTex }, agLayer: { value: layerTex }, agUmax: { value: Umax }, agRind: { value: K.rind }, agWall: { value: wall }, agLevel: { value: level }, agY: { value: new THREE.Vector2(ymin, ymax) }, agGlow: { value: 0.12 } };
+  const bandTex = bandTexture(K.pal, K.thin, Umax, R), ly0 = K.layer ? cymin - 0.0005 : ymin, ly1 = K.layer ? Math.max(level, ly0 + 0.001) : ymax;
+  // warstwy poziome: tablica tylko na wysokość strefy osadu (od dna pustki do poziomu) — dziesiątki cienkich warstewek
+  const layerTex = K.layer ? bandTexture(K.layer, 0.12, ly1 - ly0, R) : bandTex;
+  const U = { agBand: { value: bandTex }, agLayer: { value: layerTex }, agUmax: { value: Umax }, agRind: { value: K.rind }, agWall: { value: wall }, agLevel: { value: level }, agY: { value: new THREE.Vector2(ly0, ly1) }, agGlow: { value: 0.12 } };
   const fm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, side: THREE.FrontSide });
   fm.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -160,7 +163,7 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
         vec4 b;
         if (vD > agWall) {
           if (vXY.y > agLevel + w * 0.2) discard;                          // pustka geody
-          b = texture2D(agLayer, vec2((vXY.y - agY.x) / (agY.y - agY.x), 0.5));   // poziome warstwy (onyks)
+          b = texture2D(agLayer, vec2(clamp((vXY.y - agY.x + w * 0.04) / (agY.y - agY.x), 0.0, 1.0), 0.5));   // poziome warstwy (onyks)
         } else b = texture2D(agBand, vec2(dd / agUmax, 0.5));
         // skorupa skały na krawędzi przekroju: matowa, brunatna, ziarnista
         float rim = smoothstep(agRind * 0.75, agRind * 1.15, dd);
@@ -191,7 +194,7 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
   if (K.cavity) {
     // ściana pustki: półsfera odsunięta do środka o grubość agatu (obwód leży na brzegu pustki na przekroju);
     // poniżej poziomu warstw — płaskie dno (wierzchołki na poziomie), czyli wierzch warstw onyksowych
-    const cg = halfSphere(NA, Math.round(50 * det)), cp = cg.attributes.position, ccol = new Float32Array(cp.count * 3), v = new THREE.Vector3();
+    const cg = halfSphere(NA), cp = cg.attributes.position, ccol = new Float32Array(cp.count * 3), v = new THREE.Vector3();
     const cw = new THREE.Color(0xd8dde2), cb = new THREE.Color(0x9aa5b0), cf = new THREE.Color(0xc4cbd0);
     for (let i = 0; i < cp.count; i++) {
       d.fromBufferAttribute(cp, i); const rim = Math.abs(d.z) < 1e-9; if (rim) d.z = 0; d.normalize();
@@ -244,6 +247,29 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     ['Warstwy poziome', 'Horizontal layers', K.level ? T('tak — osadzone na dnie pustki', 'yes — settled at the bottom of the hollow') : T('nie', 'no')],
   ];
   return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note) };
+}
+
+// półsfera jednostkowa z ≤ 0 o równej gęstości wierzchołków: pierścienie od obwodu (n punktów, kąty 2πk/n — obwód
+// w kierunkach obrysu przekroju) do bieguna, w każdym pierścieniu punktów tyle, ile mieści obwód (n·sin α), sąsiednie
+// pierścienie zszyte trójkątami po kolejności kątów; trójkąty zwrócone na zewnątrz
+export function hemiSphere(n) {
+  const rows = Math.max(2, Math.round(n / 4)), P = [], rings = [];
+  for (let i = 0; i <= rows; i++) {
+    const a = (Math.PI / 2) * (1 - i / rows), m = i === rows ? 1 : Math.max(3, Math.round(n * Math.sin(a))), ring = [];
+    for (let k = 0; k < m; k++) { const t = (k / m) * Math.PI * 2; ring.push(P.length / 3); P.push(Math.sin(a) * Math.cos(t), Math.sin(a) * Math.sin(t), i === 0 ? 0 : -Math.cos(a)); }
+    rings.push(ring);
+  }
+  const I = [];
+  for (let i = 0; i < rows; i++) {
+    const A = rings[i], B = rings[i + 1], na = A.length, nb = B.length; let ia = 0, ib = 0;
+    while (ia < na || ib < nb) {
+      // następny punkt z tego pierścienia, którego kąt jest mniejszy (zamek błyskawiczny)
+      if (ia < na && (ib >= nb || (ia + 1) / na <= (ib + 1) / nb)) { I.push(A[ia], B[ib % nb], A[(ia + 1) % na]); ia++; }
+      else { if (nb > 1) I.push(A[ia % na], B[ib], B[(ib + 1) % nb]); ib++; }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  return g;
 }
 
 const C_NAME = (K, T) => (K.crystal.purple ? T('szczytów ametystu', 'amethyst points') : T('kryształów kwarcu', 'quartz crystals'));

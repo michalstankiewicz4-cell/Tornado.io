@@ -24,8 +24,12 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 - **Pustka (geoda)** — gdzie krzemionki zabrakło, zostaje pustka: jej ściana leży tam, gdzie pasma sięgają grubości
   ściany agatu, więc ostatnie pasmo biegnie wzdłuż brzegu pustki. W 3D — półsfera odsunięta do środka o tę samą
   grubość w każdym azymucie (brzeg na przekroju i w bryle zgadzają się co do wierzchołka).
+- **Siatka półsfery** (`hemiSphere(n)`, skorupa i ściana pustki) — pierścienie od obwodu (n punktów w kierunkach
+  obrysu przekroju) do bieguna, w każdym tyle punktów, ile mieści obwód: równa gęstość, bez szwu i bez wąskich
+  trójkątów zbiegających się w biegunie (barwa skorupy i wżery są liczone na wierzchołkach).
 - **Warstwy poziome (agat onyksowy)** — osadzone pod wpływem grawitacji na dnie pustki: na przekroju poziome pasma,
-  w bryle płaskie dno (wierzch warstw). Ich poziom wskazuje dawny pion.
+  w bryle płaskie dno (wierzch warstw). Ich poziom wskazuje dawny pion. Tablica warstewek obejmuje tylko strefę osadu
+  (od dna pustki do poziomu), więc warstewki są cienkie jak w okazach.
 - **Kryształy** — kwarc (ior 1,544) rośnie od ściany pustki ku środkowi: słupek sześciokątny z piramidą (romboedry),
   instancje z przezroczystością (transmisja, pochłanianie). Strefowość barwy wzdłuż kryształu: ametyst blady u nasady,
   najciemniejszy w szczycie (Fe³⁺ napromieniowane), kwarc mleczny u nasady, przejrzysty w szczycie. Żaden kryształ nie

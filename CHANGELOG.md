@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.76.1 — 2026-12-14
+- Laboratorium skał i minerałów 0.1.1 — poprawki: skorupa i ściana pustki na siatce o równej gęstości (pierścienie
+  z liczbą punktów malejącą ku biegunowi, `hemiSphere`) — tekstura skorupy nie zbiega się już w jednym punkcie z tyłu
+  kamienia; warstwy onyksowe (Urugwaj) liczone na wysokość strefy osadu — dziesiątki cienkich warstewek zamiast kilku
+  grubych pasów; skorupa nieco ciemniejsza.
+
 ## 0.76.0 — 2026-12-14
 - Nowe laboratorium skał i minerałów 0.1.0 (`labs/rocks.html`, kategoria Geologia): przecięty i wypolerowany agat
   (AgateKit `js/models/rocks/agate.js`) — pasma fortyfikacyjne z odległości od ściany pustki, warstwy onyksowe, geody
