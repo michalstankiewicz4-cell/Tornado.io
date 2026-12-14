@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.78.0 — 2026-12-14
+- Laboratorium skał i minerałów 0.3.0 — tygrysie oko w futrze tygrysa: przekrój z pasmami równoległymi (pofałdowana
+  żyła: złote, brązowe, niebieskoszare „sokole oko”), włókna prostopadłe do pasm, w sąsiednich pasmach pod nieco innym
+  kątem — jedwabisty pas światła (chatoyancy, Kajiya–Kay względem głównego światła) przesuwa się, gdy kamień się
+  obraca; na zewnątrz futro tygrysa — SkinKit skopiowany z GameLaboratory (`js/render/skin/skinkit.js` z `js/core/rng.js`
+  i `js/render/translucency.js`), ustawienie fur-tiger z prawdziwymi włosami, pręgi i włos dopasowane do kamienia
+  (pręgi 3,5 cm, włos 8 mm); UV bez szwu (rzut azymutalny od tyłu kamienia). Kamień leży na przygniecionym futrze,
+  odstęp między połówkami i podstawka liczą też włosy.
+- Doktor modeli: `userData.doctorSkip` (kształt z shadera — włosy) i `find` pętlą zamiast rekurencji (tysiące kopii
+  o tym samym pudełku przepełniały stos); do przeniesienia do GameLaboratory.
+
 ## 0.77.1 — 2026-12-14
 - Laboratorium skał i minerałów 0.2.1 — przywrócone położenie z 0.1: przekrój zwrócony do kamery, odchylony do tyłu
   o 0,42 rad (bez układania się kamienia przekrojem do góry); zostaje: najniższy punkt skorupy na aksamicie, połówki

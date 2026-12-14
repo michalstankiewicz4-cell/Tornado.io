@@ -13,6 +13,7 @@
 // z tablicy pasm, polerowanie: lakier i mała chropowatość, chalcedon prześwitujący); pustka geody — powierzchnia
 // odsunięta do środka; kryształy kwarcu — instancje słupków sześciokątnych z piramidami, rosnące od ściany ku środkowi.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { PRESETS as SKIN_PRESETS, makeSurface } from '../../render/skin/skinkit.js';
 
 export const AGATE_KINDS = {
   botswana: { name: 'Botswana agate', namePl: 'Agat z Botswany', wall: 1, cavity: 0, level: 0, rind: 0.0022,
@@ -32,6 +33,18 @@ export const AGATE_KINDS = {
     pal: [[0xc9c9cd, 0.4], [0xeeeeef, 0.15], [0x9ea3aa, 0.6]], thin: 0.4, crystal: { base: 0xc9b3e0, tip: 0x5a2496, att: 0xb990e0, dist: 0.01, len: [0.005, 0.015], fat: [0.42, 0.6], purple: true },
     note: 'A thin agate rind around a hollow full of amethyst points (quartz coloured by irradiated Fe³⁺).', notePl: 'Cienka skorupa agatowa wokół pustki pełnej szczytów ametystu (kwarc barwiony napromieniowanym Fe³⁺).' },
 };
+// tygrysie oko: kwarc, który zastąpił włókna krokidolitu (pseudomorfoza) — pasma równoległe (żyła), nie współśrodkowe;
+// włókna prostopadłe do pasm dają jedwabisty pas światła (chatoyancy), który przesuwa się po kamieniu, gdy się obraca;
+// sąsiednie pasma mają włókna pod nieco innym kątem, więc zapalają się na przemian. Barwa: krokidolit utleniony
+// (żelazo → goethyt) złoty i brązowy, nieutleniony niebieskoszary („sokole oko”), czerwony po wygrzaniu.
+// Na zewnątrz — dla zabawy — futro tygrysa (SkinKit z GameLaboratory, ustawienie fur-tiger, prawdziwe włosy).
+AGATE_KINDS.tigereye = { name: "Tiger's eye in tiger fur", namePl: 'Tygrysie oko w futrze tygrysa', wall: 1, cavity: 0, level: 0, rind: 0.0007, straight: true, chat: 3.5,
+  pal: [[0xd4a03a, 0], [0xb87a24, 0], [0xe2b555, 0], [0x8c5518, 0], [0xc98f2c, 0], [0x5a3614, 0], [0x56606c, 0]], thin: 0.6, crystal: null, fur: 'fur-tiger',
+  // futro dopasowane do kamienia: pręgi i włos w skali bryły 10 cm (prawdziwy tygrys: pręgi co ~11 cm, włos 18 mm)
+  furDef: { patternScale: 0.035, length: 0.008, density: 40 },
+  mineral: ['kwarc z włóknami krokidolitu (pseudomorfoza), goethyt', 'quartz replacing crocidolite fibres (pseudomorph), goethite'], hard: '7', dens: '2,64–2,71 g/cm³', lustre: ['jedwabisty (chatoyancy)', 'silky (chatoyancy)'],
+  note: 'Quartz that replaced fibres of crocidolite: straight bands of gold, brown and blue-grey, with a silky band of light moving across as the stone turns. Outside — for fun — tiger fur from SkinKit (in nature tiger’s eye forms veins in banded ironstone, not nodules).',
+  notePl: 'Kwarc, który zastąpił włókna krokidolitu: proste pasma złote, brązowe i niebieskoszare, po których przesuwa się jedwabisty pas światła, gdy kamień się obraca. Na zewnątrz — dla zabawy — futro tygrysa ze SkinKit (w naturze tygrysie oko tworzy żyły w żelazistych łupkach, nie bryły).' };
 export const AGATE_DEFAULTS = { kind: 'brazil', seed: 7, size: 0.1, detail: 1 };
 
 /* ---------- liczby losowe i szum (z ziarnem) ---------- */
@@ -109,8 +122,20 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
   }
   sg.setAttribute('color', new THREE.BufferAttribute(col, 3)); sg.computeVertexNormals();
-  const rind = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0 }));
-  rind.castShadow = rind.receiveShadow = true; rind.name = 'rind'; group.add(rind); tris += sg.index.count / 3;
+  let rind, fur = null, surf = null;
+  if (K.fur) {
+    // futro (SkinKit): UV w kafelkach mapy — rzut azymutalny równoodległościowy od tyłu kamienia (bez szwu; odległość
+    // po powierzchni od bieguna jak na mapie), więc pręgi mają swoją prawdziwą wielkość
+    surf = makeSurface({ ...SKIN_PRESETS[K.fur], ...(K.furDef || {}) }, { res: 512 }); const tile = surf.def.tile, uv = new Float32Array(pos.count * 2), q = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) { q.fromBufferAttribute(pos, i); const rr = Math.hypot(q.x, q.y) || 1e-9, al = Math.atan2(rr, -q.z), L = al * S.R0 / tile; uv[i * 2] = 0.5 + q.x / rr * L; uv[i * 2 + 1] = 0.5 + q.y / rr * L; }
+    sg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    fur = surf.dress(sg); rind = fur.object.children[0]; rind.name = 'rind';
+    fur.object.children.slice(1).forEach((h) => { h.name = 'fur'; h.userData.doctorSkip = true; });   // włosy: kształt z shadera (SkinKit)
+    fur.object.name = 'furCoat'; group.add(fur.object);
+  } else {
+    rind = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0 })); group.add(rind);
+  }
+  rind.castShadow = rind.receiveShadow = true; rind.name = 'rind'; tris += sg.index.count / 3;
   const NV = NA * NR + 1, fp = new Float32Array(NV * 3), fd = new Float32Array(NV), fr = new Float32Array(NV), idx = [];
   const distWall = (x, y) => { let m = 1e9; for (let i = 0; i < NA; i++) { const A = out[i], B = out[(i + 1) % NA], ex = B.x - A.x, ey = B.y - A.y, l = ex * ex + ey * ey, t = Math.max(0, Math.min(1, ((x - A.x) * ex + (y - A.y) * ey) / l)), dx = x - A.x - ex * t, dy = y - A.y - ey * t, q = dx * dx + dy * dy; if (q < m) m = q; } return Math.sqrt(m); };
   for (let r = 0; r < NR; r++) {
@@ -143,18 +168,18 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
   const ys = out.map((O) => O.y), ymin = Math.min(...ys), ymax = Math.max(...ys);
   let cymin = 1e9, cymax = -1e9; if (K.cavity) for (let a = 0; a < NA; a++) { const O = out[a], L = Math.hypot(O.x, O.y), y = O.y * (1 - wallR[a] / L); if (wallR[a] < L * 0.98) { cymin = Math.min(cymin, y); cymax = Math.max(cymax, y); } }
   const level = K.level && cymax > cymin ? cymin + (cymax - cymin) * K.level : -1e3, Umax = Math.min(maxD, wall) * 1.03;
-  const bandTex = bandTexture(K.pal, K.thin, Umax, R), ly0 = K.layer ? cymin - 0.0005 : ymin, ly1 = K.layer ? Math.max(level, ly0 + 0.001) : ymax;
+  const bandTex = K.straight ? bandTexture(K.pal, K.thin, ymax - ymin + 0.02, R) : bandTexture(K.pal, K.thin, Umax, R), ly0 = K.layer ? cymin - 0.0005 : ymin, ly1 = K.layer ? Math.max(level, ly0 + 0.001) : ymax;
   // warstwy poziome: tablica tylko na wysokość strefy osadu (od dna pustki do poziomu) — dziesiątki cienkich warstewek
   const layerTex = K.layer ? bandTexture(K.layer, 0.12, ly1 - ly0, R) : bandTex;
-  const U = { agBand: { value: bandTex }, agLayer: { value: layerTex }, agUmax: { value: Umax }, agRind: { value: K.rind }, agWall: { value: wall }, agLevel: { value: level }, agY: { value: new THREE.Vector2(ly0, ly1) }, agGlow: { value: 0.12 } };
+  const U = { agBand: { value: bandTex }, agLayer: { value: layerTex }, agUmax: { value: Umax }, agRind: { value: K.rind }, agWall: { value: wall }, agLevel: { value: level }, agY: { value: new THREE.Vector2(ly0, ly1) }, agGlow: { value: 0.12 }, agStraight: { value: K.straight ? 1 : 0 }, agChat: { value: K.chat || 0 }, agLightV: { value: new THREE.Vector3(0, 0.6, 0.8).normalize() } };
   const fm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, side: THREE.FrontSide });
   fm.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aD; varying float vD; varying vec2 vXY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvD = aD; vXY = position.xy;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aD; varying float vD; varying vec2 vXY; varying vec3 vBX, vBY;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvD = aD; vXY = position.xy; vBX = normalize(mat3(modelViewMatrix) * vec3(1.0, 0.0, 0.0)); vBY = normalize(mat3(modelViewMatrix) * vec3(0.0, 1.0, 0.0));');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vD; varying vec2 vXY; uniform sampler2D agBand, agLayer; uniform float agUmax, agRind, agWall, agLevel, agGlow; uniform vec2 agY;
-      float gTr = 0.0, gPol = 1.0; ${NOISE_GLSL}`)
+      varying float vD; varying vec2 vXY; varying vec3 vBX, vBY; uniform sampler2D agBand, agLayer; uniform float agUmax, agRind, agWall, agLevel, agGlow, agStraight, agChat; uniform vec2 agY; uniform vec3 agLightV;
+      float gTr = 0.0, gPol = 1.0, gChat = 0.0; ${NOISE_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         // nieregularność pasm (krzemionka osadzała się nierówno) — przesunięcie odległości szumem w skali milimetrów
@@ -164,6 +189,18 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
         if (vD > agWall) {
           if (vXY.y > agLevel + w * 0.2) discard;                          // pustka geody
           b = texture2D(agLayer, vec2(clamp((vXY.y - agY.x + w * 0.04) / (agY.y - agY.x), 0.0, 1.0), 0.5));   // poziome warstwy (onyks)
+        } else if (agStraight > 0.5) {
+          // tygrysie oko: pasma równoległe (żyła pofałdowana), włókna prostopadłe do pasm, każde pasmo pod nieco innym kątem
+          float ph = vXY.x * 45.0 + agF(vXY * 30.0) * 4.0, cy = vXY.y - agY.x + 0.01 + 0.006 * sin(ph) + (agF(vXY * 120.0) - 0.5) * 0.003;
+          b = texture2D(agBand, vec2(clamp(cy / (agY.y - agY.x + 0.02), 0.0, 1.0), 0.5));
+          vec2 T = normalize(vec2(-0.006 * 45.0 * cos(ph), 1.0));
+          float a = (agN(vec2(cy * 420.0, 3.0)) - 0.5) * 0.9; T = vec2(T.x * cos(a) - T.y * sin(a), T.x * sin(a) + T.y * cos(a));
+          vec3 Tv = normalize(T.x * vBX + T.y * vBY), V = normalize(vViewPosition), H = normalize(V + agLightV);
+          float th = dot(Tv, H), sw = sqrt(max(0.0, 1.0 - th * th));
+          gChat = pow(sw, 36.0);   // pas światła z włókien (Kajiya–Kay): jasno, gdzie włókno jest prostopadłe do połówki kąta światło–oko
+          // włókna widoczne z bliska: prążki wzdłuż włókien
+          b.rgb *= 0.9 + 0.1 * sin(dot(vXY, vec2(T.y, -T.x)) * 9000.0 + agN(vXY * 700.0) * 6.0);
+          dd = vD;
         } else b = texture2D(agBand, vec2(dd / agUmax, 0.5));
         // skorupa skały na krawędzi przekroju: matowa, brunatna, ziarnista
         float rim = smoothstep(agRind * 0.75, agRind * 1.15, dd);
@@ -171,14 +208,14 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
         // mikroziarno chalcedonu — drobne wahania jasności
         float g = 0.93 + 0.1 * agF(vXY * 9000.0);
         // najdrobniejsze warstewki (dziesiątki µm) — prążkowanie widoczne z bliska, wzdłuż pasm
-        g *= 0.95 + 0.05 * sin(dd * 52000.0 + agN(vXY * 900.0) * 5.0);
+        if (agStraight < 0.5) g *= 0.95 + 0.05 * sin(dd * 52000.0 + agN(vXY * 900.0) * 5.0);
         diffuseColor.rgb = mix(rindC, b.rgb * g, rim);
         gTr = b.a * rim; gPol = rim;
         diffuseColor.rgb *= 1.0 - 0.3 * gTr;                               // część światła wchodzi w chalcedon
       }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.88, 0.14, gPol);')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= gPol;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * gTr * agGlow;   // światło rozproszone wewnątrz prześwitującego chalcedonu');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * gTr * agGlow;   // światło rozproszone wewnątrz prześwitującego chalcedonu\ntotalEmissiveRadiance += diffuseColor.rgb * gChat * agChat * gPol;');
   };
   fm.customProgramCacheKey = () => 'agateFace';
   // nad pustką przekroju nie ma (trójkąty całkiem w pustce odpadają; brzeg dokładnie wycina shader)
@@ -239,14 +276,23 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
   const vol = 2 / 3 * Math.PI * (size.x / 2) * (size.y / 2) * size.z * (K.cavity ? 1 - (1 - K.wall) ** 3 * 0.7 : 1);
   const data = [
     ['Odmiana', 'Kind', T(K.namePl, K.name)],
-    ['Minerał', 'Mineral', T('chalcedon (SiO₂, kwarc mikrokrystaliczny)', 'chalcedony (SiO₂, microcrystalline quartz)')],
-    ['Twardość (Mohs)', 'Hardness (Mohs)', '6,5–7'], ['Gęstość', 'Density', '2,58–2,64 g/cm³'], ['Połysk po polerowaniu', 'Lustre when polished', T('szklisty do woskowego', 'vitreous to waxy')],
+    ['Minerał', 'Mineral', K.mineral ? T(...K.mineral) : T('chalcedon (SiO₂, kwarc mikrokrystaliczny)', 'chalcedony (SiO₂, microcrystalline quartz)')],
+    ['Twardość (Mohs)', 'Hardness (Mohs)', K.hard || '6,5–7'], ['Gęstość', 'Density', K.dens || '2,58–2,64 g/cm³'], ['Połysk po polerowaniu', 'Lustre when polished', K.lustre ? T(...K.lustre) : T('szklisty do woskowego', 'vitreous to waxy')],
     ['Wymiary połówki', 'Half size', `${(size.x * 100).toFixed(1)} × ${(size.y * 100).toFixed(1)} × ${(size.z * 100).toFixed(1)} cm`],
     ['Masa połówki (szac.)', 'Half mass (est.)', `${Math.round(vol * 2610 * 1000)} g`],
     ['Pustka z kryształami', 'Crystal-lined hollow', K.cavity ? `${nCryst} ${C_NAME(K, T)}` : T('brak — pełny', 'none — solid')],
     ['Warstwy poziome', 'Horizontal layers', K.level ? T('tak — osadzone na dnie pustki', 'yes — settled at the bottom of the hollow') : T('nie', 'no')],
   ];
-  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note) };
+  if (fur) data.push(['Na zewnątrz', 'Outside', T(`futro tygrysa — ${fur.strands.toLocaleString()} włosów po ${Math.round(surf.def.length * 1000)} mm`, `tiger fur — ${fur.strands.toLocaleString()} hairs, ${Math.round(surf.def.length * 1000)} mm`)]);
+  const lv = new THREE.Vector3();
+  // tick(dt, camera, lightDir) — co klatkę: włosy (czas, ciężar, wersja daleka) i kierunek światła dla pasa światła tygrysiego oka
+  const tick = (dt, camera, light) => {
+    if (fur) fur.update(dt, camera);
+    if (camera && light) { camera.updateMatrixWorld(); U.agLightV.value.copy(lv.copy(light).normalize().transformDirection(camera.matrixWorldInverse)); }
+  };
+  const lift = fur ? surf.def.length * 0.45 : 0;   // kamień leży na swoim przygniecionym futrze
+  const dispose = () => { if (fur) fur.dispose(); if (surf) surf.dispose(); bandTex.dispose(); if (layerTex !== bandTex) layerTex.dispose(); };
+  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose, lift, coat: fur ? surf.def.length : 0 };
 }
 
 // półsfera jednostkowa z ≤ 0 o równej gęstości wierzchołków: pierścienie od obwodu (n punktów, kąty 2πk/n — obwód

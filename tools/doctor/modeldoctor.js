@@ -78,7 +78,7 @@ const matsOf = (o) => (Array.isArray(o.material) ? o.material : [o.material]);
 
 function visibleInTree(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
 function isSolid(o) {
-  if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o)) return false;
+  if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o) || o.userData.doctorSkip) return false;
   return matsOf(o).every((m) => m && m.visible !== false && SOLID_MATS.some((k) => m[k]) && !(m.transparent && m.opacity < 0.95)
     && m.blending !== THREE.AdditiveBlending);
 }
@@ -495,12 +495,12 @@ export function examine(root, opts = {}) {
     // what they touch: their instance boxes join the sweep and are never reported
     const ibox = [];
     root.traverse((o) => {
-      if (!o.isInstancedMesh || !visibleInTree(o) || !o.count) return;
+      if (!o.isInstancedMesh || !visibleInTree(o) || !o.count || o.userData.doctorSkip) return;   // doctorSkip: kształt z shadera (włosy) — macierze kopii nic nie mówią
       o.geometry.computeBoundingBox(); const m = new THREE.Matrix4();
       for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); m.premultiply(o.matrixWorld); ibox.push(o.geometry.boundingBox.clone().applyMatrix4(m)); }
     });
     const boxes = meshes.map((m) => m.box).concat(ibox), grown = boxes.map((b) => b.clone().expandByScalar(tol));
-    const comp = boxes.map((_, i) => i), find = (i) => (comp[i] === i ? i : (comp[i] = find(comp[i])));
+    const comp = boxes.map((_, i) => i), find = (i) => { while (comp[i] !== i) { comp[i] = comp[comp[i]]; i = comp[i]; } return i; };   // pętla (skracanie ścieżki) — tysiące kopii o tym samym pudełku nie przepełniają stosu
     const order = boxes.map((_, i) => i).sort((a, b) => boxes[a].min.x - boxes[b].min.x);   // sweep along x
     for (let ii = 0; ii < order.length; ii++) {
       const i = order[ii];

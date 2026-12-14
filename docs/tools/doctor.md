@@ -28,6 +28,14 @@ ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mec
 Przecięty agat (`rocks/…` — każda odmiana z `js/models/rocks/agate.js`, dwa kamienie, szczegóły 1 i 0,6); laboratorium
 skał i minerałów ma przycisk badania doktorem.
 
+## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
+
+- `userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników
+  w „floating” — dla siatek, których kształt powstaje w shaderze (włosy SkinKit: jedna wstęga, nasady w atrybutach,
+  macierze kopii jednakowe).
+- `floating`: `find` w zbiorach rozłącznych pętlą ze skracaniem ścieżki zamiast rekurencji — tysiące kopii o tym samym
+  pudełku przepełniały stos (agat w futrze, `rocks/agate-tigereye-…`).
+
 ## Złożenie — „clash” (do przeniesienia do GameLaboratory)
 
 - `python3 tools/doctor.py --scene <strona>` otwiera stronę z `window.LabScene = { prepare?(), root(), components(),
