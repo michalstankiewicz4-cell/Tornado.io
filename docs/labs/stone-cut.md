@@ -116,5 +116,6 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 
 ## API (`window.StoneCutApi`)
 
-`timeline` (przebieg wybranego trzymania), `seek(t)`, `advance(s)` (symulacja bez rysowania), `key(code, down)` i `self()` (sterowanie samemu) (przewinięcie krokami 1/30 s), `state()`, `set({ kind, seed, size, speed, hold, ctrl })`, `restart()`,
+`timeline` (przebieg wybranego trzymania), `seek(t)` (przewinięcie krokami 1/30 s), `advance(s)` (symulacja bez rysowania),
+`key(code, down)` i `self()` (sterowanie samemu), `state()`, `set({ kind, seed, size, speed, hold, ctrl })`, `restart()`,
 `pause(true)` i `frame(dt)` (zrzuty bez pętli), `objects()`.
