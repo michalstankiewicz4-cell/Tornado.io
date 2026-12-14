@@ -11,7 +11,8 @@ window.GameLabCatalog =
     "game": { "name": "Game", "namePl": "Gra" },
     "matter": { "name": "Destruction", "namePl": "Zniszczenia" },
     "world": { "name": "Streets and routes", "namePl": "Ulice i trasy" },
-    "mech": { "name": "Mechanics", "namePl": "Mechanika" }
+    "mech": { "name": "Mechanics", "namePl": "Mechanika" },
+    "earth": { "name": "Geology", "namePl": "Geologia" }
   },
   "labs": [
     {
@@ -139,6 +140,20 @@ window.GameLabCatalog =
       "phrases": ["chemia", "tryb gry", "przeciąganie", "przelewanie", "duch", "nakładka"],
       "saved": ["tornado.chemistry.play."],
       "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#5fd0a0\" opacity=\".7\"/><circle cx=\"100\" cy=\"70\" r=\"38\" fill=\"none\" stroke=\"#e0b04a\" stroke-width=\"2\" stroke-dasharray=\"6 8\"/>" }
+    },
+    {
+      "file": "labs/rocks.html",
+      "cat": "earth",
+      "name": "Rocks and minerals lab",
+      "namePl": "Laboratorium skał i minerałów",
+      "doc": "docs/labs/rocks.md",
+      "desc": "A cut and polished agate on a stand: fortification bands following the wall of the old gas bubble, horizontal onyx layers, geodes lined with quartz or amethyst crystals; five kinds (Botswana, Brazil, Lake Superior, Uruguay, amethyst geode), another stone of the same kind, size, one half or both opened like a book, studio, window or spotlight lighting; real size and mass, the model doctor.",
+      "descPl": "Przecięty i wypolerowany agat na podstawce: pasma fortyfikacyjne wzdłuż ściany dawnego pęcherza gazowego, poziome warstwy onyksowe, geody wyłożone kryształami kwarcu albo ametystu; pięć odmian (Botswana, Brazylia, Jezioro Górne, Urugwaj, geoda ametystowa), inny kamień tej samej odmiany, wielkość, jedna połówka albo obie rozłożone jak książka, światło studyjne, z okna albo reflektor; prawdziwa wielkość i masa, doktor modeli.",
+      "kind": "lab",
+      "kit": "AgateKit",
+      "phrases": ["agat", "geoda", "ametyst", "kwarc", "chalcedon", "skały", "minerały", "przekrój", "onyks"],
+      "saved": ["tornado.rocks."],
+      "art": { "bg": ["#2a2430", "#0e0c10"], "svg": "<ellipse cx=\"100\" cy=\"68\" rx=\"62\" ry=\"46\" fill=\"#5e554c\"/><ellipse cx=\"100\" cy=\"68\" rx=\"56\" ry=\"40\" fill=\"#8fa3b8\"/><ellipse cx=\"100\" cy=\"68\" rx=\"48\" ry=\"33\" fill=\"#e8ecef\"/><ellipse cx=\"100\" cy=\"68\" rx=\"42\" ry=\"28\" fill=\"#4f6074\"/><ellipse cx=\"100\" cy=\"68\" rx=\"34\" ry=\"21\" fill=\"#bac6d2\"/><ellipse cx=\"100\" cy=\"68\" rx=\"28\" ry=\"16\" fill=\"#7b3db8\"/><path d=\"M80 68L88 58L92 70ZM96 62L104 52L108 66ZM110 70L118 60L120 72Z\" fill=\"#c9b3e0\"/>" }
     },
     {
       "file": "labs/streets.html",

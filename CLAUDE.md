@@ -60,6 +60,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył
   `js/behaviors/mech/pascaline.js` (rysik w ręce, ręka skryptowa), laboratorium `labs/pascaline.html` (opis
   `docs/labs/pascaline.md`). `rigid.js` ma styk kapsuł między bryłami, sprężyny w sworzniach i uchwyt punktu.
+- Skały i minerały (2026-12-14): przecięty agat AgateKit `js/models/rocks/agate.js` (pasma z odległości od ściany
+  pustki, geody z kwarcem i ametystem; prawdziwa geometria połówki, bez płaszczyzn przycinania — pod doktora),
+  laboratorium `labs/rocks.html` (opis `docs/labs/rocks.md`), doktor `python3 tools/doctor.py rocks/`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

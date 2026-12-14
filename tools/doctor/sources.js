@@ -3,7 +3,7 @@
 // przejście podziemne), HouseKit (budynki z części DestructKit, każda część jako osobna siatka) i MechKit (przedmioty
 // laboratorium mechaniki z katalogu js/labs/mechanics/items.js — ustawienia domyślne i warianty skrajne), beczka JunkKit
 // z laboratorium deformacji (każdy wariant, obie wersje szczegółów), słoiki z metalami, pęseta i pipeta laboratorium
-// chemicznego.
+// chemicznego, przecięty agat z laboratorium skał i minerałów.
 // Każdy model: { id, label, family, build() → { root, measured, opts } }.
 import * as THREE from '../../vendor/three/three.module.js';
 import { countDraw } from './common.js';
@@ -133,4 +133,12 @@ for (const m of CHEM_MODELS) {
   const base = chemDefaults(m), vars = [[m.id, base]];
   for (const q of m.opts || []) if (q.type === 'select' && q.values.length <= 12) for (const [v] of q.values) if (v !== q.def) vars.push([`${m.id}/${q.key}=${v}`, { ...base, [q.key]: v }]);
   for (const [id, o] of vars) models.push({ id: 'chem/' + id, label: `Chemia: ${m.name}${id === m.id ? '' : ' — ' + id.slice(m.id.length + 1)}`, family: 'chem', build: () => { const b = m.build(o); const box = new THREE.Box3().setFromObject(b.root); return done(G(b.root), { ground: box.min.y, planeEps: 0.0002 }); } });
+}
+
+// laboratorium skał i minerałów: przecięty agat (js/models/rocks/agate.js) — każda odmiana, dwa kamienie (ziarna)
+// i skrajne szczegóły; połówka to prawdziwa geometria (skorupa, przekrój, ściana pustki, kryształy), bez przycinania
+import { AGATE_KINDS, makeAgate } from '../../js/models/rocks/agate.js';
+for (const k of Object.keys(AGATE_KINDS)) for (const [seed, detail] of [[7, 1], [123, 1], [7, 0.6]]) {
+  models.push({ id: `rocks/agate-${k}-${seed}${detail !== 1 ? '-d' + detail : ''}`, label: `Agat: ${AGATE_KINDS[k].namePl} (kamień ${seed}, szczegóły ${detail})`, family: 'rocks',
+    build: () => done(makeAgate({ kind: k, seed, detail }).group, { planeEps: 0.0002 }) });
 }

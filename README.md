@@ -16,6 +16,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Laboratorium chemiczne: `labs/chemistry.html`
   - Laboratorium chemiczne — tryb gry: `labs/chem-play.html`
   - Laboratorium ulic: `labs/streets.html`
+  - Laboratorium skał i minerałów: `labs/rocks.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.

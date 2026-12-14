@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Rocks and minerals lab — cut agate, geodes, amethyst | Tornado.io">Laboratorium skał i minerałów — przecięty agat, geody, ametyst | Tornado.io</title>
+<meta name="description" content="Tornado.io: przecięty i wypolerowany agat w 3D — pasma fortyfikacyjne z odległości od ściany pustki, warstwy onyksowe, geody z kryształami kwarcu i ametystu; prawdziwe wymiary, materiały fizyczne, oświetlenie studyjne.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/rocks.css">
+</head>
+<!-- Laboratorium skał i minerałów (js/labs/rocks/): agat AgateKit js/models/rocks/agate.js. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Cutting the stone…">Przecinanie kamienia…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <div class="seg" id="halves"><button type="button" data-h="1" title="Jedna połówka na podstawce" data-title-en="One half on a stand" data-en="One half">Połówka</button><button type="button" data-h="2" title="Obie połówki rozłożone jak książka (lustrzane odbicia)" data-title-en="Both halves opened like a book (mirror images)" data-en="Both halves">Obie połówki</button></div>
+  <button type="button" id="reroll" title="Inny kamień tej samej odmiany" data-title-en="Another stone of the same kind" data-en="Another stone">Inny kamień</button>
+  <label class="chk" title="Podstawka powoli się obraca" data-title-en="The stand slowly turns"><input type="checkbox" id="spin"> <span data-en="Turn">Obracaj</span></label>
+  <button type="button" id="fit" title="Kamera na przekrój" data-title-en="Camera on the cut face" data-en="Face view">Na przekrój</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Rocks and minerals">Skały i minerały</h2>
+  <p class="stdText" data-en="A cut and polished agate nodule. Chalcedony was laid down layer by layer from the walls of a gas bubble in lava, so the bands follow the wall (fortification pattern); layers that settled under gravity lie flat; where silica ran out, quartz crystals grew into the hollow.">Przecięta i wypolerowana bryła agatu. Chalcedon osadzał się warstwa po warstwie od ścian pęcherza gazowego w lawie, więc pasma biegną wzdłuż ściany (wzór fortyfikacyjny); warstwy osadzone pod wpływem grawitacji leżą poziomo; gdzie zabrakło krzemionki, w pustkę wrosły kryształy kwarcu.</p>
+  <div id="rockInfo"></div>
+</aside>
+<aside class="panel" data-window="settings" data-title="Stone" data-title-pl="Kamień" data-side="left"><div id="rockSet"></div></aside>
+<aside class="panel" data-std="camera">
+  <p class="note" data-en="Drag — rotate the camera, wheel — distance, W A S D — move.">Przeciągnij — obrót kamery, kółko — odległość, W A S D — przesuwanie.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/rocks/rocks.js"></script>
+</body>
+</html>

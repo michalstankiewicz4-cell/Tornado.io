@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.76.0 — 2026-12-14
+- Nowe laboratorium skał i minerałów 0.1.0 (`labs/rocks.html`, kategoria Geologia): przecięty i wypolerowany agat
+  (AgateKit `js/models/rocks/agate.js`) — pasma fortyfikacyjne z odległości od ściany pustki, warstwy onyksowe, geody
+  z kryształami kwarcu i ametystu (strefowość barwy, przezroczystość), skorupa z limonitem i celadonitem; pięć odmian,
+  inny kamień tej samej odmiany, wielkość, obie połówki jak książka, światło studyjne / z okna / reflektor. Doktor modeli:
+  rodzina `rocks/` w `tools/doctor/sources.js` i przycisk w laboratorium (wszystkie odmiany czyste).
+
 ## 0.75.3 — 2026-12-09
 - Tryb gry 0.10.3 — w lewym dolnym rogu podpowiedź „WSAD — kamera” („WSAD — camera”).
 

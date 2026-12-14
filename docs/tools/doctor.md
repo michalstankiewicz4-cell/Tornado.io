@@ -25,6 +25,8 @@ z laboratorium deformacji (`deform/…`) oraz cały sprzęt laboratorium chemicz
 `js/labs/chem-models/catalog.js`, ustawienia domyślne i każdy wariant pól wyboru do 12 wartości; ten sam katalog
 pokazuje laboratorium modeli `labs/chem-models.html`, które ma przycisk badania doktorem). Przedmioty w skali milimetrów mają `planeEps: 0.0002` (domyślne 0,01 m jest dla
 ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mech/`.
+Przecięty agat (`rocks/…` — każda odmiana z `js/models/rocks/agate.js`, dwa kamienie, szczegóły 1 i 0,6); laboratorium
+skał i minerałów ma przycisk badania doktorem.
 
 ## Złożenie — „clash” (do przeniesienia do GameLaboratory)
 

@@ -1,0 +1,9 @@
+/* Laboratorium skał i minerałów: pasek, ustawienia kamienia */
+.bar .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; }
+.bar button.on { border-color: var(--accent); color: var(--accent); }
+#rockSet .row { display: grid; grid-template-columns: 8em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; }
+#rockSet .row output { font-family: var(--mono); min-inline-size: 4em; text-align: end; }
+#rockSet .kinds { display: flex; flex-direction: column; gap: 4px; margin-block-end: 10px; }
+#rockSet .kinds button { text-align: start; }
+#rockSet .kinds button.on { border-color: var(--accent); color: var(--accent); }
+#rockInfo .note { margin-block: 6px; }
