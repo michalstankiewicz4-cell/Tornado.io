@@ -13,14 +13,16 @@ import { G } from '../../core/units.js';
 import { makeStoneSaw, worldUV, SAW } from '../../models/workshop/stone-saw.js';
 import { makeArm, POSES, lerpPose } from '../../models/human/fps-hands.js';
 import { AGATE_KINDS, makeAgate } from '../../models/rocks/agate.js';
+import { mixer } from '../../audio/mixer.js';
+import { start as sfxStart, play as sfxPlay } from '../../audio/sfx/sfxkit.js';
 import { loadState } from '../shared/saved.js';
 import { T, translateDom } from '../building/lang.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'tornado.stonecut.v1';
-const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1 },
-  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2] });
+const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1, sound: true },
+  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2], sound: (v) => typeof v === 'boolean' });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 translateDom();
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -73,7 +75,7 @@ const jets = saw.nozzles.map(() => { const j = createJet({ d: 0.004, drops: 90 }
 const NDROP = 900, dropMat = new THREE.MeshPhysicalMaterial({ color: 0xe9ecec, roughness: 0.06, transmission: 0.45, thickness: 0.002, ior: 1.33, clearcoat: 1, transparent: true, opacity: 0.9 });
 const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), dropMat, NDROP); drops.frustumCulled = false; drops.count = NDROP; scene.add(drops);
 const D = Array.from({ length: NDROP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: 0, life: -1, floor: 0 }));
-const spawn = (p, v, r, floor) => { const o = D.find((x) => x.life < 0); if (!o) return; o.p.copy(p); o.v.copy(v); o.r = r; o.life = 0; o.floor = floor; };
+const spawn = (p, v, r, floor, drip = false) => { const o = D.find((x) => x.life < 0); if (!o) return; o.p.copy(p); o.v.copy(v); o.r = r; o.life = 0; o.floor = floor; o.drip = drip; };
 { const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < NDROP; i++) drops.setMatrixAt(i, z); }
 
 /* ---------------- kamień: dwie połówki złożone w bryłę ---------------- */
@@ -176,7 +178,8 @@ function blendM(A, B, s, side) {
 /* ---------------- przebieg (sekundy) ---------------- */
 const TL = { swOn: [0.8, 1.8, 2.25, 2.7], grabR: [2.7, 3.9], grabL: [1.6, 3.2], push: [4.2, 14.2], back: [14.4, 16.2], swOff: [16.4, 17.4, 17.85, 18.3], regrabR: [18.3, 19.4], lift: [19.8, 22.8], end: 31 };
 const Z0 = 0.13, ZEND = -0.055 - stone.zOn + 0.05;   // stół: początek (kamień przed tarczą) i koniec (kamień za osią tarczy)
-let t = 0, playing = true, motorOn = false, pumpOn = false, rps = 0, cutDone = false, wetness = 0, lastSpray = 0;
+let t = 0, playing = true, motorOn = false, pumpOn = false, rps = 0, cutDone = false, wetness = 0, lastSpray = 0, cutLoad = 0;
+const clicked = { on: false, off: false };
 function tableZ(tt) {
   if (tt < TL.push[0]) return Z0;
   if (tt < TL.push[1]) return Z0 + (ZEND - Z0) * ((tt - TL.push[0]) / (TL.push[1] - TL.push[0]) * 0.92 + seg(tt, TL.push[0], TL.push[1]) * 0.08);   // posuw równy (ręce pchają jednostajnie)
@@ -194,6 +197,8 @@ function step(tt, dt) {
   // przyciski i zasilanie
   const pOn = seg(tt, TL.swOn[1], TL.swOn[2]) * (1 - seg(tt, TL.swOn[2], TL.swOn[3])), pOff = seg(tt, TL.swOff[1], TL.swOff[2]) * (1 - seg(tt, TL.swOff[2], TL.swOff[3]));
   saw.press('on', pOn); saw.press('off', pOff);
+  if (pOn > 0.9 && !clicked.on) { clicked.on = true; click('on'); } if (pOn < 0.2) clicked.on = false;
+  if (pOff > 0.9 && !clicked.off) { clicked.off = true; click('off'); } if (pOff < 0.2) clicked.off = false;
   motorOn = tt >= (TL.swOn[1] + TL.swOn[2]) / 2 && tt < (TL.swOff[1] + TL.swOff[2]) / 2; pumpOn = motorOn;
   // silnik: rozruch τ = 0,5 s, wybieg τ = 2,5 s (tarcza w wodzie hamuje szybciej niż na sucho)
   const target = motorOn ? SAW.rpm / 60 : 0; rps += (target - rps) * (1 - Math.exp(-dt / (motorOn ? 0.5 : 2.5))); if (!motorOn && rps < 0.05) rps = 0;
@@ -256,7 +261,9 @@ function rimContact(h) {
   return { exits: out, free, any };
 }
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q2 = new THREE.Quaternion(), _sc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+let feedNow = 0, lastTable = 0;
 function water(tt, dt) {
+  feedNow = dt > 0 ? Math.abs(saw.table.position.z - lastTable) / dt : 0; lastTable = saw.table.position.z;
   const vRim = 2 * Math.PI * saw.bladeR * rps;   // prędkość wieńca [m/s]
   // strugi z dysz na wieniec (pompka: wydatek ok. 1,5 l/min na dyszę → v ≈ 1,2 m/s przy Ø 4 mm); gdy kamień pod dyszą — na kamień
   const stoneTopAt = (x, z) => { const h = halves[0]; const inv = new THREE.Matrix4().copy(h.holder.matrix).invert(); for (let y = SAWO.y + saw.tableTop + 0.11; y > SAWO.y + saw.tableTop; y -= 0.002) { if (h.built.shape.contains(_v.set(Math.abs(x) + 0.0006, y, z).applyMatrix4(inv))) return y; } return -Infinity; };
@@ -266,9 +273,11 @@ function water(tt, dt) {
   });
   // rozbryzg: woda z wieńca odrywa się tam, gdzie wieniec wychodzi z kamienia — stycznie, wolniej niż wieniec (film wody
   // ścinany z tarczy), i mgiełka z boków tarczy; ilość ∝ obrotom
+  if (!(rps > 2 && tt < TL.lift[0])) cutLoad = 0;
   if (rps > 2 && tt < TL.lift[0]) {
     const { exits, free, any } = rimContact(halves[0]);
     if (any) { if (wetness < 1) { wetness = Math.min(1, wetness + dt * 0.8); wet(wetness); } lastSpray = tt; }
+    cutLoad += ((any ? 0.55 + 0.45 * Math.min(1, feedNow / 0.019) : 0) - cutLoad) * Math.min(1, dt * 12);
     const c = bladeW(), R = saw.bladeR, rate = Math.min(1, rps / 48) * 900 * dt;
     for (const th of exits) for (let k = 0; k < rate / Math.max(1, exits.length); k++) {
       const p = new THREE.Vector3((Math.random() - 0.5) * 0.004, c.y + R * Math.cos(th), c.z + R * Math.sin(th)), tang = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
@@ -287,19 +296,38 @@ function water(tt, dt) {
   if (wetness > 0.5 && tt > TL.lift[0]) for (const h of halves) if (Math.random() < dt * (tt < TL.lift[1] + 4 ? 3 : 1)) {
     const rp = h.rind.geometry.attributes.position; let lo = null;
     for (let k = 0; k < 40; k++) { const i = Math.floor(Math.random() * rp.count); const q = new THREE.Vector3().fromBufferAttribute(rp, i).applyMatrix4(h.holder.matrix); if (!lo || q.y < lo.y) lo = q; }
-    spawn(lo, new THREE.Vector3(0, -0.05, 0), 0.0016 + Math.random() * 0.0008, BENCH);
+    spawn(lo, new THREE.Vector3(0, -0.05, 0), 0.0016 + Math.random() * 0.0008, BENCH, true);
   }
   // ruch kropel: grawitacja, opór powietrza dla drobnych; znikają w wodzie wanny albo na blacie
   for (let i = 0; i < NDROP; i++) {
     const o = D[i];
     if (o.life < 0) continue;
     o.life += dt; o.v.y -= G * dt; o.v.multiplyScalar(Math.exp(-dt * (o.r < 0.001 ? 3 : 0.6))); o.p.addScaledVector(o.v, dt);
-    if (o.p.y < o.floor || o.life > 3) { o.life = -1; _m.makeScale(0, 0, 0); drops.setMatrixAt(i, _m); continue; }
+    if (o.p.y < o.floor || o.life > 3) { if (o.drip && o.p.y < o.floor) dripSound(o.p); o.life = -1; _m.makeScale(0, 0, 0); drops.setMatrixAt(i, _m); continue; }
     const sp = o.v.length(), st = 1 + Math.min(2, sp * 0.4); _q2.setFromUnitVectors(UP, sp > 1e-4 ? _v.copy(o.v).divideScalar(sp) : UP);
     _m.compose(o.p, _q2, _sc.set(o.r / Math.sqrt(st), o.r * st, o.r / Math.sqrt(st))); drops.setMatrixAt(i, _m);
   }
   drops.instanceMatrix.needsUpdate = true;
   tickLiquids(dt);
+}
+
+/* ---------------- dźwięk (SfxKit z GameLaboratory, dźwięk „stonesaw” — nowy) ---------------- */
+// piła w miejscu tarczy (dźwięk przestrzenny, słuchacz — kamera), kliknięcia przycisków, kapanie z kamienia na blat.
+// Przeglądarka gra dopiero po pierwszym kliknięciu albo klawiszu.
+let sawSnd = null, seeking = false;
+const arr = (v) => [v.x, v.y, v.z];
+const audioOn = () => S.sound && !seeking && mixer().started && mixer().running;
+addEventListener('pointerdown', () => { if (S.sound) mixer().unlock(); }, true);
+addEventListener('keydown', () => { if (S.sound) mixer().unlock(); }, true);
+function click(name) { if (audioOn()) sfxPlay({ sound: 'ui', params: { kind: 0 } }, { at: arr(saw.buttons[name].mesh.getWorldPosition(new THREE.Vector3())), ref: 0.6, gain: 0.8 }); }
+function dripSound(p) { if (audioOn() && Math.random() < 0.6) sfxPlay({ sound: 'splash', params: { size: 0.02 } }, { at: arr(p), ref: 0.4, gain: 0.25 }); }
+function sound() {
+  if (!audioOn()) { if (sawSnd && (!S.sound || seeking)) { sawSnd.stop(0.3); sawSnd = null; } return; }
+  const mx = mixer();
+  if (!sawSnd) sawSnd = sfxStart({ sound: 'stonesaw', params: { rpm: 0, load: 0, water: 0 } }, { at: arr(bladeW()), ref: 1.2, bus: 'sfx' });
+  sawSnd.set({ rpm: rps * 60, load: cutLoad, water: pumpOn ? 1 : Math.min(0.4, rps / 48) });
+  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), u = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  mx.listen(arr(camera.position), arr(f), arr(u));
 }
 
 /* ---------------- okna, pasek ---------------- */
@@ -319,6 +347,7 @@ function hud() {
   const rpm = Math.round(rps * 60), feed = t > TL.push[0] && t < TL.push[1] ? Math.abs(ZEND - Z0) / (TL.push[1] - TL.push[0]) * 1000 : 0;
   $('status').textContent = `${T('Tarcza', 'Blade')} ${rpm} min⁻¹ · ${T('pompka', 'pump')} ${pumpOn ? T('wł.', 'on') : T('wył.', 'off')} · ${T('posuw', 'feed')} ${feed.toFixed(0)} mm/s · ${T('czas skrócony', 'time compressed')} · ${t.toFixed(1)} s`;
   $('play').textContent = playing ? T('Pauza', 'Pause') : T('Dalej', 'Play');
+  $('sound').textContent = S.sound ? T('Dźwięk: wł.', 'Sound: on') : T('Dźwięk: wył.', 'Sound: off');
 }
 function restart(rebuild) {
   if (rebuild) buildStone(); else wet(0);
@@ -344,6 +373,7 @@ function resize() { const v = VS(); renderer.setSize(v.w, v.h, false); camera.as
 addEventListener('resize', resize); resize();
 $('play').onclick = () => { playing = !playing; hud(); };
 $('restart').onclick = () => restart(false);
+$('sound').onclick = () => { S.sound = !S.sound; save(); if (S.sound) mixer().unlock(); hud(); };
 
 /* ---------------- pętla ---------------- */
 let last = performance.now(), running = true;
@@ -351,7 +381,7 @@ function frame(now, fixedDt) {
   const real = fixedDt !== undefined ? fixedDt : Math.min(0.05, (now - last) / 1000); last = now;
   const dt = playing ? real * S.speed : 0;
   if (playing) t = Math.min(TL.end, t + dt);
-  step(t, dt); water(t, dt); placeCamera(real); hud();
+  step(t, dt); water(t, dt); placeCamera(real); sound(); hud();
   if (window.LabPerf) window.LabPerf.begin(renderer);
   look.render(scene, camera);
   if (window.LabPerf) window.LabPerf.end(renderer);
@@ -362,8 +392,8 @@ function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 // pause(true) i frame(dt) — zrzuty bez pętli
 window.StoneCutApi = {
   timeline: TL,
-  seek(tt) { restart(false); playing = true; const sp = S.speed; S.speed = 1; while (t < tt - 1e-6) { const d = Math.min(1 / 30, tt - t); t += d; step(t, d); water(t, d); placeCamera(d); } S.speed = sp; lookCur.copy(lookAt); return this.state(); },
-  state: () => ({ t, rps, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
+  seek(tt) { seeking = true; restart(false); playing = true; const sp = S.speed; S.speed = 1; while (t < tt - 1e-6) { const d = Math.min(1 / 30, tt - t); t += d; step(t, d); water(t, d); placeCamera(d); } S.speed = sp; lookCur.copy(lookAt); seeking = false; return this.state(); },
+  state: () => ({ t, rps, load: cutLoad, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
   set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
   restart: () => restart(false), pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
   objects: () => ({ saw, arms, halves, scene }),

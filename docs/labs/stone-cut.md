@@ -58,9 +58,20 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 - Kamień mokrzeje przy pierwszym styku z tarczą (skorupa ciemniejsza i błyszcząca), a w dłoniach kapie z niego woda.
 - Cięcie kończy się, gdy cały przekrój kamienia znalazł się w zasięgu tarczy (wieniec nie przechodzi już przez kamień).
 
+## Dźwięk
+
+- SfxKit i mikser z GameLaboratory (`js/audio/sfx/sfxkit.js`, `js/audio/mixer.js`, kopie). Nowy dźwięk ciągły
+  `stonesaw` (do przeniesienia do GameLaboratory): parametry `rpm` (obroty tarczy), `load` (cięcie 0…1), `water`.
+  Składowe: buczenie silnika indukcyjnego 100 Hz (tylko przy zasilaniu), składowa obrotowa n/60 i jej 3. harmoniczna,
+  szum wentylatora silnika (pasmo rośnie z obrotami), „śpiew” tarczy, szlifowanie ziarnem diamentowym (szum w paśmie
+  2,5–6 kHz z nieregularną modulacją; pod obciążeniem obroty spadają o kilka %), syk wody i chlupot w wannie.
+- Obciążenie z przebiegu: styk wieńca z kamieniem i posuw stołu.
+- Piła gra w miejscu tarczy (dźwięk przestrzenny HRTF, słuchacz — kamera), przyciski I / O klikają, krople z kamienia
+  pluskają o blat. Przeglądarka zaczyna grać po pierwszym kliknięciu albo klawiszu; przycisk Dźwięk: wł. / wył.
+
 ## Okno i pasek
 
-- Pasek: Pauza / Dalej, Od nowa, stan (obroty, pompka, posuw, czas).
+- Pasek: Pauza / Dalej, Dźwięk, Od nowa, stan (obroty, pompka, posuw, czas).
 - Okno „Kamień i tempo” (domyślnie jedyny otwarty panel, raz): odmiana agatu, kamień nr, wielkość 6–10 cm (tarcza
   wystaje 9,5 cm nad stół), tempo ×0,5 / ×1 / ×2.
 - Przeciągnij — rozglądanie, dwuklik — powrót.
@@ -76,7 +87,6 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 
 ## Propozycje (niezrobione)
 
-- Dźwięk piły (silnik, cięcie, woda) z SfxKit GameLaboratory.
 - Szlam: woda w wannie mętnieje w trakcie cięcia, osad pyłu na stole i na dłoniach.
 - Imadło / sanki do małych kamieni (bezpieczniej niż palcami).
 - Sterowanie samemu (klawiatura / mysz zamiast przebiegu).

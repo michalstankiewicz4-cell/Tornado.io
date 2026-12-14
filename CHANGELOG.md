@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.80.0 — 2026-12-14
+- Cięcie kamienia 0.2.0 — dźwięk: SfxKit i mikser skopiowane z GameLaboratory (`js/audio/sfx/sfxkit.js`,
+  `js/audio/mixer.js`) z nowym dźwiękiem ciągłym „stonesaw” (piła do kamienia na mokro: buczenie silnika 100 Hz,
+  składowa obrotowa z harmonicznymi, wentylator, śpiew tarczy, szlifowanie kamienia rosnące z obciążeniem — obroty
+  lekko spadają pod obciążeniem, syk i chlupot wody) — do przeniesienia do GameLaboratory. Piła gra w miejscu tarczy
+  (słuchacz — kamera), kliknięcia przycisków I / O, kapanie z kamienia na blat. Przycisk Dźwięk: wł. / wył.
+
 ## 0.79.0 — 2026-12-14
 - Nowe laboratorium „Cięcie kamienia” 0.1.0 (`labs/stone-cut.html`, kategoria Geologia): z widoku pierwszej osoby przy
   pile do kamienia na mokro — prawa ręka włącza piłę (silnik 2900 min⁻¹, rozruch i wybieg, pompka — strugi wody z dwóch
