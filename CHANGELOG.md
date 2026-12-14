@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.83.0 — 2026-12-14
+- Cięcie kamienia 0.5.0 — sterowanie samemu (okno: Przebieg / Samemu): E — piła wł./wył. (prawa ręka do włącznika),
+  F — chwyć/puść kamień (w imadle: zaciśnij/poluzuj korbką, lewa ręka trzyma gałkę), W/S — pchaj/cofaj stół (Shift —
+  szybciej), Spacja — połówki do oczu / odłóż, przeciąganie — rozglądanie. Posuw tylko z trzymanym kamieniem; przy
+  wyłączonej (albo za wolnej) tarczy kamień oparty o wieniec nie idzie dalej; szybki posuw = większe obciążenie —
+  tarcza zwalnia; podpowiedzi w pasku (np. „Poczekaj, aż tarcza stanie”, „Najpierw poluzuj imadło”). Dłonie —
+  przejścia od zapamiętanego położenia do celu liczonego co klatkę. `StoneCutApi.advance(s)`, `key(code)`, `self()`.
+
 ## 0.82.0 — 2026-12-14
 - Cięcie kamienia 0.4.0 — imadło: okno „Trzymanie kamienia”: palcami albo w imadle. Imadło do piły
   (`js/models/workshop/saw-vise.js`): szczęki z gumowymi nakładkami ściskają kamień z boków, śruba z gwintem lewym

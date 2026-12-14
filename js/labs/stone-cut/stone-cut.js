@@ -22,8 +22,8 @@ import { T, translateDom } from '../building/lang.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'tornado.stonecut.v1';
-const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1, sound: true, hold: 'hands' },
-  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2], sound: (v) => typeof v === 'boolean', hold: ['hands', 'vise'] });
+const S = loadState(KEY, { kind: 'brazil', seed: 7, size: 0.09, speed: 1, sound: true, hold: 'hands', ctrl: 'script' },
+  { kind: Object.keys(AGATE_KINDS), seed: (v) => Number.isInteger(v) && v > 0, size: (v) => v >= 0.06 && v <= 0.1, speed: [0.5, 1, 2], sound: (v) => typeof v === 'boolean', hold: ['hands', 'vise'], ctrl: ['script', 'self'] });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 translateDom();
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -216,7 +216,8 @@ function switchM(name, press) {
   const R = basis(X, Y, Z, new THREE.Vector3()); return R.setPosition(at.sub(pointTip.clone().applyMatrix4(R)));
 }
 // dłoń na połówce: chwyt do pchania, w trakcie podnoszenia przechodzi w chwyt do oglądania
-const regrip = (tt) => seg(tt, TL.lift[0], TL.lift[1] - 0.6);
+// (sterowanie samemu: zamiast czasu — postęp podnoszenia SELF.lift)
+const regrip = (tt) => (S.ctrl === 'self' ? Math.min(1, SELF.lift / 0.75) : seg(tt, TL.lift[0], TL.lift[1] - 0.6));
 const gripM = (h, tt) => new THREE.Matrix4().copy(h.holder.matrix).multiply(blendM(grip.push.M, grip.show.M, regrip(tt), 1));
 const gripP = (tt) => lerpPose(grip.push.pose, grip.show.pose, regrip(tt));
 // mieszanie macierzy dłoni (lewa — z odbiciem: rozkład po zdjęciu odbicia)
@@ -348,21 +349,23 @@ function rimContact(h) {
   return { exits: out, free, any };
 }
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q2 = new THREE.Quaternion(), _sc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-let feedNow = 0, lastTable = 0;
+let feedNow = 0, lastTable = 0, contactNow = false;
+const onTableNow = (tt) => (S.ctrl === 'self' ? SELF.lift === 0 : tt < TL.lift[0]);
 function water(tt, dt) {
   feedNow = dt > 0 ? Math.abs(saw.table.position.z - lastTable) / dt : 0; lastTable = saw.table.position.z;
   const vRim = 2 * Math.PI * saw.bladeR * rps;   // prędkość wieńca [m/s]
   // strugi z dysz na wieniec (pompka: wydatek ok. 1,5 l/min na dyszę → v ≈ 1,2 m/s przy Ø 4 mm); gdy kamień pod dyszą — na kamień
   const stoneTopAt = (x, z) => { const h = halves[0]; const inv = new THREE.Matrix4().copy(h.holder.matrix).invert(); for (let y = SAWO.y + saw.tableTop + 0.11; y > SAWO.y + saw.tableTop; y -= 0.002) { if (h.built.shape.contains(_v.set(Math.abs(x) + 0.0006, y, z).applyMatrix4(inv))) return y; } return -Infinity; };
   saw.nozzles.forEach((nz, i) => {
-    const o = toW(nz.origin), hitY = Math.max(SAWO.y + nz.hitY, tt < TL.lift[0] ? stoneTopAt(o.x * 0.5, o.z - 0.012) : -Infinity);
+    const o = toW(nz.origin), hitY = Math.max(SAWO.y + nz.hitY, onTableNow(tt) ? stoneTopAt(o.x * 0.5, o.z - 0.012) : -Infinity);
     jets[i].update(dt, { origin: o, dir: nz.dir, v: pumpOn ? 1.2 : 0, floorY: hitY, on: pumpOn, g: G });
   });
   // rozbryzg: woda z wieńca odrywa się tam, gdzie wieniec wychodzi z kamienia — stycznie, wolniej niż wieniec (film wody
   // ścinany z tarczy), i mgiełka z boków tarczy; ilość ∝ obrotom
-  if (!(rps > 2 && tt < TL.lift[0])) cutLoad = 0;
-  if (rps > 2 && tt < TL.lift[0]) {
-    const { exits, free, any } = rimContact(halves[0]);
+  if (!(rps > 2 && onTableNow(tt))) cutLoad = 0;
+  contactNow = false;
+  if (rps > 2 && onTableNow(tt)) {
+    const { exits, free, any } = rimContact(halves[0]); contactNow = any; if (any) SELF.touched = true;
     if (any) { if (wetness < 1) { wetness = Math.min(1, wetness + dt * 0.8); wet(wetness); } lastSpray = tt; }
     cutLoad += ((any ? 0.55 + 0.45 * Math.min(1, feedNow / 0.019) : 0) - cutLoad) * Math.min(1, dt * 12);
     // szlam: ilość pyłu ∝ obciążeniu (przecięty kamień); dłonie — od rozbryzgu przy kamieniu
@@ -382,9 +385,9 @@ function water(tt, dt) {
       spawn(p, tang.multiplyScalar(vRim * (0.03 + Math.random() * 0.05)).add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.4, 0)), 0.0004 + Math.random() * 0.0008, SAWO.y + saw.waterY);
     }
   }
-  if (!cutDone && tt > TL.push[0] && rimContact(halves[0]).any === false && tt > TL.push[0] + 2) cutDone = true;
+  if (!cutDone && (S.ctrl === 'self' ? SELF.touched && onTableNow(tt) : tt > TL.push[0] + 2) && rimContact(halves[0]).any === false) cutDone = true;
   // krople z mokrego kamienia w dłoniach
-  if (wetness > 0.5 && tt > TL.lift[0]) for (const h of halves) if (Math.random() < dt * (tt < TL.lift[1] + 4 ? 3 : 1)) {
+  if (wetness > 0.5 && !onTableNow(tt)) for (const h of halves) if (Math.random() < dt * 2) {
     const rp = h.rind.geometry.attributes.position; let lo = null;
     for (let k = 0; k < 40; k++) { const i = Math.floor(Math.random() * rp.count); const q = new THREE.Vector3().fromBufferAttribute(rp, i).applyMatrix4(h.holder.matrix); if (!lo || q.y < lo.y) lo = q; }
     spawn(lo, new THREE.Vector3(0, -0.05, 0), 0.0016 + Math.random() * 0.0008, BENCH, true);
@@ -406,6 +409,104 @@ function water(tt, dt) {
   drops.instanceMatrix.needsUpdate = true;
   deposit.flush();
   tickLiquids(dt);
+}
+
+/* ---------------- sterowanie samemu ---------------- */
+// E — piła wł./wył. (prawa ręka do włącznika), F — chwyć/puść kamień (w imadle: zaciśnij/poluzuj korbką), W/S —
+// pchaj/cofaj stół (Shift — szybciej), Spacja — połówki do oczu / odłóż, mysz — rozglądanie.
+// Fizyka posuwu: przy wyłączonej tarczy (albo za wolnej) kamień oparty o wieniec nie idzie dalej; szybszy posuw =
+// większe obciążenie — tarcza zwalnia (silnik ma moment ograniczony poślizgiem).
+const SELF = { z: 0.13, motor: false, lift: 0, liftTo: 0, grip: false, clamp: 0, clampTo: 0, touched: false, msg: '', msgT: 0, hand: { R: null, L: null }, act: null, keys: new Set() };
+const say = (pl, en) => { SELF.msg = T(pl, en); SELF.msgT = 2.5; };
+// cel dłoni: przejście od zapamiętanego położenia (stałego) do celu (liczonego co klatkę)
+function aim(side, M, P, dur = 0.7) {
+  const a = arms[side > 0 ? 0 : 1], cur = SELF.hand[side > 0 ? 'R' : 'L'];
+  const from = cur ? { M: a.hand.root.matrix.clone(), P: a.hand.current } : { M: M(), P: P() };
+  SELF.hand[side > 0 ? 'R' : 'L'] = { from, M, P, t: 0, dur };
+}
+const holdTarget = (side) => {
+  if (SELF.lift > 0 || SELF.liftTo > 0 || (S.hold === 'hands' && SELF.grip)) return [() => gripM(halves[side > 0 ? 0 : 1], 0), () => gripP(0)];   // połówki w dłoniach (też po wyjęciu z imadła)
+  if (S.hold === 'vise' && SELF.clamp > 0.99) return [() => knobM(side), () => KNOB_P];
+  return [() => restM(side), () => POSES.relaxed];
+};
+const home = (side, dur) => { const [M, P] = holdTarget(side); aim(side, M, P, dur); };
+function selfKey(e) {
+  if (S.ctrl !== 'self' || e.target.closest('input,select,textarea')) return;
+  const k = e.code;
+  if (['KeyW', 'KeyS', 'ShiftLeft', 'ShiftRight'].includes(k)) { SELF.keys.add(k); e.preventDefault(); return; }
+  if (SELF.act) return;   // ręka zajęta
+  if (k === 'KeyE') { SELF.act = { kind: 'switch', name: SELF.motor ? 'off' : 'on', t: 0 }; aim(1, () => switchM(SELF.act ? SELF.act.name : 'on', (SELF.act && SELF.act.press) || 0), () => POSES.point, 0.6); }
+  else if (k === 'KeyF') {
+    if (SELF.lift > 0) return say('Najpierw odłóż połówki (Spacja).', 'Put the halves down first (Space).');
+    if (S.hold === 'hands') { SELF.grip = !SELF.grip; home(1); home(-1); }
+    else if (SELF.z < 0.12 && !cutDone && SELF.clamp > 0.99) say('Najpierw cofnij kamień od tarczy (S).', 'Pull the stone back from the blade first (S).');
+    else { SELF.act = { kind: 'crank', to: SELF.clamp > 0.5 ? 0 : 1, t: 0 }; aim(1, crankM, () => CRANK_P, 0.6); aim(-1, () => knobM(-1), () => KNOB_P, 0.6); }
+  } else if (k === 'Space') {
+    e.preventDefault();
+    if (!cutDone) return say('Kamień jeszcze nie jest przecięty.', 'The stone is not cut through yet.');
+    if (rps > 3 && SELF.lift === 0) return say('Poczekaj, aż tarcza stanie.', 'Wait for the blade to stop.');
+    if (S.hold === 'vise' && SELF.clamp > 0.01) return say('Najpierw poluzuj imadło (F).', 'Loosen the vise first (F).');
+    SELF.liftTo = SELF.liftTo > 0 ? 0 : 1; SELF.grip = true; home(1, 0.5); home(-1, 0.5);
+  }
+}
+addEventListener('keydown', selfKey);
+addEventListener('keyup', (e) => SELF.keys.delete(e.code));
+addEventListener('blur', () => SELF.keys.clear());
+function resetSelf() { Object.assign(SELF, { z: Z0, motor: false, lift: 0, liftTo: 0, grip: false, clamp: 0, clampTo: 0, touched: false, msg: '', msgT: 0, act: null, hand: { R: null, L: null } }); SELF.keys.clear(); }
+function stepSelf(dt) {
+  // czynność prawej ręki: włącznik (dojście 0,6 s, wciśnięcie, puszczenie), korbka (obrót, potem gałka)
+  const A = SELF.act;
+  let pOn = 0, pOff = 0;
+  if (A) {
+    A.t += dt;
+    if (A.kind === 'switch') {
+      A.press = seg(A.t, 0.6, 0.85) * (1 - seg(A.t, 0.9, 1.2)); if (A.name === 'on') pOn = A.press; else pOff = A.press;
+      if (A.t > 0.85 && !A.done) { A.done = true; SELF.motor = A.name === 'on'; }
+      if (A.t > 1.2) { SELF.act = null; home(1, 0.6); }
+    } else if (A.kind === 'crank') {
+      if (A.t > 0.7) SELF.clamp += (A.to > SELF.clamp ? 1 : -1) * dt / 1.2;
+      SELF.clamp = Math.max(0, Math.min(1, SELF.clamp));
+      if (A.t > 0.7 && (SELF.clamp === A.to)) { SELF.act = null; home(1, 0.6); home(-1, 0.6); }
+    }
+  }
+  saw.press('on', pOn); saw.press('off', pOff);
+  if (pOn > 0.9 && !clicked.on) { clicked.on = true; click('on'); } if (pOn < 0.2) clicked.on = false;
+  if (pOff > 0.9 && !clicked.off) { clicked.off = true; click('off'); } if (pOff < 0.2) clicked.off = false;
+  motorOn = pumpOn = SELF.motor;
+  // posuw: tylko gdy kamień trzymany (palcami albo w zaciśniętym imadle z dłońmi na gałkach)
+  const held = SELF.lift === 0 && !SELF.act && (S.hold === 'hands' ? SELF.grip : SELF.clamp > 0.99);
+  const fast = SELF.keys.has('ShiftLeft') || SELF.keys.has('ShiftRight'), want = (SELF.keys.has('KeyW') ? -1 : 0) + (SELF.keys.has('KeyS') ? 1 : 0);
+  let v = held ? want * (want < 0 ? (fast ? 0.035 : 0.015) : 0.04) : 0;
+  if (v < 0 && contactNow && rps < 15) { v = 0; if (SELF.msgT <= 0) say('Tarcza nie tnie — włącz piłę (E) albo cofnij (S).', 'The blade is not cutting — switch on (E) or pull back (S).'); }
+  SELF.z = Math.max(ZEND - 0.02, Math.min(Z0, SELF.z + v * dt));
+  // silnik: rozruch / wybieg, pod obciążeniem obroty spadają (poślizg; szybki posuw — więcej)
+  const loadDrop = contactNow ? Math.min(0.45, Math.max(0, -v) / 0.015 * 0.08) : 0;
+  const target = SELF.motor ? SAW.rpm / 60 * (1 - loadDrop) : 0; rps += (target - rps) * (1 - Math.exp(-dt / (SELF.motor ? 0.5 : 2.5))); if (!SELF.motor && rps < 0.05) rps = 0;
+  saw.setSpin(rps); saw.tick(dt); saw.setTable(SELF.z); saw.group.updateMatrixWorld(true);
+  // imadło, połówki
+  if (vise) { const d = VOPEN + (VCLOSE - VOPEN) * SELF.clamp; vise.setOpen(d); vise.setCrank((VOPEN - d) / VPITCH * Math.PI * 2); vise.group.updateMatrixWorld(true); }
+  SELF.lift += Math.sign(SELF.liftTo - SELF.lift) * Math.min(Math.abs(SELF.liftTo - SELF.lift), dt / 2.6);
+  const sep = cutDone ? 0.5 * saw.kerf + 0.002 : 0, sL = ease(SELF.lift);
+  for (const h of halves) {
+    const Mt = onTable(h, sep);
+    if (SELF.lift <= 0) h.holder.matrix.copy(Mt);
+    else { const A2 = Mt.clone().premultiply(new THREE.Matrix4().makeTranslation(0, 0.12 * Math.sin(Math.PI * Math.min(1, sL * 1.6)) * (1 - sL), 0)); h.holder.matrix.copy(blendM(A2, showM(h, t), sL, h.side)); }
+    h.holder.matrixWorldNeedsUpdate = true;
+  }
+  scene.updateMatrixWorld(true);
+  // dłonie
+  for (const [side, key, arm] of [[1, 'R', arms[0]], [-1, 'L', arms[1]]]) {
+    if (!SELF.hand[key]) home(side, 0.01);
+    const H = SELF.hand[key]; H.t += dt; const s = ease(H.t / H.dur);
+    const M = s >= 1 ? H.M() : blendM(H.from.M, H.M(), s, side), P = s >= 1 ? H.P() : lerpPose(H.from.P, H.P(), s);
+    arm.hand.pose(P); arm.update(SHOULDER(side), M, POLE(side));
+  }
+  // gdzie patrzy
+  const stoneW = new THREE.Vector3().setFromMatrixPosition(halves[0].holder.matrix).add(new THREE.Vector3(-0.02, 0.01, -0.02));
+  if (SELF.act && SELF.act.kind === 'switch') lookAt.copy(saw.buttons.on.mesh.getWorldPosition(new THREE.Vector3())).lerp(stoneW, 0.6);
+  else if (SELF.lift > 0) { const mid = new THREE.Vector3().setFromMatrixPosition(halves[0].holder.matrix).add(new THREE.Vector3().setFromMatrixPosition(halves[1].holder.matrix)).multiplyScalar(0.5); lookAt.copy(mid).lerp(bodyPt(0, -0.07, -0.27), seg(SELF.lift, 0.7, 1)); }
+  else lookAt.copy(stoneW);
+  if (SELF.msgT > 0) SELF.msgT -= dt;
 }
 
 /* ---------------- dźwięk (SfxKit z GameLaboratory, dźwięk „stonesaw” — nowy) ---------------- */
@@ -436,7 +537,8 @@ function setUI() {
   const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { S.seed = Math.max(1, Math.round(+seed.value || 1)); save(); restart(true); };
   const sp = el('div', { className: 'seg' }); for (const v of [0.5, 1, 2]) { const b = el('button', { type: 'button', textContent: `×${String(v).replace('.', ',')}`, className: v === S.speed ? 'on' : '' }); b.onclick = () => { S.speed = v; save(); setUI(); }; sp.append(b); }
   const hs = el('div', { className: 'seg' }); for (const [v, pl, en] of [['hands', 'Palcami', 'By hand'], ['vise', 'W imadle', 'In a vise']]) { const b = el('button', { type: 'button', textContent: T(pl, en), className: v === S.hold ? 'on' : '' }); b.onclick = () => { S.hold = v; save(); restart(true); }; hs.append(b); }
-  $('cutSet').replaceChildren(el('h3', { textContent: T('Trzymanie kamienia', 'Holding the stone') }), hs, el('h3', { textContent: T('Kamień', 'Stone') }), kinds,
+  const cs = el('div', { className: 'seg' }); for (const [v, pl, en] of [['script', 'Przebieg', 'Sequence'], ['self', 'Samemu', 'By yourself']]) { const b = el('button', { type: 'button', textContent: T(pl, en), className: v === S.ctrl ? 'on' : '' }); b.onclick = () => { S.ctrl = v; save(); restart(false); b.blur(); }; cs.append(b); }
+  $('cutSet').replaceChildren(el('h3', { textContent: T('Sterowanie', 'Control') }), cs, el('h3', { textContent: T('Trzymanie kamienia', 'Holding the stone') }), hs, el('h3', { textContent: T('Kamień', 'Stone') }), kinds,
     el('div', { className: 'row' }, el('span', { textContent: T('Wielkość', 'Size') }), r, out),
     el('div', { className: 'row' }, el('span', { textContent: T('Kamień nr', 'Stone no.') }), seed, el('span')),
     el('h3', { textContent: T('Tempo', 'Pace') }), sp, el('p', { className: 'note', textContent: kindNote }));
@@ -444,6 +546,8 @@ function setUI() {
 function hud() {
   const rpm = Math.round(rps * 60), feed = t > TL.push[0] && t < TL.push[1] ? Math.abs(ZEND - Z0) / (TL.push[1] - TL.push[0]) * 1000 : 0;
   $('status').textContent = `${T('Tarcza', 'Blade')} ${rpm} min⁻¹ · ${T('pompka', 'pump')} ${pumpOn ? T('wł.', 'on') : T('wył.', 'off')} · ${T('posuw', 'feed')} ${feed.toFixed(0)} mm/s · ${T('czas skrócony', 'time compressed')} · ${t.toFixed(1)} s`;
+  if (S.ctrl === 'self') $('status').textContent = `${T('Tarcza', 'Blade')} ${rpm} min⁻¹ · ${T('posuw', 'feed')} ${(feedNow * 1000).toFixed(0)} mm/s${cutDone ? ' · ' + T('przecięty', 'cut through') : ''}${SELF.msgT > 0 ? ' · ' + SELF.msg : ''}`;
+  $('keys').hidden = S.ctrl !== 'self';
   $('play').textContent = playing ? T('Pauza', 'Pause') : T('Dalej', 'Play');
   $('sound').textContent = S.sound ? T('Dźwięk: wł.', 'Sound: on') : T('Dźwięk: wył.', 'Sound: off');
 }
@@ -454,7 +558,8 @@ function restart(rebuild) {
   t = 0; rps = 0; cutDone = false; wetness = 0; lastSpray = 0; playing = true; yawOff = pitchOff = 0;
   mudWater(0); MUD.hands = 0; MUD_U.uMud.value = 0; deposit.clear();
   for (const o of D) o.life = -1;
-  setUI(); step(0, 0); lookCur.copy(lookAt);
+  resetSelf();
+  setUI(); if (S.ctrl === 'self') stepSelf(0); else step(0, 0); lookCur.copy(lookAt);
 }
 
 /* ---------------- kamera, sterowanie ---------------- */
@@ -481,8 +586,9 @@ let last = performance.now(), running = true;
 function frame(now, fixedDt) {
   const real = fixedDt !== undefined ? fixedDt : Math.min(0.05, (now - last) / 1000); last = now;
   const dt = playing ? real * S.speed : 0;
-  if (playing) t = Math.min(TL.end, t + dt);
-  step(t, dt); water(t, dt); placeCamera(real); sound(); hud();
+  if (playing) t = S.ctrl === 'self' ? t + dt : Math.min(TL.end, t + dt);
+  if (S.ctrl === 'self') stepSelf(dt); else step(t, dt);
+  water(t, dt); placeCamera(real); sound(); hud();
   if (window.LabPerf) window.LabPerf.begin(renderer);
   look.render(scene, camera);
   if (window.LabPerf) window.LabPerf.end(renderer);
@@ -495,7 +601,11 @@ window.StoneCutApi = {
   get timeline() { return TL; },
   seek(tt) { seeking = true; restart(false); playing = true; const sp = S.speed; S.speed = 1; while (t < tt - 1e-6) { const d = Math.min(1 / 30, tt - t); t += d; step(t, d); water(t, d); placeCamera(d); } S.speed = sp; lookCur.copy(lookAt); seeking = false; return this.state(); },
   state: () => ({ t, rps, load: cutLoad, mud: { ...MUD }, rpm: Math.round(rps * 60), motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, kind: S.kind }),
-  set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed', 'hold']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
+  // advance(s) — symulacja bez rysowania (kroki 1/30 s), też w sterowaniu samemu
+  advance(sec) { seeking = true; for (let k = 0; k < Math.round(sec * 30); k++) { const d = 1 / 30; t += d; if (S.ctrl === 'self') stepSelf(d); else step(t, d); water(t, d); placeCamera(d); } seeking = false; return this.state(); },
+  key(code, down = true) { if (down) selfKey({ code, target: document.body, preventDefault() {} }); else SELF.keys.delete(code); },
+  self: () => ({ ...SELF, keys: [...SELF.keys], hand: undefined }),
+  set(o = {}) { for (const k of ['kind', 'seed', 'size', 'speed', 'hold', 'ctrl']) if (o[k] !== undefined) S[k] = o[k]; save(); restart(true); return this.state(); },
   restart: () => restart(false), pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
   objects: () => ({ saw, arms, halves, scene }),
 };

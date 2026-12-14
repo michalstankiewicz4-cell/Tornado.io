@@ -91,6 +91,18 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 - Piła gra w miejscu tarczy (dźwięk przestrzenny HRTF, słuchacz — kamera), przyciski I / O klikają, krople z kamienia
   pluskają o blat. Przeglądarka zaczyna grać po pierwszym kliknięciu albo klawiszu; przycisk Dźwięk: wł. / wył.
 
+## Sterowanie samemu
+
+- Okno: Sterowanie — Przebieg (scenariusz z tabeli wyżej) / Samemu. W trybie Samemu na dole pasek z klawiszami.
+- E — piła wł./wył.: prawa ręka idzie do włącznika (0,6 s), wciska I albo O, wraca do tego, co trzymała.
+- F — palcami: chwyć / puść kamień; w imadle: zaciśnij / poluzuj korbką (lewa ręka trzyma gałkę), po zaciśnięciu dłonie
+  na gałkach. Poluzowanie przy tarczy przed przecięciem — najpierw cofnij kamień.
+- W / S (przytrzymać) — pchaj / cofaj stół: 15 mm/s, z Shiftem 35 mm/s, cofanie 40 mm/s; tylko z trzymanym kamieniem.
+  Gdy kamień opiera się o wieniec, a tarcza stoi albo kręci się wolniej niż 15 obr./s — posuw staje. Pod obciążeniem
+  obroty spadają (do 45 % przy szybkim posuwie) — słychać to w dźwięku.
+- Spacja — połówki do oczu / odłóż: po przecięciu, przy stojącej tarczy (< 3 obr./s), w imadle — po poluzowaniu.
+- Cięcie kończy się, gdy wieniec przestaje przechodzić przez kamień (cały przekrój w zasięgu tarczy).
+
 ## Okno i pasek
 
 - Pasek: Pauza / Dalej, Dźwięk, Od nowa, stan (obroty, pompka, posuw, czas).
@@ -104,9 +116,8 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 
 ## API (`window.StoneCutApi`)
 
-`timeline` (przebieg wybranego trzymania), `seek(t)` (przewinięcie krokami 1/30 s), `state()`, `set({ kind, seed, size, speed, hold })`, `restart()`,
+`timeline` (przebieg wybranego trzymania), `seek(t)`, `advance(s)` (symulacja bez rysowania), `key(code, down)` i `self()` (sterowanie samemu) (przewinięcie krokami 1/30 s), `state()`, `set({ kind, seed, size, speed, hold, ctrl })`, `restart()`,
 `pause(true)` i `frame(dt)` (zrzuty bez pętli), `objects()`.
 
 ## Propozycje (niezrobione)
 
-- Sterowanie samemu (klawiatura / mysz zamiast przebiegu).
