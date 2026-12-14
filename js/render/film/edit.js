@@ -17,7 +17,22 @@ export const TRANSITIONS_OUT = { cut: 'Cięcie', fade: 'Do czerni' };
 export const TITLE_KINDS = { title: 'Tytuł (środek, duży)', subtitle: 'Napis dialogowy (na dole)', caption: 'Podpis miejsca (w rogu)', credits: 'Napisy (środek, małe)' };
 export const GRADE = { exposure: 0, temperature: 0, tint: 0, contrast: 1, saturation: 1 };
 export const GRADE_RANGE = { exposure: [-3, 3], temperature: [-1, 1], tint: [-1, 1], contrast: [0.5, 1.6], saturation: [0, 2] };
-export const TRACKS = { engine: 'Silnik Poloneza', wind: 'Wiatr', tornado: 'Trąba' };
+export const TRACKS = { voice: 'Dialog', engine: 'Silnik Poloneza', wind: 'Wiatr', tornado: 'Trąba' };
+// obsada (LifeKit, js/labs/film-camera/cast.js) i kwestie: who — driver | passenger, at — czas akcji (świata), mood, sub — napis
+export const ROLES = { driver: 'Kierowca', passenger: 'Pasażer' };
+export const MOODS = { none: 'Spokojnie', smile: 'Uśmiech', surprised: 'Zaskoczenie', afraid: 'Strach', angry: 'Złość', sad: 'Smutek' };
+const ACTOR = { on: true, height: 1.78, build: 0.4, tone: 1, hairColor: 1, suit: 0, seed: 3, hz: 118, size: 1 };
+export function normalizeActor(a, d) {
+  a = a && typeof a === 'object' ? a : {};
+  const int = (v, n, dv) => (Number.isInteger(v) && v >= 0 && v < n ? v : dv);
+  return { on: typeof a.on === 'boolean' ? a.on : d.on, height: num(a.height, 1.5, 2.05, d.height), build: num(a.build, 0, 1, d.build), tone: int(a.tone, 6, d.tone), hairColor: int(a.hairColor, 6, d.hairColor),
+    suit: int(a.suit, 6, d.suit), seed: int(a.seed, 1000, d.seed), hz: num(a.hz, 60, 320, d.hz), size: num(a.size, 0.7, 1.4, d.size) };
+}
+export const ACTORS_DEFAULT = { driver: { ...ACTOR }, passenger: { ...ACTOR, on: false, height: 1.68, build: 0.3, hairColor: 4, suit: 3, seed: 8, hz: 205, size: 0.86 } };
+export function normalizeLine(l = {}) {
+  l = l && typeof l === 'object' ? l : {};
+  return { who: oneOf(l.who, ROLES, 'driver'), at: num(l.at, 0, 36000, 0), text: str(l.text, 300, '…'), mood: oneOf(l.mood, MOODS, 'none'), sub: typeof l.sub === 'boolean' ? l.sub : true };
+}
 // trasy auta: punkty [x, z] (m) toru środka auta; droga — prosto prawym pasem w kółko (bez punktów)
 export const ROUTES = {
   road: { label: 'Prosto drogą (w kółko)', points: null },
@@ -83,8 +98,11 @@ export function normalizeProject(p = {}) {
     world: { speed: num(W.speed, 0, 160, 60), paint: Number.isInteger(W.paint) && W.paint >= 0 && W.paint < 7 ? W.paint : 0, lights: typeof W.lights === 'boolean' ? W.lights : true,
       tornado: num(W.tornado, 0, 1, 0.6), weather: typeof W.weather === 'string' ? W.weather.slice(0, 20) : 'overcast', sunEl: num(W.sunEl, -6, 70, 18), sunAz: num(W.sunAz, 0, 360, 230),
       route: oneOf(W.route, ROUTES, 'road'), points: Array.isArray(W.points) ? W.points.filter(pt2).slice(0, 200) : [], start: W.start === undefined || W.start === null ? null : num(W.start, -800, 5000, null),
-      speedKeys: normalizeTrack(W.speedKeys, -40, 160), tornadoKeys: normalizeTrack(W.tornadoKeys, 0, 1) },
+      speedKeys: normalizeTrack(W.speedKeys, -40, 160), tornadoKeys: normalizeTrack(W.tornadoKeys, 0, 1),
+      actors: { driver: normalizeActor(W.actors && W.actors.driver, ACTORS_DEFAULT.driver), passenger: normalizeActor(W.actors && W.actors.passenger, ACTORS_DEFAULT.passenger) },
+      enter: W.enter === undefined || W.enter === null ? null : num(W.enter, 0, 36000, null) },
     shots, titles: (Array.isArray(p.titles) ? p.titles : []).slice(0, 200).map(normalizeTitle),
+    lines: (Array.isArray(p.lines) ? p.lines : []).slice(0, 200).map(normalizeLine).sort((a, b) => a.at - b.at),
     audio: Object.fromEntries(Object.keys(TRACKS).map((k) => [k, num(A[k], 0, 2, 1)])),
   };
 }
@@ -126,7 +144,29 @@ export const SAMPLE_UTURN = {
   titles: [{ text: 'Zawracanie', at: 0.6, dur: 3, kind: 'caption' }],
   audio: { engine: 1, wind: 1, tornado: 1 },
 };
-export const SAMPLES = { storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN] };
+// trzeci przykład: wsiadanie i rozmowa — kierowca wsiada (pasażerka już siedzi), rozmowa, ruszają, „Tam… patrz!”
+export const SAMPLE_TALK = {
+  title: 'Rozmowa w Polonezie', fps: 24, aspect: '2.39', sensor: 's35', angle: 180,
+  world: { route: 'road', start: 600, paint: 0, lights: true, tornado: 0.7, weather: 'overcast', sunEl: 16, sunAz: 230, enter: 1,
+    speedKeys: { ease: 'smooth', keys: [{ t: 0, v: 0 }, { t: 8.6, v: 0 }, { t: 12, v: 45 }, { t: 22, v: 60 }] },
+    actors: { driver: { on: true }, passenger: { on: true } } },
+  shots: [
+    { name: 'Wsiadanie', dur: 4.6, rig: 'tripod', params: { side: 6.5, height: 1.5, at: -192, pan: 1 }, lens: { focal: 28, stop: 4 }, in: { type: 'fade', dur: 1 } },
+    { name: 'Przez szybę', dur: 7, rig: 'hood', params: { back: 1, x: 0, z: 1.55 }, lens: { focal: 28, stop: 2.8 } },
+    { name: 'Ruszamy', dur: 3.4, rig: 'tracking', params: { side: 8, height: 1.2, lead: 0, aim: 0.4 }, lens: { focal: 35, stop: 2.8 } },
+    { name: 'Tam… patrz!', dur: 4, rig: 'hood', params: { back: 1, x: 0.2, z: 1.55 }, lens: { focal: 50, stop: 2 } },
+    { name: 'Lej nad polem', dur: 5, rig: 'pov', params: { look: -38, down: 2 }, lens: { focal: 35, stop: 4 }, out: { type: 'fade', dur: 1.5 } },
+  ],
+  lines: [
+    { who: 'driver', at: 5.2, text: 'No to jedziemy.', mood: 'smile' },
+    { who: 'passenger', at: 7, text: 'Radio mówi, że będzie trąba.', mood: 'none' },
+    { who: 'driver', at: 15.6, text: 'Tam… patrz! Lej nad polem!', mood: 'surprised' },
+    { who: 'passenger', at: 18.4, text: 'Jedź bliżej!', mood: 'afraid' },
+  ],
+  titles: [],
+  audio: { voice: 1, engine: 1, wind: 1, tornado: 1 },
+};
+export const SAMPLES = { storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
 // punkty trasy auta z projektu (null — prosto drogą w kółko)
 export function routeOf(world) {
   if (world.route === 'custom') return world.points.length >= 2 ? world.points : null;

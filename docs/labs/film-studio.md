@@ -54,20 +54,36 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 - **Ścieżka kamery**: urządzenie „Po ścieżce” (`shot.path` — punkty [x, y, z], w świecie albo względem auta), postęp
   bez kluczy od 0 do 1 przez całe ujęcie (PathKit `js/render/film/path.js`).
 
+## Obsada i dialog
+
+- **Ludzie** (`js/labs/film-camera/cast.js`): Człowiek II z GameLaboratory (LifeKit) — kierowca i pasażer w fotelach
+  Poloneza. Kierowca: ręce na kierownicy (IK dwóch kości, chwyt w „za dziesięć druga”), kierownica obraca się z kołami
+  (17,7 : 1), ręce trzymają ją do ±70°. Pasażer: ręce na udach. Bark ok. 0,5 m od obręczy — łokcie zgięte.
+- **Wsiadanie** (`world.enter` — chwila akcji, 3,2 s): drzwi, tyłem do fotela, schylenie, obrót i nogi do środka,
+  drzwi, ręce na kierownicę. Auto powinno wtedy stać.
+- **Kwestie** (`lines`, czas akcji — każda kamera filmująca tę chwilę widzi tę samą kwestię): plan wypowiedzi z VoiceKit
+  (`planBabble`, ziarno z tekstu) prowadzi i głos z formantów, i usta (LipsyncKit `js/render/film/lipsync.js`).
+  Nastrój kwestii — wyraz twarzy. Mrugnięcia co 2,5–5,5 s z ziarna. Napis (`sub`) — tam, gdzie kwestia pierwszy raz
+  jest w kadrze. W nagraniu głos z miejsca głowy mówiącego.
+- W ujęciu „Oczy kierowcy” głowa kierowcy jest ukryta.
+
 ## Format projektu (JSON)
 
 ```json
 { "title": "…", "fps": 24, "aspect": "2.39", "sensor": "s35", "angle": 180,
   "world": { "speed": 60, "paint": 0, "lights": true, "tornado": 0.6, "weather": "overcast", "sunEl": 18, "sunAz": 230,
              "route": "road|uturn|custom", "points": [[-1.45, -60], [-1.45, 40]], "start": null,
-             "speedKeys": { "ease": "smooth", "keys": [{ "t": 0, "v": 50 }, { "t": 7, "v": 15 }] }, "tornadoKeys": null },
+             "speedKeys": { "ease": "smooth", "keys": [{ "t": 0, "v": 50 }, { "t": 7, "v": 15 }] }, "tornadoKeys": null,
+             "actors": { "driver": { "on": true, "height": 1.78, "build": 0.4, "tone": 1, "hairColor": 1, "suit": 0, "seed": 3, "hz": 118, "size": 1 },
+                         "passenger": { "on": false } }, "enter": null },
   "shots": [ { "name": "…", "dur": 4, "world": null, "rig": "tracking", "params": { "side": 8.5 },
                "lens": { "focal": 35, "stop": 2.8, "focus": "auto" },
                "grade": { "exposure": 0, "temperature": 0, "tint": 0, "contrast": 1, "saturation": 1 },
                "in": { "type": "cut|dissolve|fade", "dur": 1 }, "out": { "type": "cut|fade", "dur": 1 },
                "path": [[6, 2.5, -14], [9, 4, -4]], "anim": { "lens.focal": { "ease": "smooth", "keys": [{ "t": 0, "v": 28 }, { "t": 9, "v": 55 }] } } } ],
   "titles": [ { "text": "…", "at": 1, "dur": 3, "kind": "title|subtitle|caption|credits" } ],
-  "audio": { "engine": 1, "wind": 1, "tornado": 1 } }
+  "lines": [ { "who": "driver|passenger", "at": 5.2, "text": "No to jedziemy.", "mood": "none|smile|surprised|afraid|angry|sad", "sub": true } ],
+  "audio": { "voice": 1, "engine": 1, "wind": 1, "tornado": 1 } }
 ```
 
 `rig` — ujęcie RigKit (`js/render/film/rigs.js`, bez „free”), `params` — jego parametry; brakujące i złe pola dostają
@@ -83,6 +99,6 @@ wartości domyślne.
 
 ## Dalej (plan studia)
 
-Człowiek za kierownicą i mowa (punkt 5), narzędzia AI — scenariusz w JSON
+Narzędzia AI — scenariusz w JSON
 (ten sam format projektu), storyboard, lekarz filmu (punkt 6), film „Łowcy burz” (punkt 7). Muzyka w ścieżce dźwięku —
 po skopiowaniu MusicKit z GameLaboratory.

@@ -21,8 +21,8 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div id="timeline">
-  <div class="tlLabels"><span>Czas</span><span>Obraz</span><span>Klucze</span><span>Napisy</span></div>
-  <div id="tlTracks"><div id="tlRuler" title="Kliknij albo przeciągnij — przewijanie"></div><div id="tlShots"></div><div id="tlKeys"></div><div id="tlTitles"></div><i id="tlHead"></i></div>
+  <div class="tlLabels"><span>Czas</span><span>Obraz</span><span>Klucze</span><span>Dialog</span><span>Napisy</span></div>
+  <div id="tlTracks"><div id="tlRuler" title="Kliknij albo przeciągnij — przewijanie"></div><div id="tlShots"></div><div id="tlKeys"></div><div id="tlLines"></div><div id="tlTitles"></div><i id="tlHead"></i></div>
 </div>
 <div class="bar">
   <button type="button" id="home" title="Na początek (Home)">⏮</button>
@@ -38,7 +38,7 @@
 </div>
 <aside class="panel" data-std="info">
   <h2 class="stdName">Studio filmowe</h2>
-  <p class="stdText">Montaż filmu z ujęć kamery filmowej: na osi czasu ujęcia po kolei, każde z własnym urządzeniem (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), obiektywem i korekcją barwną; przejścia — cięcie, przenikanie, z czerni i do czerni; napisy; ścieżki dźwięku; klatki kluczowe parametrów ujęcia i akcji, kierowca Poloneza na trasie, kamera po ścieżce. Akcja domyślnie ciągła — każde ujęcie zaczyna się tam, gdzie skończyło poprzednie. Cały film zapisuje się do MP4.</p>
+  <p class="stdText">Montaż filmu z ujęć kamery filmowej: na osi czasu ujęcia po kolei, każde z własnym urządzeniem (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), obiektywem i korekcją barwną; przejścia — cięcie, przenikanie, z czerni i do czerni; napisy; ścieżki dźwięku; klatki kluczowe parametrów ujęcia i akcji, kierowca Poloneza na trasie, kamera po ścieżce; obsada (kierowca i pasażer z rękami na kierownicy i udach), wsiadanie i dialog z ruchem ust. Akcja domyślnie ciągła — każde ujęcie zaczyna się tam, gdzie skończyło poprzednie. Cały film zapisuje się do MP4.</p>
 </aside>
 <aside class="panel" data-window="shot" data-title="Shot" data-title-pl="Ujęcie" data-side="left"><div id="shotBox"></div></aside>
 <aside class="panel" data-window="titles" data-title="Titles" data-title-pl="Napisy" data-side="left"><div id="titleBox"></div>
@@ -61,6 +61,10 @@
 <aside class="panel" data-window="action" data-title="Action" data-title-pl="Akcja" data-side="right"><div id="actionBox"></div></aside>
 <aside class="panel" data-window="keys" data-title="Keyframes" data-title-pl="Klucze" data-side="left"><div id="keysBox"></div>
   <p class="note">Krzywe: łagodnie — każdy klucz to przystanek; płynnie — ruch przez klucze bez zatrzymań (Catmull–Rom); liniowo; skokowo. Klucz na osi czasu: kliknij — przewinięcie, przeciągnij — inna chwila.</p>
+</aside>
+<aside class="panel" data-window="cast" data-title="Cast" data-title-pl="Obsada" data-side="right"><div id="castBox"></div></aside>
+<aside class="panel" data-window="lines" data-title="Dialogue" data-title-pl="Dialog" data-side="left"><div id="linesBox"></div>
+  <p class="note">Kwestie w czasie akcji — jak na planie: każda kamera, która filmuje tę chwilę, widzi tę samą kwestię. Głos z formantów (VoiceKit), usta z planu wypowiedzi (każda samogłoska ma swój kształt ust, p, b i m je zamykają). Napis pojawia się tam, gdzie kwestia pierwszy raz jest w kadrze; w nagraniu głos z miejsca głowy mówiącego.</p>
 </aside>
 <aside class="panel" data-window="audio" data-title="Sound" data-title-pl="Dźwięk" data-side="right"><div id="audioBox"></div>
   <p class="note">Ścieżki w nagraniu MP4: silnik Poloneza (obroty z prędkości), wiatr z pogody, huk trąby z jej miejsca. Głośność z odległości do kamery ujęcia, strona w stereo z kierunku patrzenia; przy wyciemnieniu dźwięk cichnie razem z obrazem. W podglądzie bez dźwięku.</p>

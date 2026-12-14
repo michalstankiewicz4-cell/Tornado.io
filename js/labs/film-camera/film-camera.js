@@ -55,6 +55,7 @@ const subj = subject(0);
 const orbit = { yaw: 2.4, pitch: 0.18, dist: 9 };
 const ctx = set.ctx;
 function pose(tt) {
+  set.pov(S.rig === 'pov');   // z oczu kierowcy — bez jego głowy
   setWorld(tt);
   if (S.rig === 'free') {
     const s = subject(tt), c = Math.cos(orbit.pitch);

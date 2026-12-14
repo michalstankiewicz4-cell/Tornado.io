@@ -1,5 +1,23 @@
 # Zmiany
 
+## 0.89.0 — 2026-12-14
+- Studio filmowe 0.3.0 — obsada i dialog: kierowca i pasażer (Człowiek II z GameLaboratory, LifeKit) w fotelach
+  Poloneza (`js/labs/film-camera/cast.js`): poza siedząca (biodro 9° w tył, uda ok. 93° od pionu, golenie ku pedałom),
+  ręce kierowcy na kierownicy w „za dziesięć druga” przez IK dwóch kości (łokcie w dół i na zewnątrz), kierownica
+  obraca się z kołami (przełożenie 17,7 : 1), ręce trzymają ją do ±70°, dalej obręcz przesuwa się w dłoniach; pasażer
+  z rękami na udach. Wsiadanie kierowcy (3,2 s, czas akcji): drzwi, tyłem do fotela, schylenie, obrót i nogi do
+  środka, drzwi, ręce na kierownicę. Kwestie w czasie akcji (okno Dialog, wiersz Dialog na osi czasu): głos z formantów
+  (VoiceKit) i usta z tego samego planu wypowiedzi (LipsyncKit `js/render/film/lipsync.js` — kształt ust na samogłoskę,
+  zamknięcie na p, b, m), nastrój twarzy (uśmiech, zaskoczenie, strach, złość, smutek), mrugnięcia z ziarna, napis
+  z kwestii; w nagraniu głos z miejsca głowy mówiącego (ścieżka Dialog). W ujęciu z oczu kierowcy jego głowa jest
+  ukryta. Okno Obsada (wzrost, budowa, skóra, włosy, kombinezon, twarz, głos, krtań, chwila wsiadania). Przykład
+  „Rozmowa w Polonezie”. 
+- Kamera filmowa 0.4.0 — kierowca w aucie (ten sam plan zdjęciowy).
+- Kopie z GameLaboratory: człowiek LifeKit (`js/models/life/lifekit.js`, `js/models/human/` — human, face, walk,
+  głowy w `data/`), VoiceKit (`js/audio/voice/voicekit.js`), `js/core/three-global.js`, `js/core/rng.js`,
+  OrbitControls (`vendor/three/addons/controls/`). VoiceKit: `planBabble` — plan wypowiedzi wspólny dla dźwięku i ust
+  (babble gra z planu) — do przeniesienia z powrotem. SoundtrackKit: kwestie (`voices`).
+
 ## 0.88.0 — 2026-12-14
 - Studio filmowe 0.2.0 — animacja: klatki kluczowe (AnimKit `js/render/film/anim.js`) dla parametrów ujęcia —
   ogniskowa (najazd), ostrość (przeciąganie ostrości), parametry urządzenia, korekcja barwna — przycisk ◇/◆ przy

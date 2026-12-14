@@ -12,7 +12,8 @@ import { SENSORS, ASPECTS, STOPS, frameOnSensor, apertureDiameter, exposureTime,
 import { createShoot } from '../../render/film/shoot.js';
 import { RIGS, RIG_IDS, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.js';
 import { createComposite } from '../../render/film/composite.js';
-import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt } from '../../render/film/edit.js';
+import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine } from '../../render/film/edit.js';
+import { TONES, HAIR, SUITS } from '../film-camera/cast.js';
 import { sample, setKey, keyAt, normalizeTrack, EASES } from '../../render/film/anim.js';
 import { recordMovie, canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
 import { renderSoundtrack } from '../../render/film/sound.js';
@@ -28,7 +29,7 @@ const S = loadState(KEY, DEFAULTS, CHOICES);
 const saveUI = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 let P = (() => { try { const raw = localStorage.getItem(PKEY); return normalizeProject(raw ? JSON.parse(raw) : SAMPLE); } catch { return normalizeProject(SAMPLE); } })();
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* prywatny tryb */ } };
-let sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
+let selLine = -1, sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
 
 /* ---------------- świat ---------------- */
 if (window.LabLoad) window.LabLoad.step('Plan zdjęciowy', 0.3);
@@ -42,7 +43,12 @@ const NEAR = 0.05, FAR = 4000;
 function applyWorld() {
   stage.setSky({ weather: P.world.weather, sunEl: P.world.sunEl, sunAz: P.world.sunAz }); set.setTornado(P.world.tornado); set.setPaint(P.world.paint);
   set.drive({ route: routeOf(P.world), speedKeys: P.world.speedKeys, start: P.world.start });
+  set.script({ actors: P.world.actors, enter: P.world.enter, lines: P.lines });
 }
+// chwila filmu, w której akcja (czas świata w) jest w kadrze po raz pierwszy (albo null)
+const filmOf = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
+// napisy z kwestii (sub): od chwili filmu, w której kwestia zaczyna się w kadrze, przez czas wypowiedzi
+const lineTitles = () => set.lines.filter((l) => l.sub).map((l) => ({ text: l.text, at: filmOf(l.at), dur: l.plan.end + 0.7, kind: 'subtitle' })).filter((t) => t.at != null);
 // siła trąby w chwili świata (klatki kluczowe akcji albo stała)
 let lastTw = -1;
 function tornadoAt(world) { const v = P.world.tornadoKeys ? sample(P.world.tornadoKeys, world) : P.world.tornado; if (Math.abs(v - lastTw) > 1e-3) { set.setTornado(v); lastTw = v; } return v; }
@@ -71,7 +77,8 @@ function focusOf(shot, world, p) {
 }
 function shootOne(shoot, view, R, add, samples) {
   // ujęcie z klatek kluczowych w chwili klatki; podklatki — w swojej chwili (ruch urządzenia rozmywa się poprawnie)
-  const base = view.shot, shot = shotAt(base, view.local), O = optics(R, shot), p = poseOf(shot, view.world), focus = focusOf(shot, view.world, p);
+  const base = view.shot, shot = shotAt(base, view.local); set.pov(shot.rig === 'pov');   // z oczu kierowcy — bez jego głowy
+  const O = optics(R, shot), p = poseOf(shot, view.world), focus = focusOf(shot, view.world, p);
   return { n: shoot.render(scene, {
     t: view.world, exposure: exposureTime(P.angle, P.fps), samples, add, maxAdd: 256,
     aperture: apertureDiameter(shot.lens.focal, shot.lens.stop), focus, ...O, near: NEAR, far: FAR,
@@ -97,7 +104,7 @@ function renderAt(Tf, { add = false, out = null } = {}) {
   stage.look.render(comp.show, qCam);
   // napisy w kadrze (w pikselach płótna)
   const db = renderer.getDrawingBufferSize(new THREE.Vector2()), k = db.x / R.vw;
-  if (comp.overlay(db.x, db.y, (g) => drawTitles(g, { x: R.x * k, y: R.y * k, w: R.w * k, h: R.h * k }, P, Tf))) comp.drawOverlay();
+  if (comp.overlay(db.x, db.y, (g) => drawTitles(g, { x: R.x * k, y: R.y * k, w: R.w * k, h: R.h * k }, { titles: P.titles.concat(lineTitles()) }, Tf))) comp.drawOverlay();
   if (window.LabPerf) window.LabPerf.end(renderer);
   lastInfo = { r, A, R };
   if (!out) hud();
@@ -157,6 +164,13 @@ function buildTimeline() {
     d.style.insetInlineStart = (y.start + key.t - y.world) * k + 'px'; d.onpointerdown = () => { T = y.start + key.t - y.world; playing = false; dirty = true; }; ks.push(d);
   }
   keys.replaceChildren(...ks);
+  $('tlLines').replaceChildren(...set.lines.map((l, i) => {
+    const at0 = filmOf(l.at); if (at0 == null) return null;
+    const b = el('div', { className: 'tlLine ' + l.who + (i === selLine ? ' sel' : ''), textContent: `${ROLES[l.who][0]}: ${l.text}`, title: `${ROLES[l.who]} (akcja ${l.at.toFixed(2)} s): ${l.text}` });
+    b.style.insetInlineStart = at0 * k + 'px'; b.style.inlineSize = Math.max(4, l.plan.end * k) + 'px';
+    b.onpointerdown = () => { selLine = i; T = at0 + Math.min(0.5, l.plan.end / 2); playing = false; dirty = true; showLines(); buildTimeline(); };
+    return b;
+  }).filter(Boolean));
   titles.replaceChildren(...P.titles.map((t, i) => {
     const b = el('div', { className: 'tlTitle ' + t.kind + (i === selTitle ? ' sel' : ''), textContent: t.text.split('\n')[0], title: `${TITLE_KINDS[t.kind]}: ${t.text}` });
     b.style.insetInlineStart = t.at * k + 'px'; b.style.inlineSize = Math.max(4, t.dur * k) + 'px';
@@ -195,7 +209,7 @@ function changedProject(rebuild = true) {
   P = normalizeProject(P); L = layout(P); total = duration(P);
   sel = Math.min(sel, P.shots.length - 1); if (selTitle >= P.titles.length) selTitle = -1;
   T = Math.min(T, total - 1e-3); dirty = true; saveP();
-  buildTimeline(); if (rebuild) { showShot(); showTitles(); showFilm(); showAction(); } else showKeys();
+  buildTimeline(); if (rebuild) { showShot(); showTitles(); showFilm(); showAction(); showCast(); showLines(); } else showKeys();
   recInfo();
 }
 const opt = (sel0, entries) => sel0.replaceChildren(...entries.map(([k, l]) => el('option', { value: k, textContent: l })));
@@ -317,6 +331,51 @@ function showKeys() {
   if (!W.speedKeys && !W.tornadoKeys) out.push(el('p', { className: 'note', textContent: 'Bez kluczy — ◇ przy prędkości i trąbie w oknie Akcja.' }));
   $('keysBox').replaceChildren(...out);
 }
+// okno Obsada: kierowca i pasażer (LifeKit — Człowiek II), głos, wsiadanie
+function showCast() {
+  const kids = [];
+  for (const role of Object.keys(ROLES)) {
+    const A = () => P.world.actors[role], a = A(), up = () => { applyWorld(); changedProject(false); };
+    const on = el('input', { type: 'checkbox', checked: a.on }); on.onchange = () => { A().on = on.checked; up(); showCast(); };
+    kids.push(el('h3', { textContent: ROLES[role] }), el('label', { className: 'chk' }, on, document.createTextNode(' W aucie')));
+    if (!a.on) continue;
+    const sl = (label, k, lo, hi, step, fmt) => row(label, ...slider(lo, hi, step, a[k], fmt, (v) => { A()[k] = v; }));
+    const sel3 = (label, k, list) => { const s0 = el('select'); opt(s0, list.map((n, i) => [String(i), n])); s0.value = String(a[k]); s0.onchange = () => { A()[k] = +s0.value; up(); }; return row(label, s0); };
+    const seed = el('input', { type: 'number', min: 0, max: 999, step: 1, value: a.seed }); seed.onchange = () => { A().seed = Math.round(+seed.value) || 0; up(); };
+    const rows = [sl('Wzrost', 'height', 1.5, 2.05, 0.01, (v) => `${(+v).toFixed(2)} m`), sl('Budowa', 'build', 0, 1, 0.05, (v) => `${Math.round(v * 100)} %`),
+      sel3('Skóra', 'tone', TONES), sel3('Włosy', 'hairColor', HAIR), sel3('Kombinezon', 'suit', SUITS), row('Twarz (ziarno)', seed),
+      sl('Głos', 'hz', 60, 320, 1, (v) => `${Math.round(v)} Hz`), sl('Krtań', 'size', 0.7, 1.4, 0.01, (v) => `${(+v).toFixed(2)}×`)];
+    rows.forEach((r) => r.querySelector('input[type=range]') && r.querySelector('input[type=range]').addEventListener('change', up));
+    kids.push(...rows);
+  }
+  const enter = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: P.world.enter ?? '', placeholder: 'siedzi od początku' });
+  enter.onchange = () => { P.world.enter = enter.value === '' ? null : +enter.value; applyWorld(); changedProject(false); };
+  kids.push(el('h3', { textContent: 'Wsiadanie kierowcy' }), row('W chwili akcji', enter, el('output', { textContent: 's' })),
+    el('p', { className: 'note', textContent: 'Wsiadanie trwa 3,2 s: drzwi, tyłem do fotela, schylenie, obrót i nogi do środka, drzwi, ręce na kierownicę. Auto powinno wtedy stać (prędkość 0 w oknie Akcja). Ludzie z GameLaboratory (Człowiek II, LifeKit) w kombinezonach — innych ubrań LifeKit jeszcze nie ma.' }));
+  $('castBox').replaceChildren(...kids);
+}
+// okno Dialog: kwestie w czasie akcji — kto, kiedy, tekst, nastrój, napis
+function showLines() {
+  if (selLine >= P.lines.length) selLine = -1;
+  const list = P.lines.map((l, i) => { const b = el('button', { type: 'button', className: i === selLine ? 'on' : '', textContent: `${l.at.toFixed(1)} s · ${ROLES[l.who]}: ${l.text.slice(0, 26)}` });
+    b.onclick = () => { selLine = i; const f = filmOf(l.at); if (f != null) { T = f; playing = false; dirty = true; } showLines(); buildTimeline(); }; return b; });
+  const add = el('button', { type: 'button', textContent: '+ Kwestia' });
+  add.onclick = () => { P.lines.push(normalizeLine({ who: 'driver', at: snap(worldNow()), text: 'Nowa kwestia.', mood: 'none', sub: true })); P.lines.sort((a, b) => a.at - b.at); selLine = P.lines.findIndex((l) => l.text === 'Nowa kwestia.'); applyWorld(); changedProject(false); showLines(); };
+  const kids = [el('div', { className: 'tlList' }, ...list), el('div', { className: 'btns' }, add)];
+  if (selLine >= 0) {
+    const cur = () => P.lines[selLine], l = cur(), up = () => { applyWorld(); changedProject(false); buildTimeline(); };
+    const who = el('select'); opt(who, Object.entries(ROLES)); who.value = l.who; who.onchange = () => { cur().who = who.value; up(); };
+    const atI = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: l.at }); atI.onchange = () => { cur().at = +atI.value; up(); };
+    const text = el('input', { type: 'text', value: l.text, maxLength: 300 }); text.onchange = () => { cur().text = text.value; up(); };
+    const mood = el('select'); opt(mood, Object.entries(MOODS)); mood.value = l.mood; mood.onchange = () => { cur().mood = mood.value; up(); };
+    const sub = el('input', { type: 'checkbox', checked: l.sub }); sub.onchange = () => { cur().sub = sub.checked; up(); };
+    const del = el('button', { type: 'button', textContent: 'Usuń kwestię' }); del.onclick = () => { P.lines.splice(selLine, 1); selLine = -1; up(); showLines(); };
+    const ln = set.lines[selLine];
+    kids.push(el('h3', { textContent: 'Kwestia' }), row('Kto', who), row('Akcja (s)', atI), text, row('Nastrój', mood), el('label', { className: 'chk' }, sub, document.createTextNode(' Napis na dole')),
+      el('p', { className: 'note', textContent: ln ? `Wypowiedź: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} sylab.` : '' }), el('div', { className: 'btns' }, del));
+  }
+  $('linesBox').replaceChildren(...kids);
+}
 // okno Napisy
 function showTitles() {
   const list = P.titles.map((t, i) => { const b = el('button', { type: 'button', className: i === selTitle ? 'on' : '', textContent: `${t.at.toFixed(1)} s · ${t.text.split('\n')[0].slice(0, 28)}` }); b.onclick = () => { selTitle = i; T = t.at + Math.min(1, t.dur / 2); playing = false; dirty = true; showTitles(); buildTimeline(); }; return b; });
@@ -355,7 +414,7 @@ $('pSave').onclick = () => { const b = new Blob([JSON.stringify(P, null, 2)], { 
 $('pLoad').onclick = () => $('pFile').click();
 $('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) return; try { load(JSON.parse(await f.text())); $('pMsg').textContent = `Wczytano „${P.title}”.`; } catch (e) { $('pMsg').textContent = 'To nie jest projekt filmu (JSON): ' + e.message; } $('pFile').value = ''; };
 $('pSampleGo').onclick = () => { const [l, p] = SAMPLES[$('pSample').value]; load(p); $('pMsg').textContent = `Wczytano przykład „${l}”.`; };
-function load(p) { P = normalizeProject(p); sel = 0; selTitle = -1; T = 0; lastTw = -1; applyWorld(); changedProject(); }
+function load(p) { P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; T = 0; lastTw = -1; applyWorld(); changedProject(); }
 // okno Podgląd
 for (const [k, f] of [['samples', (v) => String(v)], ['res', (v) => Math.round(v * 100) + ' %']]) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); dirty = true; saveUI(); }; }
 for (const k of ['refine', 'guides']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; dirty = true; saveUI(); }; }
@@ -405,7 +464,8 @@ async function record() {
         msg('Dźwięk…');
         const idx = (tt) => Math.max(0, Math.min(rec.poses.length - 1, Math.floor(tt * fps + 1e-6)));
         return renderSoundtrack({ duration: n / fps, listener: (tt) => rec.poses[idx(tt)], gain: (tt) => 1 - rec.fades[idx(tt)],
-          sources: set.sounds((tt) => rec.worlds[idx(tt)], { weather: P.world.weather, tornado: P.world.tornado, gains: P.audio }) });
+          sources: set.sounds((tt) => rec.worlds[idx(tt)], { weather: P.world.weather, tornado: P.world.tornado, gains: P.audio }),
+          voices: P.audio.voice > 0 ? set.voices((tt) => rec.worlds[idx(tt)], filmOf, P.audio.voice) : [] });
       } : null,
     });
     const d = new Date(), z = (x) => String(x).padStart(2, '0'), base = (P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') || 'film';
@@ -481,7 +541,7 @@ window.FilmStudioApi = {
 
 applyWorld(); set.setWorld(L[0].world);
 for (let i = 0; i < 40; i++) set.stepTornado(0.25, camera);   // trąba od razu widoczna
-showShot(); showTitles(); showFilm(); showAction(); recInfo();
+showShot(); showTitles(); showFilm(); showAction(); showCast(); showLines(); recInfo();
 requestAnimationFrame(() => { buildTimeline(); dirty = true; });
 if (window.LabLoad) window.LabLoad.step('Gotowe', 1);
 (function defaultWindows() {

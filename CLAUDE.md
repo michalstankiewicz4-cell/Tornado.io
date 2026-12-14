@@ -82,7 +82,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   wspólny z kamerą (`js/labs/film-camera/set.js`). Nowe pole projektu — w `normalizeProject` (tylko poprawne wartości).
   Animacja: klatki kluczowe AnimKit `js/render/film/anim.js` (ujęcie: `shot.anim`, akcja: `world.speedKeys`,
   `tornadoKeys`), ścieżki PathKit `js/render/film/path.js`, kierowca `set.drive` (droga z całki prędkości, skręt
-  z krzywizny trasy) — wszystko z czasu, bez pamięci między klatkami.
+  z krzywizny trasy) — wszystko z czasu, bez pamięci między klatkami. Obsada (`js/labs/film-camera/cast.js`: ludzie
+  LifeKit z GameLaboratory w fotelach, IK rąk na kierownicy, wsiadanie) i dialog (kwestie w czasie akcji; VoiceKit
+  `planBabble` — jeden plan dla głosu i ust, LipsyncKit `js/render/film/lipsync.js`). Kopie z GameLaboratory: LifeKit,
+  `js/models/human/`, VoiceKit (z `planBabble` — do przeniesienia z powrotem).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

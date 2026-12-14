@@ -17,14 +17,14 @@
 #studioUI .fcProgress[hidden] { display: none; }
 #studioUI .fcProgress progress { inline-size: 100%; accent-color: var(--cat-film); }
 /* oś czasu */
-#timeline { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 152px; display: grid; grid-template-columns: 64px 1fr;
+#timeline { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 176px; display: grid; grid-template-columns: 64px 1fr;
   background: var(--glass); border-block-start: 1px solid var(--line); font-size: 11px; user-select: none; }
-#timeline .tlLabels { display: grid; grid-template-rows: 22px 62px 20px 34px; color: var(--dim); border-inline-end: 1px solid var(--line); }
+#timeline .tlLabels { display: grid; grid-template-rows: 22px 62px 20px 24px 34px; color: var(--dim); border-inline-end: 1px solid var(--line); }
 #timeline .tlLabels span { display: flex; align-items: center; padding-inline-start: 8px; }
-#tlTracks { position: relative; display: grid; grid-template-rows: 22px 62px 20px 34px; overflow: hidden; }
+#tlTracks { position: relative; display: grid; grid-template-rows: 22px 62px 20px 24px 34px; overflow: hidden; }
 #tlRuler { position: relative; cursor: ew-resize; border-block-end: 1px solid var(--line); }
 #tlRuler .tlTick { position: absolute; inset-block-start: 4px; margin-inline-start: 4px; padding-inline-start: 3px; border-inline-start: 1px solid var(--line2); color: var(--dim); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
-#tlShots, #tlTitles, #tlKeys { position: relative; margin-inline-start: 4px; }
+#tlShots, #tlTitles, #tlKeys, #tlLines { position: relative; margin-inline-start: 4px; }
 #tlShots .tlShot { position: absolute; inset-block: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-inline: 6px;
   border-radius: 6px; background: var(--field); border: 1px solid var(--line2); cursor: pointer; }
 #tlShots .tlShot b { color: var(--head); font-weight: 600; white-space: nowrap; }
@@ -67,3 +67,13 @@
 #keysBox .chip { display: inline-flex; }
 #keysBox .chip button { padding-inline: 6px; font-family: var(--mono); font-size: 10px; }
 #keysBox button.x { color: var(--dim); }
+/* dialog */
+#tlLines .tlLine { position: absolute; inset-block: 3px; overflow: hidden; padding-inline: 5px; line-height: 17px; white-space: nowrap; border-radius: 5px; font-size: 10px; color: var(--head); cursor: pointer;
+  background: rgba(120, 170, 255, 0.16); border: 1px solid rgba(120, 170, 255, 0.45); }
+#tlLines .tlLine.passenger { background: rgba(160, 230, 150, 0.14); border-color: rgba(160, 230, 150, 0.45); }
+#tlLines .tlLine.sel { box-shadow: inset 0 0 0 1px var(--accent); }
+#linesBox .tlList { display: flex; flex-direction: column; gap: 4px; margin-block-end: 6px; }
+#linesBox .tlList button { text-align: start; }
+#linesBox .tlList button.on { border-color: var(--accent); color: var(--accent); }
+#linesBox input[type="text"] { inline-size: 100%; box-sizing: border-box; margin-block: 4px; }
+#linesBox input[type="number"], #castBox input[type="number"] { inline-size: 6em; }
