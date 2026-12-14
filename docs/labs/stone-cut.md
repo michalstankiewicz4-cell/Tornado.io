@@ -1,6 +1,6 @@
 # Cięcie kamienia (`labs/stone-cut.html`)
 
-Scena z widoku pierwszej osoby: człowiek stoi przy stole warsztatowym z piłą do kamienia na mokro, włącza ją, przepycha
+Scena z widoku pierwszej osoby: człowiek stoi przy stole warsztatowym (trochę z boku linii tarczy — tak się stoi przy pile) z piłą do kamienia na mokro, włącza ją, przepycha
 agat przez tarczę, wyłącza piłę i podnosi obie połówki przekrojem do oczu. Wszystko w prawdziwej skali (metry, kg).
 
 ## Pliki
@@ -68,6 +68,10 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
   plus film wody zrywany z odsłoniętego wieńca nad stołem; ilość rośnie z obrotami. Krople spadają do wanny.
 - Kamień mokrzeje przy pierwszym styku z tarczą (skorupa ciemniejsza i błyszcząca), a w dłoniach kapie z niego woda.
 - Cięcie kończy się, gdy cały przekrój kamienia znalazł się w zasięgu tarczy (wieniec nie przechodzi już przez kamień).
+- Rzaz na skorupie: punkt połówki jest przecięty, gdy przy najdalszym dotąd położeniu stołu znalazł się w tarczy
+  (x modelu + położenie ≤ √(R² − (y − oś)²)); tam przy płaszczyźnie cięcia ciemna szczelina 2 × 1,1 mm. Po rozejściu
+  połówek widać już przekrój.
+- Mgiełka: część kropel rozbryzgu to drobne (0,2–0,5 mm) z boków tarczy, hamowane przez powietrze.
 
 ## Szlam
 

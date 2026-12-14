@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.83.1 — 2026-12-14
+- Cięcie kamienia 0.5.1 — wyraźniejsza woda i cięcie: rzaz na skorupie kamienia (ciemna szczelina 2,2 mm dokładnie
+  tam, gdzie tarcza już przeszła — z najdalszego położenia stołu względem tarczy), stanowisko z boku linii tarczy
+  (12 cm w lewo, ciało zwrócone ku kamieniowi — tarcza z ukosa, jak w zasadach przy pile), gęstszy rozbryzg (więcej
+  kropel z miejsca cięcia i z odsłoniętego wieńca, mgiełka z boków tarczy), plamy szlamu z kropel bardziej przejrzyste.
+
 ## 0.83.0 — 2026-12-14
 - Cięcie kamienia 0.5.0 — sterowanie samemu (okno: Przebieg / Samemu): E — piła wł./wył. (prawa ręka do włącznika),
   F — chwyć/puść kamień (w imadle: zaciśnij/poluzuj korbką, lewa ręka trzyma gałkę), W/S — pchaj/cofaj stół (Shift —

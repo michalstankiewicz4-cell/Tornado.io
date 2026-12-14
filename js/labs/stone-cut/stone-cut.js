@@ -102,7 +102,7 @@ const deposit = (() => {
 })();
 const jets = saw.nozzles.map(() => { const j = createJet({ d: 0.004, drops: 90 }); for (const c of j.group.children) if (c.isGroup) c.visible = false; scene.add(j.group); return j; });
 // rozbryzg i krople z kamienia: kulki wydłużone wzdłuż prędkości, woda mętna od pyłu
-const NDROP = 900, dropMat = new THREE.MeshPhysicalMaterial({ color: 0xe9ecec, roughness: 0.06, transmission: 0.45, thickness: 0.002, ior: 1.33, clearcoat: 1, transparent: true, opacity: 0.9 });
+const NDROP = 1600, dropMat = new THREE.MeshPhysicalMaterial({ color: 0xe9ecec, roughness: 0.06, transmission: 0.45, thickness: 0.002, ior: 1.33, clearcoat: 1, transparent: true, opacity: 0.9 });
 const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), dropMat, NDROP); drops.frustumCulled = false; drops.count = NDROP; scene.add(drops);
 const D = Array.from({ length: NDROP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: 0, life: -1, floor: 0 }));
 const spawn = (p, v, r, floor, drip = false) => { const o = D.find((x) => x.life < 0); if (!o) return; o.p.copy(p); o.v.copy(v); o.r = r; o.life = 0; o.floor = floor; o.drip = drip; };
@@ -122,12 +122,28 @@ function buildStone() {
     return { built, holder, side: i === 0 ? 1 : -1, rind: built.group.getObjectByName('rind') };
   });
   kindNote = halves[0].built.note;
+  // rzaz na skorupie: tam, gdzie tarcza już przeszła (punkt połówki był w zasięgu tarczy przy najdalszym położeniu stołu),
+  // ciemna szczelina szerokości połowy rzazu przy płaszczyźnie cięcia
+  for (const h of halves) {
+    const m = h.rind.material;
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, KERF);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKm = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKm; uniform float kCut, kOn, kY, kR, kHalf;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        if (kOn > 0.5) { float yr = vKm.y - kY, w = sqrt(max(0.0, kR * kR - yr * yr));
+          float cut = step(kCut + vKm.x, w) * step(0.0, w - 0.0001), band = 1.0 - smoothstep(kHalf * 0.6, kHalf * 1.6, abs(vKm.z));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.05, 0.055), cut * band); }`);
+    };
+    m.customProgramCacheKey = () => 'rindKerf'; m.needsUpdate = true;
+  }
   const shape = halves[0].built.shape;
   // dół bryły (najniższy punkt skorupy) — kamień leży na macie stołu; środek bryły nad szczeliną (płaszczyzna cięcia x = 0)
   const p = halves[0].rind.geometry.attributes.position; let minY = 0, minX = 0, maxX = 0;
   for (let i = 0; i < p.count; i++) { minY = Math.min(minY, p.getY(i)); minX = Math.min(minX, p.getX(i)); maxX = Math.max(maxX, p.getX(i)); }
   let minZ = 0; for (let i = 0; i < p.count; i++) minZ = Math.min(minZ, p.getZ(i));
   stone.lift = -minY + 0.003; stone.depth = (maxX - minX) / 2; stone.halfW = -minZ;
+  KERF.kY.value = SAW.bladeY - saw.tableTop - stone.lift; KERF.kR.value = saw.bladeR; KERF.kHalf.value = saw.kerf / 2;
   // imadło: szczęki na wysokości środka kamienia, dotykają boków (najszerszego miejsca)
   if (vise) { saw.table.remove(vise.group); disposeTree(vise.group); }
   vise = makeSawVise({ halfW: stone.halfW, cy: stone.lift, mats: { alu: MATS.alu, steel: MATS.steel } });
@@ -136,7 +152,10 @@ function buildStone() {
   wet(0);
 }
 let vise = null;
-const stone = { lift: 0, depth: 0.045, zOn: 0.05, halfW: 0.045 };   // zOn — środek kamienia na stole (z w układzie stołu)
+const stone = { lift: 0, depth: 0.045, zOn: 0.05, halfW: 0.045 };
+// rzaz w układzie modelu połówki: punkt (x, y, z) przecięty, gdy kCut + x ≤ √(R² − (y − kY)²); kCut — najdalsze położenie
+// stołu + położenie kamienia na stole (wzdłuż z piły), kY — oś tarczy nad środkiem kamienia
+const KERF = { kCut: { value: 1 }, kOn: { value: 0 }, kY: { value: 0 }, kR: { value: 0.125 }, kHalf: { value: 0.0011 } };   // zOn — środek kamienia na stole (z w układzie stołu)
 // zmoczony kamień: skorupa ciemniejsza i bardziej błyszcząca
 function wet(w) { for (const h of halves) { const m = h.rind.material; m.color.setScalar(1 - 0.35 * w); m.roughness = 0.93 - 0.5 * w; } }
 
@@ -196,8 +215,10 @@ function makeGrip(shape, g) {
 }
 
 /* ---------------- kamera: oczy stojącego człowieka przed stołem ---------------- */
-const EYE = new THREE.Vector3(0, 1.62, 0.44);
-const body = new THREE.Matrix4().makeTranslation(EYE.x, EYE.y, EYE.z);   // ciało przodem do −z
+// stanowisko z boku linii tarczy (zasada przy pile: nie stać w linii cięcia) — tarcza widoczna z ukosa; ciało zwrócone
+// lekko w prawo, ku kamieniowi
+const EYE = new THREE.Vector3(-0.12, 1.62, 0.44);
+const body = new THREE.Matrix4().makeTranslation(EYE.x, EYE.y, EYE.z).multiply(new THREE.Matrix4().makeRotationY(-0.2));
 const bodyPt = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(body);
 const SHOULDER = (side) => bodyPt(side * 0.2, -0.29, 0.08), POLE = (side) => new THREE.Vector3(side * 0.75, -1, 0.35).normalize();
 const lookAt = new THREE.Vector3(0, BENCH + 0.15, 0), lookCur = lookAt.clone(); let yawOff = 0, pitchOff = 0;
@@ -298,6 +319,7 @@ function step(tt, dt) {
   saw.setTable(tableZ(tt)); saw.group.updateMatrixWorld(true);
   // połówki
   const sep = (cutDone ? 0.5 * saw.kerf : 0) + 0.003 * seg(tt, TL.back[0], TL.back[1]);
+  kerfTick(tt < TL.lift[0], sep);
   for (const h of halves) {
     const Mt = onTable(h, sep);
     if (tt < TL.lift[0]) h.holder.matrix.copy(Mt);
@@ -332,6 +354,10 @@ function step(tt, dt) {
   }
   return { hR };
 }
+
+// rzaz: najdalsze położenie stołu od początku (stół wraca — rzaz zostaje); po rozejściu połówek widać przekrój
+let tableMin = 1;
+function kerfTick(onTable, sep) { tableMin = Math.min(tableMin, saw.table.position.z); KERF.kCut.value = tableMin + stone.zOn; KERF.kOn.value = onTable && sep < 0.0005 ? 1 : 0; }
 
 /* ---------------- woda: dysze, rozbryzg z cięcia, krople z kamienia ---------------- */
 const bladeW = () => toW(saw.bladeC);
@@ -372,14 +398,16 @@ function water(tt, dt) {
     if (any) { mudWater(Math.min(1, MUD.water + cutLoad * dt * 0.12)); MUD.hands = Math.min(0.45, MUD.hands + cutLoad * dt * 0.05); MUD_U.uMud.value = MUD.hands;
       // mokry kamień zostawia ślad na macie: pod połówkami, przy krawędzi przekroju
       if (Math.random() < dt * 20) for (const sx of [-1, 1]) deposit.splat(sx * (0.008 + Math.random() * stone.depth * 0.6), stone.zOn + (Math.random() - 0.5) * stone.depth * 1.6, 0.004 + Math.random() * 0.008, 0.12); }
-    const c = bladeW(), R = saw.bladeR, rate = Math.min(1, rps / 48) * 900 * dt;
+    const c = bladeW(), R = saw.bladeR, rate = Math.min(1, rps / 48) * 1500 * dt;
     for (const th of exits) for (let k = 0; k < rate / Math.max(1, exits.length); k++) {
       const p = new THREE.Vector3((Math.random() - 0.5) * 0.004, c.y + R * Math.cos(th), c.z + R * Math.sin(th)), tang = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
       const sp = vRim * (0.05 + Math.random() * 0.1), v = tang.multiplyScalar(sp).add(new THREE.Vector3((Math.random() - 0.5) * 1.6, Math.random() * 0.8, (Math.random() - 0.5) * 0.8));
-      spawn(p, v, 0.0006 + Math.random() * 0.0012, SAWO.y + saw.waterY);
+      spawn(p, v, 0.0006 + Math.random() * 0.0014, SAWO.y + saw.waterY);
+      // mgiełka: drobne krople z boków tarczy, wolne (opór powietrza je hamuje)
+      if (Math.random() < 0.35) spawn(p.clone().add(new THREE.Vector3((Math.random() < 0.5 ? -1 : 1) * 0.003, 0, 0)), new THREE.Vector3((Math.random() - 0.5) * 2.4, Math.random() * 1.2, (Math.random() - 0.3) * 1.2), 0.0002 + Math.random() * 0.0003, SAWO.y + saw.waterY);
     }
     // film wody na tarczy (z wanny i z dysz) zrywany z odsłoniętego wieńca nad stołem — „pióropusz” w stronę operatora
-    const film = Math.min(1, rps / 48) * 260 * dt;
+    const film = Math.min(1, rps / 48) * 520 * dt;
     for (let k = 0; k < film && free.length; k++) {
       const th = free[Math.floor(Math.random() * free.length)], p = new THREE.Vector3((Math.random() - 0.5) * 0.003, c.y + R * Math.cos(th), c.z + R * Math.sin(th)), tang = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
       spawn(p, tang.multiplyScalar(vRim * (0.03 + Math.random() * 0.05)).add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.4, 0)), 0.0004 + Math.random() * 0.0008, SAWO.y + saw.waterY);
@@ -400,7 +428,7 @@ function water(tt, dt) {
     // kropla spada na matę stołu — plama szlamu (stół się przesuwa: układ stołu)
     if (!o.drip && o.v.y < 0 && o.p.y < SAWO.y + saw.tableTop + 0.003 && o.p.y > SAWO.y + saw.tableTop - 0.01) {
       const lx = o.p.x - SAWO.x, lz = o.p.z - SAWO.z - saw.table.position.z;
-      if (Math.abs(lx) > SAW.slot / 2 && Math.abs(lx) < SAW.tableW / 2 && Math.abs(lz) < SAW.tableL / 2) { deposit.splat(lx, lz, o.r * 3 + 0.002, 0.3); o.life = 4; }
+      if (Math.abs(lx) > SAW.slot / 2 && Math.abs(lx) < SAW.tableW / 2 && Math.abs(lz) < SAW.tableL / 2) { deposit.splat(lx, lz, o.r * 4 + 0.003, 0.12); o.life = 4; }
     }
     if (o.p.y < o.floor || o.life > 3) { if (o.drip && o.p.y < o.floor) dripSound(o.p); o.life = -1; _m.makeScale(0, 0, 0); drops.setMatrixAt(i, _m); continue; }
     const sp = o.v.length(), st = 1 + Math.min(2, sp * 0.4); _q2.setFromUnitVectors(UP, sp > 1e-4 ? _v.copy(o.v).divideScalar(sp) : UP);
@@ -487,6 +515,7 @@ function stepSelf(dt) {
   if (vise) { const d = VOPEN + (VCLOSE - VOPEN) * SELF.clamp; vise.setOpen(d); vise.setCrank((VOPEN - d) / VPITCH * Math.PI * 2); vise.group.updateMatrixWorld(true); }
   SELF.lift += Math.sign(SELF.liftTo - SELF.lift) * Math.min(Math.abs(SELF.liftTo - SELF.lift), dt / 2.6);
   const sep = cutDone ? 0.5 * saw.kerf + 0.002 : 0, sL = ease(SELF.lift);
+  kerfTick(SELF.lift === 0, sep);
   for (const h of halves) {
     const Mt = onTable(h, sep);
     if (SELF.lift <= 0) h.holder.matrix.copy(Mt);
@@ -556,7 +585,7 @@ function restart(rebuild) {
   if (rebuild) buildStone(); else wet(0);
   if (vise) vise.group.visible = S.hold === 'vise';
   t = 0; rps = 0; cutDone = false; wetness = 0; lastSpray = 0; playing = true; yawOff = pitchOff = 0;
-  mudWater(0); MUD.hands = 0; MUD_U.uMud.value = 0; deposit.clear();
+  mudWater(0); MUD.hands = 0; MUD_U.uMud.value = 0; deposit.clear(); tableMin = 1;
   for (const o of D) o.life = -1;
   resetSelf();
   setUI(); if (S.ctrl === 'self') stepSelf(0); else step(0, 0); lookCur.copy(lookAt);
