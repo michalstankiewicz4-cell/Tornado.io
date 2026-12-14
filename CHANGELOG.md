@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.78.1 — 2026-12-14
+- Laboratorium skał i minerałów 0.3.1 — futro tygrysa usunięte (włosy mocno spowalniały): tygrysie oko ma zwykłą
+  skorupę skały; usunięte też skopiowane do niego pliki SkinKit (`js/render/skin/skinkit.js`, `js/core/rng.js`,
+  `js/render/translucency.js`). Poprawki doktora z 0.78.0 (`doctorSkip`, `find` bez rekurencji) zostają.
+
 ## 0.78.0 — 2026-12-14
 - Laboratorium skał i minerałów 0.3.0 — tygrysie oko w futrze tygrysa: przekrój z pasmami równoległymi (pofałdowana
   żyła: złote, brązowe, niebieskoszare „sokole oko”), włókna prostopadłe do pasm, w sąsiednich pasmach pod nieco innym

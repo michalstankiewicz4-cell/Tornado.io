@@ -62,9 +62,7 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `docs/labs/pascaline.md`). `rigid.js` ma styk kapsuł między bryłami, sprężyny w sworzniach i uchwyt punktu.
 - Skały i minerały (2026-12-14): przecięty agat AgateKit `js/models/rocks/agate.js` (pasma z odległości od ściany
   pustki, geody z kwarcem i ametystem; prawdziwa geometria połówki, bez płaszczyzn przycinania — pod doktora),
-  laboratorium `labs/rocks.html` (opis `docs/labs/rocks.md`), doktor `python3 tools/doctor.py rocks/`. Tygrysie oko
-  w futrze tygrysa — futro SkinKit skopiowane z GameLaboratory (`js/render/skin/skinkit.js`, `js/core/rng.js`,
-  `js/render/translucency.js`; laboratorium skóry: GameLaboratory `labs/skin.html`).
+  laboratorium `labs/rocks.html` (opis `docs/labs/rocks.md`), doktor `python3 tools/doctor.py rocks/`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

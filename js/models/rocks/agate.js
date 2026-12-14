@@ -13,7 +13,6 @@
 // z tablicy pasm, polerowanie: lakier i mała chropowatość, chalcedon prześwitujący); pustka geody — powierzchnia
 // odsunięta do środka; kryształy kwarcu — instancje słupków sześciokątnych z piramidami, rosnące od ściany ku środkowi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { PRESETS as SKIN_PRESETS, makeSurface } from '../../render/skin/skinkit.js';
 
 export const AGATE_KINDS = {
   botswana: { name: 'Botswana agate', namePl: 'Agat z Botswany', wall: 1, cavity: 0, level: 0, rind: 0.0022,
@@ -37,14 +36,11 @@ export const AGATE_KINDS = {
 // włókna prostopadłe do pasm dają jedwabisty pas światła (chatoyancy), który przesuwa się po kamieniu, gdy się obraca;
 // sąsiednie pasma mają włókna pod nieco innym kątem, więc zapalają się na przemian. Barwa: krokidolit utleniony
 // (żelazo → goethyt) złoty i brązowy, nieutleniony niebieskoszary („sokole oko”), czerwony po wygrzaniu.
-// Na zewnątrz — dla zabawy — futro tygrysa (SkinKit z GameLaboratory, ustawienie fur-tiger, prawdziwe włosy).
-AGATE_KINDS.tigereye = { name: "Tiger's eye in tiger fur", namePl: 'Tygrysie oko w futrze tygrysa', wall: 1, cavity: 0, level: 0, rind: 0.0007, straight: true, chat: 3.5,
-  pal: [[0xd4a03a, 0], [0xb87a24, 0], [0xe2b555, 0], [0x8c5518, 0], [0xc98f2c, 0], [0x5a3614, 0], [0x56606c, 0]], thin: 0.6, crystal: null, fur: 'fur-tiger',
-  // futro dopasowane do kamienia: pręgi i włos w skali bryły 10 cm (prawdziwy tygrys: pręgi co ~11 cm, włos 18 mm)
-  furDef: { patternScale: 0.035, length: 0.008, density: 40 },
+AGATE_KINDS.tigereye = { name: "Tiger's eye", namePl: 'Tygrysie oko', wall: 1, cavity: 0, level: 0, rind: 0.0007, straight: true, chat: 3.5,
+  pal: [[0xd4a03a, 0], [0xb87a24, 0], [0xe2b555, 0], [0x8c5518, 0], [0xc98f2c, 0], [0x5a3614, 0], [0x56606c, 0]], thin: 0.6, crystal: null,
   mineral: ['kwarc z włóknami krokidolitu (pseudomorfoza), goethyt', 'quartz replacing crocidolite fibres (pseudomorph), goethite'], hard: '7', dens: '2,64–2,71 g/cm³', lustre: ['jedwabisty (chatoyancy)', 'silky (chatoyancy)'],
-  note: 'Quartz that replaced fibres of crocidolite: straight bands of gold, brown and blue-grey, with a silky band of light moving across as the stone turns. Outside — for fun — tiger fur from SkinKit (in nature tiger’s eye forms veins in banded ironstone, not nodules).',
-  notePl: 'Kwarc, który zastąpił włókna krokidolitu: proste pasma złote, brązowe i niebieskoszare, po których przesuwa się jedwabisty pas światła, gdy kamień się obraca. Na zewnątrz — dla zabawy — futro tygrysa ze SkinKit (w naturze tygrysie oko tworzy żyły w żelazistych łupkach, nie bryły).' };
+  note: 'Quartz that replaced fibres of crocidolite: straight bands of gold, brown and blue-grey, with a silky band of light moving across as the stone turns.',
+  notePl: 'Kwarc, który zastąpił włókna krokidolitu: proste pasma złote, brązowe i niebieskoszare, po których przesuwa się jedwabisty pas światła, gdy kamień się obraca.' };
 export const AGATE_DEFAULTS = { kind: 'brazil', seed: 7, size: 0.1, detail: 1 };
 
 /* ---------- liczby losowe i szum (z ziarnem) ---------- */
@@ -122,19 +118,7 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
   }
   sg.setAttribute('color', new THREE.BufferAttribute(col, 3)); sg.computeVertexNormals();
-  let rind, fur = null, surf = null;
-  if (K.fur) {
-    // futro (SkinKit): UV w kafelkach mapy — rzut azymutalny równoodległościowy od tyłu kamienia (bez szwu; odległość
-    // po powierzchni od bieguna jak na mapie), więc pręgi mają swoją prawdziwą wielkość
-    surf = makeSurface({ ...SKIN_PRESETS[K.fur], ...(K.furDef || {}) }, { res: 512 }); const tile = surf.def.tile, uv = new Float32Array(pos.count * 2), q = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) { q.fromBufferAttribute(pos, i); const rr = Math.hypot(q.x, q.y) || 1e-9, al = Math.atan2(rr, -q.z), L = al * S.R0 / tile; uv[i * 2] = 0.5 + q.x / rr * L; uv[i * 2 + 1] = 0.5 + q.y / rr * L; }
-    sg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    fur = surf.dress(sg); rind = fur.object.children[0]; rind.name = 'rind';
-    fur.object.children.slice(1).forEach((h) => { h.name = 'fur'; h.userData.doctorSkip = true; });   // włosy: kształt z shadera (SkinKit)
-    fur.object.name = 'furCoat'; group.add(fur.object);
-  } else {
-    rind = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0 })); group.add(rind);
-  }
+  const rind = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0 })); group.add(rind);
   rind.castShadow = rind.receiveShadow = true; rind.name = 'rind'; tris += sg.index.count / 3;
   const NV = NA * NR + 1, fp = new Float32Array(NV * 3), fd = new Float32Array(NV), fr = new Float32Array(NV), idx = [];
   const distWall = (x, y) => { let m = 1e9; for (let i = 0; i < NA; i++) { const A = out[i], B = out[(i + 1) % NA], ex = B.x - A.x, ey = B.y - A.y, l = ex * ex + ey * ey, t = Math.max(0, Math.min(1, ((x - A.x) * ex + (y - A.y) * ey) / l)), dx = x - A.x - ex * t, dy = y - A.y - ey * t, q = dx * dx + dy * dy; if (q < m) m = q; } return Math.sqrt(m); };
@@ -283,16 +267,13 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     ['Pustka z kryształami', 'Crystal-lined hollow', K.cavity ? `${nCryst} ${C_NAME(K, T)}` : T('brak — pełny', 'none — solid')],
     ['Warstwy poziome', 'Horizontal layers', K.level ? T('tak — osadzone na dnie pustki', 'yes — settled at the bottom of the hollow') : T('nie', 'no')],
   ];
-  if (fur) data.push(['Na zewnątrz', 'Outside', T(`futro tygrysa — ${fur.strands.toLocaleString()} włosów po ${Math.round(surf.def.length * 1000)} mm`, `tiger fur — ${fur.strands.toLocaleString()} hairs, ${Math.round(surf.def.length * 1000)} mm`)]);
   const lv = new THREE.Vector3();
-  // tick(dt, camera, lightDir) — co klatkę: włosy (czas, ciężar, wersja daleka) i kierunek światła dla pasa światła tygrysiego oka
+  // tick(dt, camera, lightDir) — co klatkę: kierunek światła dla pasa światła tygrysiego oka
   const tick = (dt, camera, light) => {
-    if (fur) fur.update(dt, camera);
     if (camera && light) { camera.updateMatrixWorld(); U.agLightV.value.copy(lv.copy(light).normalize().transformDirection(camera.matrixWorldInverse)); }
   };
-  const lift = fur ? surf.def.length * 0.45 : 0;   // kamień leży na swoim przygniecionym futrze
-  const dispose = () => { if (fur) fur.dispose(); if (surf) surf.dispose(); bandTex.dispose(); if (layerTex !== bandTex) layerTex.dispose(); };
-  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose, lift, coat: fur ? surf.def.length : 0 };
+  const dispose = () => { bandTex.dispose(); if (layerTex !== bandTex) layerTex.dispose(); };
+  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose };
 }
 
 // półsfera jednostkowa z ≤ 0 o równej gęstości wierzchołków: pierścienie od obwodu (n punktów, kąty 2πk/n — obwód

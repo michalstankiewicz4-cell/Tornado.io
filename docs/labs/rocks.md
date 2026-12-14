@@ -46,9 +46,9 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 | Agat znad Jeziora Górnego | czerwone i pomarańczowe (żelazo) z białymi | pełny |
 | Agat onyksowy z Urugwaju | szare przy ścianach, poziome warstwy na dnie | mała, nad warstwami, kwarc |
 | Geoda ametystowa | cienka skorupa agatowa | prawie cała, szczyty ametystu |
-| Tygrysie oko w futrze tygrysa | proste, pofałdowane: złote, brązowe, niebieskoszare | pełny; na zewnątrz futro |
+| Tygrysie oko | proste, pofałdowane: złote, brązowe, niebieskoszare | pełny |
 
-## Tygrysie oko w futrze tygrysa
+## Tygrysie oko
 
 - Tygrysie oko to kwarc, który zastąpił włókna krokidolitu (pseudomorfoza); żelazo utlenione do goethytu daje złoto
   i brąz, nieutleniony krokidolit — niebieskoszare „sokole oko”. Pasma równoległe (żyła), pofałdowane; włókna
@@ -56,13 +56,7 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 - Pas światła (chatoyancy): odbicie od włókien jak od włosa (Kajiya–Kay) — jasno, gdzie włókno jest prostopadłe do
   połówki kąta między głównym światłem a okiem; pasma zapalają się na przemian, gdy kamień się obraca (Obracaj).
   Kierunek światła podaje laboratorium co klatkę (`tick(dt, camera, light)`).
-- Na zewnątrz — dla zabawy — futro tygrysa: SkinKit z GameLaboratory (`js/render/skin/skinkit.js`, kopia), ustawienie
-  `fur-tiger` (prawdziwe włosy, bezwładność, wersja daleka) z pręgami 3,5 cm i włosem 8 mm (prawdziwy tygrys: pręgi
-  co ~11 cm, włos 18 mm — na 10-centymetrowym kamieniu mieściłaby się jedna pręga). UV: rzut azymutalny
-  równoodległościowy od tyłu kamienia — bez szwu, w kafelkach mapy futra. W naturze tygrysie oko tworzy żyły
-  w żelazistych łupkach, nie bryły.
-- Kamień leży na swoim przygniecionym futrze (podniesiony o 0,45 długości włosa); odstęp między połówkami i promień
-  podstawki liczą też włosy.
+- W naturze tygrysie oko tworzy żyły w żelazistych łupkach, nie bryły — tu w kształcie bryły jak pozostałe odmiany.
 
 ## Na podstawce
 
@@ -85,7 +79,7 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 
 Połówka to prawdziwa geometria (skorupa, przekrój z wyciętą pustką, ściana pustki, kryształy) — bez płaszczyzn
 przycinania, więc doktor widzi to samo, co karta rysuje. `python3 tools/doctor.py rocks/` — każda odmiana, dwa kamienie,
-szczegóły 1 i 0,6 (18 modeli, czysto). Włosy futra mają `userData.doctorSkip` (kształt z shadera).
+szczegóły 1 i 0,6 (18 modeli, czysto).
 
 ## API (`window.RocksApi`)
 

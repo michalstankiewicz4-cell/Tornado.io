@@ -98,14 +98,13 @@ function build() {
     halves.push({ built, holder, pts });
   }
   // na aksamicie: najniższy punkt skorupy na blacie, połówki obok siebie wg rzeczywistego obrysu z odstępem
-  // odstęp 6 mm między skorupami, a przy futrze — także na włosy obu połówek
-  const coat = halves[0].built.coat || 0, gap = 0.006 + 2 * coat, boxes = halves.map((h) => { h.holder.position.set(0, 0, 0); h.holder.updateMatrix(); const b = new THREE.Box3(); for (const v of h.pts) b.expandByPoint(v.clone().applyMatrix4(h.holder.matrix)); return b; });
+  const gap = 0.006, boxes = halves.map((h) => { h.holder.position.set(0, 0, 0); h.holder.updateMatrix(); const b = new THREE.Box3(); for (const v of h.pts) b.expandByPoint(v.clone().applyMatrix4(h.holder.matrix)); return b; });
   const total = boxes.reduce((s, b) => s + b.max.x - b.min.x, 0) + gap * (halves.length - 1);
   let x = -total / 2, R = 0;
   halves.forEach((h, i) => {
     const b = boxes[i], w = b.max.x - b.min.x, cz = (b.min.z + b.max.z) / 2;
-    h.holder.position.set(x - b.min.x, -b.min.y + (h.built.lift || 0), -cz); x += w + gap;
-    for (const [px, pz] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.max.z]]) R = Math.max(R, Math.hypot(px + h.holder.position.x, pz - cz) + coat);
+    h.holder.position.set(x - b.min.x, -b.min.y, -cz); x += w + gap;
+    for (const [px, pz] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.max.z]]) R = Math.max(R, Math.hypot(px + h.holder.position.x, pz - cz));
   });
   // podstawka: aksamit większy, gdy kamienie by się nie zmieściły (zapas 1,5 cm)
   const k = Math.max(1, (R + 0.015) / VELVET); ped.scale.set(k, 1, k);
@@ -183,7 +182,7 @@ function frame(now) {
   const c = Math.cos(orbit.pitch);
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);
   camera.lookAt(orbit.target);
-  if (cur) for (const h of cur.halves) h.built.tick(dt, camera, key.position);   // włosy futra, pas światła tygrysiego oka
+  if (cur) for (const h of cur.halves) h.built.tick(dt, camera, key.position);   // pas światła tygrysiego oka
   if (window.LabPerf) window.LabPerf.begin(renderer);
   look.render(scene, camera);
   if (window.LabPerf) window.LabPerf.end(renderer);
