@@ -20,6 +20,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Cięcie kamienia (widok pierwszej osoby): `labs/stone-cut.html`
   - Kamera filmowa (obiektyw, migawka, ujęcia): `labs/film-camera.html`
   - Studio filmowe (montaż, przejścia, napisy, MP4): `labs/film-studio.html`
+  - Player filmów (MP4, projekty na żywo, galeria): `tools/player.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.

@@ -11,6 +11,9 @@ Plan zdjęciowy (droga, drzewa, Polonez, trąba) wspólny z kamerą: `js/labs/fi
 |---|---|
 | `js/render/film/edit.js` | EditKit: projekt jako dane, `normalizeProject` (tylko poprawne pola), `layout` (czas filmu i świata ujęć), `at(p, T)` (co widać w chwili T), `drawTitles`, przykład `SAMPLE` |
 | `js/render/film/composite.js` | CompositeKit: korekcja barwna ujęcia, przenikanie dwóch ujęć, czerń; napisy warstwą na gotowy obraz |
+| `js/labs/film-studio/engine.js` | silnik filmu (świat, klatka, dźwięk, nagranie) — wspólny z playerem |
+| `js/labs/film-studio/tools.js` | samokadrowanie, spojrzenie na trąbę, storyboard, lekarz filmu |
+| `js/render/film/script.js` | ScriptKit: scenariusz słowami filmowymi → projekt |
 | `js/labs/film-studio/film-studio.js` | laboratorium: oś czasu, okna, pętla, nagranie, `FilmStudioApi` |
 | `js/labs/film-camera/set.js` | plan zdjęciowy (wspólny z kamerą filmową) |
 
@@ -67,6 +70,28 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
   jest w kadrze. W nagraniu głos z miejsca głowy mówiącego.
 - W ujęciu „Oczy kierowcy” głowa kierowcy jest ukryta.
 
+## Narzędzia AI
+
+- **Scenariusz** (okno Scenariusz, `FilmStudioApi.script(json)`, ScriptKit `js/render/film/script.js`): ujęcia słowami
+  z planu zamieniane na projekt. Pola ujęcia: `shot` (ECU, CU, MCU, MS, MLS, WS, EWS), `on` (car, driver, passenger,
+  tornado), `from` (tripod, dolly, crane, drone, handheld, tracking, hood, pov, path; bez — z planu i tematu), `side`
+  (left, right, front, behind), `angle` (eye, low, high, bird), `move` (static, push-in, pull-out, zoom-in, zoom-out,
+  orbit), `lens` (mm albo wide, normal, tele; bez — samokadrowanie), `stop`, `focus` („3>12” — przeciąganie), `grade`
+  (warm, cold, bleach, night, dramatic albo obiekt), `in` / `out` (cut, dissolve, fade), `dur`, `at` (czas akcji),
+  `say` ([{ who, text, mood, at }]), `title`, `caption`, `credits`. Świat: `world` (`weather`, `tornado`, `route`,
+  `start`, `speed` — liczba albo pary [czas akcji, km/h], `enter`, `cast`). Scen kilka: `scenes[].heading` — podpis
+  miejsca na pierwszym ujęciu.
+- **Samokadrowanie** (`autoframe(k, plan, temat)`): odległość kamery od tematu w połowie ujęcia, plan → wysokość kadru
+  w świecie (np. MS kierowcy 0,9 m, MS auta 2,3 m), ogniskowa = wysokość kadru na sensorze × odległość / wysokość kadru.
+- **Storyboard** (`storyboard()`): klatka ze środka ujęć (1 podklatka), plan wyliczony z ogniskowej i odległości,
+  urządzenie, obiektyw, przejścia, kwestie; arkusz PNG.
+- **Lekarz filmu** (`doctor()`): kilka chwil każdego ujęcia — kamera pod ziemią, w aucie (poza maską i oczami
+  kierowcy), temat poza kadrem, ostrość ręczna obok tematu (poza głębią ostrości), ujęcia krótsze niż 1 s, przenikanie
+  dłuższe niż poprzednie ujęcie, auto przeskakujące na trasie; między ujęciami z cięciem — reguła 30° (skok montażowy)
+  i 180° (oś akcji); kwestie poza kadrem albo urwane cięciem; wsiadanie w jadące auto; napisy po końcu filmu.
+- **Dziennik poleceń** (`journal()`): każde wywołanie zmieniające film — polecenie, argumenty, wynik albo błąd
+  (sesja karty).
+
 ## Format projektu (JSON)
 
 ```json
@@ -99,6 +124,5 @@ wartości domyślne.
 
 ## Dalej (plan studia)
 
-Narzędzia AI — scenariusz w JSON
-(ten sam format projektu), storyboard, lekarz filmu (punkt 6), film „Łowcy burz” (punkt 7). Muzyka w ścieżce dźwięku —
+Film „Łowcy burz” (punkt 7). Muzyka w ścieżce dźwięku —
 po skopiowaniu MusicKit z GameLaboratory.

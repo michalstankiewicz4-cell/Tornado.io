@@ -1,5 +1,20 @@
 # Zmiany
 
+## 0.90.0 — 2026-12-14
+- Nowe narzędzie „Player filmów” 0.1.0 (`tools/player.html`, Narzędzia, kategoria Film; opis `docs/tools/player.md`):
+  nagrania MP4 ze studia (same trafiają do galerii — IndexedDB, FilmLibrary `js/render/film/library.js`, z okładką)
+  i pliki z dysku; projekty studia grane na żywo w 3D (przykłady, projekt ze studia, wczytane JSON) z dźwiękiem
+  policzonym przed startem; przewijanie, klatka po klatce, tempo, głośność, pełny ekran. `PlayerApi`.
+- Studio filmowe 0.4.0 — narzędzia AI: scenariusz w JSON słowami filmowymi (ScriptKit `js/render/film/script.js`:
+  plan ECU–EWS, temat, urządzenie, strona, kąt, ruch, obiektyw, ostrość „a>b”, kolor, przejścia, kwestie, napisy —
+  okno Scenariusz, `FilmStudioApi.script`), samokadrowanie (ogniskowa z planu i odległości kamery od tematu w połowie
+  ujęcia — okno Ujęcie, `autoframe`), spojrzenie z oczu kierowcy na trąbę, storyboard (klatka ze środka ujęć, opis,
+  PNG — `storyboard`), lekarz filmu (kamera pod ziemią lub w aucie, temat poza kadrem, ostrość obok tematu, krótkie
+  ujęcia, reguła 30° i 180°, auto przeskakujące na trasie, kwestie poza kadrem lub urwane, wsiadanie w jadące auto —
+  okno Lekarz filmu, `doctor`), dziennik poleceń FilmStudioApi (okno Dziennik poleceń, `journal`). Silnik filmu
+  wydzielony ze studia (`js/labs/film-studio/engine.js`, wspólny z playerem), narzędzia `js/labs/film-studio/tools.js`.
+- RigKit: ujęcie „Na masce” patrzy na pasażera, gdy kamera stoi po jego stronie (x < 0) — znalazł to lekarz filmu.
+
 ## 0.89.0 — 2026-12-14
 - Studio filmowe 0.3.0 — obsada i dialog: kierowca i pasażer (Człowiek II z GameLaboratory, LifeKit) w fotelach
   Poloneza (`js/labs/film-camera/cast.js`): poza siedząca (biodro 9° w tył, uda ok. 93° od pionu, golenie ku pedałom),

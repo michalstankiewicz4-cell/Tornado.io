@@ -5,110 +5,46 @@
 // Animacja: klatki kluczowe parametrów ujęcia (◆ przy suwaku) i akcji (prędkość auta, trąba), trasa auta (kierowca),
 // ścieżka kamery (AnimKit, PathKit). Plan zdjęciowy wspólny z kamerą filmową (js/labs/film-camera/set.js). Dla AI: FilmStudioApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage, WEATHER } from '../../core/stage.js';
+import { WEATHER } from '../../core/stage.js';
+import { createFilmEngine } from './engine.js';
+import { saveFilm } from '../../render/film/library.js';
+import { compileScript, SCRIPT_SAMPLE, SIZES, SUBJECTS } from '../../render/film/script.js';
+import { autoFrame, aimTornado, doctorFilm, storyboard } from './tools.js';
 import { loadState, pick } from '../shared/saved.js';
-import { createSet, POLONEZ } from '../film-camera/set.js';
+import { POLONEZ } from '../film-camera/set.js';
 import { SENSORS, ASPECTS, STOPS, frameOnSensor, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
-import { createShoot } from '../../render/film/shoot.js';
 import { RIGS, RIG_IDS, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.js';
-import { createComposite } from '../../render/film/composite.js';
 import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine } from '../../render/film/edit.js';
 import { TONES, HAIR, SUITS } from '../film-camera/cast.js';
 import { sample, setKey, keyAt, normalizeTrack, EASES } from '../../render/film/anim.js';
-import { recordMovie, canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
-import { renderSoundtrack } from '../../render/film/sound.js';
+import { canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'tornado.filmstudio.v1', PKEY = 'tornado.filmstudio.project.v1';
 const FPS = [24, 25, 30, 48, 60];
-const DEFAULTS = { samples: 4, res: 0.6, refine: true, guides: false, recW: 1920, recRate: 16, recSamples: 16, recAudio: true };
+const DEFAULTS = { samples: 4, res: 0.6, refine: true, guides: false, recW: 1920, recRate: 16, recSamples: 16, recAudio: true, frameSize: 'MS', frameOn: 'car' };
 const CHOICES = { samples: (v) => Number.isInteger(v) && v >= 1 && v <= 64, res: (v) => v >= 0.25 && v <= 1, refine: (v) => typeof v === 'boolean', guides: (v) => typeof v === 'boolean',
-  recW: (v) => Object.hasOwn(RESOLUTIONS, String(v)), recRate: (v) => Object.hasOwn(BITRATES, String(v)), recSamples: (v) => Number.isInteger(v) && v >= 1 && v <= 256, recAudio: (v) => typeof v === 'boolean' };
+  recW: (v) => Object.hasOwn(RESOLUTIONS, String(v)), recRate: (v) => Object.hasOwn(BITRATES, String(v)), recSamples: (v) => Number.isInteger(v) && v >= 1 && v <= 256, recAudio: (v) => typeof v === 'boolean',
+  frameSize: ['ECU', 'CU', 'MCU', 'MS', 'MLS', 'WS', 'EWS'], frameOn: ['car', 'driver', 'passenger', 'tornado'] };
 const S = loadState(KEY, DEFAULTS, CHOICES);
 const saveUI = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 let P = (() => { try { const raw = localStorage.getItem(PKEY); return normalizeProject(raw ? JSON.parse(raw) : SAMPLE); } catch { return normalizeProject(SAMPLE); } })();
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* prywatny tryb */ } };
 let selLine = -1, sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
 
-/* ---------------- świat ---------------- */
+/* ---------------- świat i klatka (silnik filmu, wspólny z playerem) ---------------- */
 if (window.LabLoad) window.LabLoad.step('Plan zdjęciowy', 0.3);
-const stage = createStage($('view'), { far: 4000 });
-const { scene, camera, renderer } = stage;
-renderer.shadowMap.autoUpdate = false;   // mapa cienia raz na podklatkę „pierwszą” (ShootKit onSub)
-const set = createSet(stage, { speed: () => P.world.speed, lights: () => P.world.lights, paint: P.world.paint, z0: -300 });
-const shootA = createShoot(renderer), shootB = createShoot(renderer), comp = createComposite(renderer);
-const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const NEAR = 0.05, FAR = 4000;
-function applyWorld() {
-  stage.setSky({ weather: P.world.weather, sunEl: P.world.sunEl, sunAz: P.world.sunAz }); set.setTornado(P.world.tornado); set.setPaint(P.world.paint);
-  set.drive({ route: routeOf(P.world), speedKeys: P.world.speedKeys, start: P.world.start });
-  set.script({ actors: P.world.actors, enter: P.world.enter, lines: P.lines });
-}
-// chwila filmu, w której akcja (czas świata w) jest w kadrze po raz pierwszy (albo null)
-const filmOf = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
-// napisy z kwestii (sub): od chwili filmu, w której kwestia zaczyna się w kadrze, przez czas wypowiedzi
-const lineTitles = () => set.lines.filter((l) => l.sub).map((l) => ({ text: l.text, at: filmOf(l.at), dur: l.plan.end + 0.7, kind: 'subtitle' })).filter((t) => t.at != null);
-// siła trąby w chwili świata (klatki kluczowe akcji albo stała)
-let lastTw = -1;
-function tornadoAt(world) { const v = P.world.tornadoKeys ? sample(P.world.tornadoKeys, world) : P.world.tornado; if (Math.abs(v - lastTw) > 1e-3) { set.setTornado(v); lastTw = v; } return v; }
-
-/* ---------------- klatka montażu ---------------- */
 const TLH = () => ($('timeline') ? $('timeline').offsetHeight : 0);
-// kadr filmu w widoku (nad osią czasu) albo cały plik (nagranie): rozmiar, położenie, przesunięcie środka
-function frameRect(out) {
-  if (out) return { vw: out.w, vh: out.h, x: 0, y: 0, w: out.w, h: out.h };
-  const vs = stage.size(), H = Math.max(40, vs.h - TLH()), a = ASPECTS[P.aspect].a, va = vs.w / H;
-  const w = va > a ? H * a : vs.w, h = va > a ? H : vs.w / a;
-  return { vw: vs.w, vh: vs.h, x: (vs.w - w) / 2, y: (H - h) / 2, w, h };
-}
-// połowa kąta widoku (cały widok) i przesunięcie środka dla ogniskowej ujęcia
-function optics(R, shot) {
-  const a = ASPECTS[P.aspect].a, sen = frameOnSensor(SENSORS[P.sensor], a), tanWf = sen.w / 2 / shot.lens.focal, tanHf = tanWf / a;
-  const tanW = tanWf * R.vw / R.w, tanH = tanHf * R.vh / R.h, dy = R.y + R.h / 2 - R.vh / 2, dx = R.x + R.w / 2 - R.vw / 2;
-  return { tanW, tanH, cx: -dx * 2 * tanW / R.vw, cy: dy * 2 * tanH / R.vh };
-}
-const poseOf = (shot, world) => { set.setWorld(world); return RIGS[shot.rig].pose(world, set.ctx, shot.params); };
-function focusOf(shot, world, p) {
-  if (shot.lens.focus !== 'auto') return shot.lens.focus;
-  const R = RIGS[shot.rig]; if (R.focusAt) return Math.max(0.3, R.focusAt(world, set.ctx, shot.params, p));
-  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quaternion);
-  return Math.max(0.3, set.subject(world).position.clone().sub(p.position).dot(f));
-}
-function shootOne(shoot, view, R, add, samples) {
-  // ujęcie z klatek kluczowych w chwili klatki; podklatki — w swojej chwili (ruch urządzenia rozmywa się poprawnie)
-  const base = view.shot, shot = shotAt(base, view.local); set.pov(shot.rig === 'pov');   // z oczu kierowcy — bez jego głowy
-  const O = optics(R, shot), p = poseOf(shot, view.world), focus = focusOf(shot, view.world, p);
-  return { n: shoot.render(scene, {
-    t: view.world, exposure: exposureTime(P.angle, P.fps), samples, add, maxAdd: 256,
-    aperture: apertureDiameter(shot.lens.focal, shot.lens.stop), focus, ...O, near: NEAR, far: FAR,
-    pose: (tt) => poseOf(shotAt(base, view.local + tt - view.world), tt), onSub: (c, first) => { stage.sky.position.copy(c.position); if (first) renderer.shadowMap.needsUpdate = true; },
-  }), p, O, focus, shot };
-}
+const E = createFilmEngine($('view'), { project: () => P, inset: TLH });
+const { stage, scene, camera, renderer, set, shootA, shootB, comp } = E;
+const applyWorld = () => E.load();
+const filmOf = (w) => E.filmOf(w);
 let lastInfo = null;
-function renderAt(Tf, { add = false, out = null } = {}) {
-  const R = frameRect(out), r = at(P, Tf, L), pr = out ? 1 : renderer.getPixelRatio();
-  const bw = Math.round(R.vw * pr * (out ? 1 : S.res)), bh = Math.round(R.vh * pr * (out ? 1 : S.res));
-  shootA.resize(bw, bh); if (r.b) shootB.resize(bw, bh);
-  const samples = out ? out.samples : S.samples;
-  tornadoAt(r.a.world);
-  if (window.LabPerf) window.LabPerf.begin(renderer);
-  if (r.b) shootOne(shootB, r.b, R, add, samples);
-  const A = shootOne(shootA, r.a, R, add, samples);
-  // kamera sceny w pozycji ujęcia A: słońce na ekranie, kopuła nieba, cień wokół auta
-  camera.position.copy(A.p.position); camera.quaternion.copy(A.p.quaternion); camera.updateMatrixWorld(true);
-  camera.projectionMatrix.makePerspective((-A.O.tanW + A.O.cx) * NEAR, (A.O.tanW + A.O.cx) * NEAR, (A.O.tanH + A.O.cy) * NEAR, (-A.O.tanH + A.O.cy) * NEAR, NEAR, FAR);
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-  stage.prepare(camera); stage.follow(set.subject(r.a.world).position, 70);
-  comp.render(shootA.texture, r.a.shot.grade, r.b ? shootB.texture : null, r.b ? r.b.shot.grade : null, r.mix, r.fade, bw, bh);
-  stage.look.render(comp.show, qCam);
-  // napisy w kadrze (w pikselach płótna)
-  const db = renderer.getDrawingBufferSize(new THREE.Vector2()), k = db.x / R.vw;
-  if (comp.overlay(db.x, db.y, (g) => drawTitles(g, { x: R.x * k, y: R.y * k, w: R.w * k, h: R.h * k }, { titles: P.titles.concat(lineTitles()) }, Tf))) comp.drawOverlay();
-  if (window.LabPerf) window.LabPerf.end(renderer);
-  lastInfo = { r, A, R };
-  if (!out) hud();
-  return { pose: A.p, fade: r.fade, k: r.k };
+function renderAt(Tf, { add = false } = {}) {
+  lastInfo = E.renderAt(Tf, { add, samples: S.samples, res: S.res });
+  hud();
+  return lastInfo;
 }
 
 /* ---------------- nakładka: pasy, dane, oś czasu ---------------- */
@@ -206,7 +142,7 @@ $('tlRuler').onpointerdown = (e) => {
 
 /* ---------------- zmiany projektu ---------------- */
 function changedProject(rebuild = true) {
-  P = normalizeProject(P); L = layout(P); total = duration(P);
+  P = normalizeProject(P); L = layout(P); total = duration(P); E.relayout();
   sel = Math.min(sel, P.shots.length - 1); if (selTitle >= P.titles.length) selTitle = -1;
   T = Math.min(T, total - 1e-3); dirty = true; saveP();
   buildTimeline(); if (rebuild) { showShot(); showTitles(); showFilm(); showAction(); showCast(); showLines(); } else showKeys();
@@ -276,11 +212,25 @@ function showShot() {
   $('shotBox').replaceChildren(
     el('h3', { textContent: `Ujęcie ${sel + 1} z ${P.shots.length}` }), row('Nazwa', name), row('Urządzenie', rig), el('p', { className: 'note', textContent: RIGS[s.rig].note }), ...params, ...pathBox,
     row('Długość', dur, el('output', { textContent: 's' })), el('label', { className: 'chk' }, cont, document.createTextNode(' Akcja ciągła (od końca poprzedniego)')), row('Czas akcji', wt, el('output', { textContent: 's' })),
-    el('h3', { textContent: 'Obiektyw' }), focal, row('Przysłona', stop), el('label', { className: 'chk' }, af, document.createTextNode(' Ostrość za autem (śledzenie)')), focus,
+    el('h3', { textContent: 'Obiektyw' }), focal, row('Przysłona', stop), el('label', { className: 'chk' }, af, document.createTextNode(' Ostrość za autem (śledzenie)')), focus, frameRow(),
     el('h3', { textContent: 'Przejścia' }), row('Na początku', tin), row('Czas', tinD, el('output', { textContent: 's' })), row('Na końcu', tout), row('Czas', toutD, el('output', { textContent: 's' })),
     el('h3', { textContent: 'Korekcja barwna' }), ...grade, el('div', { className: 'btns' }, gReset),
     el('p', { className: 'note', textContent: '◇ przy suwaku — klatka kluczowa w chwili głowicy (◆ — jest; kliknięcie usuwa). Gdy parametr ma klucze, suwak pokazuje wartość z nich, a przesunięcie zmienia klucz w tej chwili.' }));
   showKeys();
+}
+// samokadrowanie zaznaczonego ujęcia: plan i temat → ogniskowa z odległości kamery w połowie ujęcia
+function frameRow() {
+  const size = el('select'); opt(size, Object.entries(SIZES).map(([k, v]) => [k, v.label])); size.value = S.frameSize || 'MS';
+  const on = el('select'); opt(on, Object.entries(SUBJECTS)); on.value = S.frameOn || 'car';
+  const go = el('button', { type: 'button', textContent: 'Kadruj', title: 'Ogniskowa, przy której temat wypełnia kadr w tym planie (odległość kamery w połowie ujęcia)' });
+  const note = el('p', { className: 'note' });
+  go.onclick = () => {
+    S.frameSize = size.value; S.frameOn = on.value; saveUI();
+    const r = on.value === 'tornado' && P.shots[sel].rig === 'pov' ? aimTornado(E, P, sel) : null;
+    const f = autoFrame(E, P, sel, size.value, on.value);
+    changedProject(); note.textContent = `${SIZES[f.size].label}: ${f.focal} mm z ${f.distance.toFixed(1)} m${r ? `, spojrzenie ${r.look}°${r.clipped ? ' (trąba dalej w bok niż 60°)' : ''}` : ''}.`;
+  };
+  return el('div', { className: 'frameBox' }, el('div', { className: 'row' }, el('span', { textContent: 'Samokadrowanie' }), size, el('output')), el('div', { className: 'row' }, el('span', { textContent: 'Na kogo' }), on, go), note);
 }
 // okno Akcja: trasa auta, prędkość i trąba (klucze w czasie świata), lakier, światła
 function showAction() {
@@ -414,7 +364,7 @@ $('pSave').onclick = () => { const b = new Blob([JSON.stringify(P, null, 2)], { 
 $('pLoad').onclick = () => $('pFile').click();
 $('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) return; try { load(JSON.parse(await f.text())); $('pMsg').textContent = `Wczytano „${P.title}”.`; } catch (e) { $('pMsg').textContent = 'To nie jest projekt filmu (JSON): ' + e.message; } $('pFile').value = ''; };
 $('pSampleGo').onclick = () => { const [l, p] = SAMPLES[$('pSample').value]; load(p); $('pMsg').textContent = `Wczytano przykład „${l}”.`; };
-function load(p) { P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; T = 0; lastTw = -1; applyWorld(); changedProject(); }
+function load(p) { P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; T = 0; applyWorld(); changedProject(); }
 // okno Podgląd
 for (const [k, f] of [['samples', (v) => String(v)], ['res', (v) => Math.round(v * 100) + ' %']]) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); dirty = true; saveUI(); }; }
 for (const k of ['refine', 'guides']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; dirty = true; saveUI(); }; }
@@ -443,48 +393,39 @@ async function record() {
   if (rec) return null;
   if (!canRecord()) { $('recMsg').textContent = 'Ta przeglądarka nie ma WebCodecs — nagrywanie działa w Chrome, Edge i Firefox 130+.'; return null; }
   const { w, h } = frameSize(+S.recW, ASPECTS[P.aspect].a), fps = P.fps, n = Math.max(1, Math.round(total * fps));
-  const ac = new AbortController(); rec = { abort: () => ac.abort(), poses: [], fades: [], worlds: [] };
-  const was = { T, playing, pr: renderer.getPixelRatio() };
+  const ac = new AbortController(); rec = { abort: () => ac.abort() };
+  const was = { T, playing };
   playing = false; $('recGo').disabled = true; $('recBar').disabled = true; $('recStop').disabled = false; $('recLink').hidden = true; prog.hidden = false;
   const msg = (x) => { $('recMsg').textContent = x; prog.lastChild.textContent = x; };
-  renderer.setPixelRatio(1); renderer.setSize(w, h, false); stage.look.resize(w, h);
   const started = performance.now();
+  let poster = null;
   try {
-    set.reset(L[0].world);
-    const r = await recordMovie({ width: even(w), height: even(h), fps, frames: n, bitrate: S.recRate * 1e6, signal: ac.signal,
-      drawFrame(i) {
-        T = i / fps; set.stepTornado(i ? 1 / fps : 0, camera);
-        const f = renderAt(T, { out: { w, h, samples: S.recSamples } });
-        rec.poses.push({ position: f.pose.position.clone(), quaternion: f.pose.quaternion.clone() }); rec.fades.push(f.fade); rec.worlds.push(at(P, T, L).a.world);
-        return renderer.domElement;
+    const r = await E.record({ width: even(w), height: even(h), samples: S.recSamples, bitrate: S.recRate * 1e6, audio: S.recAudio, signal: ac.signal,
+      onProgress(i, N) {
+        prog.children[1].value = i / N; const e = (performance.now() - started) / 1000; msg(`Klatka ${i} / ${N} · ${tc(i / fps)} · zostało ok. ${Math.round(e / i * (N - i))} s`);
+        if (i === Math.max(1, Math.round(N * 0.4)) && !poster) poster = thumb(renderer.domElement, 320);   // okładka do galerii
       },
-      onProgress(i, N) { prog.children[1].value = i / N; const e = (performance.now() - started) / 1000; msg(`Klatka ${i} / ${N} · ${tc(i / fps)} · zostało ok. ${Math.round(e / i * (N - i))} s`); },
-      // dźwięk po obrazie: słuchacz w kamerze każdej klatki, akcja w czasie świata ujęcia, cisza razem z czernią
-      audio: S.recAudio ? () => {
-        msg('Dźwięk…');
-        const idx = (tt) => Math.max(0, Math.min(rec.poses.length - 1, Math.floor(tt * fps + 1e-6)));
-        return renderSoundtrack({ duration: n / fps, listener: (tt) => rec.poses[idx(tt)], gain: (tt) => 1 - rec.fades[idx(tt)],
-          sources: set.sounds((tt) => rec.worlds[idx(tt)], { weather: P.world.weather, tornado: P.world.tornado, gains: P.audio }),
-          voices: P.audio.voice > 0 ? set.voices((tt) => rec.worlds[idx(tt)], filmOf, P.audio.voice) : [] });
-      } : null,
-    });
+      onAudio: () => msg('Dźwięk…') });
     const d = new Date(), z = (x) => String(x).padStart(2, '0'), base = (P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') || 'film';
     const name = `${base}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.mp4`, url = URL.createObjectURL(r.blob), a = $('recLink');
     if (a.href) URL.revokeObjectURL(a.href);
     a.href = url; a.download = name; a.textContent = `Pobierz ${name} (${(r.blob.size / 1048576).toFixed(1)} MB)`; a.hidden = false;
-    msg(`Gotowe: ${w} × ${h}, ${r.frames} kl. (${r.seconds.toFixed(1)} s), obraz ${r.video}${r.audio ? ', dźwięk ' + r.audio : ''}, ${((performance.now() - started) / 1000).toFixed(0)} s liczenia.`);
+    // do galerii playera (IndexedDB w tej przeglądarce)
+    const kept = await saveFilm({ name, title: P.title, blob: r.blob, poster, width: w, height: h, seconds: r.seconds, fps, video: r.video, audio: r.audio }).then(() => true, () => false);
+    msg(`Gotowe: ${w} × ${h}, ${r.frames} kl. (${r.seconds.toFixed(1)} s), obraz ${r.video}${r.audio ? ', dźwięk ' + r.audio : ''}, ${((performance.now() - started) / 1000).toFixed(0)} s liczenia.${kept ? ' Film jest też w galerii playera (Narzędzia → Player).' : ''}`);
     a.click();
-    return { size: r.blob.size, video: r.video, audio: r.audio, frames: r.frames, width: w, height: h, url, name };
+    return { size: r.blob.size, video: r.video, audio: r.audio, frames: r.frames, width: w, height: h, url, name, gallery: kept };
   } catch (e) {
     msg(e.name === 'AbortError' ? 'Przerwano nagrywanie.' : 'Błąd: ' + (e.message || e));
     if (e.name !== 'AbortError' && window.LabLog) window.LabLog.add('error', 'Nagrywanie MP4: ' + (e.message || e));
     return { error: e.message || String(e) };
   } finally {
-    renderer.setPixelRatio(was.pr); stage.resize();
     T = was.T; playing = was.playing; dirty = true; rec = null; prog.hidden = true;
     $('recGo').disabled = false; $('recBar').disabled = false; $('recStop').disabled = true;
   }
 }
+// miniatura płótna (JPEG, szerokość w px) — okładka filmu w galerii
+function thumb(canvas, w) { try { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * canvas.height / canvas.width); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); } catch { return null; } }
 opt($('recW'), Object.entries(RESOLUTIONS)); opt($('recRate'), Object.entries(BITRATES));
 function recInfo() {
   $('recW').value = String(S.recW); $('recRate').value = String(S.recRate); $('recAudio').checked = S.recAudio; if (document.activeElement !== $('recSamples')) $('recSamples').value = S.recSamples;
@@ -497,13 +438,75 @@ $('recAudio').onchange = () => { S.recAudio = $('recAudio').checked; saveUI(); }
 $('recGo').onclick = () => record(); $('recStop').onclick = () => rec && rec.abort();
 $('recBar').onclick = () => { if (window.LabWindows) window.LabWindows.show('record', true); record(); };
 
+/* ---------------- scenariusz, lekarz filmu, storyboard, dziennik ---------------- */
+// scenariusz (JSON ze słowami filmowymi) → projekt; ujęcia bez obiektywu — samokadrowanie, trąba z oczu kierowcy — spojrzenie
+function buildScript(json) {
+  const { project, notes, frame } = compileScript(json);
+  load(project);
+  for (const f of frame) {
+    if (f.aimTornado) { const r = aimTornado(E, P, f.k); notes.push(`Ujęcie ${f.k + 1}: spojrzenie na trąbę ${r.look}°${r.clipped ? ' (dalej niż 60° w bok — obcięte)' : ''}`); }
+    if (f.size) { const r = autoFrame(E, P, f.k, f.size, f.on); notes.push(`Ujęcie ${f.k + 1}: ${SIZES[f.size].label} na ${SUBJECTS[f.on].toLowerCase()} — ${r.focal} mm z ${r.distance.toFixed(1)} m`); }
+  }
+  changedProject();
+  return { notes, project: JSON.parse(JSON.stringify(P)) };
+}
+$('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2);
+$('scriptSample').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2); };
+$('scriptBuild').onclick = () => {
+  try { const r = buildScript(JSON.parse($('scriptText').value)); $('scriptNotes').replaceChildren(...r.notes.map((n) => el('li', { textContent: n }))); }
+  catch (e) { $('scriptNotes').replaceChildren(el('li', { className: 'bad', textContent: 'Błąd: ' + e.message })); }
+};
+// lekarz filmu
+function runDoctor() {
+  const r = doctorFilm(E, P); dirty = true;
+  $('docList').replaceChildren(...r.map((d) => { const b = el('button', { type: 'button', className: 'doc ' + (d.level === 'błąd' ? 'err' : d.level === 'ostrzeżenie' ? 'warn' : 'info'), textContent: `${d.k != null ? (d.k + 1) + '. ' : ''}${d.msg}` });
+    b.onclick = () => { if (d.k != null) { sel = d.k; showShot(); } T = Math.max(0, Math.min(total - 1e-3, d.T || 0)); playing = false; dirty = true; buildTimeline(); }; return b; }));
+  $('docSum').textContent = `${r.filter((d) => d.level === 'błąd').length} błędów, ${r.filter((d) => d.level === 'ostrzeżenie').length} ostrzeżeń`;
+  return r;
+}
+$('docRun').onclick = () => runDoctor();
+// storyboard: klatka ze środka każdego ujęcia na arkuszu; pobieranie jako PNG
+async function showBoard() {
+  $('board').hidden = false; $('boardGrid').replaceChildren(el('p', { className: 'note', textContent: 'Liczenie klatek…' }));
+  const b = await storyboard(E, P); dirty = true;
+  $('boardGrid').replaceChildren(...b.map((x) => el('figure', { className: 'sb' }, el('img', { src: x.img, alt: '' }),
+    el('figcaption', {}, el('b', { textContent: `${x.k + 1}. ${x.name}` }), el('span', { textContent: `${x.size ? SIZES[x.size].label + ' · ' : ''}${x.rig} · ${x.focal} mm f/${x.stop} · ${x.dur} s${x.in !== 'cut' ? ' · wejście: ' + x.in : ''}${x.out !== 'cut' ? ' · wyjście: ' + x.out : ''}` }),
+      ...x.lines.map((l) => el('i', { textContent: l }))))));
+  $('boardPng').onclick = () => {
+    const cols = 3, cw = 480, ch = Math.round(cw / ASPECTS[P.aspect].a), rowH = ch + 64, c = document.createElement('canvas'); c.width = cols * (cw + 16) + 16; c.height = Math.ceil(b.length / cols) * (rowH + 16) + 60;
+    const g = c.getContext('2d'); g.fillStyle = '#101317'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#f4efe6'; g.font = '600 22px "Space Grotesk", sans-serif'; g.fillText(`${P.title} — storyboard`, 16, 36);
+    let left = b.length; const done = () => { if (--left) return; const a = el('a', { href: c.toDataURL('image/png'), download: `${(P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-')}-storyboard.png` }); a.click(); };
+    b.forEach((x, i) => { const im = new Image(); im.onload = () => { const X = 16 + (i % cols) * (cw + 16), Y = 56 + Math.floor(i / cols) * (rowH + 16); g.drawImage(im, X, Y, cw, ch);
+      g.fillStyle = '#f4efe6'; g.font = '600 15px "Space Grotesk", sans-serif'; g.fillText(`${x.k + 1}. ${x.name}`, X, Y + ch + 20);
+      g.fillStyle = '#9aa3ad'; g.font = '12px "Space Grotesk", sans-serif'; g.fillText(`${x.size ? x.size + ' · ' : ''}${x.rig} · ${x.focal} mm · ${x.dur} s`, X, Y + ch + 38); if (x.lines[0]) g.fillText(x.lines[0].slice(0, 60), X, Y + ch + 56); done(); }; im.src = x.img; });
+  };
+  return b;
+}
+$('boardBtn').onclick = () => showBoard(); $('boardClose').onclick = () => { $('board').hidden = true; };
+// dziennik poleceń FilmStudioApi (tej karty): co, z czym, wynik; kopia JSON, powtórzenie
+const JKEY = 'tornado.filmstudio.journal';
+let journal = (() => { try { return JSON.parse(sessionStorage.getItem(JKEY) || '[]'); } catch { return []; } })();
+function logCmd(cmd, args, ok, info) {
+  journal.push({ t: new Date().toISOString(), cmd, args: JSON.parse(JSON.stringify(args, (k, v) => (typeof v === 'string' && v.length > 400 ? v.slice(0, 400) + '…' : v)) || '[]'), ok, info: info == null ? null : String(info).slice(0, 200) });
+  if (journal.length > 300) journal = journal.slice(-300);
+  try { sessionStorage.setItem(JKEY, JSON.stringify(journal)); } catch { /* pełne */ }
+  showJournal();
+}
+function showJournal() {
+  $('jrList').replaceChildren(...journal.slice(-60).reverse().map((j) => el('li', { className: j.ok ? '' : 'bad', textContent: `${j.t.slice(11, 19)} ${j.cmd}(${JSON.stringify(j.args).slice(1, -1).slice(0, 80)})${j.ok ? '' : ' — ' + j.info}` })));
+  $('jrCount').textContent = `${journal.length} poleceń`;
+}
+$('jrCopy').onclick = () => { const t = JSON.stringify(journal, null, 1); if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); $('jrCount').textContent = `${journal.length} poleceń — skopiowano`; };
+$('jrClear').onclick = () => { journal = []; try { sessionStorage.removeItem(JKEY); } catch { /* nic */ } showJournal(); };
+showJournal();
+
 /* ---------------- pętla ---------------- */
 let last = performance.now(), running = true;
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (running && !rec) {
     if (playing) { T += dt; if (T >= total) { T = total - 1e-3; setPlay(false); } }
-    set.stepTornado(playing ? dt : 0, camera);
+    E.stepTornado(playing ? dt : 0);
     if (playing || dirty) { renderAt(T); dirty = false; }
     else if (S.refine && shootA.count < 256) renderAt(T, { add: true });
   }
@@ -535,10 +538,25 @@ window.FilmStudioApi = {
     P.world[f] = setKey(P.world[f], t, v); applyWorld(); changedProject(); return P.world[f];
   },
   ease(k, path, kind) { const tr = P.shots[k] && P.shots[k].anim[path]; if (!tr || !Object.hasOwn(EASES, kind)) throw new Error(`FilmStudioApi.ease: ścieżka ujęcia i rodzaj (${Object.keys(EASES).join(', ')})`); tr.ease = kind; changedProject(); return tr; },
+  // script(json) — scenariusz ze słowami filmowymi → projekt (z samokadrowaniem) → { notes, project }; doctor() — lekarz
+  // filmu; frame(k, plan, temat) — samokadrowanie ujęcia; storyboard() — klatki ze środka ujęć; journal() — dziennik
+  script: (json) => buildScript(json),
+  doctor: () => runDoctor().map(({ level, k, T, msg }) => ({ level, shot: k, T, msg })),
+  autoframe(k, size, on = 'car') { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length) || !Object.hasOwn(SIZES, size) || !Object.hasOwn(SUBJECTS, on)) throw new Error(`FilmStudioApi.autoframe(k, plan: ${Object.keys(SIZES).join('|')}, temat: ${Object.keys(SUBJECTS).join('|')})`); const r = autoFrame(E, P, k, size, on); changedProject(); return r; },
+  storyboard: () => showBoard().then((b) => b.map(({ img, ...x }) => ({ ...x, img: img.length }))),
+  journal: () => journal.slice(),
   record: () => record(), stopRecording() { if (rec) rec.abort(); return !!rec; },
-  objects: () => ({ scene, stage, set, shootA, shootB, comp }),
+  objects: () => ({ scene, stage, set, shootA, shootB, comp, engine: E }),
 };
 
+// dziennik: każde wywołanie zmieniające film zapisane (polecenie, argumenty, wynik albo błąd)
+for (const name of ['load', 'seek', 'select', 'set', 'key', 'worldKey', 'ease', 'script', 'autoframe', 'record']) {
+  const f = window.FilmStudioApi[name];
+  window.FilmStudioApi[name] = function (...args) {
+    try { const r = f.apply(this, args); if (r && typeof r.then === 'function') return r.then((v) => { logCmd(name, args, !(v && v.error), v && v.error); return v; }, (e) => { logCmd(name, args, false, e.message); throw e; }); logCmd(name, args, true); return r; }
+    catch (e) { logCmd(name, args, false, e.message); throw e; }
+  };
+}
 applyWorld(); set.setWorld(L[0].world);
 for (let i = 0; i < 40; i++) set.stepTornado(0.25, camera);   // trąba od razu widoczna
 showShot(); showTitles(); showFilm(); showAction(); showCast(); showLines(); recInfo();

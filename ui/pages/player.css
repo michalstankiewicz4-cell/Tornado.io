@@ -1,0 +1,22 @@
+/* Player filmów: wideo albo płótno na żywo w widoku, galeria kafelkami */
+#stageBox { position: absolute; inset: 0; background: #000; }
+#stageBox video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; background: #000; display: none; }
+#view.mp4 #stageBox video { display: block; }
+#view.mp4 canvas.liveCanvas { visibility: hidden; }
+#view.live #stageBox { background: transparent; pointer-events: none; }
+#view canvas.liveCanvas { position: relative; }
+#stageBox #title { position: absolute; inset-block-start: 8px; inset-inline-start: 10px; color: rgba(255, 255, 255, 0.75); font-size: 12px; font-weight: 500; pointer-events: none; z-index: 2; }
+#stageBox:fullscreen #title { display: none; }
+.bar #seek { flex: 1; min-inline-size: 160px; }
+.bar #vol { inline-size: 80px; }
+.bar .tc { font-family: var(--mono); font-weight: 500; color: var(--head); min-inline-size: 9.5em; }
+[data-window="gallery"] .films { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-block-end: 10px; }
+[data-window="gallery"] .film { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--dim); }
+[data-window="gallery"] .film b { color: var(--head); font-weight: 500; font-size: 12px; }
+[data-window="gallery"] .film .cover { padding: 0; border-radius: var(--r); overflow: hidden; aspect-ratio: 2.39 / 1; background: #000; border: 1px solid var(--line2); cursor: pointer; }
+[data-window="gallery"] .film .cover img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+[data-window="gallery"] .film .noPoster { display: flex; align-items: center; justify-content: center; block-size: 100%; color: var(--cat-film); font-size: 22px; background: linear-gradient(135deg, #1d2430, #08090c); }
+[data-window="gallery"] .film .acts { display: flex; gap: 4px; flex-wrap: wrap; }
+[data-window="gallery"] .film .acts button { font-size: 10px; padding-inline: 6px; }
+#stageBox .pBar { position: absolute; background: #000; }
+#stageBox .pBar[hidden] { display: none; }

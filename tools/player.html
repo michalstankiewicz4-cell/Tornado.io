@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Player filmów — MP4 i projekty na żywo | Tornado.io</title>
+<meta name="description" content="Tornado.io: player filmów — nagrania MP4 ze studia filmowego i z dysku, projekty studia grane na żywo w 3D z dźwiękiem, galeria nagrań i przykładów.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/player.css">
+</head>
+<!-- Player filmów (js/tools/player/): MP4 (<video>), projekty na żywo (silnik filmu js/labs/film-studio/engine.js), galeria (js/render/film/library.js). -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"><div id="stageBox"><video id="video" playsinline></video><b id="title"></b></div></div>
+<div class="bar">
+  <button type="button" id="home" title="Na początek (Home)">⏮</button>
+  <button type="button" id="play" title="Spacja; ← → — klatka">Graj</button>
+  <input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Przewijanie">
+  <b class="tc" id="time">0:00 / 0:00</b>
+  <select id="speed" title="Tempo"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.9" title="Głośność" aria-label="Głośność">
+  <button type="button" id="full" title="Pełny ekran (F)">⛶</button>
+  <button type="button" id="open" title="Otwórz MP4 albo projekt JSON (albo upuść plik na stronę)">Otwórz plik…</button>
+  <input type="file" id="file" accept="video/*,.mp4,.json,application/json" hidden>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status">Wybierz film z galerii albo otwórz plik.</span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Player filmów</h2>
+  <p class="stdText">Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem. Spacja — graj / pauza, ← → — klatka, F — pełny ekran.</p>
+</aside>
+<aside class="panel" data-window="gallery" data-title="Gallery" data-title-pl="Galeria" data-side="left">
+  <h3>Nagrania</h3>
+  <div class="films" id="recList"></div>
+  <h3>Projekty (na żywo)</h3>
+  <div class="films" id="projList"></div>
+  <p class="note">Nagrania są w tej przeglądarce (IndexedDB) — do przeniesienia: Pobierz. Projekty grane na żywo liczą obraz w czasie odtwarzania: jakość w oknie Jakość.</p>
+</aside>
+<aside class="panel" data-window="quality" data-title="Quality" data-title-pl="Jakość" data-side="right">
+  <div class="row"><span>Podklatki</span><select id="samples"><option value="1">1 (najszybciej)</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select><output></output></div>
+  <div class="row"><span>Rozdzielczość</span><select id="res"><option value="0.5">50 %</option><option value="0.75">75 %</option><option value="1">100 %</option></select><output></output></div>
+  <p class="note">Dotyczy projektów na żywo. Pliki MP4 grają w jakości, w jakiej je nagrano.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/tools/player/player.js"></script>
+</body>
+</html>

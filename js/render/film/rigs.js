@@ -63,14 +63,15 @@ export const RIGS = {
       const e = V.copy(s.position).addScaledVector(side, P.side).addScaledVector(s.forward, P.lead); e.y = P.height;
       return lookPose(e, W.copy(s.position).addScaledVector(s.forward, P.aim).setY(0.75));
     } },
-  hood: { label: 'Na masce', note: 'Kamera przykręcona do maski (przyssawka): patrzy przez przednią szybę na kierowcę albo przed auto. Rusza się razem z nadwoziem.',
+  hood: { label: 'Na masce', note: 'Kamera przykręcona do maski (przyssawka): patrzy przez przednią szybę na kierowcę (albo na pasażera, gdy stoi po jego stronie, x < 0) albo przed auto. Rusza się razem z nadwoziem.',
     params: [['back', 'Na kierowcę', 0, 1, 1, 1, ''], ['x', 'W bok od środka', -0.6, 0.6, 0.02, 0.18, 'm'], ['z', 'Wzdłuż maski', 0.9, 2.1, 0.02, 1.55, 'm']],
     pose(t, c, P) {
-      const b = c.body.matrixWorld, e = V.set(P.x, 0.98, P.z).applyMatrix4(b);
-      const tg = P.back ? W.copy(c.eye).applyMatrix4(b) : W.set(P.x, 0.9, P.z + 20).applyMatrix4(b);
+      // na kierowcę albo — gdy kamera stoi po stronie pasażera (x < −5 cm) — na pasażera (oczy w lustrzanym miejscu)
+      const b = c.body.matrixWorld, e = V.set(P.x, 0.98, P.z).applyMatrix4(b), ex = P.x < -0.05 ? -Math.abs(c.eye.x) : c.eye.x;
+      const tg = P.back ? W.set(ex, c.eye.y, c.eye.z).applyMatrix4(b) : W.set(P.x, 0.9, P.z + 20).applyMatrix4(b);
       return lookPose(e, tg);
     },
-    focusAt(t, c, P, p) { return P.back ? V.copy(c.eye).applyMatrix4(c.body.matrixWorld).distanceTo(p.position) : 25; } },
+    focusAt(t, c, P, p) { return P.back ? V.set(P.x < -0.05 ? -Math.abs(c.eye.x) : c.eye.x, c.eye.y, c.eye.z).applyMatrix4(c.body.matrixWorld).distanceTo(p.position) : 25; } },
   path: { label: 'Po ścieżce (dron, steadicam)', note: 'Kamera leci po ścieżce przez punkty (krzywa Catmulla–Roma mierzona długością łuku): postęp 0…1 to miejsce na ścieżce — w studiu domyślnie od początku do końca ujęcia albo z klatek kluczowych. Punkty w świecie albo względem auta (x — w lewo od auta, y — w górę, z — do przodu).',
     params: [['progress', 'Postęp na ścieżce', 0, 1, 0.01, 0, ''], ['car', 'Względem auta', 0, 1, 1, 1, ''], ['aim', 'Patrz na auto', 0, 1, 1, 1, '']],
     pose(t, c, P) {

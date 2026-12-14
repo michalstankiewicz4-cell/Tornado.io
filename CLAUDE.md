@@ -85,7 +85,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   z krzywizny trasy) — wszystko z czasu, bez pamięci między klatkami. Obsada (`js/labs/film-camera/cast.js`: ludzie
   LifeKit z GameLaboratory w fotelach, IK rąk na kierownicy, wsiadanie) i dialog (kwestie w czasie akcji; VoiceKit
   `planBabble` — jeden plan dla głosu i ust, LipsyncKit `js/render/film/lipsync.js`). Kopie z GameLaboratory: LifeKit,
-  `js/models/human/`, VoiceKit (z `planBabble` — do przeniesienia z powrotem).
+  `js/models/human/`, VoiceKit (z `planBabble` — do przeniesienia z powrotem). Silnik filmu `js/labs/film-studio/engine.js`
+  (wspólny ze playerem `tools/player.html`, opis `docs/tools/player.md`), narzędzia AI: scenariusz ScriptKit
+  `js/render/film/script.js`, samokadrowanie, storyboard i lekarz filmu `js/labs/film-studio/tools.js`, dziennik
+  poleceń w studiu; galeria nagrań FilmLibrary `js/render/film/library.js` (IndexedDB).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
