@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.84.0 — 2026-12-14
+- Cięcie kamienia 0.6.0 — dłonie bardziej ludzkie: jedna skóra na kościach (SkinnedMesh) zamiast osobnych kapsuł —
+  palce jako ciągłe rurki (przekrój spłaszczony, opuszka bardziej płaska, pogrubienia przy stawach, zwężenie ku
+  końcowi), wagi kości przechodzą płynnie przez staw (bez szczelin przy zginaniu), śródręcze z kłykciami na grzbiecie
+  i wypukłym wnętrzem, kłąb kciuka idzie za kciukiem, wnętrze dłoni jaśniejsze i cieplejsze, opuszki lekko czerwieńsze;
+  rękaw ramienia zamknięty (bez „wachlarza” przy kamerze). Doktor bada dłoń „upieczoną” w ułożeniu (`bakeHand`).
+
 ## 0.83.1 — 2026-12-14
 - Cięcie kamienia 0.5.1 — wyraźniejsza woda i cięcie: rzaz na skorupie kamienia (ciemna szczelina 2,2 mm dokładnie
   tam, gdzie tarcza już przeszła — z najdalszego położenia stołu względem tarczy), stanowisko z boku linii tarczy

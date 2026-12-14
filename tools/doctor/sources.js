@@ -146,10 +146,10 @@ for (const k of Object.keys(AGATE_KINDS)) for (const [seed, detail] of [[7, 1], 
 // scena cięcia kamienia: piła do kamienia na mokro (js/models/workshop/stone-saw.js) i dłoń z przegubami
 // (js/models/human/fps-hands.js) w kilku ułożeniach
 import { makeStoneSaw } from '../../js/models/workshop/stone-saw.js';
-import { makeHand, POSES as HAND_POSES } from '../../js/models/human/fps-hands.js';
+import { makeHand, bakeHand, POSES as HAND_POSES } from '../../js/models/human/fps-hands.js';
 models.push({ id: 'workshop/stone-saw', label: 'Piła do kamienia na mokro (tarcza 250 mm)', family: 'workshop', build: () => done(makeStoneSaw().group, { planeEps: 0.0004 }) });
 for (const p of Object.keys(HAND_POSES)) models.push({ id: `human/fps-hand-${p}`, label: `Dłoń z przegubami (${p})`, family: 'human',
-  build: () => { const h = makeHand({ skin: new THREE.MeshStandardMaterial({ color: 0xc58c63 }), nail: new THREE.MeshStandardMaterial({ color: 0xe6b9a8 }) }); h.pose(HAND_POSES[p]); h.root.matrixAutoUpdate = true; const g = new THREE.Group(); g.add(h.root); return done(g); } });
+  build: () => { const h = makeHand({ skin: new THREE.MeshStandardMaterial({ color: 0xc58c63 }), nail: new THREE.MeshStandardMaterial({ color: 0xe6b9a8 }) }); h.pose(HAND_POSES[p]); h.root.updateMatrixWorld(true); return done(bakeHand(h)); } });   // skóra na kościach — doktor bada ją „upieczoną” w ułożeniu
 // imadło do piły (js/models/workshop/saw-vise.js): rozwarte i zaciśnięte
 import { makeSawVise } from '../../js/models/workshop/saw-vise.js';
 for (const [nm, d] of [['open', 0.008], ['closed', -0.0012]]) models.push({ id: `workshop/saw-vise-${nm}`, label: `Imadło do piły (${nm})`, family: 'workshop', build: () => { const v = makeSawVise({ halfW: 0.045, cy: 0.04 }); v.setOpen(d); return done(v.group, { planeEps: 0.0004 }); } });

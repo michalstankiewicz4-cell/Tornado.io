@@ -39,7 +39,12 @@ agat przez tarczę, wyłącza piłę i podnosi obie połówki przekrojem do oczu
 
 - Proporcje z LifeKit (GameLaboratory, człowiek 1,75 m): palce 86 / 96 / 89 / 71 mm, grubość 9,2–8,0 mm, paliczki
   0,45 / 0,30 / 0,25 długości, kciuk 66 mm + kość śródręcza; przedramię 26 cm, ramię 29 cm; skóra w tonie „Medium”.
-- Każdy paliczek to osobny staw (zginanie), palce mają rozstaw, kciuk — przeciwstawienie. Lewa dłoń to odbicie prawej
+- Jedna skóra na kościach (SkinnedMesh): kości dłoni, kłykci (rozstaw), 3 paliczków w każdym palcu i kciuka (staw
+  siodełkowy, kość śródręcza, 2 paliczki). Palce to ciągłe rurki w położeniu spoczynkowym (przekrój 1,05 : 0,9,
+  opuszka bardziej płaska, pogrubienie przy stawach, zwężenie ku końcowi, zaokrąglony koniec); wagi kości przechodzą
+  płynnie w pasie ±0,7 promienia palca wokół stawu (u podstawy kciuka szerzej). Śródręcze z kłykciami, kłąb kciuka
+  (połowicznie na kości kciuka), nadgarstek; kolory wierzchołków: wnętrze dłoni jaśniejsze, opuszki czerwieńsze.
+  Paznokcie — sztywno na ostatnich paliczkach. Palce mają rozstaw, kciuk — przeciwstawienie. Lewa dłoń to odbicie prawej
   (macierz z odbiciem — ta sama dłoń „przyłożona” do lustrzanej połówki kamienia daje lewą rękę).
 - Łokieć z IK dwóch kości (bark stały względem ciała, łokieć w dół i na zewnątrz).
 - Chwyt: dłoń ustawiona przy skorupie, palce zginają się po kolei w stawach (MCP, PIP, DIP), aż paliczek dotknie
@@ -116,7 +121,7 @@ Czas jest skrócony: prawdziwe cięcie agatu 10 cm taką tarczą trwa kilka–ki
 
 ## Doktor modeli
 
-`python3 tools/doctor.py workshop/` (piła, imadło rozwarte i zaciśnięte) i `human/` (dłoń w ułożeniach `relaxed`, `point`, `flat`, `fist`) — czysto.
+`python3 tools/doctor.py workshop/` (piła, imadło rozwarte i zaciśnięte) i `human/` (dłoń w ułożeniach `relaxed`, `point`, `flat`, `fist`, „upieczona” funkcją `bakeHand` — doktor nie bada skóry na kościach) — czysto.
 
 ## API (`window.StoneCutApi`)
 
