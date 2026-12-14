@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.85.0 — 2026-12-14
+- Nowe laboratorium „Kamera filmowa” 0.1.0 (`labs/film-camera.html`, nowa kategoria Film) — pierwszy krok studia
+  filmowego: obiektyw (sensor Super 35 / pełna klatka / Super 16 / Mikro 4/3 / IMAX, kadr 2,39 / 1,85 / 16:9 / 4:3,
+  ogniskowa 8–600 mm, przysłona, ostrość ręczna albo za autem; kąt widzenia, głębia ostrości i hiperfokalna z optyki
+  — LensKit `js/render/film/lens.js`), migawka (24–60 kl./s, kąt 0–360°), klatka z podklatek — rozmycie ruchu
+  i głębia ostrości bez przybliżeń, doszlifowanie zatrzymanego obrazu do 256 podklatek (ShootKit
+  `js/render/film/shoot.js`), ujęcia: statyw, wózek, kran, dron, z ręki, z auta obok, na masce, oczy kierowcy, wolna
+  orbita (RigKit `js/render/film/rigs.js`). Nakładka: pasy poza kadrem, linie trójpodziału, kod czasowy. Scena: wiejska
+  droga, drzewa, trąba na horyzoncie. `FilmCameraApi`.
+- Polonez 1500 z GameLaboratory (RoadKit: `js/models/road/cars/polonez.js`, `chassis.js`, `geom.js`, `lights.js`,
+  `materials.js`; `js/models/shared/sound-events.js`, `js/render/dispose.js` — kopie).
+- Scena bazowa: `stage.prepare(cam)` — niebo, mapa otoczenia i słońce przed własnym rysowaniem (kamera filmowa).
+
 ## 0.84.0 — 2026-12-14
 - Cięcie kamienia 0.6.0 — dłonie bardziej ludzkie: jedna skóra na kościach (SkinnedMesh) zamiast osobnych kapsuł —
   palce jako ciągłe rurki (przekrój spłaszczony, opuszka bardziej płaska, pogrubienia przy stawach, zwężenie ku

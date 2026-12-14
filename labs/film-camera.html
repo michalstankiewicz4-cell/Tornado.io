@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Kamera filmowa — obiektyw, migawka, ujęcia | Tornado.io</title>
+<meta name="description" content="Tornado.io: laboratorium kamery filmowej — sensor, ogniskowa w mm, przysłona i ostrość z prawdziwej optyki, migawka z kątem i liczbą klatek, głębia ostrości i rozmycie ruchu z podklatek; ujęcia ze statywu, wózka, kranu, drona, z ręki, z auta obok, z maski i z oczu kierowcy Poloneza.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/film-camera.css">
+</head>
+<!-- Laboratorium kamery filmowej (js/labs/film-camera/): LensKit, ShootKit, RigKit (js/render/film/), Polonez (js/models/road/). -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <select id="rig" aria-label="Ujęcie" title="Skąd patrzy kamera"></select>
+  <button type="button" id="play" title="Spacja">Pauza</button>
+  <button type="button" id="restart" title="Auto wraca na początek odcinka">Od nowa</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Kamera filmowa</h2>
+  <p class="stdText">Kamera jak na planie: obiektyw z prawdziwą ogniskową, przysłoną i ostrością na sensorze filmowym, migawka z kątem i liczbą klatek. Każda klatka powstaje z podklatek — chwil z czasu otwarcia migawki i punktów z otworu przysłony — więc rozmycie ruchu i głębia ostrości wychodzą tak, jak w kamerze. Zatrzymany obraz doszlifowuje się kolejnymi podklatkami.</p>
+</aside>
+<aside class="panel" data-window="shot" data-title="Shot" data-title-pl="Ujęcie">
+  <p class="note" id="rigNote"></p>
+  <div id="rigParams"></div>
+  <p class="note">Ujęcie „Wolna (orbita)” służy do rozglądania się: przeciągnij — obrót wokół auta, kółko — odległość.</p>
+</aside>
+<aside class="panel" data-window="lens" data-title="Lens" data-title-pl="Obiektyw" data-side="right">
+  <div class="row"><span>Sensor</span><select id="sensor"></select><output></output></div>
+  <div class="row"><span>Kadr</span><select id="aspect"></select><output></output></div>
+  <div class="row"><span>Ogniskowa</span><input type="range" id="focal" min="0" max="1000" step="1"><output id="focalV"></output></div>
+  <div class="btns" id="primes"></div>
+  <div class="row"><span>Przysłona</span><input type="range" id="stop" min="1.4" max="22" step="0.1"><output id="stopV"></output></div>
+  <div class="btns" id="stopBtns"></div>
+  <label class="chk"><input type="checkbox" id="af"> Ostrość za autem (śledzenie)</label>
+  <div class="row"><span>Ostrość</span><input type="range" id="focus" min="0" max="1000" step="1"><output id="focusV"></output></div>
+  <div class="row"><span>Kąt widzenia</span><b id="fovTxt">—</b><output></output></div>
+  <div class="row"><span>Głębia ostrości</span><b id="dof">—</b><output></output></div>
+  <div class="row"><span>Hiperfokalna</span><b id="hyper">—</b><output></output></div>
+  <label class="chk"><input type="checkbox" id="guides"> Linie trójpodziału</label>
+  <p class="note">Kąt widzenia z ogniskowej i szerokości kadru na sensorze. Głębia ostrości ze wzorów soczewki cienkiej, przy krążku rozproszenia typowym dla sensora (Super 35: 0,025 mm). Ręczne przesunięcie ostrości wyłącza śledzenie.</p>
+</aside>
+<aside class="panel" data-window="shutter" data-title="Shutter" data-title-pl="Migawka">
+  <div class="row"><span>Klatki</span><select id="rate"></select><output></output></div>
+  <div class="row"><span>Kąt migawki</span><input type="range" id="angle" min="0" max="360" step="5"><output id="angleV"></output></div>
+  <div class="row"><span>Podklatki</span><input type="range" id="samples" min="1" max="64" step="1"><output id="samplesV"></output></div>
+  <div class="row"><span>Rozdzielczość</span><input type="range" id="res" min="0.25" max="1" step="0.05"><output id="resV"></output></div>
+  <label class="chk"><input type="checkbox" id="refine"> Doszlifuj zatrzymany obraz (do 256 podklatek)</label>
+  <p class="note">Kąt 180° przy 24 kl./s to czas otwarcia 1/48 s — tyle trwa rozmycie ruchu w kinie. 0° — ostro jak na zdjęciu, 360° — rozmycie przez całą klatkę. Więcej podklatek: gładsze rozmycie i głębia, wolniejszy obraz.</p>
+</aside>
+<aside class="panel" data-window="scene" data-title="Scene" data-title-pl="Scena">
+  <div class="row"><span>Prędkość auta</span><input type="range" id="speed" min="0" max="150" step="5"><output id="speedV"></output></div>
+  <div class="row"><span>Lakier</span><select id="paint"></select><output></output></div>
+  <label class="chk"><input type="checkbox" id="lights"> Światła mijania</label>
+  <div class="row"><span>Trąba w tle</span><input type="range" id="tornado" min="0" max="1" step="0.05"><output id="tornadoV"></output></div>
+  <p class="note">FSO Polonez 1500 (RoadKit z GameLaboratory) jedzie prawym pasem wiejskiej drogi, w kółko po odcinku 420 m. Koła obracają się o przejechaną drogę, nadwozie siedzi na sprężynach.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/film-camera/film-camera.js"></script>
+</body>
+</html>

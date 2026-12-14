@@ -1,0 +1,19 @@
+/* Kamera filmowa: nakładka kadru (pasy poza kadrem, linie trójpodziału, dane kamery), okna obiektywu i ujęcia */
+#filmUI { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#filmUI .fcBar { position: absolute; background: #000; }
+#filmUI .fcFrame { position: absolute; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+#filmUI .fcLine { position: absolute; display: none; background: rgba(255, 255, 255, 0.22); }
+#filmUI .fcFrame.guides .fcLine { display: block; }
+#filmUI .fcLine.l0, #filmUI .fcLine.l1 { inset-block: 0; inline-size: 1px; }
+#filmUI .fcLine.l0 { inset-inline-start: 33.333%; }
+#filmUI .fcLine.l1 { inset-inline-start: 66.667%; }
+#filmUI .fcLine.l2, #filmUI .fcLine.l3 { inset-inline: 0; block-size: 1px; }
+#filmUI .fcLine.l2 { inset-block-start: 33.333%; }
+#filmUI .fcLine.l3 { inset-block-start: 66.667%; }
+#filmUI .fcTag, #filmUI .fcRec { position: absolute; inset-block-start: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.86); font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+#filmUI .fcTag { inset-inline-start: 8px; }
+#filmUI .fcRec { inset-inline-end: 8px; color: #ff8a7a; }
+[data-window="lens"] .btns { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 2px 8px; }
+[data-window="lens"] .btns button { padding-inline: 6px; font-size: 11px; }
+:is([data-window="lens"], [data-window="shutter"], [data-window="scene"], [data-window="shot"]) .row b { font-family: var(--mono); font-weight: 500; }

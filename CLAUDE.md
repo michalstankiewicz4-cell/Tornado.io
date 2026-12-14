@@ -68,6 +68,12 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `js/models/human/fps-hands.js` (proporcje z LifeKit GameLaboratory), woda LiquidKit `js/render/fluid/liquid.js`
   i `js/core/units.js` (kopie z GameLaboratory); doktor `workshop/`, `human/`. Dźwięk: SfxKit i mikser z GameLaboratory
   (`js/audio/`) z nowym dźwiękiem `stonesaw` — do przeniesienia z powrotem.
+- Kamera filmowa (2026-12-14, początek studia filmowego — plan: film „Łowcy burz”): `labs/film-camera.html`
+  (`js/labs/film-camera/`, opis `docs/labs/film-camera.md`) — obiektyw i migawka z optyki (LensKit
+  `js/render/film/lens.js`), klatka z podklatek: rozmycie ruchu i głębia ostrości (ShootKit `js/render/film/shoot.js`),
+  ujęcia jako funkcje czasu bez pamięci (RigKit `js/render/film/rigs.js` — nowe ujęcie dopisuje się tam); Polonez
+  z GameLaboratory (kopia RoadKit `js/models/road/`). Wszystko, co się rusza w kadrze, ustawiać z czasu (podklatki
+  pytają o dowolną chwilę w czasie otwarcia migawki), nie przyrostami z klatki na klatkę.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

@@ -12,7 +12,8 @@ window.GameLabCatalog =
     "matter": { "name": "Destruction", "namePl": "Zniszczenia" },
     "world": { "name": "Streets and routes", "namePl": "Ulice i trasy" },
     "mech": { "name": "Mechanics", "namePl": "Mechanika" },
-    "earth": { "name": "Geology", "namePl": "Geologia" }
+    "earth": { "name": "Geology", "namePl": "Geologia" },
+    "film": { "name": "Film", "namePl": "Film" }
   },
   "labs": [
     {
@@ -182,8 +183,22 @@ window.GameLabCatalog =
       "phrases": ["ulice", "chodniki", "drogi", "skrzyżowania"],
       "saved": ["tornado.streets."],
       "art": { "bg": ["#2c3034", "#14171a"], "svg": "<path d=\"M0 60 H200 V80 H0Z\" fill=\"#3b3c3e\"/><path d=\"M10 70 H30 M50 70 H70 M90 70 H110 M130 70 H150 M170 70 H190\" stroke=\"#e8e8e2\" stroke-width=\"2\"/><path d=\"M0 54 H200 V60 H0Z M0 80 H200 V86 H0Z\" fill=\"#a7a49c\"/>" }
+    },
+    {
+      "file": "labs/film-camera.html",
+      "cat": "film",
+      "name": "Film camera",
+      "namePl": "Kamera filmowa",
+      "doc": "docs/labs/film-camera.md",
+      "desc": "A camera as on a film set: a lens with a real focal length, aperture and focus on a film sensor (Super 35, full frame, Super 16, IMAX), a shutter with its angle and frame rate. Every frame is made of subframes — moments within the shutter time and points across the aperture — so motion blur and depth of field come out as in a real camera. Shots from a tripod, a dolly, a crane, a drone, handheld, from a car alongside, from the bonnet and from the driver's eyes of a Polonez on a country road, with a tornado on the horizon.",
+      "descPl": "Kamera jak na planie filmowym: obiektyw z prawdziwą ogniskową, przysłoną i ostrością na sensorze filmowym (Super 35, pełna klatka, Super 16, IMAX), migawka z kątem i liczbą klatek. Każda klatka powstaje z podklatek — chwil z czasu otwarcia migawki i punktów z otworu przysłony — więc rozmycie ruchu i głębia ostrości wychodzą jak w kamerze. Ujęcia ze statywu, wózka, kranu, drona, z ręki, z auta obok, z maski i z oczu kierowcy Poloneza na wiejskiej drodze, z trąbą na horyzoncie.",
+      "kind": "lab",
+      "kit": "LensKit, ShootKit, RigKit, RoadKit",
+      "phrases": ["film", "kamera", "obiektyw", "ogniskowa", "przysłona", "głębia ostrości", "rozmycie ruchu", "migawka", "ujęcie", "dron", "Polonez"],
+      "saved": ["tornado.filmcamera."],
+      "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"0\" y=\"0\" width=\"200\" height=\"30\" fill=\"#000\"/><rect x=\"0\" y=\"110\" width=\"200\" height=\"30\" fill=\"#000\"/><rect x=\"58\" y=\"52\" width=\"62\" height=\"40\" rx=\"6\" fill=\"#3b4350\"/><circle cx=\"74\" cy=\"44\" r=\"12\" fill=\"#5a6372\"/><circle cx=\"102\" cy=\"44\" r=\"12\" fill=\"#5a6372\"/><path d=\"M120 62l24-10v40l-24-10z\" fill=\"#3b4350\"/><circle cx=\"150\" cy=\"72\" r=\"9\" fill=\"#f2b84b\"/><circle cx=\"89\" cy=\"72\" r=\"4\" fill=\"#e04b50\"/>" }
     }
   ],
   "tools": [],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates" }
+  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez" }
 }/*END*/;

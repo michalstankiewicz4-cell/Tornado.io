@@ -2,7 +2,7 @@
 // z pogodą i porą dnia, światło słońca i nieba, mapa otoczenia z tego samego nieba, potok kamery LookPipeline
 // (ekspozycja, tonemapping, bloom). Widok w wolnym środku między panelami (window.LabView, ui/shell/windows.js).
 // createStage(viewEl, { far, shadow }) → { renderer, scene, camera, sun, hemi, look, setSky({ weather, sunEl, sunAz }),
-//   follow(target, radius) — cień i słońce wokół punktu, render(), size() }
+//   follow(target, radius) — cień i słońce wokół punktu, prepare(cam) — niebo i słońce przed własnym rysowaniem, render(), size() }
 import * as THREE from '../../vendor/three/three.module.js';
 import { WEATHER, skyUniforms, skyDome, applySky, skyEnvironment } from '../envs/sky/skykit.js';
 import { LookPipeline, LOOK_PRESETS } from '../render/sea/look.js';
@@ -53,14 +53,19 @@ export function createStage(viewEl, { far = 6000, shadow = 2048 } = {}) {
   function size() { return VS(); }
   function resize() { const v = VS(); renderer.setSize(v.w, v.h, false); camera.aspect = v.w / v.h; camera.updateProjectionMatrix(); look.resize(v.w, v.h); }
   addEventListener('resize', resize);
-  function render() {
+  // przed rysowaniem: mapa otoczenia z nieba (po zmianie pogody), kopuła nieba przy kamerze, słońce na ekranie
+  // (kamera filmowa rysuje sama, z podklatek — js/render/film/shoot.js — i woła tylko to)
+  function prepare(cam = camera) {
     if (envDirty) { if (envRT) envRT.dispose(); envRT = skyEnvironment(renderer, skyU); scene.environment = envRT.texture; envDirty = false; }
-    sky.position.copy(camera.position);
-    look.sun(camera, sunDir);
+    sky.position.copy(cam.position);
+    look.sun(cam, sunDir);
+  }
+  function render() {
+    prepare(camera);
     if (window.LabPerf) window.LabPerf.begin(renderer);
     look.render(scene, camera);
     if (window.LabPerf) window.LabPerf.end(renderer);
   }
   resize();
-  return { renderer, scene, camera, sun, hemi, look, sky, setSky, follow, render, resize, size, get light() { return light; }, sunDir };
+  return { renderer, scene, camera, sun, hemi, look, sky, setSky, follow, prepare, render, resize, size, get light() { return light; }, sunDir };
 }
