@@ -11,6 +11,8 @@ jadący równo prawym pasem, trąba (`js/envs/sky/tornado.js`) na polach ok. 900
 |---|---|
 | `js/render/film/lens.js` | LensKit: sensory (Super 35, pełna klatka, Super 16, Mikro 4/3, IMAX), proporcje kadru, kąt widzenia z ogniskowej, głębia ostrości, odległość hiperfokalna, krążek rozproszenia, czas otwarcia z kąta migawki |
 | `js/render/film/shoot.js` | ShootKit: klatka z podklatek — rozmycie ruchu i głębia ostrości, wygładzanie krawędzi; doszlifowanie zatrzymanego obrazu |
+| `js/render/film/record.js` | RecordKit: zapis do MP4 (WebCodecs + mp4-muxer), stały krok czasu |
+| `js/render/film/sound.js` | SoundtrackKit: ścieżka dźwiękowa offline z dźwięków SfxKit w świecie |
 | `js/render/film/rigs.js` | RigKit: ujęcia jako funkcje czasu — statyw, wózek, kran, dron, z ręki, z auta obok, na masce, oczy kierowcy |
 | `js/labs/film-camera/film-camera.js` | laboratorium: scena, okna, pętla, `FilmCameraApi` |
 | `js/models/road/` | Polonez i wspólne części RoadKit (kopie z GameLaboratory: `cars/polonez.js`, `chassis.js`, `geom.js`, `lights.js`, `materials.js`), do tego `js/models/shared/sound-events.js`, `js/render/dispose.js` |
@@ -56,14 +58,28 @@ chwili (`pose(t, ctx, P) → { position, quaternion }`, parametry w `RIGS[id].pa
 | Na masce | przyssawka na masce: przez szybę na kierowcę albo przed auto |
 | Oczy kierowcy | z fotela kierowcy, spojrzenie w bok i w dół |
 
+## Zapis do MP4 (RecordKit, SoundtrackKit)
+
+- `js/render/film/record.js`: klatki z płótna WebGL do `VideoEncoder` (WebCodecs), plik MP4 składa mp4-muxer
+  (`vendor/mp4-muxer/`). Czas klatek stały: klatka i ma czas i / fps, niezależnie od tego, jak długo się liczy. Obraz
+  H.264 High (gra wszędzie); gdy przeglądarka go nie koduje — VP9, potem AV1 (też w MP4). Klatka kluczowa co 2 s.
+- W czasie nagrywania renderer ma dokładnie wymiary pliku (szerokość z listy, wysokość z proporcji kadru, parzyste),
+  bez pasów i bez nakładki; potem wraca do widoku.
+- `js/render/film/sound.js`: ścieżka dźwiękowa w `OfflineAudioContext` — dźwięki ciągłe SfxKit (`loopInto`) w miejscach
+  świata, słuchacz w kamerze z nagranych klatek; co 1/50 s kontekst staje i dostaje nowe parametry, głośność
+  z odległości (prawo miksera) i stronę w stereo. Dźwięk liczy się po obrazie i trafia do pliku jako AAC albo Opus.
+- WebCodecs działa tylko na stronie z bezpiecznym połączeniem (https, GitHub Pages) albo z `localhost`.
+
 ## Dla AI: `FilmCameraApi`
 
 - `set({ rig, sensor, aspect, focal, stop, af, focus, fps, angle, samples, res, refine, guides, speed, paint, lights, tornado, weather, sunEl, sunAz })` — odrzucone pola w `rejected`;
 - `rig(id, params)` — ujęcie i jego parametry (tylko znane, w zakresie); zły id — błąd z listą ujęć;
 - `orbit(yaw, pitch, dist)` — kamera wolna; `seek(t)` — czas w sekundach; `play(on)`, `pause(on)` — pętla;
-- `frame(add)` — jedna klatka bez pętli; `refine(n)` — doszlifowanie do n podklatek; `state()`, `dof()`.
+- `frame(add)` — jedna klatka bez pętli; `refine(n)` — doszlifowanie do n podklatek; `state()`, `dof()`;
+- `record()` — nagranie z ustawień (`recFrom`, `recLen`, `recW`, `recRate`, `recSamples`, `recAudio` przez `set`) →
+  `{ size, video, audio, frames, width, height, url, name }` albo `{ error }`; `stopRecording()`.
 
 ## Dalej (plan studia)
 
-Render do pliku wideo, oś czasu z ujęciami i montażem, klatki kluczowe, człowiek za kierownicą, narzędzia AI
+Oś czasu z ujęciami i montażem, klatki kluczowe, człowiek za kierownicą, narzędzia AI
 (scenariusz w JSON) — kolejne punkty planu „Łowców burz”.

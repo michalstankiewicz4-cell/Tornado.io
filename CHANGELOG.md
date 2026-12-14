@@ -1,5 +1,17 @@
 # Zmiany
 
+## 0.86.0 — 2026-12-14
+- Kamera filmowa 0.2.0 — zapis filmu do MP4 (okno „Nagranie”, przycisk „● Nagraj MP4” na pasku): klatka po klatce
+  w stałym kroku czasu (1 / liczba klatek), w kadrze z okna Obiektyw bez pasów (np. 1920 × 804 przy 2,39 : 1),
+  rozdzielczość HD / Full HD / QHD / 4K, jakość 8–64 Mb/s, podklatki na klatkę osobno od podglądu. Obraz kodowany
+  w przeglądarce (WebCodecs): H.264, a gdy przeglądarka go nie koduje — VP9 albo AV1; plik składa mp4-muxer 5.2.2
+  (`vendor/mp4-muxer/`, MIT). Dźwięk liczony offline po obrazie (SoundtrackKit `js/render/film/sound.js`): silnik
+  Poloneza (obroty z prędkości przez 4 biegi i przekładnię główną — przełożenia przybliżone), wiatr z pogody, huk trąby
+  z jej miejsca; głośność z odległości i strona w stereo z kamery w każdej klatce; AAC albo Opus. RecordKit
+  `js/render/film/record.js`; `FilmCameraApi.record()`, `stopRecording()`.
+- SfxKit: `loopInto(ctx, out, opis)` — dźwięk ciągły w dowolnym kontekście (OfflineAudioContext) — do przeniesienia
+  do GameLaboratory.
+
 ## 0.85.0 — 2026-12-14
 - Nowe laboratorium „Kamera filmowa” 0.1.0 (`labs/film-camera.html`, nowa kategoria Film) — pierwszy krok studia
   filmowego: obiektyw (sensor Super 35 / pełna klatka / Super 16 / Mikro 4/3 / IMAX, kadr 2,39 / 1,85 / 16:9 / 4:3,

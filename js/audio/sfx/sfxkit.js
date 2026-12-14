@@ -431,6 +431,15 @@ const LOOP = {
   },
 };
 
+/** Dźwięk ciągły zbudowany w podanym kontekście (np. OfflineAudioContext — ścieżka dźwiękowa filmu liczona offline,
+ *  js/render/film/sound.js): → { set(params), tick(t), nodes }; wyjście do węzła out. Bez miksera i bez zegara. */
+export function loopInto(ctx, out, d0) {
+  const d = normalizeSound(typeof d0 === 'string' ? { sound: d0 } : d0);
+  if (!SOUNDS[d.sound] || !SOUNDS[d.sound].loop) throw new Error(`SfxKit.loopInto: „${d.sound}” nie jest dźwiękiem ciągłym`);
+  const inner = LOOP[d.sound](ctx, out, d.params); inner.set(d.params);
+  return { set(params = {}) { d.params = normalizeSound({ sound: d.sound, params: { ...d.params, ...params } }).params; inner.set(d.params); }, tick: (t) => inner.tick(t), nodes: inner.nodes };
+}
+
 /* ---------------- odtwarzanie ---------------- */
 // wyjście: szyna miksera, w miejscu (at: [x, y, z]; ref — odległość pełnej głośności, m) albo wprost; gain — głośność
 // tego dźwięku; g.pan — źródło w przestrzeni (do przesuwania), gdy jest

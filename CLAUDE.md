@@ -73,7 +73,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `js/render/film/lens.js`), klatka z podklatek: rozmycie ruchu i głębia ostrości (ShootKit `js/render/film/shoot.js`),
   ujęcia jako funkcje czasu bez pamięci (RigKit `js/render/film/rigs.js` — nowe ujęcie dopisuje się tam); Polonez
   z GameLaboratory (kopia RoadKit `js/models/road/`). Wszystko, co się rusza w kadrze, ustawiać z czasu (podklatki
-  pytają o dowolną chwilę w czasie otwarcia migawki), nie przyrostami z klatki na klatkę.
+  pytają o dowolną chwilę w czasie otwarcia migawki), nie przyrostami z klatki na klatkę. Zapis do MP4: RecordKit
+  `js/render/film/record.js` (WebCodecs, mp4-muxer w `vendor/mp4-muxer/`), dźwięk offline SoundtrackKit
+  `js/render/film/sound.js` (SfxKit `loopInto` — do przeniesienia z powrotem).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
