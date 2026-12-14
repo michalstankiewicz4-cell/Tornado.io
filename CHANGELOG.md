@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.77.1 — 2026-12-14
+- Laboratorium skał i minerałów 0.2.1 — przywrócone położenie z 0.1: przekrój zwrócony do kamery, odchylony do tyłu
+  o 0,42 rad (bez układania się kamienia przekrojem do góry); zostaje: najniższy punkt skorupy na aksamicie, połówki
+  obok siebie bez nachodzenia, podstawka rośnie, gdy kamienie się nie mieszczą.
+
 ## 0.77.0 — 2026-12-14
 - Laboratorium skał i minerałów 0.2.0 — kamienie zawsze leżą na podstawce: każda połówka układa się sama w stabilnym
   położeniu (środek masy z bryły minus pustka, kołysanie do najniższego środka masy nad podparciem), najniższy punkt

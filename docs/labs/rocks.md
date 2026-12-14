@@ -49,10 +49,7 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 
 ## Na podstawce
 
-- Każda połówka leży tam, gdzie sama by się ułożyła: środek masy liczony z bryły zamkniętej skorupą i przekrojem minus
-  pustka (czworościany z punktu na płaszczyźnie cięcia), potem „kołysanie” od położenia startowego (przekrój odchylony
-  o 0,42 rad w stronę widza) do minimum wysokości środka masy nad podparciem — stabilna równowaga. Najniższy punkt
-  skorupy na aksamicie; „góra” przekroju od widza.
+- Połówka przekrojem do kamery, odchylona do tyłu o 0,42 rad; najniższy punkt skorupy na aksamicie.
 - Dwie połówki: obok siebie według rzeczywistego obrysu (po obrocie) z odstępem 6 mm, rozłożone o ±0,14 rad.
 - Aksamit (promień 10,4 cm) i cokół rosną, gdy kamienie by się nie zmieściły (zapas 1,5 cm).
 - `RocksApi.state().rest` — najniższy punkt i obrys każdej połówki, `pedR` — promień aksamitu (test: każda odmiana,
