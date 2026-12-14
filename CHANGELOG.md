@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.91.0 — 2026-12-14
+- Nowe laboratorium mowy 0.1.0 (`labs/speech.html`, kategoria Mowa i dźwięk; opis `docs/labs/speech.md`): polska mowa
+  liczona od zera w przeglądarce, SpeechKit `js/audio/speech/` — wymowa z reguł (zmiękczenia, samogłoski nosowe zależne
+  od następnej głoski, n → ŋ, upodobnienia dźwięczności z wyjątkiem w/rz, wygłos, przyimki w/z złączone, liczby, skróty,
+  skrótowce), sylaby i akcent (przedostatnia; -yka/-ika, -liśmy, tryb przypuszczający, klityki, „nie ma”), długości
+  i melodia zdania (oznajmienie, pytanie rozstrzygnięcia i z zaimkiem, przecinek, wykrzyknienie), syntezator
+  formantowy ze źródłem krtaniowym LF (Rd), jitter, shimmer, oddech, kaskada F1–F5 z biegunem i zerem nosowym,
+  szum s/ś/sz/f/ch i plozje z widm miejsc artykulacji. Spektrogram z torami formantów, ton, głoski i wyrazy na osi
+  czasu, IPA i SAMPA, rodzaje głosu, WAV, `SpeechApi`. Plan ust zgodny z LipsyncKit.
+
 ## 0.90.0 — 2026-12-14
 - Nowe narzędzie „Player filmów” 0.1.0 (`tools/player.html`, Narzędzia, kategoria Film; opis `docs/tools/player.md`):
   nagrania MP4 ze studia (same trafiają do galerii — IndexedDB, FilmLibrary `js/render/film/library.js`, z okładką)

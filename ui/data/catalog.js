@@ -13,7 +13,8 @@ window.GameLabCatalog =
     "world": { "name": "Streets and routes", "namePl": "Ulice i trasy" },
     "mech": { "name": "Mechanics", "namePl": "Mechanika" },
     "earth": { "name": "Geology", "namePl": "Geologia" },
-    "film": { "name": "Film", "namePl": "Film" }
+    "film": { "name": "Film", "namePl": "Film" },
+    "sound": { "name": "Speech and sound", "namePl": "Mowa i dźwięk" }
   },
   "labs": [
     {
@@ -211,6 +212,20 @@ window.GameLabCatalog =
       "phrases": ["film", "studio", "montaż", "oś czasu", "ujęcie", "przenikanie", "napisy", "korekcja barwna", "MP4"],
       "saved": ["tornado.filmstudio."],
       "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"20\" y=\"24\" width=\"160\" height=\"56\" rx=\"4\" fill=\"#3b4350\"/><rect x=\"20\" y=\"92\" width=\"44\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"66\" y=\"92\" width=\"34\" height=\"20\" rx=\"3\" fill=\"#ff6b6b\"/><rect x=\"102\" y=\"92\" width=\"50\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"154\" y=\"92\" width=\"26\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"40\" y=\"118\" width=\"40\" height=\"8\" rx=\"2\" fill=\"#f2b84b\"/><rect x=\"110\" y=\"86\" width=\"2\" height=\"44\" fill=\"#ff6b6b\"/><text x=\"100\" y=\"58\" font-size=\"14\" fill=\"#eef2f6\" text-anchor=\"middle\" font-family=\"sans-serif\">ŁOWCY BURZ</text>" }
+    },
+    {
+      "file": "labs/speech.html",
+      "cat": "sound",
+      "name": "Speech lab",
+      "namePl": "Laboratorium mowy",
+      "doc": "docs/labs/speech.md",
+      "desc": "Polish speech computed from scratch in the browser, without recordings: pronunciation from rules (soft consonants, nasal vowels depending on the next sound, voicing assimilation, final devoicing, stress on the penultimate syllable with exceptions, numbers and abbreviations), durations and sentence melody (statement, question, comma), a formant synthesizer with an LF glottal source; spectrogram with formant tracks, pitch, phones and words on the time axis, IPA and SAMPA transcription, voice settings and presets, WAV.",
+      "descPl": "Polska mowa liczona od zera w przeglądarce, bez nagrań: wymowa z reguł (zmiękczenia, samogłoski nosowe zależne od następnej głoski, upodobnienia dźwięczności, ubezdźwięcznienie wygłosu, akcent na przedostatniej sylabie z wyjątkami, liczby i skróty), długości i melodia zdania (oznajmienie, pytanie, przecinek), syntezator formantowy ze źródłem krtaniowym LF; spektrogram z torami formantów, ton, głoski i wyrazy na osi czasu, transkrypcja IPA i SAMPA, ustawienia i rodzaje głosu, WAV.",
+      "kind": "lab",
+      "kit": "SpeechKit",
+      "phrases": ["mowa", "głos", "synteza mowy", "wymowa", "fonetyka", "IPA", "formanty", "spektrogram", "akcent", "intonacja", "TTS"],
+      "saved": ["tornado.speech."],
+      "art": { "bg": ["#221f38", "#0c0b14"], "svg": "<path d=\"M30 70h10l6-24 8 48 8-60 8 70 8-52 8 30 8-14 8 6h50\" fill=\"none\" stroke=\"#9a8cff\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"100\" width=\"140\" height=\"4\" fill=\"#e0b04a\" opacity=\".7\"/>" }
     }
   ],
   "tools": [

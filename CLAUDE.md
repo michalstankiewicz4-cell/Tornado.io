@@ -89,6 +89,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   (wspólny ze playerem `tools/player.html`, opis `docs/tools/player.md`), narzędzia AI: scenariusz ScriptKit
   `js/render/film/script.js`, samokadrowanie, storyboard i lekarz filmu `js/labs/film-studio/tools.js`, dziennik
   poleceń w studiu; galeria nagrań FilmLibrary `js/render/film/library.js` (IndexedDB).
+- Laboratorium mowy (2026-12-14): `labs/speech.html` (`js/labs/speech/`, opis `docs/labs/speech.md`) — SpeechKit
+  `js/audio/speech/` (wymowa z reguł `g2p.js`, prozodia `prosody.js`, syntezator formantowy LF `synth.js`, głoski
+  `phones.js`). Kod własny z opisów fonetyki — nie kopiować cudzych syntezatorów (eSpeak NG itp.). Nowa kategoria
+  laboratoriów „sound” (kropka w `ui/shell/menubar.css` — do przeniesienia).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
