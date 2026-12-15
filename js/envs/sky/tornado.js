@@ -52,7 +52,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const FUNNEL_FS = /* glsl */`
-uniform float uTime, uSpin, uAlpha, uLight; uniform vec3 uCol, uFogCol; uniform float uFogDen;
+uniform float uTime, uSpin, uAlpha, uLight, uTop; uniform vec3 uCol, uFogCol; uniform float uFogDen;
 varying vec2 vUv; varying float vH; varying vec3 vW;
 float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -60,7 +60,7 @@ float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 void main() {
   vec2 q = vec2(vUv.x * 7.0 - uTime * uSpin * 0.18 + vUv.y * 3.0, vUv.y * 14.0 - uTime * 0.9);   // pasma wirują i wznoszą się
   float n = vn(q) * 0.6 + vn(q * 2.3) * 0.3 + vn(q * 5.1) * 0.1;
-  float edge = smoothstep(0.0, 0.05, vH) * (1.0 - smoothstep(0.85, 1.0, vH));
+  float edge = smoothstep(0.0, 6.0 / max(uTop, 60.0), vH) * (1.0 - smoothstep(0.85, 1.0, vH));   // dół: kilka metrów nad gruntem (było 5 % wysokości — lejek wisiał w powietrzu)
   float a = uAlpha * edge * (0.45 + 0.75 * n);
   vec3 c = uCol * (0.55 + 0.45 * n) * uLight;
   float d = length(vW - cameraPosition);
@@ -149,7 +149,8 @@ export function createTornado(scene) {
       group.visible = true; group.position.set(T.x, T.base, T.z);
       U.uRc.value = T.rc * (w ? 0.35 : 0.6); U.uTop.value = T.top; U.uSpin.value = 0.5 + 2.5 * s; U.uBend.value = w ? 1.4 : 0.6;
       U.uAlpha.value = (w ? 0.55 + 0.3 * s : 0.7 + 0.25 * s) * T.fade;
-      U.uCol.value.setRGB(...(w ? [0.62, 0.65, 0.68] : [0.2 + 0.04 * s, 0.18, 0.16]));   // nad lądem ciemny od kurzu
+      // nad lądem ciemny od kurzu — kolor podany w sRGB (wcześniej brany wprost jako liniowy: lejek wychodził jasny jak niebo)
+      if (w) U.uCol.value.setRGB(0.62, 0.65, 0.68); else U.uCol.value.setRGB(0.2 + 0.04 * s, 0.18, 0.16, THREE.SRGBColorSpace);
       if (env.light != null) U.uLight.value = env.light;
       if (env.fog) { U.uFogCol.value.copy(env.fog.color); U.uFogDen.value = env.fog.density; }
       funnel.scale.set(1, T.top, 1);

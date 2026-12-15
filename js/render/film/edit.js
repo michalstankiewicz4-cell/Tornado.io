@@ -99,6 +99,7 @@ export function normalizeProject(p = {}) {
       tornado: num(W.tornado, 0, 1, 0.6), weather: typeof W.weather === 'string' ? W.weather.slice(0, 20) : 'overcast', sunEl: num(W.sunEl, -6, 70, 18), sunAz: num(W.sunAz, 0, 360, 230),
       route: oneOf(W.route, ROUTES, 'road'), points: Array.isArray(W.points) ? W.points.filter(pt2).slice(0, 200) : [], start: W.start === undefined || W.start === null ? null : num(W.start, -800, 5000, null),
       speedKeys: normalizeTrack(W.speedKeys, -40, 160), tornadoKeys: normalizeTrack(W.tornadoKeys, 0, 1),
+      tornadoX: num(W.tornadoX, -1100, 1100, -520), tornadoZ: num(W.tornadoZ, -1100, 1100, 760), tornadoXKeys: normalizeTrack(W.tornadoXKeys, -1100, 1100), tornadoZKeys: normalizeTrack(W.tornadoZKeys, -1100, 1100),
       actors: { driver: normalizeActor(W.actors && W.actors.driver, ACTORS_DEFAULT.driver), passenger: normalizeActor(W.actors && W.actors.passenger, ACTORS_DEFAULT.passenger) },
       enter: W.enter === undefined || W.enter === null ? null : num(W.enter, 0, 36000, null) },
     shots, titles: (Array.isArray(p.titles) ? p.titles : []).slice(0, 200).map(normalizeTitle),
@@ -166,7 +167,57 @@ export const SAMPLE_TALK = {
   titles: [],
   audio: { voice: 1, engine: 1, wind: 1, tornado: 1 },
 };
-export const SAMPLES = { storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
+// cały film „Łowcy burz” — trzy próby złączone w jedną akcję: pola i tytuł (próba „Łowcy burz”), wsiadanie i rozmowa
+// („Rozmowa w Polonezie”), trąba idzie w stronę drogi, zawracanie i ucieczka („Zawracanie”). Jedna trasa (własna:
+// prosto, zawrotka jak w „Zawracaniu”, z powrotem drugim pasem), prędkość i miejsce trąby z kluczy w czasie akcji.
+const UZ = -186;   // przesunięcie zawrotki z próby „Zawracanie” wzdłuż drogi
+export const SAMPLE_FILM = {
+  title: 'Łowcy burz', fps: 24, aspect: '2.39', sensor: 's35', angle: 180,
+  world: { route: 'custom', start: 0, paint: 0, lights: true, tornado: 0.6, weather: 'overcast', sunEl: 16, sunAz: 230, enter: 6,
+    points: [[-1.45, -750], ...ROUTES.uturn.points.slice(1, -1).map(([x, z]) => [x, z + UZ]), [1.45, -890]],
+    speedKeys: { ease: 'smooth', keys: [{ t: 0, v: 0 }, { t: 16, v: 0 }, { t: 20, v: 50 }, { t: 24, v: 65 }, { t: 44, v: 70 }, { t: 50, v: 40 }, { t: 53, v: 15 }, { t: 61, v: 15 }, { t: 65, v: 50 }, { t: 71, v: 95 }, { t: 82, v: 100 }] },
+    tornadoKeys: { ease: 'smooth', keys: [{ t: 0, v: 0.55 }, { t: 30, v: 0.75 }, { t: 50, v: 0.95 }, { t: 60, v: 1 }] },
+    tornadoX: -480, tornadoZ: 200,
+    tornadoXKeys: { ease: 'linear', keys: [{ t: 0, v: -480 }, { t: 30, v: -400 }, { t: 40, v: -330 }, { t: 55, v: -170 }, { t: 65, v: -60 }, { t: 75, v: 40 }, { t: 90, v: 150 }] },
+    tornadoZKeys: { ease: 'linear', keys: [{ t: 0, v: 200 }, { t: 30, v: 100 }, { t: 40, v: 60 }, { t: 55, v: 0 }, { t: 65, v: -90 }, { t: 75, v: -180 }, { t: 90, v: -260 }] },
+    actors: { driver: { on: true }, passenger: { on: true } } },
+  shots: [
+    { name: 'Pola', dur: 6, world: 0, rig: 'drone', params: { height: 30, dist: 40, orbit: 6, angle: -150 }, lens: { focal: 24, stop: 5.6 }, in: { type: 'fade', dur: 1.5 }, grade: { saturation: 0.85, temperature: -0.2 } },
+    { name: 'Wsiadanie', dur: 5, world: 5.5, rig: 'tripod', params: { side: 6.5, height: 1.5, at: -742, pan: 1 }, lens: { focal: 28, stop: 4 }, in: { type: 'dissolve', dur: 1 } },
+    { name: 'Przez szybę', dur: 6.5, world: 10.5, rig: 'hood', params: { back: 1, x: 0, z: 1.55 }, lens: { focal: 28, stop: 2.8 } },
+    { name: 'Ruszamy', dur: 4, world: 16.5, rig: 'tracking', params: { side: 8, height: 1.2, lead: 0, aim: 0.4 }, lens: { focal: 35, stop: 2.8 } },
+    { name: 'Droga przez szybę', dur: 3.5, world: 21, rig: 'pov', params: { look: -12, down: 4 }, lens: { focal: 24, stop: 4 } },
+    { name: 'Tam… patrz!', dur: 4, world: 25, rig: 'hood', params: { back: 1, x: 0.2, z: 1.55 }, lens: { focal: 50, stop: 2 } },
+    { name: 'Lej nad polem', dur: 4.5, world: 29, rig: 'pov', params: { look: -32, down: -4 }, lens: { focal: 50, stop: 4 } },
+    { name: 'Jedź bliżej', dur: 3, world: 33.5, rig: 'hood', params: { back: 1, x: -0.35, z: 1.55 }, lens: { focal: 50, stop: 2 } },
+    { name: 'Z tyłu, trąba w tle', dur: 4.5, world: 37, rig: 'tracking', params: { side: 6, height: 1.4, lead: -8, aim: 0.4 }, lens: { focal: 35, stop: 4 } },
+    { name: 'Idzie na drogę', dur: 4, world: 42, rig: 'pov', params: { look: -50, down: -2 }, lens: { focal: 28, stop: 4 } },
+    { name: 'Prosto na nas', dur: 3, world: 46, rig: 'hood', params: { back: 1, x: -0.35, z: 1.55 }, lens: { focal: 50, stop: 2 } },
+    { name: 'Zawracamy', dur: 2.8, world: 49, rig: 'hood', params: { back: 1, x: 0, z: 1.55 }, lens: { focal: 28, stop: 2.8 } },
+    { name: 'Zawracanie z góry', dur: 9, world: 52, rig: 'path', params: { car: 0, aim: 1 }, path: [[-30, 22, 10 + UZ], [-12, 28, 40 + UZ], [12, 26, 62 + UZ], [30, 20, 80 + UZ]], lens: { focal: 35, stop: 5.6 },
+      anim: { 'lens.focal': { ease: 'smooth', keys: [{ t: 0, v: 28 }, { t: 9, v: 45 }] } } },
+    { name: 'Ostrość na auto', dur: 5, world: 60, rig: 'tripod', params: { side: 10, height: 1.3, at: 26 + UZ, pan: 1 }, lens: { focal: 85, stop: 1.4, focus: 2.5 },
+      anim: { 'lens.focus': { ease: 'smooth', keys: [{ t: 0.3, v: 2.5 }, { t: 1.2, v: 27.5 }, { t: 2.4, v: 27 }, { t: 3.2, v: 21 }, { t: 3.7, v: 16 }, { t: 4.2, v: 10.5 }, { t: 4.8, v: 6 }] } } },
+    { name: 'Odjazd', dur: 5, world: 65, rig: 'path', params: { car: 1, aim: 1 }, lens: { focal: 24, stop: 4 } },
+    { name: 'Ucieczka', dur: 4, world: 70, rig: 'tracking', params: { side: 4, height: 1.4, lead: 10, aim: 0 }, lens: { focal: 35, stop: 4 } },
+    { name: 'Kran w górę', dur: 7, world: 75, rig: 'crane', params: { side: -9, at: -560, arm: 8, column: 1.6 }, lens: { focal: 28, stop: 5.6 }, out: { type: 'fade', dur: 2.5 }, grade: { exposure: -0.2, contrast: 1.1, saturation: 0.8 } },
+  ],
+  lines: [
+    { who: 'driver', at: 11, text: 'No to jedziemy.', mood: 'smile' },
+    { who: 'passenger', at: 12.6, text: 'Radio mówi, że będzie trąba.', mood: 'none' },
+    { who: 'driver', at: 25.4, text: 'Tam… patrz! Lej nad polem!', mood: 'surprised' },
+    { who: 'passenger', at: 33.8, text: 'Jedź bliżej!', mood: 'smile' },
+    { who: 'passenger', at: 46.3, text: 'Ona idzie prosto na drogę!', mood: 'afraid' },
+    { who: 'driver', at: 49.2, text: 'Zawracamy! Trzymaj się!', mood: 'afraid' },
+  ],
+  titles: [
+    { text: 'ŁOWCY BURZ', at: 1, dur: 4, kind: 'title' },
+    { text: 'Gdzieś na Mazowszu, sierpień', at: 6.3, dur: 3.5, kind: 'caption' },
+    { text: 'Tornado.io · GameLaboratory', at: 76, dur: 4, kind: 'credits' },
+  ],
+  audio: { voice: 1, engine: 1, wind: 1, tornado: 1 },
+};
+export const SAMPLES = { film: ['Łowcy burz (cały film)', SAMPLE_FILM], storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
 // punkty trasy auta z projektu (null — prosto drogą w kółko)
 export function routeOf(world) {
   if (world.route === 'custom') return world.points.length >= 2 ? world.points : null;

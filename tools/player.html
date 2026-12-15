@@ -18,15 +18,26 @@
 <script src="../ui/data/catalog.js"></script>
 <script src="../ui/shell/menubar.js"></script>
 <script src="../ui/shell/loader.js"></script>
-<div id="view"><div id="stageBox"><video id="video" playsinline></video><b id="title"></b></div></div>
+<div id="view"><div id="stageBox"><video id="video" playsinline></video></div>
+  <div id="ctl" class="show">
+    <div class="top"><b id="title"></b></div>
+    <button type="button" id="big" class="big" aria-label="Graj" hidden></button>
+    <div id="flash" class="flash"></div>
+    <div id="speedMenu" class="menu" hidden></div>
+    <div class="bottom">
+      <div id="prog" class="prog" role="slider" aria-label="Przewijanie" tabindex="0"><div class="rail"><i class="hov"></i><i class="fill"></i><i class="knob"></i></div><b id="tip" class="tip" hidden>0:00</b></div>
+      <div class="btns">
+        <button type="button" id="play" class="ib" title="Graj (k)" aria-label="Graj"></button>
+        <div class="vol"><button type="button" id="mute" class="ib" title="Wycisz (m)" aria-label="Wycisz"></button><input type="range" id="vol" min="0" max="1" step="0.02" value="0.9" aria-label="Głośność"></div>
+        <b class="tc" id="time">0:00 / 0:00</b>
+        <span class="sp"></span>
+        <button type="button" id="gear" class="ib" title="Ustawienia" aria-label="Ustawienia"></button>
+        <button type="button" id="full" class="ib" title="Pełny ekran (f)" aria-label="Pełny ekran"></button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="bar">
-  <button type="button" id="home" title="Na początek (Home)">⏮</button>
-  <button type="button" id="play" title="Spacja; ← → — klatka">Graj</button>
-  <input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Przewijanie">
-  <b class="tc" id="time">0:00 / 0:00</b>
-  <select id="speed" title="Tempo"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
-  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.9" title="Głośność" aria-label="Głośność">
-  <button type="button" id="full" title="Pełny ekran (F)">⛶</button>
   <button type="button" id="open" title="Otwórz MP4 albo projekt JSON (albo upuść plik na stronę)">Otwórz plik…</button>
   <input type="file" id="file" accept="video/*,.mp4,.json,application/json" hidden>
   <span class="sp"></span>
@@ -34,19 +45,14 @@
 </div>
 <aside class="panel" data-std="info">
   <h2 class="stdName">Player filmów</h2>
-  <p class="stdText">Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem. Spacja — graj / pauza, ← → — klatka, F — pełny ekran.</p>
+  <p class="stdText">Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem. Sterowanie jak w YouTube: kliknięcie w obraz lub spacja / k — graj, pauza; ← → — 5 s, j l — 10 s, , . — klatka (w pauzie), 0–9 — miejsce w filmie, m — wycisz, ↑ ↓ — głośność, f — pełny ekran (też dwuklik), &lt; &gt; — tempo. Zębatka: tempo i jakość projektów na żywo.</p>
 </aside>
 <aside class="panel" data-window="gallery" data-title="Gallery" data-title-pl="Galeria" data-side="left">
   <h3>Nagrania</h3>
   <div class="films" id="recList"></div>
   <h3>Projekty (na żywo)</h3>
   <div class="films" id="projList"></div>
-  <p class="note">Nagrania są w tej przeglądarce (IndexedDB) — do przeniesienia: Pobierz. Projekty grane na żywo liczą obraz w czasie odtwarzania: jakość w oknie Jakość.</p>
-</aside>
-<aside class="panel" data-window="quality" data-title="Quality" data-title-pl="Jakość" data-side="right">
-  <div class="row"><span>Podklatki</span><select id="samples"><option value="1">1 (najszybciej)</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select><output></output></div>
-  <div class="row"><span>Rozdzielczość</span><select id="res"><option value="0.5">50 %</option><option value="0.75">75 %</option><option value="1">100 %</option></select><output></output></div>
-  <p class="note">Dotyczy projektów na żywo. Pliki MP4 grają w jakości, w jakiej je nagrano.</p>
+  <p class="note">Nagrania są w tej przeglądarce (IndexedDB) — do przeniesienia: Pobierz. Projekty grane na żywo liczą obraz w czasie odtwarzania: jakość — zębatka na pasku playera.</p>
 </aside>
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>

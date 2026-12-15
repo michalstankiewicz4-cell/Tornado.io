@@ -48,6 +48,13 @@ export function compileScript(s) {
   // prędkość: liczba (km/h) albo pary [czas akcji, km/h]
   if (Array.isArray(W.speed)) world.speedKeys = { ease: 'smooth', keys: W.speed.filter((p) => Array.isArray(p) && p.length === 2).map(([t, v]) => ({ t, v })) };
   else if (Number.isFinite(W.speed)) world.speed = W.speed;
+  // miejsce trąby: [x, z] albo trójki [czas akcji, x, z] (x — od osi drogi, ujemne po lewej; z — wzdłuż drogi)
+  if (Array.isArray(W.tornadoAt) && W.tornadoAt.length === 2 && W.tornadoAt.every(Number.isFinite)) [world.tornadoX, world.tornadoZ] = W.tornadoAt;
+  else if (Array.isArray(W.tornadoAt)) {
+    const tri = W.tornadoAt.filter((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite));
+    if (tri.length) { world.tornadoXKeys = { ease: 'smooth', keys: tri.map(([t, x]) => ({ t, v: x })) }; world.tornadoZKeys = { ease: 'smooth', keys: tri.map(([t, , z]) => ({ t, v: z })) }; }
+  }
+  if (Array.isArray(W.points)) { world.route = 'custom'; world.points = W.points; }
   const shots = [], titles = [], lines = [];
   let Tf = 0, Tw = 0;
   const all = (Array.isArray(s.scenes) ? s.scenes : [{ shots: s.shots }]).flatMap((sc) => (Array.isArray(sc && sc.shots) ? sc.shots.map((x, i) => ({ ...x, heading: i === 0 ? sc.heading : null })) : []));

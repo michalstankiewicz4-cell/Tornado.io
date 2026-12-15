@@ -53,7 +53,9 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 - **Akcja** (okno Akcja, czas świata): trasa auta — prosto drogą w kółko, zawracanie albo własne punkty `world.points`;
   prędkość z kluczy `world.speedKeys` (km/h, ujemna — cofanie) — droga to całka prędkości (Simpson co 1/120 s),
   kierunek ze stycznej trasy, skręt kół z krzywizny (Ackermann w RoadKit), światła stopu przy hamowaniu; siła trąby
-  z kluczy `world.tornadoKeys`.
+  z kluczy `world.tornadoKeys`; miejsce trąby: `world.tornadoX` (od osi drogi, m — ujemne po prawej przy jeździe w +z),
+  `world.tornadoZ` (wzdłuż drogi) albo klucze `world.tornadoXKeys`, `tornadoZKeys` (okno Akcja: „Trąba od drogi”,
+  „Trąba wzdłuż drogi”) — trąba idzie przez pola, dźwięk wiru za nią.
 - **Ścieżka kamery**: urządzenie „Po ścieżce” (`shot.path` — punkty [x, y, z], w świecie albo względem auta), postęp
   bez kluczy od 0 do 1 przez całe ujęcie (PathKit `js/render/film/path.js`).
 
@@ -64,8 +66,9 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
   (17,7 : 1), ręce trzymają ją do ±70°. Pasażer: ręce na udach. Bark ok. 0,5 m od obręczy — łokcie zgięte.
 - **Wsiadanie** (`world.enter` — chwila akcji, 3,2 s): drzwi, tyłem do fotela, schylenie, obrót i nogi do środka,
   drzwi, ręce na kierownicę. Auto powinno wtedy stać.
-- **Kwestie** (`lines`, czas akcji — każda kamera filmująca tę chwilę widzi tę samą kwestię): plan wypowiedzi z VoiceKit
-  (`planBabble`, ziarno z tekstu) prowadzi i głos z formantów, i usta (LipsyncKit `js/render/film/lipsync.js`).
+- **Kwestie** (`lines`, czas akcji — każda kamera filmująca tę chwilę widzi tę samą kwestię): mówione po polsku przez
+  SpeechKit (`js/audio/speech/`, laboratorium mowy) głosem aktora (wysokość, krtań z okna Obsada); te same głoski prowadzą
+  usta (LipsyncKit `js/render/film/lipsync.js`). Gotowe próbki trafiają do ścieżki dźwiękowej (SoundtrackKit).
   Nastrój kwestii — wyraz twarzy. Mrugnięcia co 2,5–5,5 s z ziarna. Napis (`sub`) — tam, gdzie kwestia pierwszy raz
   jest w kadrze. W nagraniu głos z miejsca głowy mówiącego.
 - W ujęciu „Oczy kierowcy” głowa kierowcy jest ukryta.
@@ -79,7 +82,8 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
   orbit), `lens` (mm albo wide, normal, tele; bez — samokadrowanie), `stop`, `focus` („3>12” — przeciąganie), `grade`
   (warm, cold, bleach, night, dramatic albo obiekt), `in` / `out` (cut, dissolve, fade), `dur`, `at` (czas akcji),
   `say` ([{ who, text, mood, at }]), `title`, `caption`, `credits`. Świat: `world` (`weather`, `tornado`, `route`,
-  `start`, `speed` — liczba albo pary [czas akcji, km/h], `enter`, `cast`). Scen kilka: `scenes[].heading` — podpis
+  `start`, `speed` — liczba albo pary [czas akcji, km/h], `tornadoAt` — [x, z] albo trójki [czas akcji, x, z],
+  `points` — własna trasa [[x, z], …], `enter`, `cast`). Scen kilka: `scenes[].heading` — podpis
   miejsca na pierwszym ujęciu.
 - **Samokadrowanie** (`autoframe(k, plan, temat)`): odległość kamery od tematu w połowie ujęcia, plan → wysokość kadru
   w świecie (np. MS kierowcy 0,9 m, MS auta 2,3 m), ogniskowa = wysokość kadru na sensorze × odległość / wysokość kadru.
@@ -119,10 +123,15 @@ wartości domyślne.
 - `project()` — kopia projektu; `load(p)` — wczytanie (po `normalizeProject`);
 - `seek(T)` — czas filmu → `{ T, a, b, mix, fade }`; `play(on)`, `pause(on)` (pętla), `frame(add)` — jedna klatka;
 - `select(k)`, `layout()` — ujęcia z czasem filmu (`start`, `end`) i świata (`world`);
-- `key(k, path, t, v)` — klucz ujęcia k; `worldKey('speed' | 'tornado', t, v)` — klucz akcji; `ease(k, path, rodzaj)`;
+- `key(k, path, t, v)` — klucz ujęcia k; `worldKey('speed' | 'tornado' | 'tornadoX' | 'tornadoZ', t, v)` — klucz akcji; `ease(k, path, rodzaj)`;
 - `set({ samples, res, refine, guides, recW, recRate, recSamples, recAudio })`; `record()`, `stopRecording()`.
 
-## Dalej (plan studia)
+## Film „Łowcy burz”
 
-Film „Łowcy burz” (punkt 7). Muzyka w ścieżce dźwięku —
+Przykład `SAMPLES.film` (`SAMPLE_FILM` w `edit.js`, 1:21, 17 ujęć): trzy próby złączone w jedną akcję na własnej
+trasie — pola i tytuł, wsiadanie i rozmowa, jazda, trąba idzie przez pola na drogę, zawracanie (zawrotka z próby
+„Zawracanie”) i ucieczka, kran z napisami. Lekarz filmu: bez uwag.
+
+## Dalej (plan studia)
+ Muzyka w ścieżce dźwięku —
 po skopiowaniu MusicKit z GameLaboratory.

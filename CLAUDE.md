@@ -92,7 +92,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Laboratorium mowy (2026-12-14): `labs/speech.html` (`js/labs/speech/`, opis `docs/labs/speech.md`) — SpeechKit
   `js/audio/speech/` (wymowa z reguł `g2p.js`, prozodia `prosody.js`, syntezator formantowy LF `synth.js`, głoski
   `phones.js`). Kod własny z opisów fonetyki — nie kopiować cudzych syntezatorów (eSpeak NG itp.). Nowa kategoria
-  laboratoriów „sound” (kropka w `ui/shell/menubar.css` — do przeniesienia).
+  laboratoriów „sound” (kropka w `ui/shell/menubar.css` — do przeniesienia). Studio mówi kwestie SpeechKit
+  (`js/labs/film-camera/set.js` → `script`), film „Łowcy burz” to przykład `SAMPLE_FILM` w `edit.js`; trąba z kluczy
+  miejsca (`set.tornadoPath`, `tornadoPos`). W `js/envs/sky/tornado.js` poprawione: kolor lejka nad lądem w sRGB i dół
+  lejka przy gruncie — do przeniesienia do GameLaboratory.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

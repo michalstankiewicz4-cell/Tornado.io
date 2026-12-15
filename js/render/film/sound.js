@@ -5,8 +5,8 @@
 // renderSoundtrack({ duration, sampleRate, step, listener(t) → { position, quaternion },
 //   sources: [{ sound, params(t) → {…}, at(t) → Vector3 | null (null — bez miejsca, np. wiatr wokół), gain, ref }],
 //   gain(t) — głośność całości 0…1 (np. wyciszenie razem z obrazem),
-//   voices: [{ start (s filmu), text, plan, voice, seed, at(t) → Vector3, ref, gain }] — kwestie: głos z formantów (VoiceKit
-//   babble) według planu wypowiedzi, z miejsca głowy mówiącego }) → AudioBuffer
+//   voices: [{ start (s filmu), speech: { samples, sr } (SpeechKit) albo text, plan, voice, seed (VoiceKit babble),
+//   at(t) → Vector3, ref, gain }] — kwestie z miejsca głowy mówiącego }) → AudioBuffer
 import * as THREE from '../../../vendor/three/three.module.js';
 import { loopInto } from '../../audio/sfx/sfxkit.js';
 import { babble } from '../../audio/voice/voicekit.js';
@@ -27,8 +27,13 @@ export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 
   for (const vo of voices) {
     if (!(vo.start >= 0 && vo.start < duration)) continue;
     const g = ctx.createGain(); g.gain.value = 0; const pan = ctx.createStereoPanner(); g.connect(pan); pan.connect(master);
-    let x = vo.seed >>> 0 || 1; const rand = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
-    babble(ctx, g, vo.start, vo.text, { ...vo.voice, plan: vo.plan, rand });
+    if (vo.speech) {   // gotowe próbki (SpeechKit)
+      const b = ctx.createBuffer(1, vo.speech.samples.length, vo.speech.sr); b.copyToChannel(vo.speech.samples, 0);
+      const src = ctx.createBufferSource(); src.buffer = b; src.connect(g); src.start(vo.start);
+    } else {
+      let x = vo.seed >>> 0 || 1; const rand = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+      babble(ctx, g, vo.start, vo.text, { ...vo.voice, plan: vo.plan, rand });
+    }
     live.push({ s: { at: vo.at, ref: vo.ref || 1.5, gain: vo.gain ?? 2.2 }, g, pan, h: null });
   }
   const inv = new THREE.Quaternion(), rel = new THREE.Vector3();
@@ -49,8 +54,12 @@ export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 
   };
   update(0);
   const q = 128 / sampleRate;   // kontekst staje tylko na granicy bloku 128 próbek
+  const end = ctx.length / sampleRate;
+  let last = 0;
   for (let t = step; t < duration; t += step) {
     const tt = Math.round(t / q) * q;
+    if (tt <= last || tt >= end) continue;   // granica bloku zaokrąglona do końca nagrania albo dwa razy ta sama — bez zatrzymania
+    last = tt;
     ctx.suspend(tt).then(() => { update(tt); ctx.resume(); });
   }
   return ctx.startRendering();

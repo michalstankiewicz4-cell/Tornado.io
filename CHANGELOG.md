@@ -1,5 +1,21 @@
 # Zmiany
 
+## 0.92.0 — 2026-12-15
+- Film „Łowcy burz” (studio filmowe 0.5.0, przykład „Łowcy burz (cały film)”, 1:21, 17 ujęć): trzy próby złączone w jedną
+  akcję na własnej trasie — pola i tytuł, wsiadanie i rozmowa, trąba idzie przez pola na drogę, zawracanie, ucieczka,
+  kran z napisami. Lekarz filmu: bez uwag.
+- Studio: kwestie mówione po polsku przez SpeechKit (laboratorium mowy) zamiast bełkotu VoiceKit — ten sam głos w nagraniu
+  i w playerze, usta z tych samych głosek; miejsce trąby z kluczy w czasie akcji (okno Akcja: „Trąba od drogi”, „Trąba
+  wzdłuż drogi”, `worldKey('tornadoX' | 'tornadoZ')`, scenariusz `world.tornadoAt`, własna trasa `world.points`);
+  trąba rysowana w miejscu z chwili kadru (także po przewinięciu).
+- Player filmów 0.2.0: sterowanie jak w YouTube — na obrazie, pasek postępu z dymkiem czasu, Graj / Pauza i głośność
+  na dole, duży przycisk na środku, kliknięcie w obraz — pauza, dwuklik — pełny ekran, zębatka (tempo, jakość),
+  chowanie po 2,5 s, klawisze YouTube (k, j, l, ← →, , ., 0–9, m, f, &lt; &gt;); pasy kadru nad płótnem na żywo.
+- Poprawki: grunt planu zdjęciowego pod drogą (droga migotała i znikała w głębi — kamera filmowa 0.4.1); trąba nad lądem
+  ciemna od kurzu (kolor podany w sRGB brany był jako liniowy — lejek jasny jak niebo) i sięga gruntu (dół był 5 %
+  wysokości nad ziemią) — `js/envs/sky/tornado.js`, do przeniesienia do GameLaboratory; ścieżka dźwiękowa nie zatrzymuje
+  się na końcu nagrania (błąd OfflineAudioContext przy długości równej krokowi).
+
 ## 0.91.0 — 2026-12-14
 - Nowe laboratorium mowy 0.1.0 (`labs/speech.html`, kategoria Mowa i dźwięk; opis `docs/labs/speech.md`): polska mowa
   liczona od zera w przeglądarce, SpeechKit `js/audio/speech/` — wymowa z reguł (zmiękczenia, samogłoski nosowe zależne

@@ -14,7 +14,7 @@ import { RIGS } from '../../render/film/rigs.js';
 const V = new THREE.Vector3();
 export function subjectAt(E, on, world) {
   const set = E.set;
-  if (on === 'tornado') return new THREE.Vector3(set.TWIST[0], 120, set.TWIST[1]);
+  if (on === 'tornado') { const p = set.tornadoPos(world); return new THREE.Vector3(p[0], 120, p[1]); }
   set.setWorld(world);
   const a = set.cast.actors[on];
   if ((on === 'driver' || on === 'passenger') && a) return a.c.rig.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.08, 0));

@@ -34,6 +34,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     stage.setSky({ weather: p.world.weather, sunEl: p.world.sunEl, sunAz: p.world.sunAz }); set.setTornado(p.world.tornado); set.setPaint(p.world.paint);
     set.drive({ route: routeOf(p.world), speedKeys: p.world.speedKeys, start: p.world.start });
     set.script({ actors: p.world.actors, enter: p.world.enter, lines: p.lines });
+    set.tornadoPath({ x: p.world.tornadoX, z: p.world.tornadoZ, xKeys: p.world.tornadoXKeys, zKeys: p.world.tornadoZKeys });
   }
   const relayout = () => { L = layout(P()); total = duration(P()); };
   // chwila filmu, w której akcja (czas świata w) jest w kadrze po raz pierwszy (albo null)
@@ -77,7 +78,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     const p = P(), R = frameRect(out), r = at(p, T, L), pr = out ? 1 : renderer.getPixelRatio();
     const bw = Math.round(R.vw * pr * (out ? 1 : res)), bh = Math.round(R.vh * pr * (out ? 1 : res));
     shootA.resize(bw, bh); if (r.b) shootB.resize(bw, bh);
-    tornadoAt(r.a.world);
+    tornadoAt(r.a.world); set.tornadoPos(r.a.world); set.stepTornado(0, camera);   // trąba w miejscu z chwili akcji (także po przewinięciu)
     if (window.LabPerf) window.LabPerf.begin(renderer);
     if (r.b) shootOne(shootB, r.b, R, add, samples);
     const A = shootOne(shootA, r.a, R, add, samples);

@@ -95,7 +95,7 @@ function buildTimeline() {
     const d = el('i', { className: 'tlKey', textContent: '◆', title: `${path}: ${+key.v.toFixed(2)} (${key.t.toFixed(2)} s ujęcia)` });
     d.style.insetInlineStart = (x0.start + key.t) * k + 'px'; d.onpointerdown = (e) => dragKey(e, path, i); ks.push(d);
   });
-  for (const [name, tr] of [['prędkość', P.world.speedKeys], ['trąba', P.world.tornadoKeys]]) if (tr) for (const key of tr.keys) for (const y of L) if (key.t >= y.world && key.t < y.world + y.shot.dur) {
+  for (const [name, tr] of [['prędkość', P.world.speedKeys], ['trąba', P.world.tornadoKeys], ['trąba od drogi', P.world.tornadoXKeys], ['trąba wzdłuż drogi', P.world.tornadoZKeys]]) if (tr) for (const key of tr.keys) for (const y of L) if (key.t >= y.world && key.t < y.world + y.shot.dur) {
     const d = el('i', { className: 'tlKey world', textContent: '◆', title: `${name}: ${+key.v.toFixed(2)} (akcja ${key.t.toFixed(2)} s)` });
     d.style.insetInlineStart = (y.start + key.t - y.world) * k + 'px'; d.onpointerdown = () => { T = y.start + key.t - y.world; playing = false; dirty = true; }; ks.push(d);
   }
@@ -250,11 +250,17 @@ function showAction() {
     track: () => W().speedKeys, put: (tr) => { W().speedKeys = tr; set.drive({ route: routeOf(W()), speedKeys: tr, start: W().start }); dirty = true; } });
   const tw = keyed({ label: 'Trąba', lo: 0, hi: 1, step: 0.05, fmt: (v) => (v > 0 ? `${Math.round(v * 100)} %` : 'brak'), now: () => snap(worldNow()), base: () => W().tornado, setBase: (v) => { W().tornado = v; dirty = true; },
     track: () => W().tornadoKeys, put: (tr) => { W().tornadoKeys = tr; dirty = true; } });
-  animated.slice(-2).forEach((f) => { f.world = true; });
+  // położenie trąby: od osi drogi (x, ujemne — po lewej przy jeździe w +z) i wzdłuż drogi (z)
+  const twPath = () => set.tornadoPath({ x: W().tornadoX, z: W().tornadoZ, xKeys: W().tornadoXKeys, zKeys: W().tornadoZKeys });
+  const twX = keyed({ label: 'Trąba od drogi', lo: -1100, hi: 1100, step: 5, fmt: (v) => `${Math.round(v)} m`, now: () => snap(worldNow()), base: () => W().tornadoX, setBase: (v) => { W().tornadoX = v; twPath(); dirty = true; },
+    track: () => W().tornadoXKeys, put: (tr) => { W().tornadoXKeys = tr; twPath(); dirty = true; } });
+  const twZ = keyed({ label: 'Trąba wzdłuż drogi', lo: -1100, hi: 1100, step: 5, fmt: (v) => `${Math.round(v)} m`, now: () => snap(worldNow()), base: () => W().tornadoZ, setBase: (v) => { W().tornadoZ = v; twPath(); dirty = true; },
+    track: () => W().tornadoZKeys, put: (tr) => { W().tornadoZKeys = tr; twPath(); dirty = true; } });
+  animated.slice(-4).forEach((f) => { f.world = true; });
   const paint = el('select'); opt(paint, POLONEZ.paints.map(([n], i) => [String(i), n])); paint.value = String(P.world.paint); paint.onchange = () => { W().paint = +paint.value; set.setPaint(W().paint); changedProject(false); };
   const lights = el('input', { type: 'checkbox', checked: P.world.lights }); lights.onchange = () => { W().lights = lights.checked; changedProject(false); };
-  kids.push(sp, tw, row('Lakier', paint), el('label', { className: 'chk' }, lights, document.createTextNode(' Światła mijania')),
-    el('p', { className: 'note', textContent: 'Prędkość i trąba: ◇ — klatka kluczowa w czasie akcji pod głowicą. Kierowca jedzie po trasie z prędkością z kluczy (ujemna — cofanie); skręt kół z krzywizny trasy, światła stopu przy hamowaniu.' }));
+  kids.push(sp, tw, twX, twZ, row('Lakier', paint), el('label', { className: 'chk' }, lights, document.createTextNode(' Światła mijania')),
+    el('p', { className: 'note', textContent: 'Prędkość, trąba i jej miejsce (od osi drogi: ujemne — po lewej przy jeździe w +z; wzdłuż drogi: z w metrach): ◇ — klatka kluczowa w czasie akcji pod głowicą. Kierowca jedzie po trasie z prędkością z kluczy (ujemna — cofanie); skręt kół z krzywizny trasy, światła stopu przy hamowaniu.' }));
   $('actionBox').replaceChildren(...kids);
 }
 // okno Klucze: ścieżki zaznaczonego ujęcia i akcji — krzywa, klucze (kliknięcie — przewinięcie, × — usunięcie)
@@ -278,7 +284,10 @@ function showKeys() {
   const W = P.world, toFilmW = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
   if (W.speedKeys) out.push(block('Prędkość auta', W.speedKeys, toFilmW, (x) => { W.speedKeys = x; applyWorld(); }, (v) => `${Math.round(v)} km/h`));
   if (W.tornadoKeys) out.push(block('Trąba', W.tornadoKeys, toFilmW, (x) => { W.tornadoKeys = x; }, (v) => `${Math.round(v * 100)} %`));
-  if (!W.speedKeys && !W.tornadoKeys) out.push(el('p', { className: 'note', textContent: 'Bez kluczy — ◇ przy prędkości i trąbie w oknie Akcja.' }));
+  const twPath = () => set.tornadoPath({ x: W.tornadoX, z: W.tornadoZ, xKeys: W.tornadoXKeys, zKeys: W.tornadoZKeys });
+  if (W.tornadoXKeys) out.push(block('Trąba od drogi', W.tornadoXKeys, toFilmW, (x) => { W.tornadoXKeys = x; twPath(); }, (v) => `${Math.round(v)} m`));
+  if (W.tornadoZKeys) out.push(block('Trąba wzdłuż drogi', W.tornadoZKeys, toFilmW, (x) => { W.tornadoZKeys = x; twPath(); }, (v) => `${Math.round(v)} m`));
+  if (!W.speedKeys && !W.tornadoKeys && !W.tornadoXKeys && !W.tornadoZKeys) out.push(el('p', { className: 'note', textContent: 'Bez kluczy — ◇ przy prędkości i trąbie w oknie Akcja.' }));
   $('keysBox').replaceChildren(...out);
 }
 // okno Obsada: kierowca i pasażer (LifeKit — Człowiek II), głos, wsiadanie
@@ -533,7 +542,7 @@ window.FilmStudioApi = {
     P.shots[k].anim[path] = setKey(P.shots[k].anim[path] || null, t, v); changedProject(); return P.shots[k].anim[path];
   },
   worldKey(which, t, v) {
-    const f = { speed: 'speedKeys', tornado: 'tornadoKeys' }[which]; if (!f) throw new Error("FilmStudioApi.worldKey: 'speed' albo 'tornado'");
+    const f = { speed: 'speedKeys', tornado: 'tornadoKeys', tornadoX: 'tornadoXKeys', tornadoZ: 'tornadoZKeys' }[which]; if (!f) throw new Error("FilmStudioApi.worldKey: 'speed', 'tornado', 'tornadoX' albo 'tornadoZ'");
     if (!(Number.isFinite(t) && t >= 0 && Number.isFinite(v))) throw new Error('FilmStudioApi.worldKey: t ≥ 0, v liczba');
     P.world[f] = setKey(P.world[f], t, v); applyWorld(); changedProject(); return P.world[f];
   },
