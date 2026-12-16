@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.95.1 — 2026-12-16
+- Laboratorium biologiczne 0.2.1: liczby modelu oznaczone — [B] z badań, [P] przyjęte, do sprawdzenia
+  (`docs/labs/biology.md`, `species.js`, tabela `PR` w `grow.js`). Podmienione na liczby z badań: strefa odrostów na pędzie
+  pionowym 2 metamery (15–20 cm, UGA B949), pąki śpiące 0,3 na metamer (2–4 na metr, van Sambeek i in. 2003) bez spadku do
+  40 lat (Fontaine i in. 1999), zarastanie rany −2,6 mm szerokości na 1 mm przyrostu (Neely 1970), okno niskich zapasów
+  od końca przyrostu pędów do późnego lata (Kays i Canham 1991). Nowe reguły: **wilki** na wierzchu poziomych konarów
+  przez 3 lata po cięciu (więcej przy mocniejszym cięciu) i **dawka** — ponad 25 % liści w roku: mniejszy zapas po cięciu
+  i wolniejszy wzrost drzewa przez 2 lata (Gilman 2015). Drzewo bez cięć bez zmian.
+
 ## 0.95.0 — 2026-12-16
 - Laboratorium biologiczne 0.2.0: **przycinanie** (opis i badania `docs/labs/biology.md` → „Przycinanie”). GrowKit
   `grow.js`: cięcia w symulacji (`cuts`) — skrócenie budzi pąki pod cięciem (dominacja wierzchołkowa; na pochylonym pędzie

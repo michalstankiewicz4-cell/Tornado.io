@@ -4,6 +4,11 @@ Pierwszy moduł: **wzrost drzewa rok po roku** — dąb szypułkowy (*Quercus ro
 `js/models/plants/growkit/` (`species.js` — dane gatunku, `grow.js` — symulacja, `mesh.js` — wygląd w chwili t,
 `textures.js` — kora i liść liczone w przeglądarce). Strona: `js/labs/biology/biology.js`, `ui/pages/biology.css`.
 
+**Liczby w tym opisie** (właściciel, 2026-12-16): każda liczba wejściowa modelu ma znacznik — **[B]** z badań (źródło
+obok albo w „Źródłach”), **[P]** przyjęta, do sprawdzenia (dobrana tak, żeby wynik był sensowny, bez pomiaru za nią).
+Liczby w tabelach i przykładach wyników to wyniki symulacji, nie dane wejściowe. Te same znaczniki są przy liczbach
+w kodzie (`species.js`, `grow.js` — tabela `PR`).
+
 ## Co jest w GameLaboratory i co się przydało
 
 - **PlantKit** (`js/models/plants/plantkit.js`, laboratorium roślin, 26 gatunków): każda roślina to *gotowy dorosły
@@ -28,40 +33,43 @@ Pozostałe prawa z literatury, które model wykorzystuje:
 
 - **Reguła Leonarda / model rurek** (Leonardo da Vinci; Shinozaki i in. 1964): suma przekrojów gałęzi nad
   rozgałęzieniem = przekrój pod nim, ogólnie d^Δ = Σ d_i^Δ; pomiary wielu gatunków dają Δ ≈ 1,8–2,3, a Eloy (2011)
-  wyjaśnia regułę odpornością na wiatr. Tu Δ = 2,15; drewno nie maleje, gdy gałąź odpadnie.
-- **Rytmiczny wzrost dębu**: pęd rośnie skokami (w hodowli ~12–14 dni wydłużania, 6–8 dni spoczynku — Favre
+  wyjaśnia regułę odpornością na wiatr. Tu Δ = 2,15 [P] (w zakresie z badań [B]); drewno nie maleje, gdy gałąź odpadnie.
+- **Rytmiczny wzrost dębu**: pęd rośnie skokami (w hodowli ~12–14 dni wydłużania, 6–8 dni spoczynku [B] — Favre
   i Juncker 1989); wiosenny przyrost jest zawiązany w pąku, a latem młode dęby wypuszczają **pędy świętojańskie**
   z nowych, czerwonawych liści — u starszych drzew coraz rzadziej, u brzozy i wierzby ich nie ma.
 - **Pąki przy szczycie pędu**: u dębu pąki skupiają się przy końcu pędu („okółek”), stamtąd wyrastają nowe pędy
-  (Harmer 1991, *Q. petraea*) — w modelu wyrosnąć mogą tylko 4 pąki boczne najbliżej końca pędu.
+  (Harmer 1991, *Q. petraea*) [B] — w modelu wyrosnąć mogą tylko 4 [P] pąki boczne najbliżej końca pędu.
 - **Krótkopędy**: słabszy pąk nie wydłuża się, tylko wypuszcza rozetę liści (wnętrze korony).
-- **Samooczyszczanie**: gałąź w cieniu, która przez 2 lata zbiera za mało światła na metamer, obumiera, stoi
-  szara jeszcze 3 lata i odpada — pień oczyszcza się od dołu.
-- **Fenologia (Polska centralna)**: pąki pękają w maju, przyrost ~4 tygodnie, pędy świętojańskie w lipcu, jesień
-  od października (liście brązowieją), opadanie do listopada; młode dęby trzymają suche liście do wiosny
-  (marcescencja).
-- **Wysokość z wiekiem**: dąb w drzewostanie na dobrym siedlisku ma 26–28 m w 100–120 lat, dojrzały 30–35 m
+- **Samooczyszczanie**: gałąź w cieniu, która przez 2 lata [P] zbiera za mało światła na metamer (próg 0,025 [P]),
+  obumiera, stoi szara jeszcze 3 lata [P] i odpada — pień oczyszcza się od dołu.
+- **Fenologia (Polska centralna)** [B — miesiące; P — dokładne ułamki roku]: pąki pękają w maju (0,33 roku), przyrost
+  ~4 tygodnie (0,075), pędy świętojańskie w lipcu (0,54), jesień od października (0,775, liście brązowieją), opadanie
+  do listopada (0,83–0,93); młode dęby trzymają suche liście do wiosny (marcescencja [B]; do 15 lat [P]).
+- **Wysokość z wiekiem**: dąb w drzewostanie na dobrym siedlisku ma 26–28 m w 100–120 lat, dojrzały 30–35 m [B]
   (Europejski Atlas Gatunków Drzew, JRC); krzywa porównawcza w laboratorium: Chapman–Richards dopasowany do tych
-  liczb (30 · (1 − e^(−0,025·t))^1,3). Drzewo rosnące samotnie jest niższe i ma szerszą koronę.
+  liczb (30 · (1 − e^(−0,025·t))^1,3 — współczynniki [P], dobrane do liczb [B]). Drzewo rosnące samotnie jest niższe i ma szerszą koronę.
 
 ## Model (grow.js)
 
 Co roku:
 
-1. **Cień**: każdy żywy pąk rzuca cień w siatce wokseli 0,25 m — piramida w dół (a · b^−q na q-tej warstwie,
-   b = 1,6, 8 warstw, węższa niż 45°: boki korony dostają światło nieba z ukosa).
-2. **Światło pąka** Q = 1 / (1 + k · cień nad nim); w wokselu, w którym jest więcej niż 3 żywe metamery, mniej
-   (konkurencja o przestrzeń).
+1. **Cień**: każdy żywy pąk rzuca cień w siatce wokseli 0,25 m [P] — piramida w dół (a · b^−q na q-tej warstwie,
+   a = 1, b = 1,6, 8 warstw, we własnym wokselu 0,3 a, rozszerzenie 0,6 woksela na warstwę — węższa niż 45°: boki
+   korony dostają światło nieba z ukosa; wszystko [P]; schemat cienia z modelu Pałubickiego i in. 2009 [B]).
+2. **Światło pąka** Q = 1 / (1 + k · cień nad nim), k = 0,4 [P]; w wokselu, w którym jest więcej niż 3 [P] żywe
+   metamery, mniej (konkurencja o przestrzeń); „do światła” ciągnie też w górę o 0,12 [P].
 3. **W stronę korzenia**: Q gałęzi = suma Q pąków nad nią.
 4. **Samooczyszczanie** (wyżej).
-5. **Od korzenia** zasób v = α · Q pnia dzielony na każdym rozgałęzieniu: oś główna λ · Q_g, boczna (1 − λ) · Q_b
-   (Borchert–Honda). λ maleje z wiekiem (0,56 → 0,46 przez 45 lat): dąb za młodu ma przewodnik, potem rozkłada
-   koronę.
-6. **Los pąka**: ⌊v⌋ metamerów (0,1 m, 3 liście; na końcu pędu rozeta 4 liści), wiosną najwyżej 5, nadwyżka latem
-   (pęd świętojański, do 30. roku). Kierunek: poprzedni + do światła (gradient cienia) + grawitropizm (oś główna w górę,
-   boczne lekko na boki) + drobny los; odgałęzienie 56° od osi, liście co 144° (filotaksja 2/5).
-7. **Promienie** z reguły Leonarda od końców (pęd tegoroczny 3 mm) do pnia; w sezonie przyrost kambium od maja
-   do sierpnia.
+5. **Od korzenia** zasób v = α · Q pnia (α = 3 [P]) dzielony na każdym rozgałęzieniu: oś główna λ · Q_g, boczna
+   (1 − λ) · Q_b (Borchert–Honda [B]). λ maleje z wiekiem (0,56 → 0,46 przez 45 lat [P]; że dąb za młodu ma przewodnik,
+   a potem rozkłada koronę [B]).
+6. **Los pąka**: ⌊v⌋ metamerów (0,1 m [P], 3 liście [P]; na końcu pędu rozeta 4 liści [P] — skupienie liści przy
+   szczycie pędu dębu [B]), w pędzie najwyżej 9 [P], wiosną najwyżej 5 [P], nadwyżka latem (pęd świętojański [B], do
+   30. roku [P]); słabszy pąk (v ≥ 0,3 [P]) — krótkopęd z 5 [P] liśćmi. Kierunek: poprzedni (waga 1,4 [P]) + do
+   światła (0,55 [P]) + grawitropizm (oś główna 0,4 [P] w górę, boczne −0,06 [P] — lekko na boki) + drobny los (0,13 [P]);
+   odgałęzienie 56° [P] od osi, liście co 144° (filotaksja 2/5 [B]).
+7. **Promienie** z reguły Leonarda od końców (pęd tegoroczny 3 mm [P]) do pnia; w sezonie przyrost kambium od maja
+   do sierpnia [B].
 
 Wynik dla ziarna 1 (domyślne parametry):
 
@@ -78,14 +86,14 @@ pniem — jak u dębów rosnących na otwartej przestrzeni. Symulacja 50 lat: ~1
 
 ## Wygląd (mesh.js, textures.js)
 
-- Gałęzie: rury wzdłuż osi (łańcuchy metamerów) z ramką przenoszoną równolegle, 3–18 boków wg grubości; pęd
-  tegoroczny wydłuża się w ~4 tygodnie po pęknięciu pąków; szyja korzeniowa rozszerzona.
+- Gałęzie: rury wzdłuż osi (łańcuchy metamerów) z ramką przenoszoną równolegle, 3–18 boków wg grubości (grafika); pęd
+  tegoroczny wydłuża się w ~4 tygodnie [B] po pęknięciu pąków; szyja korzeniowa rozszerzona (do 1,6 × [P]).
 - Kora: młoda gładka, oliwkowoszara z przetchlinkami → stara z głębokimi podłużnymi bruzdami, listwami łamanymi na
   płyty i porostami (mieszane wg grubości gałęzi; mapa normalnych z tej samej wysokości); pęd tegoroczny zielonawy,
   martwa gałąź szara.
 - Liść: odwrotnie jajowaty, 5 par zaokrąglonych płatów, uszka u nasady, nerwy w mapie normalnych; złożony w płytkie V,
   przeświecający; barwa z instancji: młody jasnożółtozielony (świętojański czerwonawy), dojrzały ciemnozielony,
-  jesienią brązowy; długość 8,4–12,6 cm.
+  jesienią brązowy; długość 8,4–12,6 cm, szerokość ~6 cm [P] (w typowym zakresie dla dębu szypułkowego, do sprawdzenia).
 - Cienie liści z tą samą przezroczystością (głębia z mapą liścia).
 
 ## Przycinanie (biologia 0.2.0)
@@ -114,41 +122,67 @@ cięcia; research, jak to naukowo działa.
   zwiększa pole rany, a zarastanie zależy od jej szerokości; u dębu wirginijskiego rodzaj cięcia (45° czy prostopadle)
   nie miał istotnego wpływu na przebarwienia — liczyło się pole rany razem z grubością gałęzi względem pnia.
 - **Zarastanie.** Rana zarasta od brzegu drewnem rannym (kalusem); najważniejsza jest szerokość rany, kształt mało;
-  rany do ~12 mm zarastają w jeden sezon, a tempo rośnie z przyrostem pnia na grubość (Neely 1970, 1979, 1988).
+  rany do ~12 mm zarastają w jeden sezon, a tempo rośnie z przyrostem pnia na grubość (Neely 1970, 1979, 1988): rany
+  szerokości 50 mm u jesionu, glediczji i dębu błotnego zwężały się o 2,6 mm na każdy 1 mm przyrostu pnia (Neely 1970).
   Narastanie odbywa się, gdy pień przyrasta — głównie od maja do lipca.
 - **Pora roku.** Po cięciu w spoczynku zapasy w korzeniach są nietknięte i odrosty są najsilniejsze; po cięciu w sezonie
   wegetacji odrosty są słabsze (zapasy już zużyte); w sadach wyniki dla cięcia letniego są niejednoznaczne.
 - **Dąb.** Dąb szypułkowy łatwo wypuszcza pędy z pąków śpiących (wilki, odrosty przybyszowe); w drzewostanach ich liczba
   zależy głównie od światła i zagęszczenia, a samo podkrzesywanie i jego termin mało ją zmieniały (Kerr i Harmer 2001;
-  Attocchi 2013).
+  Attocchi 2013). Pąki śpiące dębu bezszypułkowego żyją jako pąki co najmniej 40 lat (Fontaine i in. 1999); w drewnie
+  gałęzi drzew liściastych wybudzono 2–4 pędy dłuższe niż 4 cm na metr (van Sambeek i in. 2003).
+- **Wilki na poziomych konarach.** Na konarach poziomych dominacja wierzchołkowa znika całkiem; wilki (silne pionowe
+  pędy z pąków śpiących) wyrastają na górnej powierzchni płaskich konarów (UGA B949); mocniejsze cięcie zimowe daje
+  więcej i dłuższe wilki (Bussi i in. 2011, oliwka).
+- **Za mocne cięcie.** Wzrost przycinanej gałęzi spada proporcjonalnie do usuniętych liści, najbardziej w pierwszym
+  roku, a wzrost przenosi się na nieprzycięte części (Gilman i Grabosky 2009); po 5 latach pień przyrastał na grubość
+  najszybciej przy dawce 25 %, wolniej przy 50 i 75 % (Gilman 2015) — stąd zalecenie ≤ 25 % liści w roku (ANSI A300).
+  Zapasy w korzeniach są najniższe w oknie od końca przyrostu pędów do późnego lata; cięcie na samym początku albo
+  końcu sezonu zostawia ich najwięcej (Kays i Canham 1991).
 
 ### Model (grow.js: `cuts`, `applyCut`, `cutWound`)
 
 - Cięcie `{ t, node, pos, kind, angle }`: chwila (lata, ułamek — pora roku), metamer, miejsce wzdłuż niego, rodzaj
-  (`bud` — 1 cm nad pąkiem, `stub` — tam, gdzie kliknięto, `collar` — cała gałąź przy obrączce, `flush` — na równo
+  (`bud` — 1 cm [P] nad pąkiem, `stub` — tam, gdzie kliknięto, `collar` — cała gałąź przy obrączce, `flush` — na równo
   z pniem), kąt (0–60° od prostopadłego). W spoczynku przed pękaniem pąków działa jeszcze w tym roku, w sezonie i po nim
-  — od następnej wiosny.
+  — od następnej wiosny. Wszystkie liczby reakcji są w tabeli `PR` w `grow.js` ze znacznikami [B] / [P].
 - **Skrócenie:** wszystko nad cięciem znika (w chwili cięcia), cięty metamer zostaje kikutem i zamiera. Pąki pod cięciem
-  budzą się: 3 metamery na pędzie pionowym, do 6 na poziomym; na drewnie starszym niż 3 lata to pąki śpiące — budzą się
-  z malejącym prawdopodobieństwem (0,85 · e^(−(wiek−3)/20)). Górny przejmuje oś (rząd osi, kierunek bliżej osi).
-  Zasób, który szedł do usuniętej części, ×1,6 (zapasy, korzenie) trafia prosto do obudzonych pąków przez 3 lata
-  (połowa co rok), najwięcej do górnego; po cięciu w sezonie — połowa.
-- **Redukcja:** gdy tuż pod cięciem jest gałąź boczna ≥ 1/3 grubości ciętej, a drewno ma 3+ lata — gałąź przejmuje
-  prowadzenie (rząd osi, grawitropizm), pąki się nie budzą.
-- **Usunięcie przy obrączce / na równo:** cała gałąź od miejsca wyrastania znika; jej zasób (×0,6) przez 3 lata wraca
-  do węzła na pniu, gdzie dzielony jest jak zwykle — wierzchołek osi zostaje, więc odrostów prawie nie ma.
-- **Rana (`cutWound`):** szerokość = średnica w miejscu cięcia (×1,05 przy obrączce, ×1,4 na równo), długość =
-  szerokość / cos(kąt), pole elipsy; drewno ranne narasta od brzegu 2× szybciej niż przyrost na grubość pędu, na którym
-  jest rana, w sezonie od pękania pąków do końca lata; kikut dłuższy niż 2 cm opóźnia zarastanie (zamiera do pąka).
+  budzą się: 2 metamery na pędzie pionowym [B — 15–20 cm, UGA B949], do 6 na poziomym [P — badania mówią tylko „dalej”];
+  na drewnie starszym niż 3 lata [P] to pąki śpiące — budzi się 0,3 na metamer [B — 2–4 na metr, van Sambeek i in. 2003],
+  bez spadku do 40 lat [B — Fontaine i in. 1999], później coraz mniej (e^(−(wiek−40)/20) [P]); wyżej położone mniej
+  zmniejszone (−12 % na metamer od cięcia [P]). Górny przejmuje oś (rząd osi, kierunek bliżej osi: waga 1,5 [P]).
+  Zasób, który szedł do usuniętej części, × 1,6 [P] (zapasy, korzenie — kierunek „mocniej tnie, silniej odrasta” [B])
+  trafia prosto do obudzonych pąków przez 3 lata [P] (połowa co rok [P]), najwięcej do górnego (wagi 0,6^k [P]).
+- **Redukcja:** gdy tuż pod cięciem jest gałąź boczna ≥ 1/3 grubości ciętej [B — ANSI A300], a drewno ma 3+ lata
+  [P — z definicji skracania do pąka na pędach do 2 lat, Univ. of Florida] — gałąź przejmuje prowadzenie (rząd osi,
+  grawitropizm), pąki się nie budzą.
+- **Usunięcie przy obrączce / na równo:** cała gałąź od miejsca wyrastania znika; jej zasób (× 0,6 [P]) przez 3 lata [P]
+  wraca do węzła na pniu, gdzie dzielony jest jak zwykle — wierzchołek osi zostaje, więc odrostów prawie nie ma [B].
+- **Pora roku:** zapas po cięciu × 0,5 [P], gdy cięcie wypada od końca przyrostu pędów do późnego lata (0,41–0,75 roku;
+  okno z badań [B — Kays i Canham 1991], ułamek [P]); w spoczynku i na samym początku lub końcu sezonu — pełny.
+- **Dawka (za mocne cięcie):** liczy się ułamek liści usuniętych wszystkimi cięciami w roku (proxy: zeszłoroczne
+  metamery). Do 25 % [B — ANSI A300, Gilman 2015] bez kary; powyżej zapas po cięciu maleje o 2 × nadwyżkę (najmniej
+  0,6) [P], a całe drzewo przez 2 lata [P] dostaje mniej zasobu o nadwyżkę (najwyżej o połowę) [P] — pień przyrasta
+  wolniej [B — kierunek z Gilmana 2015]. Wynik (ziarno 1, 30 lat, usunięcie przy obrączce 1, 3, 6, 10 konarów w 20. roku):
+  pierśnica po 10 latach 27,8 / 25,8 / 21,0 / 20,8 cm wobec 27,5 cm bez cięcia.
+- **Wilki:** przez 3 lata [P] po cięciu pąk śpiący na wierzchu konaru (kierunek pąka w górę: składowa ≥ 0,4 [P]) na
+  drewnie od 3 lat [P], gdy konar jest poziomy (≥ 60° od pionu [P]; że na poziomych konarach dominacja znika, a wilki
+  wyrastają na wierzchu [B — UGA B949]), budzi się z szansą 0,02 [P] na rok × światło × (1 + 4 · dawka [P] — kierunek
+  „mocniej tnie, więcej wilków” [B — Bussi i in. 2011]). Wilk rośnie pionowo, z grawitropizmem osi głównej. Wilków bez
+  cięcia model nie liczy (żeby drzewo nieprzycinane się nie zmieniło) — [P].
+- **Rana (`cutWound`):** szerokość = średnica w miejscu cięcia (× 1,05 przy obrączce, × 1,4 na równo [B — Neely 1988:
+  4–6 % i 32–51 %]), długość = szerokość / cos(kąt), pole elipsy; szerokość maleje o 2,6 mm na 1 mm przyrostu na grubość
+  pędu, na którym jest rana [B — Neely 1970], w sezonie od pękania pąków do końca lata [B]; kikut dłuższy niż 2 cm [P]
+  opóźnia zarastanie o 1 rok + 1 rok na każde 5 cm (najwyżej 4) [P] (że kikut zamiera i opóźnia zarastanie [B]).
   W widoku: krąg kalusa i odsłonięte drewno ze słojami, które maleje, gdy rana zarasta.
 - Drzewo po cięciu liczy się od nowa z listą cięć; los w symulacji idzie dalej inaczej, więc reszta korony po cięciu też
   trochę się zmienia (jak inny osobnik w tym samym miejscu). Cięcie wcześniejsze niż ostatnie usuwa późniejsze.
 
-Przykład (ziarno 7, dąb 12-letni, luty — spoczynek): skrócenie przewodnika na 3,8 m nad pąkiem (drewno 2-letnie, 11 mm)
-i usunięcie przy obrączce gałęzi 30,5 mm z wysokości 1,6 m. Pod skróceniem ruszają trzy pędy, rana 11 mm zarasta
-w pierwszym sezonie; rana po gałęzi 31 mm (7,6 cm²) — w drugim; ta sama gałąź na równo z pniem i skosem 30° — rana 41,5 mm
-(15,6 cm²). Po 3,5 roku drzewo przycięte ma 5,8 m (bez cięcia 6,3 m) i więcej liści (4,0 tys. wobec 3,7 tys.) — gęstsza
-korona z odrostów.
+Przykład — wynik symulacji (ziarno 7, dąb 12-letni, luty — spoczynek): skrócenie przewodnika na 3,8 m nad pąkiem
+(drewno 2-letnie, 11 mm) i usunięcie przy obrączce gałęzi 30,5 mm z wysokości 1,6 m. Pod skróceniem ruszają dwa pędy;
+rana 11 mm zarasta do 14. roku (pęd pod nią przyrasta ok. 2 mm rocznie — 2,6 × 2 mm ≈ 5 mm zwężenia na rok); rana po
+gałęzi 31 mm (7,6 cm²) — do 15. roku; ta sama gałąź na równo z pniem i skosem 30° — rana 41,5 mm (15,6 cm²), do 16. roku.
+Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,7 tys.) — z odrostów.
 
 ## Laboratorium
 
@@ -176,7 +210,8 @@ Do przeniesienia do GameLaboratory razem z PlantKit.
 ## Źródła
 
 Przycinanie:
-- UGA Extension, *Basic Principles of Pruning Woody Plants* (B949): dominacja wierzchołkowa, odrastanie przy cięciu.
+- UGA Extension, *Basic Principles of Pruning Woody Plants* (B949): dominacja wierzchołkowa, odrastanie 15–20 cm pod
+  cięciem, dalej na konarach 45–60°, brak dominacji na konarach poziomych, wilki na wierzchu płaskich konarów.
 - M. G. Cline, *Apical dominance*, Bot. Rev. 57, 1991; F. Barbier i in., *Auxin-independent effects of apical dominance…*,
   Plant Physiol. 192(2), 2023.
 - MSU Extension, *Managing tree height and apical dominance in apple orchards* (skrócenie a prześwietlenie).
@@ -190,6 +225,17 @@ Przycinanie:
 - G. Kerr, R. Harmer, *Production of epicormic shoots on oak (Quercus robur): effects of frequency and time of pruning*,
   Forestry 74, 2001; G. Attocchi, *Effects of pruning and stand density on the production of new epicormic shoots…*,
   Ann. For. Sci. 70, 2013.
+- F. Fontaine i in., *Ontogeny of the proventitious epicormic buds in Quercus petraea. II. From 6 to 40 years…*, Trees 14,
+  1999 (pąki śpiące żyją 40 lat).
+- J. W. Van Sambeek, J. E. Preece, M. V. Coggeshall, *Forcing epicormic sprouts on branch segments of adult hardwoods…*,
+  Int. Plant Prop. Soc. 2003 (2–4 pędy > 4 cm na metr gałęzi).
+- D. Neely, *Healing of wounds on trees*, J. Amer. Soc. Hort. Sci. 95, 1970 (szerokość rany −2,6 mm na 1 mm przyrostu).
+- E. F. Gilman, J. Grabosky, *Growth partitioning three years following structural pruning of Quercus virginiana*,
+  Arboric. Urban For. 35(6), 2009; E. F. Gilman, *Pruning severity and crown position influence aspect ratio change*,
+  Arboric. Urban For. 41(2), 2015.
+- J. S. Kays, C. D. Canham, *Effects of time and frequency of cutting hardwood root reserves and sprout growth*,
+  For. Sci. 37, 1991.
+- C. Bussi i in., wpływ siły cięcia zimowego na wilki (oliwka), 2011 — za: core.ac.uk/download/286535148.pdf.
 
 - W. Pałubicki i in., *Self-organizing tree models for image synthesis*, ACM TOG 28(3), 2009.
 - R. Borchert, H. Honda, *Control of development in the bifurcating branch system of Tabebuia rosea*, Bot. Gaz. 1984.

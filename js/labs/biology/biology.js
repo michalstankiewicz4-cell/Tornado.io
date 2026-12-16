@@ -211,6 +211,7 @@ function placeMark() {
 }
 const seasonOf = (t) => { const f = t - Math.floor(t), ph = tree.sp.phen; return f < ph.burst ? 'spoczynek przed pękaniem pąków' : f > ph.fall[1] ? 'spoczynek po opadnięciu liści' : 'sezon wegetacji'; };
 const dormant = (t) => seasonOf(t) !== 'sezon wegetacji';
+const lowReserve = (t) => { const f = t - Math.floor(t), ph = tree.sp.phen; return f > ph.burst + ph.flush && f < 0.75; };   // jak w grow.js (Kays i Canham 1991)
 function leavesUnder(i) { let c = 0; const st = [i], Y = Math.floor(S.age); while (st.length) { const n = tree.nodes[st.pop()]; if (n.removed <= S.age || n.dead <= Y) continue; if (n.y === Y) c += n.leaves; if (n.main >= 0) st.push(n.main); st.push(...n.lats); } return c; }
 function showSel() {
   $('zoomSel').disabled = !sel; $('doCut').disabled = !sel;
@@ -230,11 +231,11 @@ function why() {
     flush: 'Na równo z pniem — błąd do porównania: rana ~40 % szersza, zniszczona obrączka, więcej przebarwień i próchnicy w pniu; zarasta dłużej.',
   }[k]);
   out.push(a > 0 ? `Kąt ${a}°: rana dłuższa (pole ×${fmt(1 / Math.cos(a * Math.PI / 180), 2)}), ale zarasta od boków, więc prawie tak samo szybko; badania nie wykazały wpływu kąta na odrastanie — rada „45°” to tradycja (żeby woda spływała).` : 'Kąt 0°: prostopadle — najmniejsza rana.');
-  out.push(dormant(S.age) ? 'Teraz spoczynek: zapasy w korzeniach nietknięte — najsilniejsze odrastanie wiosną.' : 'Teraz sezon wegetacji: drzewo zużyło część zapasów — odrośnie słabiej (w modelu o połowę) i dopiero od następnej wiosny.');
+  out.push(lowReserve(S.age) ? 'Teraz środek sezonu: zapasy w korzeniach najniższe — odrośnie słabiej (w modelu o połowę, liczba przyjęta) i dopiero od następnej wiosny.' : dormant(S.age) ? 'Teraz spoczynek: zapasy w korzeniach nietknięte — najsilniejsze odrastanie wiosną.' : 'Teraz początek albo koniec sezonu: zapasów jeszcze dużo (najmniej ich od końca przyrostu pędów do późnego lata).');
   if (sel) {
     const Y = Math.floor(S.age), all = tree.stats[Math.min(tree.stats.length - 1, Y)].leaves || 1;
     const root = k === 'collar' || k === 'flush' ? axisStart(sel.node).i : sel.node, part = leavesUnder(root) / all;
-    if (part > 0.25) out.push(`Uwaga: usuwasz ~${fmt(part * 100, 0)} % liści — zalecenie: najwyżej 25 % korony naraz (ANSI A300).`);
+    if (part > 0.25) out.push(`Uwaga: usuwasz ~${fmt(part * 100, 0)} % liści — zalecenie: najwyżej 25 % korony naraz (ANSI A300). Ponad to drzewo przez 2 lata rośnie wolniej, pień przyrasta słabiej, a na poziomych konarach wyrasta więcej wilków.`);
     if ((k === 'collar' || k === 'flush') && axisStart(sel.node).parent < 0) out.push('Pnia się nie usuwa — wybierz skrócenie.');
   }
   $('cutWhy').textContent = out.join(' ');
