@@ -305,3 +305,18 @@ export function birchBark() {
   const rough = { map: tex(c3, true), normal: tex(normalFrom(h3, W3, W3, 6), false) };
   return (_birch = { old, young, rough });
 }
+
+let _herb = null;
+/** Łodyga rośliny zielnej: zielona, z podłużnymi żyłkami (młoda i „stara” ta sama, suchą daje barwa dryTint). */
+export function herbStem() {
+  if (_herb) return _herb;
+  const w = 256, hy = new Float32Array(w * w), [c, g] = cnv(w, w), d = g.createImageData(w, w), m1 = tileNoise(32, 81), m2 = tileNoise(64, 82);
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / w, rib = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 12), st = m1(u * 32, v * 2) - 0.5, fine = m2(u * 64, v * 64) - 0.5;
+    hy[y * w + x] = rib * 0.25 + st * 0.05;
+    const o = (y * w + x) * 4; d.data[o] = 92 + rib * 18 + fine * 10; d.data[o + 1] = 128 + rib * 20 + st * 14; d.data[o + 2] = 58 + rib * 8; d.data[o + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  const m = { map: tex(c, true), normal: tex(normalFrom(hy, w, w, 2), false) };
+  return (_herb = { old: m, young: m });
+}

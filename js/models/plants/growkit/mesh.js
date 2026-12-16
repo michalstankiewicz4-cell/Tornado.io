@@ -7,14 +7,14 @@
 // createTreeView(tree) → { group, bark, leaves, update(t, { leaves }) → { segments, leaves, height }, dispose() }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { radiusAt } from './grow.js';
-import { oakBark, oakLeaf, crapeBark, crapeLeaf, floretMap, makeLeaf, birchBark } from './textures.js';
+import { oakBark, oakLeaf, crapeBark, crapeLeaf, floretMap, makeLeaf, birchBark, herbStem } from './textures.js';
 import { translucent } from '../../../render/translucency.js';
 import { lcg } from '../../../core/rng.js';
 
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 // wygląd zależny od gatunku (species.js → look); bez look — dąb
-const barkTex = (sp) => { const b = sp.look && sp.look.bark; return b === 'crape' ? crapeBark() : b === 'birch' ? birchBark() : oakBark(); };
+const barkTex = (sp) => { const b = sp.look && sp.look.bark; return b === 'crape' ? crapeBark() : b === 'birch' ? birchBark() : b === 'herb' ? herbStem() : oakBark(); };
 const leafTex = (sp) => { const L = sp.look && sp.look.leafShape; return L === 'crape' ? crapeLeaf() : L && typeof L === 'object' ? makeLeaf(L) : oakLeaf(); };
 function barkMaterial(sp) {
   const B = barkTex(sp);
@@ -22,15 +22,16 @@ function barkMaterial(sp) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.mapY = { value: B.young.map }; sh.uniforms.normalY = { value: B.young.normal };
     // trzecia warstwa (gruba kora u nasady, np. czarna brzozy): aBark.x = stara (0…1) + gruba (0…1)
+    sh.uniforms.dryTint = { value: new THREE.Vector3(...((sp.look && sp.look.dryTint) || [0.95, 0.93, 0.9])) };   // martwa gałąź / sucha łodyga
     sh.uniforms.mapR = { value: (B.rough || B.old).map }; sh.uniforms.normalR = { value: (B.rough || B.old).normal };
     sh.vertexShader = 'attribute vec3 aBark;\nattribute float aMark;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vBark = aBark; vMark = aMark;');
-    sh.fragmentShader = 'uniform sampler2D mapY; uniform sampler2D normalY; uniform sampler2D mapR; uniform sampler2D normalR;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D mapY; uniform sampler2D normalY; uniform sampler2D mapR; uniform sampler2D normalR; uniform vec3 dryTint;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 cOld = texture2D( map, vMapUv ), cYoung = texture2D( mapY, vMapUv * vec2( 2.0, 3.0 ) );
         float oldK = clamp( vBark.x, 0.0, 1.0 ), roughK = clamp( vBark.x - 1.0, 0.0, 1.0 );
         vec4 bark = mix( mix( cYoung, cOld, oldK ), texture2D( mapR, vMapUv * vec2( 1.0, 0.5 ) ), roughK );
         bark.rgb = mix( bark.rgb, vec3( 0.34, 0.36, 0.2 ) * ( 0.8 + 0.4 * cYoung.r ), vBark.z );          // pęd tegoroczny
-        bark.rgb = mix( bark.rgb, vec3( dot( bark.rgb, vec3( 0.33 ) ) ) * vec3( 0.95, 0.93, 0.9 ) * 1.15, vBark.y );   // martwa gałąź
+        bark.rgb = mix( bark.rgb, vec3( dot( bark.rgb, vec3( 0.33 ) ) ) * dryTint * 1.15, vBark.y );   // martwa gałąź
         bark.rgb = mix( bark.rgb, vec3( 0.78, 0.4, 0.18 ) * ( 0.75 + 0.5 * dot( bark.rgb, vec3( 0.33 ) ) ), 0.8 * vMark );   // odrost po cięciu — miedziany odcień
         diffuseColor *= bark;`)
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(
@@ -47,11 +48,11 @@ function leafMaterial(sp) {
   return m;
 }
 // liść: siatka 3 × 7 — złożona w płytkie V wzdłuż nerwu głównego, wierzchołek lekko w dół; nasada w (0,0,0), długość 1 wzdłuż +y
-function leafGeometry() {
+function leafGeometry(bend = 0.1) {
   const p = [], uv = [], idx = [], R = 7;
   for (let j = 0; j <= R; j++) for (let i = 0; i <= 2; i++) {
     const s = j / R, x = (i - 1) * 0.5;
-    p.push(x, s, Math.abs(x) * 0.16 - 0.1 * s * s); uv.push(i / 2, s);
+    p.push(x, s, Math.abs(x) * 0.16 - bend * s * s); uv.push(i / 2, s);   // bend — łuk liścia (długie liście traw)
   }
   for (let j = 0; j < R; j++) for (let i = 0; i < 2; i++) { const a = j * 3 + i, b = a + 1, c = a + 3, d = c + 1; idx.push(a, b, d, a, d, c); }
   const g = new THREE.BufferGeometry();
@@ -59,6 +60,105 @@ function leafGeometry() {
   g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
+
+// ---------- kwiaty roślin zielnych (herb.js: węzeł z fl = { type, open, close, end, size }) ----------
+// Każdy typ to części (osobne InstancedMesh): geometria w jednostkach (wysokość / średnica 1) z barwami wierzchołków
+// i funkcja etapu: (n, t, T) → null (niewidoczna) albo { c: barwa kopii, w: szerokość, h: wysokość, dir: kierunek osi,
+// lift: przesunięcie wzdłuż osi (× wielkość) }. T — barwy gatunku { flower, capsule }.
+function geoFrom(pos, col, idx) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+// powierzchnia z parametrów (u, v ∈ [0, 1]) → [x, y, z], barwa (u, v) → [r, g, b]; nu × nv kwadratów
+function patch(P, f, cf, nu, nv) {
+  const base = P.pos.length / 3;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = j / nv; P.pos.push(...f(u, v)); P.col.push(...cf(u, v)); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = base + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; P.idx.push(a, b, d, a, d, c); }
+}
+const NEWP = () => ({ pos: [], col: [], idx: [] });
+const lathePatch = (P, rOf, cf, seg = 10, nv = 8) => patch(P, (u, v) => { const a = u * Math.PI * 2, r = rOf(v); return [Math.cos(a) * r, v, Math.sin(a) * r]; }, cf, seg, nv);
+const mixC = (a, b, k) => a.map((x, i) => x * (1 - k) + b[i] * k);
+const HERB_FLOWER = {
+  // tulipan: 6 listków okwiatu w dwóch okółkach (kielich), u nasady ciemniejsza plama; po przekwitnięciu torebka
+  cup: () => {
+    const P = NEWP();
+    for (let k = 0; k < 6; k++) {
+      const a0 = k / 6 * Math.PI * 2 + (k % 2) * 0.2, inner = k % 2 ? 0.93 : 1;
+      patch(P, (u, v) => { const a = a0 + (u - 0.5) * 0.95 * Math.sin(Math.PI * Math.min(1, v * 1.1 + 0.08)), r = (0.07 + 0.3 * Math.sqrt(v) * (1 - 0.3 * v)) * inner; return [Math.cos(a) * r, v * (inner === 1 ? 1 : 0.97), Math.sin(a) * r]; },
+        (u, v) => (v < 0.18 ? [0.25, 0.2, 0.12] : [1, 1, 1]), 4, 6);
+    }
+    const C = NEWP(); lathePatch(C, (v) => 0.16 * Math.sin(Math.PI * Math.min(1, v * 0.95 + 0.05)), () => [1, 1, 1]);
+    return [
+      { geo: geoFrom(P.pos, P.col, P.idx), stage: (n, t, T) => { const F = n.fl, b0 = F.open - 0.03; if (t < b0 || t > F.close + 0.012) return null;
+        const bud = smooth((t - b0) / 0.03), op = smooth((t - F.open) / 0.02), late = smooth((t - (F.close - 0.02)) / 0.02);
+        return { c: mixC(T.flower, T.capsule, 0.45 * late), w: 0.55 + 0.45 * op + 0.35 * late, h: 0.5 + 0.5 * bud, dir: n.d }; } },
+      { geo: geoFrom(C.pos, C.col, C.idx), stage: (n, t) => { const F = n.fl; if (t < F.close || t > F.end) return null; const rip = smooth((t - F.close) / 0.08);
+        return { c: [0.45 + 0.1 * rip, 0.55 - 0.2 * rip, 0.25 - 0.08 * rip], w: 0.9, h: 0.6 + 0.2 * rip, dir: n.d }; } },
+    ];
+  },
+  // koszyczek słonecznika: tarcza z kwiatami rurkowymi (brązowa), z tyłu okrywa (zielona), wokół kwiaty języczkowe
+  // (żółte); pąk patrzy w górę, kwitnący na wschód, dojrzały zwiesza się
+  head: () => {
+    const D = NEWP();
+    // tarcza: kwiaty rurkowe w spiralach (34 i 21 — liczby Fibonacciego), w środku pąki zielonkawe, na brzegu otwarte
+    patch(D, (u, v) => { const a = u * Math.PI * 2, r = 0.36 * v; return [Math.cos(a) * r, 0.04 * (1 - v * v), Math.sin(a) * r]; }, (u, v) => {
+      const k = 0.75 + 0.25 * Math.sin((u * 34 + v * 21) * Math.PI * 2) * Math.sin((u * 21 - v * 13) * Math.PI * 2), c = v < 0.25 ? [0.36, 0.32, 0.12] : [0.3, 0.17, 0.06];
+      return c.map((x) => x * k * (v > 0.85 ? 1.25 : 1)); }, 96, 16);
+    patch(D, (u, v) => { const a = u * Math.PI * 2, r = 0.38 * (1 - 0.65 * v); return [Math.cos(a) * r, -0.12 * v, Math.sin(a) * r]; }, () => [0.3, 0.42, 0.15], 16, 3);
+    const Rr = NEWP();
+    for (let k = 0; k < 30; k++) {
+      const a0 = k / 30 * Math.PI * 2 + (k % 2) * 0.1, ri = k % 2 ? 0.33 : 0.35;
+      patch(Rr, (u, v) => { const a = a0 + (u - 0.5) * 0.12 * Math.sin(Math.PI * Math.min(1, v + 0.15)), r = ri + 0.2 * v; return [Math.cos(a) * r, 0.03 - 0.04 * v * v, Math.sin(a) * r]; }, () => [1, 1, 1], 2, 3);
+    }
+    const face = (n, t) => {
+      const F = n.fl, bl = smooth((t - (F.open - 0.02)) / 0.03), nod = smooth((t - F.close) / 0.06), e = [1, 0.55, 0], nd = [0.55, -0.75, 0];
+      return [0, 1, 2].map((k) => (n.d[k] * (1 - bl) + e[k] * bl) * (1 - nod) + nd[k] * nod);
+    };
+    return [
+      { geo: geoFrom(D.pos, D.col, D.idx), stage: (n, t) => { const F = n.fl; if (t < F.open - 0.06 || t > F.end) return null; const g = smooth((t - (F.open - 0.06)) / 0.06), rip = smooth((t - F.close) / 0.08);
+        return { c: [1 - 0.35 * rip, 1 - 0.4 * rip, 1 - 0.5 * rip], w: 0.35 + 0.65 * g, h: 0.35 + 0.65 * g, dir: face(n, t), flat: true }; } },
+      { geo: geoFrom(Rr.pos, Rr.col, Rr.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.open - 0.015 || t > F.close + 0.03) return null; const op = smooth((t - (F.open - 0.015)) / 0.02), wilt = smooth((t - F.close) / 0.03);
+        return { c: mixC(T.flower, [0.45, 0.32, 0.12], wilt), w: 0.6 + 0.4 * op - 0.25 * wilt, h: 0.6 + 0.4 * op - 0.25 * wilt, dir: face(n, t), flat: true }; } },
+    ];
+  },
+  // kłos pszenicy: kłoski na przemian po dwóch stronach osi (ok. 20), zielony → złoty
+  spike: () => {
+    const S = NEWP();
+    for (let k = 0; k < 20; k++) {
+      const y = 0.04 + k * 0.047, cx = (k % 2 ? 1 : -1) * 0.07;
+      patch(S, (u, v) => { const a = u * Math.PI * 2, r = 0.075 * Math.sin(Math.PI * v); return [cx + Math.cos(a) * r * 1.1, y + v * 0.1, Math.sin(a) * r * 0.7]; }, () => [1, 1, 1], 6, 4);
+    }
+    return [{ geo: geoFrom(S.pos, S.col, S.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.open - 0.02 || t > F.end) return null; const e = smooth((t - (F.open - 0.02)) / 0.02), rip = smooth((t - F.close) / 0.06);
+      return { c: mixC(T.flower, T.capsule, rip), w: 1, h: 0.4 + 0.6 * e, dir: n.d }; } }];
+  },
+  // kłos życicy: płaski, kłoski ustawione bokiem do osi, na przemian
+  grassSpike: () => {
+    const S = NEWP();
+    for (let k = 0; k < 16; k++) {
+      const y = 0.03 + k * 0.06, sd = k % 2 ? 1 : -1;
+      patch(S, (u, v) => [sd * (0.02 + v * 0.05), y + v * 0.07, (u - 0.5) * 0.03], () => [1, 1, 1], 3, 3);
+    }
+    return [{ geo: geoFrom(S.pos, S.col, S.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.open - 0.02 || t > F.end) return null; const rip = smooth((t - F.close) / 0.05);
+      return { c: mixC(T.flower, T.capsule, rip), w: 1, h: 1, dir: n.d }; } }];
+  },
+  // koszyczek ostu: okrywa jajowata, zielona, z kolcami; na szczycie pędzel fioletowych kwiatów; po przekwitnięciu
+  // biały puch (puch kielichowy), potem się rozwiewa
+  thistle: () => {
+    const I = NEWP(); lathePatch(I, (v) => 0.26 * Math.pow(Math.sin(Math.PI * Math.min(1, v * 0.85 + 0.1)), 0.8), (u, v) => ((u * 23 + v * 7) % 1 > 0.6 ? [1, 1, 0.8] : [0.8, 1, 0.8]), 12, 8);
+    for (let k = 0; k < 24; k++) {
+      const a = k / 24 * Math.PI * 2 + (k % 3) * 0.3, y0 = 0.2 + (k % 4) * 0.15, r0 = 0.25 * Math.sin(Math.PI * Math.min(1, y0 * 0.85 + 0.1));
+      patch(I, (u, v) => [Math.cos(a + (u - 0.5) * 0.1) * (r0 + v * 0.18), y0 + v * 0.12, Math.sin(a + (u - 0.5) * 0.1) * (r0 + v * 0.18)], () => [1.3, 1.2, 0.8], 1, 1);
+    }
+    const B = NEWP(); lathePatch(B, (v) => 0.2 + 0.22 * v, () => [1, 1, 1], 14, 3);
+    return [
+      { geo: geoFrom(I.pos, I.col, I.idx), stage: (n, t) => { const F = n.fl; if (t < F.open - 0.05 || t > F.end) return null; const g = smooth((t - (F.open - 0.05)) / 0.05), rip = smooth((t - F.close) / 0.06);
+        return { c: [0.45 - 0.05 * rip, 0.58 - 0.2 * rip, 0.28 - 0.1 * rip], w: 0.5 + 0.5 * g, h: 0.5 + 0.5 * g, dir: n.d }; } },
+      { geo: geoFrom(B.pos, B.col, B.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.open - 0.005 || t > F.close + 0.05) return null; const op = smooth((t - (F.open - 0.005)) / 0.015), puff = smooth((t - F.close) / 0.02), gone = smooth((t - F.close - 0.03) / 0.02);
+        return { c: mixC(T.flower, [0.95, 0.94, 0.9], puff), w: (0.6 + 0.4 * op) * (1 + 0.6 * puff) * (1 - 0.7 * gone), h: 0.35 * op * (1 + 0.8 * puff), dir: n.d, lift: 0.75 }; } },
+    ];
+  },
+};
 
 export function createTreeView(tree) {
   const { nodes, sp } = tree, N = nodes.length, ph = sp.phen;
@@ -73,13 +173,14 @@ export function createTreeView(tree) {
     seedL[n.i] = (rnd() * 4294967295) >>> 0;
   }
   const flushDur = ph.flush;
-  const born = (n) => n.y + fb[n.i];
-  const gone = (n) => (n.dead === Infinity ? Infinity : n.dead + sp.deadStays);
+  // rośliny zielne (herb.js) podają czasy bezwzględne w węźle: born, gone
+  const born = (n) => (n.born != null ? n.born : n.y + fb[n.i]);
+  const gone = (n) => (n.gone != null ? n.gone : n.dead === Infinity ? Infinity : n.dead + sp.deadStays);
 
   const group = new THREE.Group();
   const geo = new THREE.BufferGeometry(), bark = new THREE.Mesh(geo, barkMaterial(sp));
   bark.castShadow = bark.receiveShadow = true; bark.frustumCulled = false; group.add(bark);
-  const leafGeo = leafGeometry(), lm = leafMaterial(sp);
+  const leafGeo = leafGeometry((sp.look && sp.look.leafBend) ?? 0.1), lm = leafMaterial(sp);
   let leafCap = 0, leaves = null;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex(sp).map, alphaTest: (sp.look && sp.look.alphaTest) || 0.5, side: THREE.DoubleSide });
   function ensureLeaves(n) {
@@ -105,7 +206,7 @@ export function createTreeView(tree) {
   const LK = { young: [0.62, 0.78, 0.3], lammas: [0.72, 0.38, 0.24], mature: [0.17, 0.3, 0.08], autumn: [0.55, 0.36, 0.1], fallen: [0.42, 0.3, 0.17], ...(sp.look || {}) };
   // kwiatostany (species.js → flower): wiecha na końcu pędu, który zakwitł (node.flower = rok); po kwitnieniu torebki
   // nasienne zostają do wiosny. Kształt: stożek z kwiatkami w teksturze (przezroczysty między nimi)
-  const F = sp.flower, flowerNodes = F ? nodes.filter((n) => n.flower != null) : [];
+  const F = sp.flower, flowerNodes = F && !sp.herb ? nodes.filter((n) => n.flower != null) : [];
   let flowers = null;
   if (flowerNodes.length) {
     const prof = []; for (let k = 0; k <= 8; k++) { const y = k / 8; prof.push(new THREE.Vector2(Math.max(0.02, 0.5 * Math.sin(Math.PI * Math.min(1, y * 1.15 + 0.08)) * (1 - 0.55 * y)), y)); }
@@ -167,6 +268,41 @@ export function createTreeView(tree) {
     }
     catkins.count = nc; catkins.instanceMatrix.needsUpdate = true; catkins.instanceColor.needsUpdate = true;
     return nc;
+  }
+  // kwiaty roślin zielnych: osobna kopia na każdą część typu (HERB_FLOWER)
+  const HF = [];
+  {
+    const byType = {};
+    for (const n of nodes) if (n.fl) (byType[n.fl.type] ||= []).push(n);
+    for (const [type, list] of Object.entries(byType)) for (const part of (HERB_FLOWER[type] || (() => []))()) {
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.75 });
+      const mesh = new THREE.InstancedMesh(part.geo, mat, list.length); mesh.name = 'kwiaty';
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3);
+      mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; group.add(mesh);
+      HF.push({ part, list, mesh });
+    }
+  }
+  const HT = { flower: (sp.flower && sp.flower.color) || [1, 1, 1], capsule: (sp.flower && sp.flower.capsule) || [0.5, 0.4, 0.2] };
+  function updateHerbFlowers(t) {
+    let total = 0;
+    const dv = new THREE.Vector3(), xa = new THREE.Vector3(), za = new THREE.Vector3();
+    for (const { part, list, mesh } of HF) {
+      let m = 0;
+      for (const n of list) {
+        if (!vis[n.i]) continue;
+        const st = part.stage(n, t, HT); if (!st) continue;
+        const S = n.fl.size;
+        dv.set(st.dir[0], st.dir[1], st.dir[2]).normalize();
+        xa.set(1, 0, 0); if (Math.abs(dv.x) > 0.9) xa.set(0, 0, 1); za.crossVectors(xa, dv).normalize(); xa.crossVectors(dv, za).normalize();
+        m4.makeBasis(xa.multiplyScalar(S * st.w), dv.clone().multiplyScalar(S * st.h), za.multiplyScalar(S * st.w));
+        const lift = (st.lift || 0) * S;
+        m4.setPosition(tip[n.i * 3] + dv.x * lift, tip[n.i * 3 + 1] + dv.y * lift, tip[n.i * 3 + 2] + dv.z * lift);
+        mesh.setMatrixAt(m, m4); col.setRGB(st.c[0], st.c[1], st.c[2], THREE.SRGBColorSpace);
+        mesh.instanceColor.array[m * 3] = col.r; mesh.instanceColor.array[m * 3 + 1] = col.g; mesh.instanceColor.array[m * 3 + 2] = col.b; m++;
+      }
+      mesh.count = m; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; total += m;
+    }
+    return total;
   }
   function updateFlowers(t) {
     if (!flowers) return 0;
@@ -250,6 +386,7 @@ export function createTreeView(tree) {
   // gdzie upadły (spod gałęzi, odniesione o 0,15–0,5 wysokości spadania — trzepotanie i koziołkowanie), płasko;
   // brązowieją, ciemnieją, kurczą się (masa e^(−k·t)) i znikają, gdy zostanie LITTER_MIN masy
   function updateLitter(t) {
+    if (sp.herb) { if (litter) litter.count = 0; return 0; }   // roślina zielna: liście zasychają na łodydze
     const Y0 = Math.floor(t), years = [];
     let total = 0;
     for (let yy = Math.max(0, Y0 - 3); yy <= Y0; yy++) { const A = litterOf(yy); years.push(A); total += A.length / 6; }
@@ -325,11 +462,11 @@ export function createTreeView(tree) {
       const n = nodes[i], b = born(n);
       vis[i] = t >= b && t < gone(n) && t < n.removed ? 1 : 0;
       if (!vis[i]) continue;
-      const e = smooth((t - b) / flushDur);
+      const e = smooth((t - b) / (n.grow ?? flushDur));
       cur[i] = n.len * Math.max(0.02, e);
       if (n.cutT <= t) cur[i] = Math.min(cur[i], n.stub);   // skrócony: zostaje kikut nad pąkiem
-      let r = Math.max(radiusAt(n, t), sp.r0 * (0.35 + 0.65 * e));
-      if (n.order === 0 && n.p0[1] < 1) r *= 1 + 0.6 * Math.exp(-n.p0[1] / 0.25) * Math.min(1, t / 20);   // szyja korzeniowa
+      let r = n.rf != null ? n.rf * (0.3 + 0.7 * e) : Math.max(radiusAt(n, t), sp.r0 * (0.35 + 0.65 * e));
+      if (n.rf == null && n.order === 0 && n.p0[1] < 1) r *= 1 + 0.6 * Math.exp(-n.p0[1] / 0.25) * Math.min(1, t / 20);   // szyja korzeniowa
       rad[i] = r;
       const p0x = n.parent >= 0 ? tip[n.parent * 3] : 0, p0y = n.parent >= 0 ? tip[n.parent * 3 + 1] : 0, p0z = n.parent >= 0 ? tip[n.parent * 3 + 2] : 0;
       tip[i * 3] = p0x + n.d[0] * cur[i]; tip[i * 3 + 1] = p0y + n.d[1] * cur[i]; tip[i * 3 + 2] = p0z + n.d[2] * cur[i];
@@ -366,7 +503,7 @@ export function createTreeView(tree) {
         if (last) along += cur[i];
         dir.set(n.d[0], n.d[1], n.d[2]);
         q.setFromUnitVectors(prevD, dir); tmpN.applyQuaternion(q); tmpB.applyQuaternion(q); prevD.copy(dir);
-        const old = smooth((r - OLDR[0]) / (OLDR[1] - OLDR[0])) + (ROUGH ? smooth((r - ROUGH[0]) / (ROUGH[1] - ROUGH[0])) : 0), dead = n.dead <= Y ? 1 : 0, fresh = n.y === Y ? 1 - smooth((f - fb[i] - 0.1) / 0.2) : 0;
+        const old = smooth((r - OLDR[0]) / (OLDR[1] - OLDR[0])) + (ROUGH ? smooth((r - ROUGH[0]) / (ROUGH[1] - ROUGH[0])) : 0), dead = n.dryStem != null ? smooth((t - n.dryStem) / 0.04) : n.dead <= Y ? 1 : 0, fresh = n.rf == null && n.y === Y ? 1 - smooth((f - fb[i] - 0.1) / 0.2) : 0;
         for (let s = 0; s <= sides; s++) {
           const ang = s / sides * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang);
           const nx = tmpN.x * c + tmpB.x * sn, ny = tmpN.y * c + tmpB.y * sn, nz = tmpN.z * c + tmpB.z * sn;
@@ -423,7 +560,7 @@ export function createTreeView(tree) {
       want.push(-1 - shortIdx.length); shortIdx.push(sh);
     }
     const endOf = (n) => n.main < 0 || nodes[n.main].y !== n.y;   // ostatni metamer pędu — rozeta liści
-    const per = (n) => sp.leaves + (endOf(n) ? sp.rosette || 0 : 0);
+    const per = (n) => (n.nLeaves != null ? n.nLeaves : sp.leaves + (endOf(n) ? sp.rosette || 0 : 0));
     if (!showLeaves) {
       for (const w of want) {
         const sh = w < 0 ? shortIdx[-1 - w] : null, i = sh ? sh.n : w, n = nodes[i];
@@ -431,6 +568,7 @@ export function createTreeView(tree) {
         const cnt = sh ? sp.shortLeaves : per(n);
         for (let j = 0; j < cnt; j++) {   // te same losowania co niżej, bez macierzy i barw
           const rr = r(), fallAt = ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]);
+          if (n.nLeaves != null) { skipR(r, sh, j); if (t <= n.leafOff) nl++; continue; }
           if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { skipR(r, sh, j); continue; }
           if (lastYear && rr >= 0.7) { skipR(r, sh, j); continue; }
           skipR(r, sh, j); nl++;
@@ -439,7 +577,7 @@ export function createTreeView(tree) {
       if (leaves) leaves.count = 0;
       if (litter) litter.count = 0;
       dryIdx.length = 0;
-      updateFlowers(t); updateCatkins(t);
+      updateFlowers(t); updateCatkins(t); updateHerbFlowers(t);
       return { segments: segs, leaves: nl, height, triangles: ix / 3 };
     }
     ensureLeaves(Math.max(1, want.reduce((a, i) => a + (i < 0 ? sp.shortLeaves : per(nodes[i])), 0)));
@@ -458,22 +596,24 @@ export function createTreeView(tree) {
       const len = sh ? n.len : lastYear ? n.len : cur[i];
       const cnt = sh ? sp.shortLeaves : per(n);
       for (let j = 0; j < cnt; j++) {
-        const rr = r(), fallAt = ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]);
+        const rr = r(), fallAt = ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]), HN = n.nLeaves != null;
+        // roślina zielna: liście do leafOff, żółkną i zasychają od senesce
+        if (HN && t > n.leafOff) { skipR(r, sh, j); continue; }
         // zostają: tegoroczne przed opadnięciem; zeszłoroczne suche (młody dąb, ~70 %)
-        if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { skipR(r, sh, j); continue; }
-        if (lastYear && rr >= 0.7) { skipR(r, sh, j); continue; }
+        if (!HN && !lastYear && f > fallAt && !(keepDry && rr < 0.7)) { skipR(r, sh, j); continue; }
+        if (!HN && lastYear && rr >= 0.7) { skipR(r, sh, j); continue; }
         // usychanie na drzewie: DRY lat przed opadnięciem liść brązowieje, zwija się i zwisa; zeszłoroczne (marcescencja)
         // i te, które zostają na zimę, są suche
-        const dry = lastYear || f > fallAt ? 1 : smooth((f - (fallAt - DRY)) / DRY);
+        const dry = HN ? (n.senesce != null ? smooth((t - n.senesce - rr * 0.01) / 0.04) : 0) : lastYear || f > fallAt ? 1 : smooth((f - (fallAt - DRY)) / DRY);
         // liście naprzeciwległe (opposite): para w jednym miejscu metameru, kolejne pary skręcone o 90°
         const pj = sp.opposite ? j >> 1 : j, pn = sp.opposite ? Math.max(1, sp.leaves >> 1) : sp.leaves;
-        const az = (n.bud.az || 0) + (sp.opposite ? (j & 1) * 180 + pj * 90 : j * (sp.leafSpread ?? sp.divergence)) * Math.PI / 180, s = sh ? 0.97 : j < sp.leaves ? (pj + 0.6) / pn : 0.92 + 0.08 * r();
+        const az = (n.bud.az || 0) + (HN ? j * 180 : sp.opposite ? (j & 1) * 180 + pj * 90 : j * (sp.leafSpread ?? sp.divergence)) * Math.PI / 180, s = HN ? 0.92 : sh ? 0.97 : j < sp.leaves ? (pj + 0.6) / pn : 0.92 + 0.08 * r();
         pa.copy(ax0).applyAxisAngle(d, az);
-        bl.copy(pa).multiplyScalar(0.8).addScaledVector(d, 0.45).addScaledVector(up, 0.35 + r() * 0.3 - 0.9 * dry).normalize();
+        bl.copy(pa).multiplyScalar(0.8).addScaledVector(d, 0.45).addScaledVector(up, (HN && n.leafUp != null ? n.leafUp + r() * 0.1 : 0.35 + r() * 0.3) - 0.9 * dry).normalize();   // leafUp — liście rozety płasko
         rt.crossVectors(bl, up); if (rt.lengthSq() < 1e-4) rt.copy(pa); rt.normalize();
         nm.crossVectors(rt, bl).normalize();
         const roll = (r() - 0.5) * 0.7; rt.applyAxisAngle(bl, roll); nm.applyAxisAngle(bl, roll);
-        const Lg = sp.leaf[0] * (0.8 + 0.4 * rr) * Math.max(0.05, e);
+        const Lg = (HN ? n.leafL : sp.leaf[0]) * (0.8 + 0.4 * rr) * Math.max(0.05, e);
         m4.makeBasis(rt.clone().multiplyScalar(Lg * ASP * (1 - 0.4 * dry)), bl.clone().multiplyScalar(Lg), nm.clone().multiplyScalar(Lg));
         m4.setPosition(px + d.x * len * s + pa.x * 0.008, py + d.y * len * s + pa.y * 0.008, pz + d.z * len * s + pa.z * 0.008);
         leaves.setMatrixAt(nl, m4);
@@ -481,10 +621,10 @@ export function createTreeView(tree) {
         const age = lastYear ? 1 : (t - b0) / 0.12;
         const young = sh || n.spring ? LK.young : LK.lammas, mature = [LK.mature[0] + rr * 0.04, LK.mature[1] + rr * 0.05, LK.mature[2]];
         let c = young.map((x, k) => x + (mature[k] - x) * smooth(age));
-        const au = lastYear ? 1 : smooth((f - ph.autumn - rr * 0.035) / 0.05);
+        const au = HN ? 0 : lastYear ? 1 : smooth((f - ph.autumn - rr * 0.035) / 0.05);
         if (au > 0) { const ac = [LK.autumn[0] + rr * 0.15, LK.autumn[1], LK.autumn[2]]; c = c.map((x, k) => x + (ac[k] - x) * au); }
         if (dry > 0) c = c.map((x, k) => x + (LK.fallen[k] - x) * dry);
-        if (dry > 0.3 && !lastYear && f <= fallAt) dryIdx.push(nl);   // zaraz spadnie — stąd startują spadające liście (tick)
+        if (!HN && dry > 0.3 && !lastYear && f <= fallAt) dryIdx.push(nl);   // zaraz spadnie — stąd startują spadające liście (tick)
         col.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
         ic[nl * 3] = col.r; ic[nl * 3 + 1] = col.g; ic[nl * 3 + 2] = col.b;
         nl++;
@@ -492,7 +632,7 @@ export function createTreeView(tree) {
     }
     leaves.count = nl; leaves.instanceMatrix.needsUpdate = true; leaves.instanceColor.needsUpdate = true;
     const nlit = updateLitter(t);
-    const nfl = updateFlowers(t) + updateCatkins(t);
+    const nfl = updateFlowers(t) + updateCatkins(t) + updateHerbFlowers(t);
     return { segments: segs, leaves: nl, height, triangles: ix / 3 + (nl + nlit) * 28 + nfl * 160, flowers: nfl, litter: nlit };
   }
   // węzeł pod wierzchołkiem kory (z promienia myszy) i miejsce metameru w ostatnio narysowanej chwili
@@ -510,6 +650,7 @@ export function createTreeView(tree) {
     leafGeo.dispose(); lm.dispose(); depth.dispose();
     if (litter) { group.remove(litter); litter.dispose(); litter = null; }
     if (fx) { group.remove(fx); fx.dispose(); fx = null; }
+    for (const { mesh } of HF) { group.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
     if (catkins) { group.remove(catkins); catkins.geometry.dispose(); catkins.material.dispose(); catkins.dispose(); }
     if (flowers) { group.remove(flowers); flowers.geometry.dispose(); flowers.material.dispose(); flowers.customDepthMaterial.dispose(); flowers.dispose(); }
   }

@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.101.0 — 2026-12-16
+- Laboratorium biologiczne 0.7.0: **rośliny zielne**. Nowe gatunki:
+  - słonecznik: koszyczek zwrócony na wschód, potem zwisa;
+  - pszenica jara: źdźbła boczne, kłos z zielonego złoty;
+  - tulipan: kwiat z 6 listków okwiatu, potem torebka; liście latem zamierają;
+  - oset: rok 1 rozeta, rok 2 łodyga z koszyczkami, potem puch;
+  - życica trwała: kępa, kłosy.
+  Nowy model rozwoju w sezonie `growkit/herb.js` (kalendarz: filochron, wydłużanie, kwitnienie, zasychanie), kwiaty
+  z części (`HERB_FLOWER` w `mesh.js`), łodyga zielna (`herbStem`). Rośliny zielne nie mają przycinania (okno
+  nieczynne, bez znacznika). Lata symulacji od 1. Doktor: 14 modeli czystych, dąb bez zmian.
+
 ## 0.100.0 — 2026-12-16
 - Laboratorium biologiczne 0.6.0: **brzoza brodawkowata** (*Betula pendula*):
   - biała kora z przetchlinkami, czarna u nasady;

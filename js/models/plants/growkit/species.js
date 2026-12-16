@@ -100,4 +100,95 @@ export const BIRCH = {
   // wysokość: do 25–30 m [B]; krzywa Chapmana–Richardsa ~13 m w 20 lat, ~23 m w 50 [P]; α i λ dobrane do niej
   heightRef: (t) => 27 * Math.pow(1 - Math.exp(-0.045 * t), 1.4),
 };
-export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH };
+// ---------- rośliny zielne (herb.js): kalendarz rozwoju zamiast konkurencji o światło ----------
+// herb: { life, cycle { emerge, senesce, leafOff, dryStem, gone } (ułamki roku), shoots (liczba pędów albo funkcja roku),
+//   stem / tiller / rosette / branch (pędy: nodes, phyllo — lata między węzłami, internode i leafLen — profile wzdłuż
+//   pędu [m], radius, leavesPerNode, divergence, leafUp) }, flower { type, open, close, end, size, color, capsule }.
+// Pola drzewa (apical, alpha, shed, leonardo, angle) są tu tylko dla okna Drzewo — model zielny ich nie używa.
+const HERB_UI = { apical: [0.5, 0.5], apicalAge: 1, alpha: 3, shed: 0.03, leonardo: 2.15, angle: 45, r0: 0.002, metamer: 0.05, leaves: 4, rosette: 0, shortLeaves: 0, divergence: 137.5, deadStays: 0 };
+const herbPhen = { burst: 0.3, flush: 0.05, lammas: 0.5, autumn: 2, fall: [2, 2], keepDryAge: 0 };   // drzewna fenologia nieużywana
+const season = (H, t50, s) => (t) => H / (1 + Math.exp(-((t % 1) - t50) / s));                      // wysokość w sezonie (wykres)
+export const SUNFLOWER = {
+  ...HERB_UI, id: 'sunflower', name: 'Słonecznik zwyczajny', latin: 'Helianthus annuus', years: 1, phen: herbPhen,
+  herb: {
+    life: 'annual',
+    cycle: { emerge: 0.36, senesce: 0.55, leafOff: 0.8, dryStem: 0.66, gone: 0.8 },   // siew pod koniec IV, wschody V; dojrzałość ~120 dni po siewie [B]; ułamki [P]
+    shoots: 1,                                                                          // zwykle jedna łodyga z jednym koszyczkiem [B]
+    stem: {
+      nodes: 26, phyllo: 0.0053, grow: 0.04,                                             // 20–40 liści [B], 26 [P]; liście przez ~50 dni do kwitnienia [P]
+      internode: [0.025, 0.05, 0.09, 0.1, 0.085, 0.05], radius: [0.016, 0.013, 0.01, 0.007],   // wysokość ~2 m (1,5–3 m) [B]; profil [P]
+      leavesPerNode: (k) => (k < 4 ? 2 : k < 25 ? 1 : 0), divergence: 137.5,                          // dolne liście naprzeciwległe, wyżej skrętoległe [B]
+      leafLen: [0.3, 0.44, 0.44, 0.34, 0.2, 0.1], senesceUp: 0.1, straight: 6, up: 1,   // blaszka 10–40 cm, dolne największe [B]; od dołu zasychają [P]
+    },
+  },
+  flower: { type: 'head', open: 0.565, close: 0.6, end: 0.8, size: 0.24, jitter: 0.006, color: [0.98, 0.78, 0.1], capsule: [0.45, 0.33, 0.15] },   // pełnia kwitnienia 70–80 dni po siewie, koszyczek 10–30 cm, kwitnący zwrócony na wschód [B]
+  look: { bark: 'herb', leafShape: { shape: 'cordate', petiole: 0.3, teeth: { n: 18, depth: 0.035 }, veins: 5, seed: 21 }, leafAspect: 0.85, leafBend: 0.15,
+    young: [0.45, 0.65, 0.25], lammas: [0.45, 0.65, 0.25], mature: [0.2, 0.38, 0.12], autumn: [0.6, 0.55, 0.2], fallen: [0.42, 0.33, 0.18], dryTint: [1.0, 0.85, 0.6] },   // liście sercowate, piłkowane, na długich ogonkach [B]
+  heightRef: season(2.2, 0.5, 0.035),
+};
+export const WHEAT = {
+  ...HERB_UI, id: 'wheat', name: 'Pszenica zwyczajna (jara)', latin: 'Triticum aestivum', years: 1, phen: herbPhen,
+  herb: {
+    life: 'annual',
+    cycle: { emerge: 0.29, senesce: 0.49, leafOff: 0.62, dryStem: 0.54, gone: 0.6 },    // siew IV, kłoszenie VI, zbiór VIII [P]
+    shoots: 3, tillerDelay: 0.03, spread: 12, tillerScale: 0.95, tillerFlDelay: 0.004,  // źdźbła boczne z kątów dolnych liści [B]; główne + 2 [P]
+    stem: {
+      nodes: 8, phyllo: 0.016, grow: 0.04, radius: 0.0022,                              // 7 liści na źdźble głównym [P]; nowy liść co ~6 dni [P]
+      internode: [0.005, 0.005, 0.005, 0.005, 0.05, 0.1, 0.16, 0.33],                   // dolne węzły skupione, w strzelaniu w źdźbło 4–5 międzywęźli, najdłuższe pod kłosem [B]; długości [P]
+      leavesPerNode: (k) => (k < 7 ? 1 : 0), divergence: 180, leafLen: [0.12, 0.16, 0.2, 0.22, 0.24, 0.24, 0.2, 0],   // liście dwurzędowo [B]; długości [P]
+      senesceUp: 0.04, straight: 10, up: 1.5,
+    },
+  },
+  flower: { type: 'spike', open: 0.45, close: 0.47, end: 0.6, size: 0.09, color: [0.45, 0.62, 0.25], capsule: [0.88, 0.72, 0.36] },   // kłos ~20 kłosków [B], 8–10 cm [P]
+  look: { bark: 'herb', leafShape: { shape: 'linear', veins: 0, seed: 31 }, leafAspect: 0.06, leafBend: 0.35, alphaTest: 0.3,
+    young: [0.4, 0.62, 0.25], lammas: [0.4, 0.62, 0.25], mature: [0.22, 0.42, 0.16], autumn: [0.6, 0.55, 0.2], fallen: [0.8, 0.68, 0.36], dryTint: [1.25, 1.05, 0.6] },
+  heightRef: season(0.85, 0.4, 0.025),
+};
+export const TULIP = {
+  ...HERB_UI, id: 'tulip', name: 'Tulipan ogrodowy', latin: 'Tulipa gesneriana', years: 4, phen: herbPhen,
+  herb: {
+    life: 'perennial',                                                                   // bylina cebulowa: wiosną pęd z cebuli, latem spoczynek [B]
+    cycle: { emerge: 0.2, senesce: 0.42, leafOff: 0.48, dryStem: 0.44, gone: 0.5 },     // wschodzi wczesną wiosną, liście zamierają w VI [B]; ułamki [P]
+    shoots: 1,
+    stem: {
+      nodes: 5, phyllo: 0.01, grow: 0.06, radius: [0.004, 0.0032],
+      internode: [0.01, 0.015, 0.02, 0.03, 0.32],                                        // wysokość do 0,5 m [B]; głąbik ~0,3 m [P]
+      leavesPerNode: (k) => (k < 3 ? 1 : 0), divergence: 160, leafLen: [0.25, 0.19, 0.14, 0, 0],   // 2–6 liści, mniejsze ku górze [B]; 3 [P]
+      straight: 12, up: 2, wobble: 0.05,
+    },
+  },
+  flower: { type: 'cup', open: 0.3, close: 0.35, end: 0.48, size: 0.075, color: [0.86, 0.08, 0.08], capsule: [0.45, 0.5, 0.25] },   // jeden kwiat, 6 listków okwiatu 4–8 cm, IV–V [B]
+  look: { bark: 'herb', leafShape: { shape: 'lanceolate', veins: 0, seed: 11 }, leafAspect: 0.28, leafBend: 0.25,
+    young: [0.35, 0.5, 0.3], lammas: [0.35, 0.5, 0.3], mature: [0.25, 0.4, 0.24], autumn: [0.6, 0.55, 0.2], fallen: [0.72, 0.62, 0.3], dryTint: [1.1, 1.0, 0.6] },   // liście szerokolancetowate, sinozielone [B]
+  heightRef: season(0.45, 0.25, 0.02),
+};
+export const THISTLE = {
+  ...HERB_UI, id: 'thistle', name: 'Ostrożeń lancetowaty (oset)', latin: 'Cirsium vulgare', years: 2, phen: herbPhen,
+  herb: {
+    life: 'biennial',                                                                    // 1. rok rozeta, 2. łodyga, kwitnie i obumiera [B]
+    rosetteYear: { emerge: 0.3 },
+    rosette: { nodes: 14, phyllo: 0.012, grow: 0.04, internode: 0.004, radius: 0.004, leavesPerNode: 1, leafLen: [0.15, 0.3, 0.32, 0.28], divergence: 137.5, leafUp: 0.05, always: true, senesce: 1.5 },   // liście rozety 10–40 cm, zimozielona [B]
+    cycle: { emerge: 0.38, senesce: 0.62, leafOff: 0.85, dryStem: 0.72, gone: 0.95 },
+    shoots: 1,
+    stem: { nodes: 18, phyllo: 0.006, grow: 0.04, internode: [0.03, 0.06, 0.07, 0.07, 0.06, 0.05], radius: [0.008, 0.006, 0.004], leavesPerNode: 1, leafLen: [0.2, 0.15, 0.1, 0.06], divergence: 137.5, straight: 6, up: 1.2 },   // łodyga 1–1,5 m [B]
+    branch: { from: 0.55, p: 0.5, nodes: 5, phyllo: 0.004, internode: [0.05, 0.04], radius: 0.003, leavesPerNode: 1, leafLen: [0.06, 0.04], out: 0.9, divergence: 137.5, flScale: 0.85 },   // rozgałęziona w górze [B]
+  },
+  flower: { type: 'thistle', open: 0.53, close: 0.6, end: 0.75, size: 0.045, jitter: 0.04, color: [0.62, 0.2, 0.55], capsule: [0.6, 0.5, 0.35] },   // koszyczki 2,5–5 cm, fioletowe, VI–IX, puch [B]
+  look: { bark: 'herb', leafShape: { shape: 'lanceolate', lobes: { n: 7, depth: 0.55, spines: true }, veins: 7, seed: 41 }, leafAspect: 0.35, leafBend: 0.12,
+    young: [0.3, 0.45, 0.22], lammas: [0.3, 0.45, 0.22], mature: [0.2, 0.33, 0.15], autumn: [0.5, 0.45, 0.25], fallen: [0.45, 0.38, 0.22], dryTint: [0.9, 0.75, 0.55] },   // pierzastoklapowane, klapy zakończone kolcem [B]
+  heightRef: (t) => (t < 1 ? 0.12 : 0.12 + 1.0 / (1 + Math.exp(-((t - 1) - 0.45) / 0.03))),
+};
+export const GRASS = {
+  ...HERB_UI, id: 'grass', name: 'Życica trwała (trawa)', latin: 'Lolium perenne', years: 3, phen: herbPhen,
+  herb: {
+    life: 'perennial', cycle: { emerge: 0.15, senesce: 0.88, leafOff: 0.999, dryStem: 0.55, gone: 0.999 },   // trawa gazonowa, kępkowa [B]; pora [P]
+    shoots: (y) => [8, 20, 35][Math.min(y, 2)], spread: 18, tillerDelay: 0.05, flowerShare: 0.3,          // gęsta kępa pędów [B]; liczby [P]
+    stem: { nodes: 5, phyllo: 0.02, grow: 0.04, radius: 0.0012, internode: [0.005, 0.005, 0.08, 0.14, 0.22], leavesPerNode: (k) => (k < 4 ? 1 : 0), leafLen: [0.15, 0.18, 0.14, 0.08, 0], divergence: 180, straight: 8, up: 1.2 },   // źdźbło kwiatowe 30–60 cm [B]
+    tiller: { nodes: 3, phyllo: 0.03, grow: 0.04, radius: 0.001, internode: 0.004, leavesPerNode: 1, leafLen: [0.12, 0.16, 0.18], divergence: 180, flower: false },   // pęd płonny, ~3 żywe liście [P]; blaszka 6–20 cm × 2–5 mm [B]
+  },
+  flower: { type: 'grassSpike', open: 0.42, close: 0.46, end: 0.62, size: 0.14, color: [0.45, 0.58, 0.3], capsule: [0.75, 0.68, 0.42] },   // kłos 8–22 cm, kłoski bokiem do osi, kwitnie V–VII [B]
+  look: { bark: 'herb', leafShape: { shape: 'linear', veins: 0, seed: 51 }, leafAspect: 0.025, leafBend: 0.3, alphaTest: 0.3,
+    young: [0.3, 0.55, 0.2], lammas: [0.3, 0.55, 0.2], mature: [0.18, 0.4, 0.12], autumn: [0.5, 0.5, 0.25], fallen: [0.6, 0.55, 0.3], dryTint: [1.1, 1.0, 0.65] },   // ciemnozielona, błyszcząca [B]
+  heightRef: season(0.45, 0.38, 0.03),
+};
+export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH, sunflower: SUNFLOWER, wheat: WHEAT, tulip: TULIP, thistle: THISTLE, grass: GRASS };

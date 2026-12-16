@@ -18,6 +18,7 @@
 // Wynik: węzły (metamery) z rokiem narodzin, kierunkiem, długością, rokiem śmierci i promieniem w każdym roku.
 // Deterministyczne: to samo ziarno — to samo drzewo. Bez THREE (liczy się też w Node).
 import { lcg } from '../../../core/rng.js';
+import { growHerb } from './herb.js';
 
 const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -34,6 +35,7 @@ function perp(d) { const a = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; retur
  *  nodes[i]: { parent, order, y (rok narodzin), spring (true — wiosną, false — pęd świętojański), k (miejsce w pędzie),
  *    p0, d, len, leaves, dead (rok śmierci albo Infinity), r: Float32Array (promień na koniec roku y+j), main, lats } */
 export function growTree(sp, o = {}) {
+  if (sp.herb) return growHerb(sp, o);   // roślina zielna — rozwój w sezonie (herb.js)
   const P = { years: 60, seed: 1, apical: sp.apical, alpha: sp.alpha, leonardo: sp.leonardo, shed: sp.shed, light: 1, gravity: 1, angle: sp.angle, cuts: [], maxNodes: Infinity, onYear: null, ...o };
   const rnd = lcg(P.seed * 7919 + 13);
   let YRS = Math.max(1, Math.min(150, P.years | 0)), limit = null;

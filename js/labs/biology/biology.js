@@ -16,7 +16,7 @@ const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString('pl', { minimum
 const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
 // parametry modelu w UI: [klucz, nazwa, min, max, krok, opis]
 const PARAMS = [
-  ['years', 'Lata symulacji', 10, 70, 1, 'Ile lat liczyć (w osobnym wątku): 50 lat ~1–3 s i ~140 tys. metamerów, 70 lat ~7 s i ~440 tys. (ciężko dla karty); limit 600 tys.'],
+  ['years', 'Lata symulacji', 1, 70, 1, 'Ile lat liczyć (w osobnym wątku): 50 lat ~1–3 s i ~140 tys. metamerów, 70 lat ~7 s i ~440 tys. (ciężko dla karty); limit 600 tys.'],
   ['seed', 'Ziarno', 1, 999, 1, 'Ten sam zestaw liczb — to samo drzewo; inne ziarno — inny osobnik tego samego gatunku'],
   ['apical0', 'Przewodnik (młode)', 0.4, 0.75, 0.01, 'Kontrola wierzchołkowa λ młodego drzewa: ile zasobu na rozgałęzieniu idzie dalej osią (> 0,5 — przewodnik wygrywa)'],
   ['apical1', 'Przewodnik (stare)', 0.4, 0.75, 0.01, 'λ po ~45 latach: dąb traci przewodnik i rozkłada koronę'],
@@ -92,7 +92,7 @@ function applyTree(t, ms) {
   const last = tree.stats[tree.stats.length - 1], L = tree.limit;
   $('simInfo').textContent = `Policzone w ${fmt(simMs / 1000, 1)} s: ${tree.nodes.length.toLocaleString('pl')} metamerów w ${tree.years} latach (żywych na końcu ${last.nodes.toLocaleString('pl')}).`
     + (L ? ` Zatrzymane po ${L.year} latach z ${L.asked}: przekroczony limit ${L.max.toLocaleString('pl')} metamerów (pamięć). Zmniejsz zasób na światło albo zwiększ samooczyszczanie.` : '');
-  buildWounds(); cutList(); why();
+  buildWounds(); cutList(); why(); pruneUi();
   dirty = true; chart();
   if (!started) {   // pierwsze drzewo: wiek, kamera, BiologyApi
     started = true; setAge(S.age); info = upd(); dirty = false; camFor('Całe drzewo'); window.BiologyApi = API;
@@ -181,7 +181,7 @@ $('autoCam').checked = S.autoCam; $('autoCam').onchange = () => { S.autoCam = $(
 /* ---------------- kamera ---------------- */
 const orbit = { target: new THREE.Vector3(0, 4, 0), dist: 18, yaw: 0.7, pitch: 0.12 };
 const CAMS = {
-  'Całe drzewo': (h) => ({ y: h * 0.48, dist: Math.max(3, h * 1.75), pitch: 0.12 }),
+  'Całe drzewo': (h) => ({ y: h * 0.48, dist: Math.max(tree && tree.sp.herb ? 0.5 : 3, h * 1.75), pitch: 0.12 }),   // roślina zielna — bliżej
   'Korona od dołu': (h) => ({ y: 1.6, dist: Math.max(1.5, h * 0.35), pitch: -0.75 }),
   'Pień': (h) => ({ y: 1.3, dist: Math.max(1.2, Math.min(3, h * 0.3)), pitch: 0.05 }),
   'Liście': (h) => ({ y: Math.max(0.3, h * 0.55), dist: Math.max(0.8, Math.min(2.2, h * 0.25)), pitch: 0.2, out: true }),
@@ -302,7 +302,15 @@ $('cutKind').replaceChildren(...Object.entries(CUT_KINDS).map(([k, v]) => el('op
 $('cutKind').value = S.cutKind; $('cutKind').onchange = () => { S.cutKind = $('cutKind').value; save(); why(); };
 $('cutAngle').value = S.cutAngle; $('cutAngleV').textContent = S.cutAngle + '°';
 $('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); placeMark(); };
-$('pick').onclick = () => { picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
+// rośliny zielne nie mają przycinania (okno nieczynne, bez wskazywania i znacznika)
+function prunable() { return !(tree && tree.sp.herb); }
+function pruneUi() {
+  const on = prunable();
+  if (!on) { picking = false; $('pick').classList.remove('on'); document.body.classList.remove('picking'); sel = null; showSel(); mark.visible = false; }
+  $('pick').disabled = !on; $('cutKind').disabled = !on; $('cutAngle').disabled = !on;
+  $('selInfo').textContent = on ? SEL_HINT : 'Przycinanie jest tylko dla drzew i krzewów — rośliny zielnej się tu nie przycina.';
+}
+$('pick').onclick = () => { if (!prunable()) return; picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
 $('zoomSel').onclick = () => zoomSel();
 $('doCut').onclick = () => doCut();
 function zoomTo(p, r, n = null) {
@@ -441,8 +449,8 @@ const API = {
   stats() { return tree.stats.map((s) => ({ ...s })); },
   // przycinanie: select({ node, pos }) — wskazanie (jak kliknięcie), cut({ kind, angle }) — cięcie w chwili S.age,
   // cuts() — lista z raną, uncut(i), zoom(i | 'sel'), newTree(seed?)
-  select({ node, pos = 0.5 } = {}) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = upd(); setSel(node, p); return sel && { ...sel }; },
-  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < -60 || a > 60) throw new Error('BiologyApi.cut: angle −60…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
+  select({ node, pos = 0.5 } = {}) { if (!prunable()) throw new Error('BiologyApi.select: roślina zielna — bez przycinania'); if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = upd(); setSel(node, p); return sel && { ...sel }; },
+  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!prunable()) throw new Error('BiologyApi.cut: roślina zielna — bez przycinania'); if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < -60 || a > 60) throw new Error('BiologyApi.cut: angle −60…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
   cuts() { return S.cuts.map((c, i) => ({ ...c, ...woundOf(i) })); },
   // żywe gałęzie w chwili S.age (pierwszy metamer osi): rząd, wysokość, średnica, wiek, długość w metamerach
   branches({ order = null, min = 0 } = {}) {

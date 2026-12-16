@@ -311,6 +311,72 @@ Wzrost: α 3,0 i λ 0,64 → 0,50 w 25 lat dobrane do krzywej wysokości (`heigh
 model 3,1 / 6,9 / 13,3 / 15,6 / 19,0 m po 5 / 10 / 20 / 30 / 45 latach (krzywa 2,9 / 6,5 / 13,0 / 17,7 / 22,1). Doktor:
 `plants/birch-…`, 4 modele, czyste.
 
+## Rośliny zielne (biologia 0.7.0)
+
+Słonecznik, pszenica jara, tulipan, oset (ostrożeń lancetowaty) i trawa (życica trwała). U roślin zielnych model
+drzewa nic nie daje: nie ma lat przyrostu na grubość, konkurencji pąków o światło ani pierścieni pnia. Wzrost w sezonie
+zależy od kalendarza rozwoju gatunku: wschody, kolejne liście co filochron, wydłużanie łodygi, kwitnienie, dojrzewanie
+i zasychanie. Dlatego jest osobny model `herb.js` (`growTree` przekazuje mu gatunek z polem `herb`). Zwraca węzły
+w tej samej postaci co drzewo, więc rysuje je ten sam `mesh.js`.
+
+Model (`herb.js`):
+- **Pęd** to ciąg węzłów (metamerów). Kolejny węzeł pojawia się co `phyllo` (filochron). Długości międzywęźli, liści
+  i grubość łodygi to profile wzdłuż pędu (`internode`, `leafLen`, `radius`). Liście siedzą po jednym (skrętolegle,
+  `divergence`), po dwa (naprzeciwlegle) albo dwurzędowo (180°, trawy).
+- **Cykl** (`cycle`, ułamki roku): wschody, początek zasychania liści (od dołu: `senesceUp`), zrzucenie liści,
+  zaschnięcie łodygi i jej zniknięcie. Typ: jednoroczna (`annual`), dwuletnia (`biennial`: rok 1 rozeta, rok 2 łodyga,
+  kwitnienie i śmierć), wieloletnia (`perennial`: co rok od nowa z cebuli albo kępy).
+- **Rozkrzewienie** (`shoots`, `tiller`): pędy boczne u nasady. Część kwitnie (`flowerShare`), reszta zostaje płonna.
+  **Rozgałęzienie** (`branch`) to pędy z kątów górnych liści, z własnym koszyczkiem (oset).
+- **Kwiat** (`flower`: typ, otwarcie, przekwitnięcie, koniec, wielkość, barwy) siedzi na szczycie pędu. Rysuje go
+  `mesh.js` (`HERB_FLOWER`) z części geometrii. Każda część ma etap zależny od czasu: pąk, kwiat, owoc.
+  - `cup`: tulipan, 6 listków okwiatu z ciemną plamą u nasady, potem torebka.
+  - `head`: koszyczek słonecznika. Tarcza z kwiatów rurkowych w spiralach Fibonacciego, kwiaty języczkowe dookoła.
+    Pąk patrzy w górę, kwitnący na wschód, dojrzały zwiesza się.
+  - `spike`: kłos pszenicy, około 20 kłosków, z zielonego złoty.
+  - `grassSpike`: kłos życicy, płaski, kłoski bokiem do osi.
+  - `thistle`: koszyczek ostu. Okrywa z kolcami, fioletowy pędzel kwiatów, potem biały puch, który się rozwiewa.
+- Wygląd: łodyga zielona z żeberkami (`herbStem`), liść z parametrów (`makeLeaf`, ten sam co u brzozy). Liście
+  traw są wygięte w łuk (`look.leafBend`), a zasychające żółkną według barwy gatunku (`look.dryTint`).
+
+Rośliny zielne nie mają przycinania: okno jest nieczynne, nie da się wskazać gałęzi i nie ma znacznika. Pola okna
+Drzewo (dominacja wierzchołkowa, zasób na światło…) ich nie zmieniają.
+
+Liczby ([B] z badań i opisów botanicznych, [P] przyjęte):
+- **Słonecznik** (*Helianthus annuus*):
+  - łodyga zwykle 1–3 m [B], w modelu 1,9 m [P];
+  - liście sercowate, ząbkowane, na długich ogonkach, 10–40 cm [B];
+  - dolne naprzeciwległe, wyżej skrętoległe, dolne największe [B];
+  - jeden koszyczek do 30 cm [B];
+  - w nocy koszyczek zwraca się na wschód, rozwinięty już nie wędruje, często zwisa [B];
+  - siew koniec IV, kwitnie w VII, dojrzewa w IX [P].
+- **Pszenica jara** (*Triticum aestivum*):
+  - fazy według skali Zadoksa [B];
+  - źdźbła boczne z kątów dolnych liści [B], w modelu źdźbło główne i 2 boczne [P];
+  - 7 liści na źdźble [P], liście dwurzędowo [B];
+  - kłos około 20 kłosków [B], 0,8 m wysokości [P];
+  - siew IV, kłos VI, zbiór VIII [P].
+- **Tulipan** (*Tulipa gesneriana*):
+  - 2–6 liści skrętoległych, mniejszych ku górze [B], w modelu 3 [P];
+  - jeden kwiat, 6 listków okwiatu, często z plamą u nasady [B];
+  - kwitnie wiosną, latem liście zamierają i cebula odpoczywa [B];
+  - wysokość 0,4 m [P].
+- **Oset** (*Cirsium vulgare*):
+  - dwuletni: rok 1 rozeta [B], zimozielona [B];
+  - rok 2 łodyga z kolczastymi skrzydełkami, rozgałęziona w górze, do 1,5 m (bywa wyżej) [B];
+  - liście 10–40 cm, klapy zakończone kolcem, mniejsze ku górze [B];
+  - koszyczki 2,5–5 cm, fioletowe, z kolczastą okrywą [B];
+  - owoce z puchem rozwiewa wiatr, po wydaniu nasion roślina zamiera [B].
+- **Życica trwała** (*Lolium perenne*):
+  - trawa kępkowa [B];
+  - źdźbła do 60 (90) cm [B];
+  - blaszki 6–20 cm × 1,5–5 mm, błyszczące od spodu [B];
+  - kłos 8–22 cm, kłoski ułożone bokiem do osi, na przemian [B];
+  - liczba pędów w kępie: 8 / 20 / 35 w kolejnych latach [P].
+
+Doktor: `plants/sunflower-…`, `wheat-…`, `tulip-…`, `thistle-…`, `grass-…`, 14 modeli czystych. Dąb bez zmian
+(ziarno 1: 11,26 m, pierśnica 0,459 m, 142 543 metamerów; przykład z ziarnem 7 identyczny).
+
 ## Opadanie liści i ściółka (biologia 0.5.0)
 
 - **Usychanie na drzewie:** przez `DRY` = 0,025 roku (~9 dni) [P] przed opadnięciem liść przechodzi od barwy jesiennej
@@ -342,6 +408,25 @@ brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurenc
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła
+
+Rośliny zielne:
+- RHS, *Helianthus annuus*: liście 10–40 cm, koszyczki do 30 cm; KPU Plant Database: łodyga 1–3 m, ogonki 2–20 cm;
+  Kew POWO (Flora of Tropical East Africa): dolne liście naprzeciwległe, wyżej skrętoległe, koszyczki często zwisają.
+  https://www.rhs.org.uk/plants/105515/helianthus-annuus/details, https://plantdatabase.kpu.ca/PlantPrint/hean,
+  https://powo.science.kew.org/taxon/119003-2/general-information
+- Wikipedia, *Common sunflower*: heliotropizm, koszyczek na wschód, rozwinięty się nie obraca.
+- FAO, *Wheat growth stages* (skala Zadoksa): https://www.fao.org/4/X8234E/x8234e05.htm; University of Minnesota
+  Extension, *Spring wheat growth and development guide*:
+  https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide
+- Wikipedia, *Tulip*: 2–6 liści skrętoległych, mniejszych ku górze; latem liście zamierają. Flora of North America:
+  *Tulipa*. RHS, *Tulipa gesneriana*: liście szerokolancetowate.
+- University of Minnesota Extension, *Bull thistle*: rozeta w 1. roku, kwitnienie w 2.; USA-NPN, *Cirsium vulgare*:
+  łodyga do 1,5 m, liście 10–40 cm; Michigan State University, *Bull thistle*: łodyga z kolczastymi skrzydełkami,
+  koszyczki 2,5–5 cm. https://extension.umn.edu/invasive-species/bull-thistle,
+  https://mynpn.usanpn.org/npnapps/species/Cirsium/vulgare
+- VicFlora, *Lolium perenne*: źdźbła do 60 (90) cm, blaszki do 20 cm × 5 mm, kłos 8–22 cm; Flora of New Zealand:
+  blaszki 6–20 cm × 1,5–5 mm; Texas A&M, *Perennial ryegrass*: kłoski ułożone bokiem do osi.
+  https://vicflora.rbg.vic.gov.au/flora/taxon/0836e5d4-ac61-4277-8f89-e6b044e9e4da
 
 Brzoza:
 - RHS, *Betula pendula* — do 25 m, zwisające gałązki, kora biała, u nasady czarna i spękana, liście rombowe, ząbkowane.
