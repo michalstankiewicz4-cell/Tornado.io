@@ -157,17 +157,18 @@ addEventListener('keyup', (e) => held.delete(e.code));
 addEventListener('blur', () => held.clear());
 function moveKeys(dt) {
   if (!held.size) return;
-  const f = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0), s = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
-  if (!f && !s) return;
+  const f = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0), s = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0), u = (held.has('KeyQ') ? 1 : 0) - (held.has('KeyE') ? 1 : 0);
+  if (!f && !s && !u) return;
   if (S.autoCam) { S.autoCam = false; $('autoCam').checked = false; save(); }
   fwd.set(-Math.sin(orbit.yaw), 0, -Math.cos(orbit.yaw)); side.set(-fwd.z, 0, fwd.x);
   const v = Math.max(1, orbit.dist) * 0.8 * dt;
   orbit.target.addScaledVector(fwd, f * v).addScaledVector(side, s * v);
+  orbit.target.y = Math.max(0, orbit.target.y + u * v);   // Q — w górę, E — w dół
 }
 addEventListener('keydown', (e) => {
   if (e.target.closest('input,select,textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
-  if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) held.add(e.code);
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'].includes(e.code)) held.add(e.code);
 });
 
 /* ---------------- przycinanie ---------------- */

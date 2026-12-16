@@ -380,10 +380,12 @@ export function cutWound(tree, c, angle = 0) {
   const r = Math.max(tree.sp.r0, at(cutNode, Y0)), widen = c.kind === 'flush' ? 1.4 : c.kind === 'collar' ? 1.05 : 1;
   const width = 2 * r * widen, length = width / Math.cos(Math.min(75, Math.max(0, angle)) * Math.PI / 180), area = Math.PI / 4 * width * length;
   const stubLen = c.kind === 'stub' ? (c.pos || 0) * n.len : 0, delay = stubLen > 0.02 ? 1 + Math.min(3, stubLen / 0.05) : 0;
-  const adv = [0];   // narastanie od brzegu na koniec kolejnych lat po cięciu
+  // narastanie od brzegu: adv[j] — na koniec roku (start − 1 + j); pierwszy sezon to rok, w którym cięcie zadziałało
+  // (cięcie w spoczynku przed pękaniem pąków — jeszcze ten sam rok)
+  const start = Number.isInteger(c.Y) ? c.Y : Y0 + 1, adv = [0];
   let closed = null;
-  for (let y = Y0 + 1, a = 0; y < tree.years; y++) {
-    if (y - Y0 > delay) a += 1.3 * Math.max(0, at(host, y) - at(host, y - 1));   // szerokość −2,6 mm na 1 mm przyrostu (Neely 1970)
+  for (let y = start, a = 0; y < tree.years; y++) {
+    if (y - start + 1 > delay) a += 1.3 * Math.max(0, at(host, y) - at(host, y - 1));   // szerokość −2,6 mm na 1 mm przyrostu (Neely 1970)
     adv.push(a);
     if (closed === null && 2 * a >= width) closed = y;
   }
@@ -392,9 +394,10 @@ export function cutWound(tree, c, angle = 0) {
     r, width, length, area, closed, stub: stubLen, delay,
     openAt(t) {
       if (t < c.t) return 1;
-      const k = Math.floor(t) - Y0, a0 = adv[Math.max(0, Math.min(adv.length - 1, k - 1))] || 0, a1 = adv[Math.max(0, Math.min(adv.length - 1, k))] || 0;
-      const a = k <= 0 ? 0 : a0 + (a1 - a0) * g(t - Math.floor(t));
-      return Math.max(0, 1 - 2 * a / width);
+      const j = Math.floor(t) - (start - 1);
+      if (j < 1) return 1;
+      const a0 = adv[Math.min(adv.length - 1, j - 1)] || 0, a1 = adv[Math.min(adv.length - 1, j)] || 0;
+      return Math.max(0, 1 - 2 * (a0 + (a1 - a0) * g(t - Math.floor(t))) / width);
     },
   };
 }

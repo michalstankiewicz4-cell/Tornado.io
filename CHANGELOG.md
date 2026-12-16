@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.95.2 — 2026-12-16
+- Laboratorium biologiczne 0.2.2: kamera w górę / w dół klawiszami Q / E (obok W A S D). Rana po cięciu w spoczynku
+  zarasta już od pierwszego sezonu po cięciu (wcześniej liczona od następnego roku).
+
 ## 0.95.1 — 2026-12-16
 - Laboratorium biologiczne 0.2.1: liczby modelu oznaczone — [B] z badań, [P] przyjęte, do sprawdzenia
   (`docs/labs/biology.md`, `species.js`, tabela `PR` w `grow.js`). Podmienione na liczby z badań: strefa odrostów na pędzie
