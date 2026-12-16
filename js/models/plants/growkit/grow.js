@@ -55,13 +55,14 @@ export function growTree(sp, o = {}) {
       i: nodes.length, parent, order, y, spring, k, p0, d, len, p1: [p0[0] + d[0] * len, p0[1] + d[1] * len, p0[2] + d[2] * len],
       leaves: sp.leaves, dead: Infinity, removed: Infinity, main: -1, lats: [], tip: true, tipIdle: 0, bud: { alive: true, active: false, az, idle: 0 },
       r: null, Q: 0, Qb: 0, Qt: 0, n: 0, v: 0,
+      regrow: par ? par.regrow : 0,   // odrost po cięciu: rok, w którym wyrósł z pąka obudzonego cięciem (dziedziczy cała gałąź)
     };
     nodes.push(n);
     return n;
   }
 
   // shoot: pęd z pąka; dir0 — kierunek pierwszego metameru; n metamerów; z węzła parent (−1 — siewka)
-  function shoot(parent, dir0, n, year, order, age, upright = false) {
+  function shoot(parent, dir0, n, year, order, age, upright = false, mark = 0) {
     let d = dir0.slice(), prev = parent, az = rnd() * Math.PI * 2;
     const g = order === 0 || upright ? sp.tropism[1] : sp.tropism[2], first = [];
     const lammas = age < sp.lammasAge;
@@ -78,6 +79,7 @@ export function growTree(sp, o = {}) {
       }
       az += sp.divergence * Math.PI / 180;
       const m = addNode(prev, d.slice(), year, k < sp.firstFlush, k, order, az);
+      if (mark) m.regrow = mark;
       if (prev >= 0) {
         const pp = nodes[prev];
         if (k === 0 && order === pp.order && pp.tip) { pp.main = m.i; pp.tip = false; }
@@ -340,13 +342,13 @@ export function growTree(sp, o = {}) {
       }
       if (!terminal && n.bud.ws) {   // wilk: prosto w górę, z grawitropizmem osi głównej
         n.bud.alive = false;
-        shoot(n.i, norm([n.d[0] * 0.15, 1, n.d[2] * 0.15]), m, year, n.order + 1, year, true); continue;
+        shoot(n.i, norm([n.d[0] * 0.15, 1, n.d[2] * 0.15]), m, year, n.order + 1, year, true, year); continue;
       }
       if (!terminal && n.bud.lead) {   // pąk tuż pod skróceniem przejmuje oś: kierunek bliżej osi, rząd osi
         dir = norm([dir[0] + n.d[0] * 1.5, dir[1] + n.d[1] * 1.5, dir[2] + n.d[2] * 1.5]);
-        shoot(n.i, dir, m, year, n.order, year); continue;
+        shoot(n.i, dir, m, year, n.order, year, false, year); continue;
       }
-      shoot(n.i, dir, m, year, terminal ? n.order : n.order + 1, year);
+      shoot(n.i, dir, m, year, terminal ? n.order : n.order + 1, year, false, !terminal && n.bud.rel != null ? year : 0);
     }
     // pąki boczne starsze niż 3 lata (śpiące) zasychają
     for (const n of nodes) if (n.bud.alive && year - n.y > 3 && !(n.bud.rel >= year - 1)) n.bud.alive = false;

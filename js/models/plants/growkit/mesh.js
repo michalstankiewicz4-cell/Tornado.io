@@ -18,18 +18,19 @@ function barkMaterial() {
   const m = new THREE.MeshStandardMaterial({ map: B.old.map, normalMap: B.old.normal, roughness: 0.92, metalness: 0, normalScale: new THREE.Vector2(1.1, 1.1) });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.mapY = { value: B.young.map }; sh.uniforms.normalY = { value: B.young.normal };
-    sh.vertexShader = 'attribute vec3 aBark;\nvarying vec3 vBark;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vBark = aBark;');
-    sh.fragmentShader = 'uniform sampler2D mapY; uniform sampler2D normalY;\nvarying vec3 vBark;\n' + sh.fragmentShader
+    sh.vertexShader = 'attribute vec3 aBark;\nattribute float aMark;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vBark = aBark; vMark = aMark;');
+    sh.fragmentShader = 'uniform sampler2D mapY; uniform sampler2D normalY;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 cOld = texture2D( map, vMapUv ), cYoung = texture2D( mapY, vMapUv * vec2( 2.0, 3.0 ) );
         vec4 bark = mix( cYoung, cOld, vBark.x );
         bark.rgb = mix( bark.rgb, vec3( 0.34, 0.36, 0.2 ) * ( 0.8 + 0.4 * cYoung.r ), vBark.z );          // pęd tegoroczny
         bark.rgb = mix( bark.rgb, vec3( dot( bark.rgb, vec3( 0.33 ) ) ) * vec3( 0.95, 0.93, 0.9 ) * 1.15, vBark.y );   // martwa gałąź
+        bark.rgb = mix( bark.rgb, vec3( 0.78, 0.4, 0.18 ) * ( 0.75 + 0.5 * dot( bark.rgb, vec3( 0.33 ) ) ), 0.8 * vMark );   // odrost po cięciu — miedziany odcień
         diffuseColor *= bark;`)
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(
         'texture2D( normalMap, vNormalMapUv )', 'mix( texture2D( normalY, vNormalMapUv * vec2( 2.0, 3.0 ) ), texture2D( normalMap, vNormalMapUv ), vBark.x )'));
   };
-  m.customProgramCacheKey = () => 'growkit-bark';
+  m.customProgramCacheKey = () => 'growkit-bark-2';
   return m;
 }
 function leafMaterial() {
@@ -82,10 +83,10 @@ export function createTreeView(tree) {
     leaves.castShadow = true; leaves.receiveShadow = true; leaves.customDepthMaterial = depth; leaves.frustumCulled = false;
     group.add(leaves);
   }
-  let cap = 0, P, Nn, U, A, I, icap = 0;
+  let cap = 0, P, Nn, U, A, M, I, icap = 0;
   let VN = new Int32Array(0);   // węzeł każdego wierzchołka kory — do wskazywania gałęzi myszą
   function ensure(v, ix) {
-    if (v > cap) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); VN = new Int32Array(cap); }
+    if (v > cap) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); M = new Float32Array(cap); VN = new Int32Array(cap); }
     if (ix > icap) { icap = Math.ceil(ix * 1.4); I = new Uint32Array(icap); }
   }
   const tip = new Float32Array(N * 3), vis = new Uint8Array(N), cur = new Float32Array(N), rad = new Float32Array(N);
@@ -147,7 +148,7 @@ export function createTreeView(tree) {
           P[v * 3] = cx + nx * r; P[v * 3 + 1] = cy + ny * r; P[v * 3 + 2] = cz + nz * r;
           Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
           U[v * 2] = s / sides * Uc; U[v * 2 + 1] = along / 0.5;
-          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; VN[v] = i;
+          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = n.regrow && t >= n.regrow ? 1 : 0; VN[v] = i;
           if (j > 0 && s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
           v++;
         }
@@ -159,7 +160,7 @@ export function createTreeView(tree) {
       if (!at || at.array !== arr) { at = new THREE.BufferAttribute(arr, size); geo.setAttribute(name, at); }
       at.needsUpdate = true; at.updateRanges.length = 0; at.addUpdateRange(0, cnt * size);
     };
-    set('position', P, 3, v); set('normal', Nn, 3, v); set('uv', U, 2, v); set('aBark', A, 3, v);
+    set('position', P, 3, v); set('normal', Nn, 3, v); set('uv', U, 2, v); set('aBark', A, 3, v); set('aMark', M, 1, v);
     let ia = geo.getIndex(); if (!ia || ia.array !== I) { ia = new THREE.BufferAttribute(I, 1); geo.setIndex(ia); } ia.needsUpdate = true;
     geo.setDrawRange(0, ix);
     geo.computeBoundingSphere();

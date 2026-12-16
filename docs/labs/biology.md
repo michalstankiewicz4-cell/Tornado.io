@@ -206,6 +206,9 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
   samooczyszczania — ponad milion metamerów) symulacja kończy się na roku, w którym limit przekroczono (wtedy 58.),
   i mówi o tym w oknie Drzewo (`tree.limit`). Na stronie zostaje odebranie drzewa z wątku i budowa modelu (~1 s przy
   50 latach). `BiologyApi` liczy od razu na stronie (bez wątku) i pojawia się, gdy pierwsze drzewo jest gotowe.
+- Odrosty po cięciu (biologia 0.3.1): pędy z pąków obudzonych cięciem (także pąk przejmujący oś) i wilki dostają
+  w symulacji `regrow` = rok wyrośnięcia; dziedziczą go wszystkie metamery, które z nich wyrosną. Kora takich
+  metamerów ma miedziany odcień (`aMark` w `mesh.js`). Drzewo bez cięć nie ma żadnego oznaczonego metameru.
 - Chwila cięcia zaokrąglana w dół do 0,001 roku — cięcie nie wypada po chwili z suwaka (wcześniej gałąź czasem
   zostawała widoczna przy zatrzymanym czasie).
 - Zapis: `tornado.biology.v1`. Dla AI: `BiologyApi.grow(p)`, `at(lata)`, `season(nazwa)`, `play(bool)`,

@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.97.0 — 2026-12-16
+- Laboratorium biologiczne 0.3.1: odrosty po cięciu oznaczone miedzianym odcieniem kory. Oznaczone są pędy z pąków
+  obudzonych cięciem (także pąk przejmujący oś) i wilki, razem ze wszystkim, co z nich później wyrośnie (`regrow`
+  w `grow.js`, atrybut `aMark` w korze). Drzewo bez cięć i liczby z przykładu (ziarno 7) wychodzą bez zmian.
+
 ## 0.96.0 — 2026-12-16
 - Laboratorium biologiczne 0.3.0 (punkt 1 z recenzji):
   - Symulacja liczy się w osobnym wątku (`js/models/plants/growkit/grow-worker.js`, `growTree({ onYear })`). Karta
