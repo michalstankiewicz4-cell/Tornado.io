@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const V = {
-    app: "0.93.0",
+    app: "0.94.0",
     labs: {
       "labs/destruction.html": "0.3.3",
       "labs/deformation.html": "0.4.1",
@@ -22,6 +22,7 @@
       "tools/player.html": "0.2.0",
       "labs/speech.html": "0.1.0",
       "labs/biology.html": "0.1.0",
+      "labs/dream-city.html": "0.1.0",
     },
   };
   window.GameLabVersions = V;

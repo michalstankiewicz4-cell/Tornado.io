@@ -1,0 +1,3 @@
+/* Miasto snu: przełącznik widoku na pasku */
+.bar .views { display: inline-flex; gap: 4px; }
+.bar button.on { border-color: var(--accent); color: var(--accent); }

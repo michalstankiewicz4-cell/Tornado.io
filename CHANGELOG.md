@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.94.0 — 2026-12-16
+- Nowe laboratorium „Miasto snu” 0.1.0 (`labs/dream-city.html`, kategoria Film; opis `docs/labs/dream-city.md`):
+  scena 3D odtworzona z obrazu właściciela kadr w kadr — kamera kadru i przeliczanie pikseli obrazu na świat
+  (`js/labs/dream-city/frame.js`), niebo, gwiazdy i różowa tarcza z barwami zmierzonymi na obrazie i przeliczonymi wstecz
+  przez potok obrazu, góry, jezioro jak lustro z falą (`sky.js`), bryły: pylony z rozchylonymi ścianami, brama z kopułą
+  i świecącymi drzwiami, podest ze schodami, arkady, nabrzeże, wieża z niszą, luneta, płaszcze, stożek z bąbli,
+  „zasłona”, dzwony meduz (`build.js`); z GameLaboratory: LookPipeline, MatKit, RockKit, LifeKit (manekin).
+  Widok swobodny, `DreamApi`. Obrazu nie ma w repozytorium.
+
 ## 0.93.0 — 2026-12-16
 - Nowe laboratorium biologiczne 0.1.0 (`labs/biology.html`, kategoria Życie; opis i analiza `docs/labs/biology.md`):
   wzrost dębu szypułkowego od żołędzia rok po roku — GrowKit `js/models/plants/growkit/`: model samoorganizujący się

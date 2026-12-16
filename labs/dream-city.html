@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Miasto snu — scena 3D z obrazu | Tornado.io</title>
+<meta name="description" content="Tornado.io: scena 3D odtworzona z obrazu kadr w kadr — pylony nad jeziorem, brama ze świecącymi drzwiami, wielka różowa tarcza, meduzy z postaciami, brązowa głowa z lunetą, rzeźby na wysepce, kwiaty; woda jak lustro.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/dream-city.css">
+</head>
+<!-- Miasto snu (js/labs/dream-city/): kadr z obrazu frame.js, niebo i woda sky.js, bryły build.js. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <span class="views" id="views"><button type="button" data-v="frame" class="on" title="Kamera ustawiona jak na obrazie (kadr 1:1)">Kadr z obrazu</button><button type="button" data-v="orbit" title="Oglądanie z dowolnej strony: przeciągnij — obrót, kółko — odległość">Swobodnie</button></span>
+  <button type="button" id="play" title="Ruch meduz, migotanie gwiazd, fala na wodzie">❚❚ Pauza</button>
+  <span class="sp"></span>
+  <span class="dimtxt">Kadr najlepiej w proporcjach 16 : 9</span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Miasto snu</h2>
+  <p class="stdText">Scena 3D z obrazu podanego przez właściciela, odtworzona kadr w kadr: każda bryła stoi tam, gdzie na obrazie — jej miejsce i rozmiar wynikają z pikseli obrazu i głębokości, przez kamerę ustawioną jak na obrazie (oko 8,6 m nad wodą, kąt widzenia 40°). W przycisku „Swobodnie” widać, że to prawdziwa przestrzeń: pylony z rozchylonymi ścianami i okrągłymi oknami, brama ze świecącymi drzwiami na schodkowym podeście, arkady mostów, nabrzeże, wieża ze schodkowym szczytem, brązowa głowa o czerwonych oczach przy lunecie, postacie w płaszczach, rzeźby na wysepce i meduzy z postaciami pod czworokątnym dzwonem.</p>
+  <p class="note">Z GameLaboratory: potok obrazu (ekspozycja, poświata), MatKit (tynk, beton, tkanina), RockKit (bazalt), LifeKit (gładki manekin — postacie meduz i głowa z brązu). Woda — lustro z Three.js z falą.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/dream-city/dream-city.js"></script>
+</body>
+</html>
