@@ -20,15 +20,13 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
-  <span class="views" id="views"><button type="button" data-v="frame" class="on" title="Kamera ustawiona jak na obrazie (kadr 1:1)">Kadr z obrazu</button><button type="button" data-v="orbit" title="Oglądanie z dowolnej strony: przeciągnij — obrót, kółko — odległość">Swobodnie</button></span>
+  <span class="views" id="views"><button type="button" data-v="frame" class="on" title="Kamera w proporcjach oryginalnego obrazu">Kadr z obrazu</button><button type="button" data-v="orbit" title="Oglądanie z dowolnej strony: przeciągnij — obrót, kółko — odległość">Swobodnie</button></span>
   <button type="button" id="play" title="Ruch meduz, migotanie gwiazd, fala na wodzie">❚❚ Pauza</button>
-  <span class="sp"></span>
-  <span class="dimtxt">Kadr najlepiej w proporcjach 16 : 9</span>
 </div>
 <aside class="panel" data-std="info">
   <h2 class="stdName">Miasto snu</h2>
-  <p class="stdText">Scena 3D z obrazu podanego przez właściciela, odtworzona kadr w kadr: każda bryła stoi tam, gdzie na obrazie — jej miejsce i rozmiar wynikają z pikseli obrazu i głębokości, przez kamerę ustawioną jak na obrazie (oko 8,6 m nad wodą, kąt widzenia 40°). W przycisku „Swobodnie” widać, że to prawdziwa przestrzeń: pylony z rozchylonymi ścianami i okrągłymi oknami, brama ze świecącymi drzwiami na schodkowym podeście, arkady mostów, nabrzeże, wieża ze schodkowym szczytem, brązowa głowa o czerwonych oczach przy lunecie, postacie w płaszczach, rzeźby na wysepce i meduzy z postaciami pod czworokątnym dzwonem.</p>
-  <p class="note">Z GameLaboratory: potok obrazu (ekspozycja, poświata), MatKit (tynk, beton, tkanina), RockKit (bazalt), LifeKit (gładki manekin — postacie meduz i głowa z brązu). Woda — lustro z Three.js z falą.</p>
+  <p class="stdText">Przestrzenna scena według ilustracji właściciela. „Kadr z obrazu” zachowuje proporcje ilustracji, a „Swobodnie” pozwala obejrzeć z innych stron pylony, arkady i świecącą bramę nad jeziorem.</p>
+  <p class="note">Z GameLaboratory: potok obrazu (ekspozycja, poświata), MatKit (tynk, beton, tkanina), RockKit (bazalt), LifeKit (postacie meduz i głowa z brązu). Woda — lustro z Three.js z falą.</p>
 </aside>
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>

@@ -1,6 +1,7 @@
 # Zmiany
 
 ## 0.94.0 — 2026-12-16
+- Miasto snu 0.1.1. Dopasowanie kadru, pylonów, łuków mostu, podestu i lunety do ilustracji. Czteroramienne płaszcze meduz, różowo-fioletowe światło, przestrzenne płatki kwiatów i spokojniejsze odbicia na jeziorze. Kamera kadru zachowuje proporcje ilustracji przy zmianie rozmiaru widoku.
 - Nowe laboratorium „Miasto snu” 0.1.0 (`labs/dream-city.html`, kategoria Film; opis `docs/labs/dream-city.md`):
   scena 3D odtworzona z obrazu właściciela kadr w kadr — kamera kadru i przeliczanie pikseli obrazu na świat
   (`js/labs/dream-city/frame.js`), niebo, gwiazdy i różowa tarcza z barwami zmierzonymi na obrazie i przeliczonymi wstecz

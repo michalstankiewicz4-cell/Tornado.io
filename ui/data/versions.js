@@ -22,7 +22,7 @@
       "tools/player.html": "0.2.0",
       "labs/speech.html": "0.1.0",
       "labs/biology.html": "0.1.0",
-      "labs/dream-city.html": "0.1.0",
+      "labs/dream-city.html": "0.1.1",
     },
   };
   window.GameLabVersions = V;

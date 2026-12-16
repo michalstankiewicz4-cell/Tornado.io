@@ -10,7 +10,7 @@ export function extrude(shape, depth, bevel = 0.08, curve = 24) {
   g.translate(0, 0, -depth / 2); g.computeVertexNormals();
   return g;
 }
-const circle = (x, y, r, n = 40) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, Math.PI * 2, true); return p; };
+const ellipse = (x, y, rx, ry) => { const p = new THREE.Path(); p.absellipse(x, y, rx, ry, 0, Math.PI * 2, true); return p; };
 // otwór łukowy (prostokąt z półkolem u góry) w kształcie — jako ścieżka do holes
 function archPath(x, y, w, h) {
   const p = new THREE.Path(), r = w / 2;
@@ -20,18 +20,18 @@ function archPath(x, y, w, h) {
 
 /* ---------------- pylon ----------------
    w — szerokość trzonu, h — wysokość, fw / fh — jak daleko i jak wysoko sięgają rozchylone u dołu ściany (wklęsły łuk),
-   t — grubość, hole — okrągłe okno { y, r, x }, notch — wcięcie w szczycie (dwa zęby), slot — ciemne drzwi w trzonie. */
+   t — grubość, hole — eliptyczne okno { x, y, rx, ry }, notch — wcięcie w szczycie (dwa zęby), slot — ciemne drzwi w trzonie. */
 export function pylonShape({ w, h, notch = 0.18, hole = null }) {
   const s = new THREE.Shape(), a = w / 2, p = w * 0.26, n = h * notch * 0.18;
   s.moveTo(-a, 0); s.lineTo(-a, h);
   if (notch > 0) { s.lineTo(-a + p, h); s.lineTo(-a + p, h - n); s.lineTo(a - p, h - n); s.lineTo(a - p, h); }
   s.lineTo(a, h); s.lineTo(a, 0); s.lineTo(-a, 0);
-  if (hole) s.holes.push(circle(hole.x || 0, hole.y, hole.r));
+  if (hole) s.holes.push(ellipse(hole.x || 0, hole.y, hole.rx, hole.ry));
   return s;
 }
 // rozchylona ściana: wklęsły łuk od trzonu (wysokość fh) do ziemi w odległości fw
 function skirtShape(fw, fh) {
-  const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, fh); s.quadraticCurveTo(fw * 0.3, fh * 0.3, fw, 0); s.lineTo(0, 0);
+  const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, fh); s.bezierCurveTo(fw * 0.035, fh * 0.22, fw * 0.17, fh * 0.035, fw, 0); s.lineTo(0, 0);
   return s;
 }
 export function pylon(opts, mat, dark) {
@@ -54,27 +54,60 @@ export function pylon(opts, mat, dark) {
   return g;
 }
 
-/* ---------------- brama z kopułą: blok z półkolistym szczytem, głęboki łuk drzwi (dwie archiwolty), świecące wnętrze ---------------- */
-export function gate({ w = 12, h = 8.5, d = 7, doorW = 2.8, doorH = 6.4 }, mat, glowMat, flameMat) {
+/* Brama z dwiema archiwoltami i wolną przestrzenią między frontem a świecącymi drzwiami. */
+function archFace(w, h, openingW, openingH) {
+  const r = w / 2, r0 = openingW / 2;
+  const s = new THREE.Shape();
+  s.moveTo(-r, 0);
+  s.lineTo(-r, h - r);
+  s.absarc(0, h - r, r, Math.PI, 0, true);
+  s.lineTo(r, 0);
+  s.lineTo(r0, 0);
+  s.lineTo(r0, openingH - r0);
+  s.absarc(0, openingH - r0, r0, 0, Math.PI, false);
+  s.lineTo(-r0, 0);
+  s.closePath();
+  return s;
+}
+export function gate({ w, h, d, doorW, doorH }, mat, glowMat, flameMat) {
   const g = new THREE.Group();
-  const s = new THREE.Shape(), r = w / 2, base = h - r;
-  s.moveTo(-r, 0); s.lineTo(-r, base); s.absarc(0, base, r, Math.PI, 0, true); s.lineTo(r, 0); s.lineTo(-r, 0);
-  s.holes.push(archPath(0, 0, doorW + 1.6, doorH + 1.0));
-  const body = new THREE.Mesh(extrude(s, d, 0.12, 40), mat); body.castShadow = body.receiveShadow = true; g.add(body);
-  // archiwolta: drugi, węższy łuk cofnięty w głąb
-  const s2 = new THREE.Shape(); s2.moveTo(-(doorW + 1.6) / 2, 0); s2.lineTo(-(doorW + 1.6) / 2, doorH + 1.0 - (doorW + 1.6) / 2);
-  s2.absarc(0, doorH + 1.0 - (doorW + 1.6) / 2, (doorW + 1.6) / 2, Math.PI, 0, true); s2.lineTo((doorW + 1.6) / 2, 0); s2.lineTo(-(doorW + 1.6) / 2, 0);
-  s2.holes.push(archPath(0, 0, doorW, doorH));
-  const arch = new THREE.Mesh(extrude(s2, 1.2, 0.06, 40), mat); arch.position.z = -0.4; arch.castShadow = arch.receiveShadow = true; g.add(arch);
-  // wnętrze: świecąca ściana w głębi i płomień (świeca) — drzwi świecą pomarańczowo
-  const inner = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), glowMat); inner.position.set(0, doorH / 2, -d / 2 + 0.3); g.add(inner);
-  const flame = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 2.6, 6, 12), flameMat); flame.position.set(0, 1.6, -d / 2 + 0.7); g.add(flame);
-  const light = new THREE.PointLight(0xff8a3a, 60, 26, 1.6); light.position.set(0, 2.6, -d / 2 + 2.2); g.add(light);
-  // dwie małe nisze po bokach bramy
-  for (const sx of [-1, 1]) {
-    const n = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.4), new THREE.MeshBasicMaterial({ color: 0x2a1626 }));
-    n.position.set(sx * (doorW / 2 + 2.3), 0.75, d / 2 + 0.13); g.add(n);
+  const trim = new THREE.MeshStandardMaterial({ color: '#b76446', roughness: 0.54, metalness: 0.22 });
+  const door = new THREE.Shape();
+  const r = doorW / 2;
+  door.moveTo(-r, 0);
+  door.lineTo(-r, doorH - r);
+  door.absarc(0, doorH - r, r, Math.PI, 0, true);
+  door.lineTo(r, 0);
+  door.closePath();
+  const body = new THREE.Mesh(extrude(archFace(w, h, doorW * 1.75, doorH * 1.17), d, 0.075, 40), mat);
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  const surround = new THREE.Mesh(extrude(archFace(doorW * 1.77, doorH * 1.18, doorW * 1.50, doorH * 1.13), 0.28, 0.055, 40), trim);
+  surround.position.z = d / 2 + 0.06;
+  g.add(surround);
+  const innerJamb = new THREE.Mesh(extrude(archFace(doorW * 1.63, doorH * 1.17, doorW * 1.22, doorH * 1.05), 1.15, 0.04, 40), trim);
+  innerJamb.position.z = d * 0.12;
+  g.add(innerJamb);
+  const doorGeo = new THREE.ShapeGeometry(door, 24);
+  const pos = doorGeo.getAttribute('position'), uv = doorGeo.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / doorW + 0.5, pos.getY(i) / doorH);
+  const inner = new THREE.Mesh(doorGeo, glowMat);
+  inner.position.z = -d * 0.31;
+  g.add(inner);
+  const back = new THREE.Mesh(
+    new THREE.PlaneGeometry(doorW * 1.65, doorH * 1.2),
+    new THREE.MeshBasicMaterial({ color: '#231425' })
+  );
+  back.position.set(0, doorH * 0.57, inner.position.z - 0.07);
+  g.add(back);
+  for (const [y, radius] of [[doorH + 0.12, 0.13], [doorH + 0.55, 0.09]]) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), flameMat);
+    m.position.set(0, y, inner.position.z + 0.08);
+    g.add(m);
   }
+  const light = new THREE.PointLight('#ff8c49', 95, 29, 1.65);
+  light.position.set(0, 1.4, d / 2 - 0.45);
+  g.add(light);
   return g;
 }
 
@@ -87,7 +120,7 @@ export function wing(len, h, t, mat, side = 1) {
 }
 
 /* ---------------- schody: n stopni szerokości w, od (0,0,0) w górę i w głąb (−z) do wysokości h na długości len ---------------- */
-export function stairs({ n = 20, w = 6, h = 5, len = 7, cheek = 0.5 }, mat, glow = null) {
+export function stairs({ n = 20, w = 6, h = 5, len = 7, cheek = 0.5, lights = [-1, 1] }, mat, glow = null) {
   const g = new THREE.Group(), sh = h / n, sl = len / n;
   const geos = [];
   for (let i = 0; i < n; i++) { const b = new THREE.BoxGeometry(w, sh * (i + 1), sl); b.translate(0, sh * (i + 1) / 2, -sl * (i + 0.5)); geos.push(b); }
@@ -96,8 +129,10 @@ export function stairs({ n = 20, w = 6, h = 5, len = 7, cheek = 0.5 }, mat, glow
     const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 0.35 + sh); s.lineTo(len, h + 0.35); s.lineTo(len, 0); s.lineTo(0, 0);
     const c = new THREE.Mesh(extrude(s, cheek, 0.03), mat); c.rotation.y = Math.PI / 2; c.position.set(sx * (w / 2 + cheek / 2), 0, 0); c.castShadow = true; g.add(c);
   }
-  if (glow) for (let i = 1; i < n; i += 2) for (const sx of [-1, 1]) {   // światełka na stopniach (jak na obrazie)
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), glow); l.position.set(sx * (w / 2 - 0.25), sh * (i + 1) + 0.06, -sl * (i + 0.2)); g.add(l);
+  if (glow) for (let i = 0; i < n; i++) for (const x of lights) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.067, 8, 6), glow);
+    l.position.set(x * (w / 2 - 0.25), sh * (i + 1) + 0.07, -sl * (i + 0.45));
+    g.add(l);
   }
   return g;
 }
@@ -116,13 +151,31 @@ export function mergeBoxes(geos) {
   return m;
 }
 
-/* ---------------- arkada mostu: pas z otworami łukowymi (n łuków), długość len, wysokość h, grubość (szerokość mostu) t ---------------- */
-export function arcade({ len = 20, h = 4, n = 4, archH = 0.7, pier = 0.3, t = 3.5, deck = 0.5 }, mat) {
-  const s = new THREE.Shape(); s.moveTo(-len / 2, 0); s.lineTo(-len / 2, h); s.lineTo(len / 2, h); s.lineTo(len / 2, 0); s.lineTo(-len / 2, 0);
-  const bay = len / n, aw = bay * (1 - pier), ah = (h - deck) * archH;
-  for (let i = 0; i < n; i++) s.holes.push(archPath(-len / 2 + bay * (i + 0.5), 0.05, aw, Math.min(h - deck - 0.1, Math.max(ah, aw / 2 + 0.1))));
-  const m = new THREE.Mesh(extrude(s, t, 0.05, 32), mat); m.castShadow = m.receiveShadow = true;
-  return m;
+/* Arkady mają wspólny pomost z płynnym wzniesieniem. Wysokości podpór liczymy z tego samego profilu. */
+export function arcade({ len, profile, bays, thickness = 3.5 }, mat) {
+  const heightAt = (x) => {
+    const j = profile.findIndex(([end]) => end >= x);
+    if (j <= 0) return profile[j < 0 ? profile.length - 1 : 0][1];
+    const [a, h0] = profile[j - 1], [b, h1] = profile[j];
+    const t = (x - a) / (b - a);
+    return THREE.MathUtils.lerp(h0, h1, t * t * (3 - 2 * t));
+  };
+  const top = new THREE.Shape();
+  top.moveTo(0, 0);
+  top.lineTo(0, heightAt(0));
+  for (let i = 1; i <= 96; i++) {
+    const x = len * i / 96;
+    top.lineTo(x, heightAt(x));
+  }
+  top.lineTo(len, 0);
+  top.closePath();
+  for (const [center, width, deck] of bays) {
+    const h = Math.min(heightAt(center - width * 0.28), heightAt(center + width * 0.28)) - deck;
+    top.holes.push(archPath(center, 0.04, width, h));
+  }
+  const mesh = new THREE.Mesh(extrude(top, thickness, 0.035, 28), mat);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
 }
 
 /* ---------------- nabrzeże: wstęga po krzywej (punkty xz) — wierzch na wysokości top, ściana od strony wody i od strony oka ---------------- */
@@ -170,7 +223,7 @@ export function tower({ w = 9, d = 7, h = 9, steps = 7, stepH = 0.8, niche = { x
   const front2 = new THREE.Shape(s.getPoints()); front2.holes.push(nh); front2.holes.push(ph);
   fr.geometry = extrude(front2, niche.d, 0.04);
   // tło niszy: cień w głębi
-  const nb = new THREE.Mesh(new THREE.PlaneGeometry(niche.w, niche.h), dark); nb.position.set(niche.x, niche.y + niche.h / 2, d / 2 - niche.d + 0.02); g.add(nb);
+  const nb = new THREE.Mesh(new THREE.PlaneGeometry(niche.w, niche.h), new THREE.MeshBasicMaterial({ color: '#130e18' })); nb.position.set(niche.x, niche.y + niche.h / 2, d / 2 - niche.d + 0.02); g.add(nb);
   // schodkowy szczyt
   for (let i = 0; i < steps; i++) {
     const k = 1 - (i + 0.6) / steps, bw = w * (0.03 + 0.9 * k), bd = d * (0.06 + 0.86 * k);
@@ -192,9 +245,16 @@ export function telescope({ len = 6.6, r = 0.34, pillarH = 5.6, forkH = 1.85 }, 
   const fork = new THREE.Mesh(extrude(forkS, 0.22, 0.03), metal); fork.position.set(0, 0, 0); fork.rotation.y = Math.PI / 2; head.add(fork);
   const tube = new THREE.Group(); tube.position.set(0, forkH, 0.0); head.add(tube);
   const T = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, len, 40, 1, true), metal); T.rotation.x = Math.PI / 2; tube.add(T);
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 32), glass); lens.position.z = -len / 2 - 0.02; lens.rotation.y = Math.PI; tube.add(lens);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(r * 0.92, 40), glass);
+  lens.position.z = -len / 2 + r * 0.85;
+  lens.rotation.y = Math.PI;
+  tube.add(lens);
+  const lip = new THREE.Mesh(new THREE.RingGeometry(r * 0.88, r * 1.12, 48), brass);
+  lip.position.z = -len / 2 - 0.255;
+  lip.rotation.y = Math.PI;
+  tube.add(lip);
   for (const [z, rr, w] of [[-len / 2, r * 1.12, 0.5], [-len * 0.18, r * 1.06, 0.18], [len * 0.05, r * 1.06, 0.18], [len * 0.25, r * 1.04, 0.14], [len / 2 - 0.25, r * 0.98, 0.3]]) {
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, w, 40), z === -len / 2 ? metal : brass); ring.rotation.x = Math.PI / 2; ring.position.z = z; tube.add(ring);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, w, 40, 1, z === -len / 2), z === -len / 2 ? metal : brass); ring.rotation.x = Math.PI / 2; ring.position.z = z; tube.add(ring);
   }
   const eye = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.45, r * 0.55, 1.1, 24), metal); eye.rotation.x = Math.PI / 2; eye.position.z = len / 2 + 0.5; tube.add(eye);
   const cradle = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.2, r * 1.2, 0.7, 32), metal); cradle.rotation.x = Math.PI / 2; cradle.position.z = 0.4; tube.add(cradle);
@@ -249,25 +309,72 @@ export function veil({ h = 7, r = 2.7 }, mat, dark) {
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true;
   const grp = new THREE.Group(); grp.add(m);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(0.38, 24), dark); face.scale.set(0.8, 1.25, 1); face.position.set(0, h * 0.88, r * 0.24 + 0.33); face.rotation.x = -0.25; grp.add(face);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.30, 24), dark); face.scale.set(0.69, 1.28, 1); face.position.set(0.08, h * 0.92, r * 0.21 + 0.25); face.rotation.x = -0.49; grp.add(face);
   return grp;
 }
 
-/* ---------------- dzwon meduzy: czworokątna płachta jak namiot — szczyt nad głową, cztery ostre rogi wyciągnięte w bok,
-   brzegi między rogami wklęsłe, cienka i przezroczysta ---------------- */
-export function bell({ span = 1, h = 0.45 }, mat) {
-  const N = 96, M = 22, pos = [], idx = [];
-  for (let j = 0; j <= M; j++) {
-    const v = j / M;                                // 0 szczyt … 1 brzeg
-    for (let i = 0; i <= N; i++) {
-      const a = i / N * Math.PI * 2, c = Math.pow(Math.abs(Math.cos(2 * a)), 3.5);    // 1 w rogu, 0 między rogami
-      const R = span * (0.42 + 0.58 * c);
-      const rr = R * Math.pow(v, 0.85);
-      const y = h * (1 - Math.pow(v, 0.7)) + h * 0.35 * c * v * v - h * 0.25 * (1 - c) * v * v;
-      pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr);
+/* Płaszcz meduzy: cztery wygięte końce połączone wklęsłymi krawędziami. */
+export function bell(span, mat) {
+  const points = [
+    [-0.56, 0.07, 0.01], [-0.24, 0.17, -0.02], [0.105, 0.38, -0.01],
+    [0.22, 0.14, 0.05], [0.44, 0.009, 0.02], [0.17, -0.09, 0.015],
+    [-0.19, -0.39, -0.12], [-0.21, -0.17, -0.08], [-0.29, -0.025, 0.025],
+  ].map(([x, y, z]) => new THREE.Vector3(x, y, z).multiplyScalar(span));
+  const rim = new THREE.CatmullRomCurve3(points, true, 'centripetal');
+  const columns = 112, rows = 22, pos = [], colors = [], indices = [];
+  const center = new THREE.Vector3(0, 0.045, 0.14).multiplyScalar(span);
+  const pearl = new THREE.Color('#a9a0f4'), rose = new THREE.Color('#ff9fac');
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    for (let col = 0; col <= columns; col++) {
+      const u = col / columns;
+      const p = center.clone().lerp(rim.getPoint(u), t);
+      p.z += Math.sin(Math.PI * t) * (0.075 + 0.038 * Math.cos(u * Math.PI * 8)) * span;
+      pos.push(...p.toArray());
+      const c = pearl.clone().lerp(rose, 0.20 + 0.53 * t ** 2 + 0.14 * Math.cos(u * Math.PI * 2));
+      colors.push(c.r, c.g, c.b);
+      if (row && col) {
+        const a = row * (columns + 1) + col, b = a - columns - 1;
+        indices.push(a, b, b - 1, a, b - 1, a - 1);
+      }
     }
   }
-  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return new THREE.Mesh(g, mat);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const group = new THREE.Group();
+  group.add(new THREE.Mesh(geometry, mat));
+  const edge = new THREE.Mesh(
+    new THREE.TubeGeometry(rim, columns, span * 0.0032, 6, true),
+    new THREE.MeshStandardMaterial({ color: '#f490ac', metalness: 0.22, roughness: 0.27, emissive: '#ab4c64', emissiveIntensity: 0.55 })
+  );
+  group.add(edge);
+  return group;
+}
+
+/* Dwa płaty pod dzwonem są cienkimi zakrzywionymi siatkami, zwężającymi się ku końcowi. */
+export function jellyRibbon(points, width, mat) {
+  const center = new THREE.CatmullRomCurve3(points);
+  const pos = [], indices = [], segments = 36;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments, p = center.getPoint(t), tangent = center.getTangent(t);
+    const across = new THREE.Vector3(-tangent.y, tangent.x, 0).normalize();
+    const r = width * Math.max(0.014, Math.sin(Math.PI * t) ** 1.16);
+    for (const k of [-1, 0, 1]) {
+      const v = p.clone().addScaledVector(across, k * r);
+      v.z += (1 - Math.abs(k)) * r * 0.6 + k * r * Math.sin(t * 9) * 0.42;
+      pos.push(...v.toArray());
+    }
+    if (i) for (let j = 0; j < 2; j++) {
+      const a = i * 3 + j, b = a - 3;
+      indices.push(a, b, b + 1, a, b + 1, a + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return new THREE.Mesh(geometry, mat);
 }

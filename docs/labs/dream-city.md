@@ -27,38 +27,31 @@ Pliki: `js/labs/dream-city/` — `frame.js` (kadr), `sky.js` (niebo, góry, woda
 |---|---|
 | niebo, gwiazdy, różowa tarcza | kopuła z barwami z obrazu, gwiazdy migoczą, tarcza z miękką krawędzią |
 | góry | pas grzbietów z szumu, 1,6 km |
-| pylony z rozchylonymi ścianami i okrągłymi oknami | trzon (wyciągnięty kształt z otworem) i dwie wklęsłe ściany po bokach, ciemne drzwi, listwy |
+| pylony z rozchylonymi ścianami i okrągłymi oknami | trzon z eliptycznym oknem, pionowe żebra i ściany o wklęsłym profilu |
 | brama z kopułą, świecące drzwi, świeca | blok z półkolistym szczytem, archiwolta, świecące wnętrze, płomień, światło na schody i wodę |
-| schodkowy podest, schody ze światełkami | tarasy, 22 stopnie ze światełkami |
-| arkady mostów | pasy z otworami łukowymi, rampa |
-| jezioro z odbiciami | lustro (Reflector z Three.js) z falą i rozmyciem odbić w pionie |
+| schodkowy podest, schody ze światełkami | tarasy i 29 stopni z rzędem złotych światełek |
+| arkady mostów | płynny profil pomostu z arkadami o zmiennej wysokości |
+| jezioro z odbiciami | lustro (Reflector z Three.js) z drobnymi zmarszczkami i rozmyciem odbić w pionie |
 | nabrzeże, postacie w płaszczach | wstęga po krzywej brzegu, płaszcze z kapturem (bryła obrotowa z fałdami, tkanina MatKit) |
 | wieża ze schodkowym szczytem, nisza, przejście | trzon z niszą i przejściem na wylot, 7 stopni szczytu, schody z policzkiem |
 | brązowa głowa z czerwonymi oczami | głowa manekina LifeKit (ciało ukryte), metal, oczy świecą |
 | luneta na kolumnie | rura z pierścieniami i soczewką, widełki, kolumna; kierunek z dwóch punktów obrazu (oko głowy → obiektyw) |
-| meduzy z postaciami | czworokątny dzwon (namiot z czterema rogami, przezroczysty) i manekin LifeKit, lakierowany; unoszą się |
+| meduzy z postaciami | przezroczysty czteroramienny płaszcz z wklęsłymi krawędziami, zakrzywione płaty i ustawiona w locie postać LifeKit |
 | pomarańczowy stożek z bąbli, biała „zasłona” | stożek z rzędami kul (lakier), bryła obrotowa z fałdami i kapturem |
-| kwiaty, skały | kopce z kępami kwiatów (instancje), bazalt RockKit |
+| kwiaty, skały | kopce z kępami kwiatów o przestrzennych płatkach (instancje), bazalt RockKit |
 
 Z GameLaboratory (kopie w Tornado.io): potok obrazu `LookPipeline` (ekspozycja, ACES, bloom), MatKit (tynk, beton,
 tkanina), RockKit (bazalt), LifeKit (manekin — postacie meduz i głowa), scena bazowa `createStage` (renderer, cienie).
 
 ## Sterowanie i API
 
-- **Kadr z obrazu** — kamera jak na obrazie (najlepiej okno w proporcjach 16 : 9); **Swobodnie** — przeciągnięcie
+- **Kadr z obrazu** — kamera zachowuje proporcje obrazu 1671 × 941 przy zmianie rozmiaru okna; **Swobodnie** — przeciągnięcie
   obraca, kółko przybliża (też od razu po przeciągnięciu w kadrze). **Pauza / Ruch** — meduzy, gwiazdy, fala.
 - `DreamApi.view('frame' | 'orbit')`, `orbit({ yaw, pitch, dist, target: [x, y, z] })`, `time(s)`, `play(bool)`,
   `look({ exposure, bloom, … })`, `state()`, `frame()` (PNG).
 
-## Różnice wobec obrazu (uczciwie)
+## Dopasowanie kadru w wersji 0.1.1
 
-- Postacie meduz i głowa to gładki manekin LifeKit — bez anatomii, prostsze niż na obrazie.
-- Pylony mają prostsze ściany (łuk zamiast krzywej obrazu), most bez łagodnego S, kwiaty to płaskie kwiatki w kępach.
-- Światło dobrane okiem do obrazu (ciepłe z lewej z przodu, różowe od tarczy, fiolet nieba); materiały — tynk MatKit.
-- Spoza kadru scena jest prawdziwą przestrzenią, ale ustawioną pod jeden punkt widzenia: np. luneta trafia w oko głowy
-  tylko z kamery kadru.
+Zaktualizowano obrys pylonów, pomost, tarasy i położenie meduz według ilustracji. Tarcza i poświata są widoczne na niebie. Na jeziorze dominują odbicia budowli, zgodnie z ilustracją. Materiały metalowe i ceramiczne korzystają z oświetlenia kierunkowego i mapy otoczenia.
 
-## Dalej (propozycje)
-
-Postać meduzy z własnej bryły (gładka, kobieca sylwetka zamiast manekina), krzywe ścian pylonów dopasowane do obrazu,
-most w kształcie S, kwiaty z PlantKit (wrzos), wydma w tle, drugi kadr (np. z wysepki) i przelot kamery do studia filmowego.
+Postacie i głowa wykorzystują istniejącą geometrię LifeKit. Ich rysy różnią się od tych na ilustracji. Położenia lunety, budowli i dekoracji dopasowano do głównego kadru. W widoku swobodnym można zobaczyć ich rzeczywiste odległości.
