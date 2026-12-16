@@ -72,7 +72,7 @@ T tulipan, O oset, G życica, „-” brak. Przykłady:
 
 Doktor: `plants/gmo-…`, 4 rośliny z DNA, czyste.
 
-## Dalej (propozycje)
+## Dalej (propozycje, także w `TODO.md`)
 
 - Krzyżowanie dwóch roślin: każdy gen losowo od jednego z rodziców.
 - Mutacja jednego genu.

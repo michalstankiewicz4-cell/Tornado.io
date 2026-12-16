@@ -3,6 +3,7 @@
 - Odpowiadaj po polsku.
 - Nigdy nie dodawaj własnych pomysłów — tylko je proponuj; implementuj to, o co poproszono.
 - Po każdym zadaniu: commit i push na `main` (jedyna gałąź; GitHub Pages wdraża ją sam — `.github/workflows/static.yml`).
+- Pomysły na później (propozycje, które właściciel kazał zapisać): `TODO.md`.
 
 ## Co to jest
 
