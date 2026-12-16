@@ -14,7 +14,8 @@ window.GameLabCatalog =
     "mech": { "name": "Mechanics", "namePl": "Mechanika" },
     "earth": { "name": "Geology", "namePl": "Geologia" },
     "film": { "name": "Film", "namePl": "Film" },
-    "sound": { "name": "Speech and sound", "namePl": "Mowa i dźwięk" }
+    "sound": { "name": "Speech and sound", "namePl": "Mowa i dźwięk" },
+    "life": { "name": "Life", "namePl": "Życie" }
   },
   "labs": [
     {
@@ -226,6 +227,20 @@ window.GameLabCatalog =
       "phrases": ["mowa", "głos", "synteza mowy", "wymowa", "fonetyka", "IPA", "formanty", "spektrogram", "akcent", "intonacja", "TTS"],
       "saved": ["tornado.speech."],
       "art": { "bg": ["#221f38", "#0c0b14"], "svg": "<path d=\"M30 70h10l6-24 8 48 8-60 8 70 8-52 8 30 8-14 8 6h50\" fill=\"none\" stroke=\"#9a8cff\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"100\" width=\"140\" height=\"4\" fill=\"#e0b04a\" opacity=\".7\"/>" }
+    },
+    {
+      "file": "labs/biology.html",
+      "cat": "life",
+      "name": "Biology lab",
+      "namePl": "Laboratorium biologiczne",
+      "doc": "docs/labs/biology.md",
+      "desc": "A tree grows year by year from a self-organising model (Pałubicki et al. 2009): buds compete for light in the shade of the crown (voxel shadow propagation), Borchert–Honda resource allocation with apical control, Leonardo's rule for branch thickness, self-pruning of shaded branches, lammas shoots and phenology (bud burst, flush, autumn, leaf fall, marcescence). Pedunculate oak from the acorn, bark and leaves computed in the browser; height and DBH against the literature.",
+      "descPl": "Drzewo rośnie rok po roku z modelu samoorganizującego się (Pałubicki i in. 2009): pąki konkurują o światło w cieniu korony (cień w wokselach), przydział zasobu Borcherta–Hondy z kontrolą wierzchołkową, reguła Leonarda dla grubości gałęzi, samooczyszczanie z gałęzi w cieniu, pędy świętojańskie i fenologia (pękanie pąków, przyrost, jesień, opadanie, marcescencja). Dąb szypułkowy od żołędzia, kora i liście liczone w przeglądarce; wysokość i pierśnica na tle literatury.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["biologia", "drzewo", "wzrost", "dąb", "las", "liście", "kora", "fenologia", "botanika"],
+      "saved": ["tornado.biology."],
+      "art": { "bg": ["#1d2a16", "#0a0f08"], "svg": "<path d=\"M100 100v-34M100 74l-18-16M100 66l16-14M82 58l-12-6M116 52l12-8M100 66v-18\" stroke=\"#8a6a4a\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"40\" r=\"16\" fill=\"#8fd45e\" opacity=\".85\"/><circle cx=\"74\" cy=\"50\" r=\"12\" fill=\"#6fb84a\" opacity=\".85\"/><circle cx=\"128\" cy=\"44\" r=\"13\" fill=\"#7cc552\" opacity=\".85\"/><rect x=\"40\" y=\"100\" width=\"120\" height=\"3\" fill=\"#e0b04a\" opacity=\".6\"/>" }
     }
   ],
   "tools": [
@@ -244,5 +259,5 @@ window.GameLabCatalog =
       "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"30\" y=\"30\" width=\"140\" height=\"62\" rx=\"6\" fill=\"#3b4350\"/><path d=\"M90 46l24 15-24 15z\" fill=\"#ff6b6b\"/><rect x=\"30\" y=\"104\" width=\"140\" height=\"4\" rx=\"2\" fill=\"#5a6372\"/><rect x=\"30\" y=\"104\" width=\"62\" height=\"4\" rx=\"2\" fill=\"#ff6b6b\"/>" }
     }
   ],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery" }
+  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "fenologia": "phenology", "botanika": "botany", "mowa": "speech", "głos": "voice", "synteza mowy": "speech synthesis", "wymowa": "pronunciation", "fonetyka": "phonetics", "IPA": "IPA", "formanty": "formants", "spektrogram": "spectrogram", "akcent": "stress", "intonacja": "intonation", "TTS": "TTS" }
 }/*END*/;

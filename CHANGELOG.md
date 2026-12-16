@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.93.0 — 2026-12-16
+- Nowe laboratorium biologiczne 0.1.0 (`labs/biology.html`, kategoria Życie; opis i analiza `docs/labs/biology.md`):
+  wzrost dębu szypułkowego od żołędzia rok po roku — GrowKit `js/models/plants/growkit/`: model samoorganizujący się
+  (Pałubicki i in. 2009: cień w wokselach, światło pąków, przydział Borcherta–Hondy z kontrolą wierzchołkową malejącą
+  z wiekiem), reguła Leonarda (Δ 2,15), samooczyszczanie, pąki skupione przy szczycie pędu, krótkopędy, pędy
+  świętojańskie, fenologia (pękanie pąków, przyrost, jesień, opadanie, marcescencja młodych dębów); kora młoda
+  i spękana stara oraz liść dębu liczone w przeglądarce (mapy normalnych, przeświecanie); tempo 0,25–16 lat/s, pory
+  roku, wykres wysokości i pierśnicy na tle literatury, parametry modelu, `BiologyApi`. Przeświecanie liści
+  `js/render/translucency.js` — kopia z GameLaboratory.
+
 ## 0.92.0 — 2026-12-15
 - Film „Łowcy burz” (studio filmowe 0.5.0, przykład „Łowcy burz (cały film)”, 1:21, 17 ujęć): trzy próby złączone w jedną
   akcję na własnej trasie — pola i tytuł, wsiadanie i rozmowa, trąba idzie przez pola na drogę, zawracanie, ucieczka,

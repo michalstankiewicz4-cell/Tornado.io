@@ -1,0 +1,8 @@
+/* Laboratorium biologiczne: wiek na pasku, pory roku, wykres wzrostu w oknie Opis */
+.bar .age { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+.bar .age input { inline-size: 260px; }
+.bar .age output { font-family: var(--mono); min-inline-size: 118px; color: var(--text); }
+.bar .seasons { display: inline-flex; gap: 4px; }
+.bar button.on { border-color: var(--accent); color: var(--accent); }
+.panel .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; margin-block: 4px; }
+#chart { inline-size: 100%; block-size: auto; display: block; border-radius: var(--r); background: rgba(0, 0, 0, 0.18); }

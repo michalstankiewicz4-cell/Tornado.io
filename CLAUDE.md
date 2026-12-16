@@ -96,6 +96,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   (`js/labs/film-camera/set.js` → `script`), film „Łowcy burz” to przykład `SAMPLE_FILM` w `edit.js`; trąba z kluczy
   miejsca (`set.tornadoPath`, `tornadoPos`). W `js/envs/sky/tornado.js` poprawione: kolor lejka nad lądem w sRGB i dół
   lejka przy gruncie — do przeniesienia do GameLaboratory.
+- Laboratorium biologiczne (2026-12-16): `labs/biology.html` (`js/labs/biology/`, opis i analiza `docs/labs/biology.md`) —
+  GrowKit `js/models/plants/growkit/` (wzrost drzewa: model samoorganizujący się, reguła Leonarda, fenologia; kora
+  i liście liczone kodem). Kształt drzewa wynika z symulacji — nie poprawiać go ręcznie, tylko parametrami gatunku
+  (`species.js`) albo regułami modelu. Kopia z GameLaboratory: `js/render/translucency.js`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
