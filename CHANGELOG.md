@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.99.1 — 2026-12-16
+- Laboratorium biologiczne 0.5.1: po zmianie gatunku na krótszą symulację (dąb 50 lat → lagerstremia 25) suwak
+  i napis wieku pokazują przycięty wiek. Wcześniej zostawało np. „40 lat”, a drzewo miało 24,6 roku.
+
 ## 0.99.0 — 2026-12-16
 - Laboratorium biologiczne 0.5.0: opadanie liści. Opis i liczby w `docs/labs/biology.md` → „Opadanie liści
   i ściółka”.

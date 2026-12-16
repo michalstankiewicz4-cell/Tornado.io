@@ -88,6 +88,7 @@ function applyTree(t, ms) {
   view = createTreeView(tree); scene.add(view.group);
   $('age').max = String(tree.years - 0.001);
   if (S.age > tree.years - 0.001) S.age = tree.years - 0.4;
+  setAge(S.age);   // suwak i napis wieku — także gdy nowe drzewo ma mniej lat (inny gatunek)
   const last = tree.stats[tree.stats.length - 1], L = tree.limit;
   $('simInfo').textContent = `Policzone w ${fmt(simMs / 1000, 1)} s: ${tree.nodes.length.toLocaleString('pl')} metamerów w ${tree.years} latach (żywych na końcu ${last.nodes.toLocaleString('pl')}).`
     + (L ? ` Zatrzymane po ${L.year} latach z ${L.asked}: przekroczony limit ${L.max.toLocaleString('pl')} metamerów (pamięć). Zmniejsz zasób na światło albo zwiększ samooczyszczanie.` : '');
