@@ -20,14 +20,14 @@ const PARAMS = [
   ['seed', 'Ziarno', 1, 999, 1, 'Ten sam zestaw liczb — to samo drzewo; inne ziarno — inny osobnik tego samego gatunku'],
   ['apical0', 'Przewodnik (młode)', 0.4, 0.75, 0.01, 'Kontrola wierzchołkowa λ młodego drzewa: ile zasobu na rozgałęzieniu idzie dalej osią (> 0,5 — przewodnik wygrywa)'],
   ['apical1', 'Przewodnik (stare)', 0.4, 0.75, 0.01, 'λ po ~45 latach: dąb traci przewodnik i rozkłada koronę'],
-  ['alpha', 'Zasób na światło', 1.5, 3.5, 0.05, 'α: ile metamerów rocznie na jednostkę zebranego światła'],
+  ['alpha', 'Zasób na światło', 1.5, 6, 0.05, 'α: ile metamerów rocznie na jednostkę zebranego światła'],
   ['shed', 'Samooczyszczanie', 0, 0.2, 0.005, 'Próg światła na metamer, poniżej którego gałąź boczna obumiera (po 2 latach)'],
   ['leonardo', 'Wykładnik Leonarda', 1.8, 2.6, 0.05, 'Δ w d^Δ = Σ d_i^Δ — pomiary drzew: 1,8–2,3 (Eloy 2011)'],
   ['light', 'Fototropizm', 0, 2, 0.05, 'Siła skręcania pędów do światła (×)'],
   ['gravity', 'Grawitropizm', 0, 2, 0.05, 'Siła wzrostu pędów w górę (×)'],
   ['angle', 'Kąt odgałęzień', 25, 80, 1, 'Kąt między pędem bocznym a osią (°)'],
 ];
-const DEF = (sp) => ({ species: 'oak', years: 50, seed: 1, apical0: sp.apical[0], apical1: sp.apical[1], alpha: sp.alpha, shed: sp.shed, leonardo: sp.leonardo, light: 1, gravity: 1, angle: sp.angle });
+const DEF = (sp) => ({ species: sp.id, years: sp.years || 50, seed: 1, apical0: sp.apical[0], apical1: sp.apical[1], alpha: sp.alpha, shed: sp.shed, leonardo: sp.leonardo, light: 1, gravity: 1, angle: sp.angle });
 const CUT_KINDS = { bud: 'Skrócenie nad pąkiem', stub: 'Skrócenie z kikutem', collar: 'Usunięcie przy obrączce', flush: 'Na równo z pniem (błąd)' };
 const okCut = (c) => c && typeof c === 'object' && Number.isFinite(c.t) && c.t >= 0 && c.t <= 70 && Number.isInteger(c.node) && c.node >= 0
   && Number.isFinite(c.pos) && c.pos >= 0 && c.pos <= 1 && Object.hasOwn(CUT_KINDS, c.kind) && Number.isFinite(c.angle) && c.angle >= -60 && c.angle <= 60;
@@ -160,6 +160,8 @@ function chart() {
 /* ---------------- UI drzewa ---------------- */
 Object.entries(SPECIES).forEach(([k, s]) => $('species').append(el('option', { value: k, textContent: `${s.name} (${s.latin})` })));
 $('species').value = S.species;
+// inny gatunek — jego parametry domyślne i nowe drzewo (cięcia do niego nie pasują)
+$('species').onchange = () => { const k = $('species').value; if (!Object.hasOwn(SPECIES, k)) return; Object.assign(S, DEF(SPECIES[k])); S.cuts = []; fill(); save(); regrowUi(); };
 const outs = {};
 for (const [k, name, lo, hi, step, title] of PARAMS) {
   const inp = el('input', { type: 'range', min: lo, max: hi, step, value: S[k], title }), out = el('output');
@@ -418,10 +420,14 @@ requestAnimationFrame(loop);
 // pierwsze drzewo w wątku — karta startowa pokazuje lata; BiologyApi pojawia się, gdy drzewo jest gotowe (applyTree)
 regrowUi('Drzewo rośnie');
 
-// BiologyApi: grow(params) — od nowa (pola jak w oknie Drzewo), at(lata) — wiek i pora roku, season('Wiosna'|…),
+// BiologyApi: grow(params) — od nowa (pola jak w oknie Drzewo, species: 'oak' | 'crape'), at(lata) — wiek i pora roku, season('Wiosna'|…),
 // play(bool), view(nazwa ujęcia), state() — wiek, wysokość, pierśnica, liście; frame() — PNG
 const API = {
   grow(p = {}) {
+    if (p.species !== undefined) {   // inny gatunek: jego parametry domyślne, cięcia znikają
+      if (!Object.hasOwn(SPECIES, p.species)) throw new Error(`BiologyApi.grow: species — ${Object.keys(SPECIES).join(', ')}`);
+      Object.assign(S, DEF(SPECIES[p.species])); S.cuts = []; $('species').value = S.species;
+    }
     for (const [k, , lo, hi] of PARAMS) if (Object.hasOwn(p, k)) { const v = +p[k]; if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`BiologyApi.grow: ${k} poza zakresem ${lo}…${hi}`); S[k] = v; }
     fill(); save(); regrow(); setAge(S.age); info = upd(); dirty = false; return this.state();
   },

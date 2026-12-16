@@ -122,3 +122,81 @@ export function oakLeaf() {
   const normal = tex(normalFrom(H, S, S, 2.5), false); normal.wrapS = normal.wrapT = THREE.ClampToEdgeWrapping;
   return (_leaf = { map, normal });
 }
+
+let _crapeBark = null;
+/** Kora lagerstremii: gładka, łuszcząca się cienkimi płatami — plamy kremowe, cynamonowe, szare i szarozielone
+ *  (stara kora odpada co lato, pod nią jaśniejsza); młode pędy czerwonobrązowe. Ten sam układ co oakBark(). */
+export function crapeBark() {
+  if (_crapeBark) return _crapeBark;
+  const W = 1024, h = new Float32Array(W * W), [c, g] = cnv(W, W), d = g.createImageData(W, W);
+  const n1 = tileNoise(6, 31), n2 = tileNoise(12, 32), n3 = tileNoise(48, 33), n4 = tileNoise(4, 34);
+  const COLS = [[226, 212, 186], [182, 112, 66], [150, 146, 134], [128, 136, 112], [204, 150, 104]];
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const u = x / W, v = y / W;
+    // płaty wydłużone wzdłuż pnia: szum rozciągnięty w pionie, progi dzielą korę na plamy
+    const a = n1(u * 6, v * 3 + (n4(u * 4, v * 4) - 0.5) * 0.8), b = n2(u * 12, v * 6);
+    const layer = Math.min(4, Math.floor((a * 0.75 + b * 0.25) * 6.2 - 0.6));
+    const k = Math.max(0, layer), col = COLS[k], edge = Math.abs(((a * 0.75 + b * 0.25) * 6.2 - 0.6) - Math.round((a * 0.75 + b * 0.25) * 6.2 - 0.6));
+    const fine = (n3(u * 48, v * 24) - 0.5);
+    h[y * W + x] = k * 0.06 + fine * 0.05 - Math.exp(-edge * 40) * 0.04;
+    const shade = 1 + fine * 0.12 - Math.exp(-edge * 30) * 0.18;
+    const o = (y * W + x) * 4; d.data[o] = col[0] * shade; d.data[o + 1] = col[1] * shade; d.data[o + 2] = col[2] * shade; d.data[o + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  const old = { map: tex(c, true), normal: tex(normalFrom(h, W, W, 3), false) };
+  const w = 256, hy = new Float32Array(w * w), [c2, g2] = cnv(w, w), d2 = g2.createImageData(w, w), m1 = tileNoise(16, 41), m2 = tileNoise(64, 42);
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / w, st = m1(u * 16, v * 4) - 0.5, fine = m2(u * 64, v * 64) - 0.5;
+    hy[y * w + x] = st * 0.1 + fine * 0.05;
+    const o = (y * w + x) * 4; d2.data[o] = 136 + st * 30 + fine * 14; d2.data[o + 1] = 84 + st * 18; d2.data[o + 2] = 62 + st * 12; d2.data[o + 3] = 255;
+  }
+  g2.putImageData(d2, 0, 0);
+  const young = { map: tex(c2, true), normal: tex(normalFrom(hy, w, w, 2), false) };
+  return (_crapeBark = { old, young });
+}
+
+let _crapeLeaf = null;
+/** Liść lagerstremii: eliptyczny, całobrzegi, krótki ogonek, nerwacja pierzasta; jak oakLeaf() — jasny, barwa z instancji. */
+export function crapeLeaf() {
+  if (_crapeLeaf) return _crapeLeaf;
+  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S);
+  const cx = S / 2, y0 = S * 0.97, L = S * 0.93, Wm = S * 0.24;
+  const half = (s) => (s < 0.04 ? Wm * 0.04 : Wm * Math.pow(Math.sin(Math.PI * Math.pow((s - 0.04) / 0.96, 0.9)), 0.85));
+  const N = 160, pts = []; for (let i = 0; i <= N; i++) { const s = i / N; pts.push([half(s), y0 - s * L]); }
+  const path = (ctx) => { ctx.beginPath(); ctx.moveTo(cx, y0); for (const [w, y] of pts) ctx.lineTo(cx + w, y); for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(cx - pts[i][0], pts[i][1]); ctx.closePath(); };
+  path(g); g.fillStyle = '#e2e6d2'; g.fill();
+  g.save(); path(g); g.clip(); g.lineWidth = 8; g.strokeStyle = 'rgba(110,120,90,0.3)'; path(g); g.stroke(); g.restore();
+  hg.fillStyle = '#000'; hg.fillRect(0, 0, S, S); path(hg); hg.fillStyle = '#606060'; hg.fill();
+  const vein = (ctx, x0, yy0, x1, yy1, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, yy0); ctx.quadraticCurveTo((x0 + x1) / 2, (yy0 + yy1) / 2 - 8, x1, yy1); ctx.stroke(); };
+  g.save(); path(g); g.clip(); hg.save(); path(hg); hg.clip();
+  vein(g, cx, y0, cx, y0 - L * 0.97, 5, 'rgba(250,252,232,0.8)'); vein(hg, cx, y0, cx, y0 - L * 0.97, 6, '#fff');
+  for (let k = 1; k <= 7; k++) for (const side of [-1, 1]) {
+    const sB = k / 8.5, sT = Math.min(0.97, sB + 0.12), yB = y0 - sB * L, yT = y0 - sT * L, xT = cx + side * half(sT) * 0.85;
+    vein(g, cx, yB, xT, yT, 2.5, 'rgba(246,250,226,0.6)'); vein(hg, cx, yB, xT, yT, 3, '#c8c8c8');
+  }
+  g.restore(); hg.restore();
+  const d = hg.getImageData(0, 0, S, S), H = new Float32Array(S * S), r = lcg(78);
+  for (let i = 0; i < S * S; i++) H[i] = d.data[i * 4] / 255 + (r() - 0.5) * 0.03;
+  const map = tex(c, true); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+  const normal = tex(normalFrom(H, S, S, 2.5), false); normal.wrapS = normal.wrapT = THREE.ClampToEdgeWrapping;
+  return (_crapeLeaf = { map, normal });
+}
+
+let _floret = null;
+/** Wiecha kwiatów (kwiatki pomarszczone jak krepina): jasna — barwa z instancji; przezroczysta między kwiatkami. */
+export function floretMap() {
+  if (_floret) return _floret;
+  const S = 256, [c, g] = cnv(S, S), r = lcg(91);
+  g.clearRect(0, 0, S, S);
+  for (let i = 0; i < 90; i++) {
+    const x = r() * S, y = r() * S, R = 10 + r() * 12;
+    for (let p = 0; p < 6; p++) {   // sześć płatków na pazurkach, pomarszczone
+      const a = p / 6 * Math.PI * 2 + r() * 0.4, px = x + Math.cos(a) * R * 0.55, py = y + Math.sin(a) * R * 0.55;
+      g.fillStyle = `rgba(${235 + r() * 20},${225 + r() * 25},${225 + r() * 25},1)`;
+      g.beginPath(); g.ellipse(px, py, R * 0.42, R * 0.32, a, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = 'rgba(250,230,120,1)'; g.beginPath(); g.arc(x, y, R * 0.18, 0, Math.PI * 2); g.fill();
+  }
+  const map = tex(c, true);
+  return (_floret = map);
+}

@@ -1,5 +1,21 @@
 # Zmiany
 
+## 0.98.0 — 2026-12-16
+- Laboratorium biologiczne 0.4.0: **lagerstremia indyjska** (*Lagerstroemia indica*), drugi gatunek GrowKit (wybór
+  gatunku w oknie Drzewo, `BiologyApi.grow({ species: 'crape' })`). Ten sam rdzeń modelu co dąb plus cztery reguły
+  włączane przez gatunek:
+  - pąki naprzeciwległe (`opposite`);
+  - wiecha kończąca pęd i wzrost sympodialny (`flower`);
+  - odrosty od nasady (`basal`);
+  - własne liczby cięcia (`prune`): odrosty z pni rosną ze średnicą cięcia, a mocne cięcie nie osłabia wzrostu.
+  Opis z badaniami i porównaniem algorytmów w `docs/labs/biology.md` → „Lagerstremia”.
+- Wygląd: kora łuszcząca się plamami, liść eliptyczny, liście parami, wiechy i torebki nasienne, jesienne barwy
+  gatunku (`look`). Koniec osi, z którego rosną pędy, ma pełną grubość (bez szpica).
+- Wilk po cięciu korzysta z zapasu jak pąki pod cięciem (waga 0,3). Pierśnica wielopniowych to najgrubszy żywy pęd
+  na 1,3 m. Domyślna liczba lat zależy od gatunku, zakres „Zasób na światło” do 6.
+- Doktor: 11 modeli lagerstremii (`plants/crape-…`, także ogłowiona), wszystkie 24 drzewa czyste. Dąb liczy się jak
+  przedtem.
+
 ## 0.97.2 — 2026-12-16
 - Laboratorium biologiczne 0.3.3: rana przy nasadzie gałęzi bocznej jest widoczna w całości. Skrócenie i kikut liczą
   się od kory macierzystej, nie od jej osi (`stubIn` w `applyCut`). Powierzchnia cięcia wychodzi cała poza korę.

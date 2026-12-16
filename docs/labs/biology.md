@@ -227,6 +227,67 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
   `view(ujęcie)`, `state()`, `stats()`, `frame()`; przycinanie: `branches({ order, min })`, `axis(node)`,
   `select({ node, pos })`, `cut({ kind, angle })`, `cuts()`, `uncut(i)`, `zoom(i | 'sel')`, `newTree(seed?)`, `camera()`, `setCamera()`.
 
+## Lagerstremia (biologia 0.4.0)
+
+Lagerstremia indyjska (*Lagerstroemia indica*, crape myrtle): krzew albo małe drzewo, zwykle wielopniowe, 3–9 m
+(odmiany od 0,5 do 12 m), korona wazowa albo zaokrąglona. Liście naprzeciwległe albo podnaprzeciwległe (bywają
+skrętoległe i po trzy), eliptyczne, 2,5–7,5 cm; młode czerwonawe, jesienią żółte, pomarańczowe, czerwone. Kwiaty
+w wiechach szczytowych 15–20 cm na tegorocznych pędach, kwitnie od lipca do września (60–120 dni); kwiatostan jest
+zamknięty (wyrasta na końcu pędu i go kończy), torebki nasienne zostają na zimę. Rusza późno (połowa kwietnia
+w Arkansas, maj w Nowym Jorku). Kora gładka, łuszczy się cienkimi płatami — plamy kremowe, cynamonowe, szare.
+Odrasta od nasady i z korzeni (odrosty, które w szkółkach się usuwa).
+
+Cięcie (Gilman i Knox 2005, Gilman i in. 2008 — 'Natchez' i 'Carolina Beauty', 4 lata cięcia w marcu; Knox i Gilman,
+EDIS EP399):
+- „Crape murder”, czyli ogłowienie, to cięcie 4–5-letniego drewna (~27 mm) na 1,2–1,5 m. Ogłowienie
+  i ogławianie z „głowami” (~18 mm) dają dziesiątki odrostów wzdłuż pni: 37–135 na roślinę rocznie wobec 0–12 bez cięcia.
+  Odrostów jest tym więcej, im grubsze cięcie. Długie odrosty rosną tuż pod dużymi cięciami: pionowe, bez rozgałęzień,
+  wyginają się pod własnym ciężarem i się łamią.
+- Cięcie „ołówkowe” (pędy ~5–6 mm, końce korony) nie daje więcej odrostów niż brak cięcia. Pobudza pąki pod cięciem,
+  a kwiaty powstają na końcach nowych pędów.
+- Po ogłowieniu rośliny rosną najszybciej: 'Natchez' ucięty na 1,2–1,5 m w marcu miał jesienią 4,4 m (bez cięcia
+  4,7 m). Wielkość wraca w ciągu ~2 lat. Pokrój jest tym bardziej wzniesiony, im mocniejsze cięcie.
+- Ogłowienie opóźnia kwitnienie do miesiąca ('Natchez', lata 1–2) i skraca je. Liczba wiech maleje ze średnicą cięcia.
+
+### Czy algorytm jest ten sam?
+
+W rdzeniu tak: światło z cienia wokseli, zasób od korzenia (Borchert–Honda), wydłużanie pędów, reguła Leonarda,
+samooczyszczanie, fenologia i wszystkie reguły cięcia z dębu (dominacja wierzchołkowa, pąki pod cięciem, obrączka,
+zarastanie rany, dawka, wilki). Same parametry nie wystarczą — doszły cztery reguły, włączane przez gatunek
+(`species.js`), dąb liczy się bez nich jak przedtem (te same liczby przykładu z ziarnem 7, wysokość ziarna 1):
+
+| Reguła | Dąb | Lagerstremia |
+|---|---|---|
+| Pąki w węźle (`opposite`) | jeden, skrętolegle 2/5 [B] | para naprzeciwległa, pary skrzyżowane [B]; zasób po połowie [P] |
+| Koniec pędu (`flower`) | pąk szczytowy — oś rośnie dalej | pęd ≥ 2 metamery w świetle ≥ 0,45 [P] kończy się wiechą [B]; oś przejmuje para pąków pod nią — wzrost sympodialny [B], pędy mają rząd osi |
+| Odrosty od nasady (`basal`) | brak | pąk do 0,35 m nad ziemią budzi się z szansą 0,3 na rok [P] (kilka odrostów rocznie, Gilman i in. 2008 [B]) |
+| Odrosty po cięciu (`prune`) | wilki na wierzchu poziomych konarów, szansa × światło | z każdej strony pni [B], bez zależności od światła, rosną ze średnicą cięcia: 0 przy 6 mm, pełne przy 27 mm [B]; 0,3 na metamer — dobrane, by ogłowienie dało ~40 odrostów w 1. roku (rząd wielkości z badań [B]) |
+| Osłabienie po dużej dawce | > 25 % liści — wzrost wolniejszy przez 2 lata (Gilman 2009, 2015) [B] | brak: ogłowione rosną najszybciej [B] |
+
+Wspólna zmiana: wilk korzysta z zapasu po cięciu jak pąki pod cięciem, z wagą 0,3 [P] — wcześniej nie dostawał zasobu
+i nie rósł. Przykład dębu (ziarno 7) bez zmian, bo nie ma w nim wilków.
+
+Parametry wzrostu lagerstremii (α 4,7, λ 0,62 → 0,52, pęd do 20 metamerów — długie odrosty po ogłowieniu [B]) są
+dobrane do krzywej wysokości z badań (`heightRef`: 3,5–4,4 m po ~6 latach, 4,7–5,5 m po ~8): model daje 1,8 / 3,3 / 4,1 /
+6,7 m po 3 / 6 / 8 / 15 latach (krzywa 1,9 / 3,6 / 4,5 / 6,4).
+
+Wynik cięcia w modelu (ziarno 1 i 2, cięcia w marcu 6. roku, jak w doświadczeniu):
+
+| | odrosty z pni (lata 6 / 7 / 8, które wyrosły) | wysokość 6 / 7 / 8 / 9 [m] | wiechy 6 / 7 / 8 |
+|---|---|---|---|
+| bez cięcia | 0 | 3,0 / 3,5 / 3,9 / 4,3 | 81–85 / 110–115 / 155–158 |
+| „ołówkowe” (40 cięć ~5 mm) | 0–2 | 2,6–2,7 / 3,1 / 3,5 / 3,9–4,0 | 67–86 / 88–101 / 141–158 |
+| ogłowienie (5–7 cięć ~17–18 mm na 1,35 m) | 45 / 8 / 0 (ziarno 1) | 2,3–2,5 / 3,3 / 3,7 / 4,1–4,2 | 78–87 / 111–118 / 174–192 |
+
+Zgadza się z badaniami: ogłowienie daje dziesiątki odrostów, malejących w kolejnych latach, a cięcie ołówkowe nie
+daje ich wcale. Ogłowiona roślina szybko odrasta. Nie zgadza się (do sprawdzenia): w modelu ogłowienie nie
+opóźnia kwitnienia — pora kwitnienia jest stała (`phen.flowerAt`), a liczba wiech nie maleje.
+
+Wygląd: kora z plamami (`crapeBark`), liść eliptyczny (`crapeLeaf`), liście parami (dwie pary na metamer,
+skrzyżowane), wiechy jako stożki z kwiatkami w teksturze (`floretMap`), od `flowerAt` do końca kwitnienia, potem torebki
+do wiosny. Koniec osi, z którego rosną dalej pędy, ma pełną grubość i denko (bez szpica — inaczej pnie wyglądały
+jak łańcuch). Pierśnica: najgrubszy żywy pęd na 1,3 m (wiele pni). Doktor: `plants/crape-…` — 11 modeli, czyste.
+
 ## Dalej (propozycje)
 
 Przycinanie: poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia,
@@ -235,6 +296,21 @@ brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurenc
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła
+
+Lagerstremia:
+- Gilman, E. F., G. W. Knox, P. Gomez-Zlatar (2008): Pruning method affects flowering and sprouting on crapemyrtle.
+  *Journal of Environmental Horticulture* 26(3): 164–170 — odrosty z pni i korzeni, wysokości, kwitnienie, średnice cięć.
+- Gilman, E. F., G. W. Knox (2005): Pruning type affects decay and structure of crapemyrtle. *Journal of Arboriculture*
+  31(1): 48–53.
+- Knox, G. W., E. F. Gilman i in., *Crapemyrtle Pruning* (UF/IFAS EDIS EP399, 2010, wyd. 2024).
+- Gilman, E. F. i in., *Lagerstroemia indica: Crapemyrtle* (UF/IFAS EDIS ST342) — wymiary, ulistnienie
+  naprzeciwległe/podnaprzeciwległe, liście 1–3 cale, wiele pni.
+- *Flora of North America*, t. 10: *Lagerstroemia* — kwiatostany zamknięte (determinate), szczytowe.
+- NC State Extension, Plant Toolbox: *Lagerstroemia indica* — wiecha szczytowa, liście naprzeciwległe lub skrętoległe,
+  kora łuszcząca się; University of Delaware Botanic Gardens — wielopniowa, liście naprzeciwległe, 15–25 stóp.
+- USDA NRCS Plant Guide (*Lagerstroemia indica*) — kora, liście 1,5–3 cale; UGA Extension C944 — odrosty od nasady,
+  kwitnienie na tegorocznych pędach; Virginia Tech 430-451 — długie, słabo przyczepione pędy po ogłowieniu;
+  NYBG i University of Arkansas — późne rozwijanie liści, kwitnienie VII–IX.
 
 Przycinanie:
 - UGA Extension, *Basic Principles of Pruning Woody Plants* (B949): dominacja wierzchołkowa, odrastanie 15–20 cm pod

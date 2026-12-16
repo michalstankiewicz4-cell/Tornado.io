@@ -105,6 +105,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   jako regułę z liczbami z badań, nie dobierać pod efekt.
   Liczenie w wątku `js/models/plants/growkit/grow-worker.js` (wynik growTree bez funkcji — da się przesłać; `sp`
   dokłada strona), limit metamerów `maxNodes`; BiologyApi liczy na stronie od razu.
+  Gatunki (`species.js`): dąb i lagerstremia (2026-12-16) — wspólny rdzeń, reguły gatunku włączane polami `opposite`,
+  `flower`, `basal`, `prune`, `look`; nowy gatunek nie może zmienić wyniku dębu (sprawdzać: ziarno 1, przykład z ziarnem 7).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

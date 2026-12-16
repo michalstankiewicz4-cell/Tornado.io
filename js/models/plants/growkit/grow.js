@@ -90,6 +90,10 @@ export function growTree(sp, o = {}) {
       m.bud.active = k >= nn - sp.activeBuds;
       first.push(m.i); prev = m.i;
     }
+    // kwiatostan szczytowy (species.js → flower): dość długi pęd w dobrym świetle kończy się wiechą — oś nie rośnie
+    // dalej, następny przyrost daje para pąków pod wiechą (wzrost sympodialny)
+    const F = sp.flower;
+    if (F && nn >= F.minLen && prev >= 0) { const L = nodes[prev]; if (budLight(L.p1, S.a * (S.self ?? 0.35)) >= F.light) { L.flower = year; L.tip = false; } }
     return first;
   }
 
@@ -114,7 +118,7 @@ export function growTree(sp, o = {}) {
     for (const n of nodes) if (n.dead > year) { const i = cIdx(n.p1); if (i >= 0 && wood[i] < 65535) wood[i]++; }
     for (const n of nodes) {   // cień rzucają żywe pąki (tam w tym roku będą liście) — każdy po a
       if (n.dead <= year) continue;
-      const c = (n.tip ? 1 : 0) + (n.bud.alive && n.bud.active ? 1 : 0); if (!c) continue;
+      const c = (n.tip ? 1 : 0) + (n.bud.alive && n.bud.active ? (sp.opposite ? 2 : 1) : 0); if (!c) continue;   // para pąków naprzeciwległych — dwa
       const i = cIdx(n.p1); if (i < 0) continue;
       occ.set(i, (occ.get(i) || 0) + c);
     }
@@ -150,9 +154,12 @@ export function growTree(sp, o = {}) {
     doseSlow: 1,       // [przyjęta] ponad 25 %: przez 2 lata całe drzewo rośnie wolniej o nadwyżkę (najwyżej o połowę)
     sproutFlat: 0.5,   // [badania] wilki: na konarach poziomych dominacja wierzchołkowa znika (UGA B949), wilki na wierzchu
                        //   (UGA B949); poziomy — d.y ≤ 0,5 (≥ 60° od pionu) [przyjęta]
+    sproutLight: 1,    // [przyjęta] szansa wilka × światło pąka (0 — bez światła)
+    sproutShare: 0.3,  // [przyjęta] udział wilka w zapasie po cięciu (pąk tuż pod cięciem — 1)
     sproutP: 0.02,     // [przyjęta] szansa wilka na metamer na rok w 3 lata po cięciu, × światło, × (1 + 4 · dawka)
                        //   (kierunek z badań: silniejsze cięcie — więcej wilków, Bussi i in. 2011)
   };
+  Object.assign(PR, sp.prune || {});   // gatunek może mieć inne liczby (species.js → prune)
   const burst = sp.phen ? sp.phen.burst : 0.33, flushEnd = burst + (sp.phen ? sp.phen.flush : 0.075), lateSummer = 0.75;
   const cuts = (P.cuts || []).filter((c) => c && Number.isFinite(c.t) && Number.isInteger(c.node) && c.node >= 0).map((c) => {
     // zapasy w korzeniach najniższe od końca przyrostu pędów do późnego lata (Kays i Canham 1991)
@@ -172,14 +179,31 @@ export function growTree(sp, o = {}) {
   const hrnd = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
   function waterSprouts(year) {
     let d = 0, on = false;
-    for (const c of cuts) if (c.applied && year >= c.Y && year < c.Y + 3) { on = true; d = Math.max(d, dose.get(c.Y) || 0); }
-    if (!on) return;
+    let cutK = PR.sproutCut ? 0 : 1;   // sproutCut [d0, d1]: odrosty rosną ze średnicą cięcia — od 0 przy d0 do pełnych przy d1
+    for (const c of cuts) if (c.applied && year >= c.Y && year < c.Y + 3) {
+      on = true; d = Math.max(d, dose.get(c.Y) || 0);
+      if (PR.sproutCut) cutK = Math.max(cutK, Math.min(1, Math.max(0, ((c.diam || 0) - PR.sproutCut[0]) / (PR.sproutCut[1] - PR.sproutCut[0]))));
+    }
+    if (!on || cutK <= 0) return;
     for (const n of nodes) {
       if (n.dead <= year || year - n.y < 3 || n.d[1] > PR.sproutFlat || n.bud.alive || n.bud.ws) continue;
       const ax = rot(perp(n.d), n.d, n.bud.az || 0);
-      if (ax[1] < 0.4) continue;                                    // pąk na wierzchu konaru
-      const p = PR.sproutP * budLight(n.p1, 0) * (1 + 4 * d);
-      if (hrnd(n.i, year) < p) { n.bud.alive = true; n.bud.active = true; n.bud.idle = 0; n.bud.rel = year; n.bud.ws = year; }
+      if (PR.sproutFlat < 1 && ax[1] < 0.4) continue;              // pąk na wierzchu konaru (gatunek z sproutFlat 1 — z każdej strony pnia)
+      const p = PR.sproutP * (PR.sproutLight ? budLight(n.p1, 0) : 1) * (1 + 4 * d) * cutK;
+      if (hrnd(n.i, year) < p) {
+        n.bud.alive = true; n.bud.active = true; n.bud.idle = 0; n.bud.rel = year; n.bud.ws = year;
+        // wilk korzysta z zapasu po cięciu jak pąki obudzone pod cięciem (budsFor) — z wagą sproutShare
+        for (let b = boosts.length - 1; b >= 0; b--) if (boosts[b].buds && year >= boosts[b].y0 && year < boosts[b].y0 + 3) { boosts[b].buds.push([n.i, PR.sproutShare]); break; }
+      }
+    }
+  }
+  // odrosty od nasady (gatunki wielopniowe — species.js → basal): pąk przy ziemi budzi się co rok z szansą p;
+  // wyrasta prosto w górę, odchylony od pnia (lean), z grawitropizmem pnia; w cieniu obumiera jak każda gałąź
+  function basalSprouts(year) {
+    const B = sp.basal;
+    for (const n of nodes) {
+      if (n.dead <= year || n.p0[1] > B.h || n.bud.alive || year - n.y < 1) continue;
+      if (hrnd(n.i * 3 + 1, year) < B.p) { n.bud.alive = true; n.bud.active = true; n.bud.idle = 0; n.bud.rel = year; n.bud.ws = year; n.bud.basal = true; }
     }
   }
   const boosts = [];
@@ -213,7 +237,7 @@ export function growTree(sp, o = {}) {
       const a0 = axisStart(n.i);
       if (a0.parent < 0) return;                             // pnia się tak nie usuwa
       c.junction = a0.parent; c.base = a0.i;
-      addDose(a0.i, year);
+      addDose(a0.i, year); c.diam = 2 * (a0.r ? a0.r[Math.max(0, Math.min(a0.r.length - 1, year - 1 - a0.y))] || sp.r0 : sp.r0);
       boosts.push({ node: a0.parent, v: Math.max(0, a0.v || 0) * PR.collarShare * c.season, y0: year });
       rmTree(a0.i, c.t, year);
       return;
@@ -242,6 +266,7 @@ export function growTree(sp, o = {}) {
     c.below = P0.i;
     // redukcja: tuż pod cięciem żywa gałąź boczna ≥ 1/3 grubości ciętej (ANSI A300) — przejmuje prowadzenie, pąki nie ruszają
     const rC = n.r ? n.r[Math.min(n.r.length - 1, year - 1 - n.y)] || sp.r0 : sp.r0;
+    c.diam = 2 * rC;
     let lead = null;
     for (const l of P0.lats) { const L = nodes[l]; if (L.dead > year && L.removed > c.t && L.r) { const rl = L.r[Math.min(L.r.length - 1, year - 1 - L.y)] || 0; if (rl >= rC / 3 && (!lead || rl > lead.r)) lead = { i: l, r: rl }; } }
     if (lead && year - n.y >= 3) {   // redukcja dotyczy starszego drewna (cięcie do bocznej, nie do pąka)
@@ -288,7 +313,11 @@ export function growTree(sp, o = {}) {
     for (const r of short) if (r.y === year && nodes[r.n].dead > year) lv += sp.shortLeaves;
     // pierśnica: pień (oś zerowa) na wysokości 1,3 m
     let dbh = 0;
-    for (const n of nodes) if (n.order === 0 && n.p0[1] <= 1.3 && n.p1[1] > 1.3) { dbh = 2 * n.r[year - n.y]; break; }
+    // jeden pień (dąb): oś zerowa; wiele pni albo osie kończone kwiatostanem (species.js → basal, flower) — najgrubszy
+    // żywy pęd na tej wysokości
+    const multi = sp.basal || sp.flower;
+    if (!multi) for (const n of nodes) if (n.order === 0 && n.p0[1] <= 1.3 && n.p1[1] > 1.3) { dbh = 2 * n.r[year - n.y]; break; }
+    if (!dbh) for (const n of nodes) if (n.dead > year && n.p0[1] <= 1.3 && n.p1[1] > 1.3) dbh = Math.max(dbh, 2 * n.r[year - n.y]);
     // podstawa korony: 5 % najniższych liści
     const ys = []; for (const n of nodes) if (n.y === year && n.dead > year) ys.push(n.p1[1]);
     ys.sort((a, b) => a - b);
@@ -309,7 +338,7 @@ export function growTree(sp, o = {}) {
       if (n.dead <= year) continue;
       const own = S.a * (S.self ?? 0.35);
       if (n.tip) n.Qt = budLight(n.p1, own);
-      if (n.bud.alive && n.bud.active) n.Qb = budLight(n.p1, own) * 0.9;
+      if (n.bud.alive && n.bud.active) n.Qb = budLight(n.p1, own) * 0.9 * (sp.opposite ? 2 : 1);
       let Q = n.Qt + n.Qb, cnt = 1;
       if (n.main >= 0 && nodes[n.main].dead > year) { Q += nodes[n.main].Q; cnt += nodes[n.main].n; }
       for (const c of n.lats) if (nodes[c].dead > year) { Q += nodes[c].Q; cnt += nodes[c].n; }
@@ -324,6 +353,7 @@ export function growTree(sp, o = {}) {
     // przydział zasobu od korzenia (Borchert–Honda)
     const lam = P.apical[0] + (P.apical[1] - P.apical[0]) * Math.min(1, year / sp.apicalAge);
     if (cuts.length) waterSprouts(year);
+    if (sp.basal) basalSprouts(year);
     nodes[0].v = P.alpha * nodes[0].Q * (cuts.length ? slowAt(year) : 1);
     const grows = [], boostAt = boostsFor(year), budAt = budsFor(year);
     for (const n of nodes) {
@@ -356,13 +386,26 @@ export function growTree(sp, o = {}) {
       }
       if (!terminal && n.bud.ws) {   // wilk: prosto w górę, z grawitropizmem osi głównej
         n.bud.alive = false;
-        shoot(n.i, norm([n.d[0] * 0.15, 1, n.d[2] * 0.15]), m, year, n.order + 1, year, true, year); continue;
+        // odrost od nasady albo z pnia (sproutFlat 1): odchylony od pnia w stronę pąka, żeby nie wyrósł w pniu
+        const lean = n.bud.basal ? sp.basal.lean : PR.sproutFlat >= 1 ? 0.35 : 0, ax = lean ? rot(perp(n.d), n.d, n.bud.az || 0) : null;
+        n.bud.basal = false;
+        shoot(n.i, lean ? norm([ax[0] * lean + n.d[0] * 0.15, 1, ax[2] * lean + n.d[2] * 0.15]) : norm([n.d[0] * 0.15, 1, n.d[2] * 0.15]), m, year, n.order + 1, year, true, year); continue;
       }
+      // pąki naprzeciwległe (species.js → opposite): para pędów po obu stronach węzła, zasób po połowie
+      // (przy jednym metamerze rośnie tylko jeden — ulistnienie bywa podnaprzeciwległe)
+      const pair = !terminal && sp.opposite, m2 = pair ? Math.floor(m / 2) : 0, m1 = m - m2;
+      const dir2 = pair && m2 >= 1 ? (() => { const ax = rot(perp(n.d), n.d, (n.bud.az || 0) + Math.PI), side = norm(cross(n.d, ax)); return norm(rot(n.d, side, P.angle * Math.PI / 180)); })() : null;
+      const mark = !terminal && n.bud.rel != null ? year : 0;
       if (!terminal && n.bud.lead) {   // pąk tuż pod skróceniem przejmuje oś: kierunek bliżej osi, rząd osi
         dir = norm([dir[0] + n.d[0] * 1.5, dir[1] + n.d[1] * 1.5, dir[2] + n.d[2] * 1.5]);
-        shoot(n.i, dir, m, year, n.order, year, false, year); continue;
+        shoot(n.i, dir, m1, year, n.order, year, false, year);
+        if (dir2) shoot(n.i, dir2, m2, year, n.order + 1, year, false, year);
+        continue;
       }
-      shoot(n.i, dir, m, year, terminal ? n.order : n.order + 1, year, false, !terminal && n.bud.rel != null ? year : 0);
+      // pod wiechą (wzrost sympodialny): para pąków przejmuje oś — pędy mają rząd osi (grawitropizm osi)
+      const relay = !terminal && n.flower != null, ord = terminal || relay ? n.order : n.order + 1;
+      shoot(n.i, dir, m1, year, ord, year, false, mark);
+      if (dir2) shoot(n.i, dir2, m2, year, relay ? n.order : n.order + 1, year, false, mark);
     }
     // pąki boczne starsze niż 3 lata (śpiące) zasychają
     for (const n of nodes) if (n.bud.alive && year - n.y > 3 && !(n.bud.rel >= year - 1)) n.bud.alive = false;

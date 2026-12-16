@@ -161,8 +161,8 @@ for (const [nm, d] of [['open', 0.008], ['closed', -0.0012]]) models.push({ id: 
 import { growTree } from '../../js/models/plants/growkit/grow.js';
 import { createTreeView } from '../../js/models/plants/growkit/mesh.js';
 import { SPECIES as PLANT_SPECIES } from '../../js/models/plants/growkit/species.js';
-function treeModel(seed, t, cuts = []) {
-  const tree = growTree(PLANT_SPECIES.oak, { years: Math.floor(t) + 1, seed, cuts }), view = createTreeView(tree);
+function treeModel(seed, t, cuts = [], species = 'oak') {
+  const tree = growTree(PLANT_SPECIES[species], { years: Math.floor(t) + 1, seed, cuts }), view = createTreeView(tree);
   view.update(t);
   const src = view.bark.geometry, n = src.drawRange.count, idx = src.index.array.slice(0, n);
   let nv = 0; for (let i = 0; i < n; i++) if (idx[i] >= nv) nv = idx[i] + 1;
@@ -172,9 +172,19 @@ function treeModel(seed, t, cuts = []) {
   const bark = new THREE.Mesh(g, view.bark.material); bark.name = 'kora';
   const root = G(bark);
   if (view.leaves && view.leaves.count) { view.leaves.name = 'liście'; view.group.remove(view.leaves); root.add(view.leaves); }
+  for (const o of [...view.group.children]) if (o.name === 'kwiaty' && o.count) { view.group.remove(o); root.add(o); }
   return done(root, { ground: 0, planeEps: 0.0002 });
 }
 const OAK_CUTS = [{ t: 12.1, node: 116, pos: 0.01, kind: 'bud', angle: 0 }, { t: 12.1, node: 232, pos: 0, kind: 'collar', angle: 0 }];
 for (const seed of [1, 7]) for (const [t, what] of [[1.6, 'siewka, lato'], [5.6, 'młody, lato'], [12.05, 'młody, zima'], [20.6, 'w sile wieku, lato'], [40.05, 'stary, zima'], [40.6, 'stary, lato']])
   models.push({ id: `plants/oak-${seed}-${t}`, label: `Dąb ${seed}: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(seed, t) });
 models.push({ id: 'plants/oak-7-cut-14.6', label: 'Dąb 7 po cięciach w 12. roku: 14 lat, lato (odrosty, rany)', family: 'plants', build: () => treeModel(7, 14.6, OAK_CUTS) });
+// lagerstremia (krzew wielopniowy, pędy kończone wiechą): etapy 2, 6, 12 i 20 lat — lato (kwitnie) i zima (torebki);
+// ogłowiona w 6. roku („crape murder”), oglądana w 7. (odrosty spod cięć i z pni)
+for (const seed of [1, 2]) for (const [t, what] of [[2.6, 'młoda, kwitnie'], [6.05, 'zima'], [12.62, 'kwitnie'], [20.62, 'kwitnie'], [20.05, 'zima']])
+  models.push({ id: `plants/crape-${seed}-${t}`, label: `Lagerstremia ${seed}: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(seed, t, [], 'crape') });
+models.push({ id: 'plants/crape-1-topped-7.6', label: 'Lagerstremia 1 ogłowiona w 6. roku: 7 lat, lato', family: 'plants', build: () => {
+  const T = growTree(PLANT_SPECIES.crape, { years: 7, seed: 1 }), R = (n, y) => n.r[Math.max(0, Math.min(n.r.length - 1, y - n.y))];
+  const cuts = T.nodes.filter((n) => n.dead > 6 && n.p0[1] <= 1.35 && n.p1[1] > 1.35 && 2 * R(n, 5) >= 0.012).map((n) => ({ t: 6.2, node: n.i, pos: 0.01, kind: 'bud', angle: 0 }));
+  return treeModel(1, 7.6, cuts, 'crape');
+} });
