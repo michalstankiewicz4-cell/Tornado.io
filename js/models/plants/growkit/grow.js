@@ -100,6 +100,7 @@ export function growTree(sp, o = {}) {
   }
   // światło pąka; w zatłoczonym wokselu (więcej żywych metamerów niż S.room) — mniej (konkurencja o przestrzeń)
   function budLight(p, own) {
+    if (p[1] < 0) return 0;   // pod ziemią nie ma światła (wcześniej: poza siatką = pełne światło i wzrost bez końca)
     const i = cIdx(p);
     if (i < 0) return 1;
     const crowd = S.room ? 1 / (1 + 0.5 * Math.max(0, wood[i] - S.room)) : 1;

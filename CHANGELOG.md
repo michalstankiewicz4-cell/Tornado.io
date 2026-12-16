@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.95.5 — 2026-12-16
+- Laboratorium biologiczne 0.2.5: poprawione zawieszanie strony. Zwisające dolne konary schodziły pod ziemię, wypadały
+  z siatki cienia i dostawały pełne światło (`budLight` poza siatką = 1). U części drzew, np. przy ziarnie 8, od ok.
+  40. roku liczba pędów rosła wykładniczo: z ok. 100 tys. do 900 tys. w 4 lata, aż do braku pamięci. Teraz pąk pod
+  ziemią ma światło 0. Ziarno 1 i przykład z ziarnem 7 wychodzą bez zmian. Na 200 ziarnach (50 lat) najwięcej
+  218 tys. metamerów i 3,3 s.
+
 ## 0.95.4 — 2026-12-16
 - Laboratorium biologiczne 0.2.4: kąt cięcia od −60° do +60°, czyli skos w obie strony. Znak to tylko kierunek skosu,
   widać go na znaczniku i na ranie. Pole rany liczy się z wartości bezwzględnej (`cutWound`), więc ±a° daje tę samą ranę.

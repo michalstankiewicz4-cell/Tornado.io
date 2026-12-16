@@ -56,6 +56,8 @@ Co roku:
 1. **Cień**: każdy żywy pąk rzuca cień w siatce wokseli 0,25 m [P] — piramida w dół (a · b^−q na q-tej warstwie,
    a = 1, b = 1,6, 8 warstw, we własnym wokselu 0,3 a, rozszerzenie 0,6 woksela na warstwę — węższa niż 45°: boki
    korony dostają światło nieba z ukosa; wszystko [P]; schemat cienia z modelu Pałubickiego i in. 2009 [B]).
+   Pąk pod ziemią (zwisający konar, który zszedł poniżej gruntu) ma światło 0. Wcześniej wypadał z siatki i dostawał
+   pełne światło, przez co u części drzew (np. ziarno 8) od ok. 40. roku liczba pędów rosła wykładniczo i strona się wieszała.
 2. **Światło pąka** Q = 1 / (1 + k · cień nad nim), k = 0,4 [P]; w wokselu, w którym jest więcej niż 3 [P] żywe
    metamery, mniej (konkurencja o przestrzeń); „do światła” ciągnie też w górę o 0,12 [P].
 3. **W stronę korzenia**: Q gałęzi = suma Q pąków nad nią.
