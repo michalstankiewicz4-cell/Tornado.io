@@ -23,7 +23,6 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Player filmów (MP4, projekty na żywo, galeria): `tools/player.html`
   - Mowa (polska wymowa z reguł, syntezator formantowy): `labs/speech.html`
   - Biologia (wzrost dębu rok po roku, pory roku): `labs/biology.html`
-  - Miasto snu (scena 3D z obrazu, kadr 1:1): `labs/dream-city.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.

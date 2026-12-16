@@ -101,11 +101,6 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   i liście liczone kodem). Kształt drzewa wynika z symulacji — nie poprawiać go ręcznie, tylko parametrami gatunku
   (`species.js`) albo regułami modelu. Kopia z GameLaboratory: `js/render/translucency.js`.
 
-- Miasto snu (2026-12-16): `labs/dream-city.html` (`js/labs/dream-city/`, opis `docs/labs/dream-city.md`) — scena 3D
-  z obrazu właściciela 1:1: bryły ustawiane z pikseli obrazu przez kamerę kadru (`frame.js`: `ray`, `onPlane`, `onZ`),
-  barwy nieba z obrazu przeliczone wstecz przez potok obrazu (`sky.js`: `fromScreen`). Poprawiając scenę, zmieniać
-  liczby z obrazu (piksele, głębokości), nie ustawiać brył na oko w metrach. Obrazu nie ma w repozytorium.
-
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
 - Budynek = części (HouseKit): każda to wielokąt wypukły wyciągnięty na grubość, z materiałem i podporami.
