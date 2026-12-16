@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.96.0 — 2026-12-16
+- Laboratorium biologiczne 0.3.0 (punkt 1 z recenzji):
+  - Symulacja liczy się w osobnym wątku (`js/models/plants/growkit/grow-worker.js`, `growTree({ onYear })`). Karta
+    pokazuje rok i liczbę metamerów, a strona w tym czasie odpowiada. Nowe liczenie przerywa poprzednie
+    (`worker.terminate()`). Na stronie zostaje odebranie drzewa i budowa modelu: ok. 1,2 s przy 50 latach, wcześniej
+    dochodziło do tego 1,5–3 s liczenia. `BiologyApi` liczy od razu, bez wątku (testy), i pojawia się po pierwszym
+    drzewie.
+  - Limit 600 tys. metamerów (`growTree({ maxNodes })`, `tree.limit`). Skrajne parametry (70 lat, α 3,5, bez
+    samooczyszczania) dawały 1,1 mln metamerów i 1,4 GB pamięci. Teraz symulacja zatrzymuje się w 58. roku
+    (0,7 GB) i mówi o tym. Domyślne 70 lat liczy się w całości (444 tys.).
+  - Cięcie przy zatrzymanym czasie: chwila cięcia zaokrąglana w dół (wcześniej `Math.round`). Cięcie wypadało czasem
+    tuż po chwili z suwaka, a cięta gałąź zostawała widoczna, dopóki czas nie ruszył.
+
 ## 0.95.7 — 2026-12-16
 - Laboratorium biologiczne 0.2.7 (punkt 2 z recenzji, część bezpieczna): przy wyłączonych liściach widok nie buduje ich
   macierzy ani barw. `update(t, { leaves: false })` tylko je liczy, tymi samymi losowaniami, więc „Liście teraz” się

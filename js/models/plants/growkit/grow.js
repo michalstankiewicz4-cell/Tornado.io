@@ -29,13 +29,14 @@ function rot(v, k, a) {
 // dowolny wektor prostopadły do d (stały kierunek odniesienia dla filotaksji na osi)
 function perp(d) { const a = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; return norm(cross(d, a)); }
 
-/** growTree(sp, { seed, years, apical, alpha, leonardo, shed, light, gravity, angle }) →
- *  { nodes, years, stats: [{ year, height, dbh, nodes, leaves, crown, light }], sp }
+/** growTree(sp, { seed, years, apical, alpha, leonardo, shed, light, gravity, angle, cuts, maxNodes, onYear(year, years, nodes) }) →
+ *  { nodes, years, stats: [{ year, height, dbh, nodes, leaves, crown, light }], sp, limit (null albo { year, nodes, max, asked }) }
  *  nodes[i]: { parent, order, y (rok narodzin), spring (true — wiosną, false — pęd świętojański), k (miejsce w pędzie),
  *    p0, d, len, leaves, dead (rok śmierci albo Infinity), r: Float32Array (promień na koniec roku y+j), main, lats } */
 export function growTree(sp, o = {}) {
-  const P = { years: 60, seed: 1, apical: sp.apical, alpha: sp.alpha, leonardo: sp.leonardo, shed: sp.shed, light: 1, gravity: 1, angle: sp.angle, cuts: [], ...o };
-  const rnd = lcg(P.seed * 7919 + 13), YRS = Math.max(1, Math.min(150, P.years | 0));
+  const P = { years: 60, seed: 1, apical: sp.apical, alpha: sp.alpha, leonardo: sp.leonardo, shed: sp.shed, light: 1, gravity: 1, angle: sp.angle, cuts: [], maxNodes: Infinity, onYear: null, ...o };
+  const rnd = lcg(P.seed * 7919 + 13);
+  let YRS = Math.max(1, Math.min(150, P.years | 0)), limit = null;
   const S = sp.shadow, cell = S.cell;
   // siatka cienia: x, z ∈ ±24 m, y ∈ −0,5…40 m
   const NX = Math.round(48 / cell), NY = Math.round(40 / cell) + 2, NZ = NX, OX = NX / 2, OZ = NZ / 2;
@@ -350,12 +351,16 @@ export function growTree(sp, o = {}) {
     // pąki boczne starsze niż 3 lata (śpiące) zasychają
     for (const n of nodes) if (n.bud.alive && year - n.y > 3 && !(n.bud.rel >= year - 1)) n.bud.alive = false;
     radii(year); record(year);
+    if (P.onYear) P.onYear(year, YRS, nodes.length);
+    // limit metamerów (ochrona pamięci przy skrajnych parametrach): symulacja kończy się na tym roku — jawnie (limit)
+    if (nodes.length > P.maxNodes && year < YRS - 1) { limit = { year: year + 1, nodes: nodes.length, max: P.maxNodes, asked: YRS }; YRS = year + 1; break; }
   }
   function kill(i, year) {
     const st = [i];
     while (st.length) { const n = nodes[st.pop()]; if (n.dead <= year) continue; n.dead = year; n.tip = false; n.bud.alive = false; if (n.main >= 0) st.push(n.main); st.push(...n.lats); }
   }
-  return { nodes, short, years: YRS, stats, sp, params: P, cuts };
+  const { onYear, ...params } = P;   // bez funkcji — wynik da się przesłać z wątku (grow-worker.js)
+  return { nodes, short, years: YRS, stats, sp, params, cuts, limit };
 }
 
 /** Promień węzła w chwili t (lata, ułamek — pora roku): przyrost kambium od pękania pąków do końca lata. */

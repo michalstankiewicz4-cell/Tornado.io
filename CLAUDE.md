@@ -103,6 +103,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   Przycinanie (2026-12-16): cięcia w symulacji `grow.js` (`cuts`, `applyCut`, rana `cutWound`) — reakcja drzewa
   z reguł opisanych w `docs/labs/biology.md` → „Przycinanie” (z badań, ze źródłami); nowe zachowanie po cięciu dopisywać
   jako regułę z liczbami z badań, nie dobierać pod efekt.
+  Liczenie w wątku `js/models/plants/growkit/grow-worker.js` (wynik growTree bez funkcji — da się przesłać; `sp`
+  dokłada strona), limit metamerów `maxNodes`; BiologyApi liczy na stronie od razu.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

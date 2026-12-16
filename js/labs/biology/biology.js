@@ -16,7 +16,7 @@ const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString('pl', { minimum
 const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
 // parametry modelu w UI: [klucz, nazwa, min, max, krok, opis]
 const PARAMS = [
-  ['years', 'Lata symulacji', 10, 70, 1, 'Ile lat liczyć: 50 lat ~1–2 s, 70 lat ~7 s i ~160 tys. metamerów (ciężko dla karty)'],
+  ['years', 'Lata symulacji', 10, 70, 1, 'Ile lat liczyć (w osobnym wątku): 50 lat ~1–3 s i ~140 tys. metamerów, 70 lat ~7 s i ~440 tys. (ciężko dla karty); limit 600 tys.'],
   ['seed', 'Ziarno', 1, 999, 1, 'Ten sam zestaw liczb — to samo drzewo; inne ziarno — inny osobnik tego samego gatunku'],
   ['apical0', 'Przewodnik (młode)', 0.4, 0.75, 0.01, 'Kontrola wierzchołkowa λ młodego drzewa: ile zasobu na rozgałęzieniu idzie dalej osią (> 0,5 — przewodnik wygrywa)'],
   ['apical1', 'Przewodnik (stare)', 0.4, 0.75, 0.01, 'λ po ~45 latach: dąb traci przewodnik i rozkłada koronę'],
@@ -48,27 +48,71 @@ scene.add(groundDisc(160, 3));
 let tree = null, view = null, info = null, dirty = true, simMs = 0;
 // widok w chwili S.age; ukrytych liści nie buduje (tylko je liczy)
 const upd = () => { const r = view.update(S.age, { leaves: S.leaves }); if (view.leaves) view.leaves.visible = S.leaves; return r; };
+// limit metamerów: przy skrajnych parametrach (70 lat, duży zasób, bez samooczyszczania) drzewo ma ponad milion
+// metamerów i kilka GB pamięci; symulacja kończy się wtedy na roku, w którym limit przekroczono — i mówi o tym
+const MAX_NODES = 600000;
+const simOpts = () => ({ years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: S.cuts, maxNodes: MAX_NODES });
+// liczenie na tej stronie (BiologyApi, testy — od razu, bez czekania)
 function regrow() {
-  const sp = SPECIES[S.species];
+  if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }   // liczenie w wątku jest już nieaktualne
   const t0 = performance.now();
-  tree = growTree(sp, { years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: S.cuts });
-  simMs = performance.now() - t0;
+  applyTree(growTree(SPECIES[S.species], simOpts()), performance.now() - t0);
+}
+// liczenie w osobnym wątku (grow-worker.js): strona odpowiada; nowe liczenie przerywa poprzednie
+let worker = null, cancelJob = null, jobId = 0;
+function growAsync(onProgress) {
+  if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }
+  return new Promise((resolve, reject) => {
+    const species = S.species, id = ++jobId, t0 = performance.now();
+    let w;
+    try { w = new Worker(new URL('../../models/plants/growkit/grow-worker.js', import.meta.url), { type: 'module' }); }
+    catch { const t = growTree(SPECIES[species], simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); return; }
+    worker = w; cancelJob = () => { cancelJob = null; reject(Object.assign(new Error('przerwane'), { cancelled: true })); };
+    const end = () => { w.terminate(); if (worker === w) { worker = null; cancelJob = null; } };
+    w.onmessage = (e) => {
+      const d = e.data; if (d.id !== id) return;
+      if (d.progress) { if (onProgress) onProgress(...d.progress); return; }
+      end();
+      if (d.error) reject(new Error(d.error)); else { d.tree.sp = SPECIES[species]; resolve({ tree: d.tree, ms: performance.now() - t0 }); }
+    };
+    w.onerror = (ev) => { ev.preventDefault(); end(); try { const t = growTree(SPECIES[species], simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); } catch (err) { reject(err); } };
+    w.postMessage({ id, species, opts: simOpts() });
+  });
+}
+let started = false;
+function applyTree(t, ms) {
+  tree = t; simMs = ms;
   // zaznaczenie wskazuje metamer starego drzewa — w nowym ten numer to inna gałąź albo nic
   if (sel) { sel = null; showSel(); $('selInfo').textContent = SEL_HINT; }
   if (view) { scene.remove(view.group); view.dispose(); }   // kora, liście, materiały — tekstury są wspólne, zostają
   view = createTreeView(tree); scene.add(view.group);
   $('age').max = String(tree.years - 0.001);
   if (S.age > tree.years - 0.001) S.age = tree.years - 0.4;
-  const last = tree.stats[tree.stats.length - 1];
-  $('simInfo').textContent = `Policzone w ${fmt(simMs / 1000, 1)} s: ${tree.nodes.length.toLocaleString('pl')} metamerów w ${tree.years} latach (żywych na końcu ${last.nodes.toLocaleString('pl')}).`;
+  const last = tree.stats[tree.stats.length - 1], L = tree.limit;
+  $('simInfo').textContent = `Policzone w ${fmt(simMs / 1000, 1)} s: ${tree.nodes.length.toLocaleString('pl')} metamerów w ${tree.years} latach (żywych na końcu ${last.nodes.toLocaleString('pl')}).`
+    + (L ? ` Zatrzymane po ${L.year} latach z ${L.asked}: przekroczony limit ${L.max.toLocaleString('pl')} metamerów (pamięć). Zmniejsz zasób na światło albo zwiększ samooczyszczanie.` : '');
   buildWounds(); cutList(); why();
   dirty = true; chart();
+  if (!started) {   // pierwsze drzewo: wiek, kamera, BiologyApi
+    started = true; setAge(S.age); info = upd(); dirty = false; camFor('Całe drzewo'); window.BiologyApi = API;
+  }
 }
+// liczenie z kartą postępu (rok po roku); przerwane przez nowsze — bez błędu
+const regrowUi = (title = 'Drzewo rośnie', after = null) => {
+  const go = async (step) => {
+    try {
+      const r = await growAsync((y, Y, n) => step(`Rok ${y} z ${Y} · ${n.toLocaleString('pl')} metamerów`, 0.05 + 0.85 * y / Y));
+      await step('Budowa modelu', 0.92); applyTree(r.tree, r.ms); if (after) after();
+    } catch (err) { if (!err.cancelled) throw err; }
+  };
+  return window.LabLoad && window.LabLoad.run ? window.LabLoad.run(title, go) : go(() => Promise.resolve());
+};
 
 /* ---------------- czas ---------------- */
 const monthOf = (f) => MONTHS[Math.min(11, Math.floor(f * 12))];
 const yearsWord = (n) => (n === 1 ? 'rok' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'lata' : 'lat');
 function setAge(t, keep) {
+  if (!tree) return;
   S.age = Math.max(0, Math.min(tree.years - 0.001, t));
   if (!keep) $('age').value = String(S.age);
   const y = Math.floor(S.age);
@@ -125,7 +169,6 @@ for (const [k, name, lo, hi, step, title] of PARAMS) {
   $('params').append(el('div', { className: 'row', title }, el('span', { textContent: name }), inp, out));
 }
 const fill = () => { for (const k in outs) { outs[k][0].value = S[k]; outs[k][1](); } };
-const regrowUi = () => (window.LabLoad && window.LabLoad.run ? window.LabLoad.run('Drzewo rośnie', async () => { await new Promise((r) => setTimeout(r, 30)); regrow(); }) : regrow());
 $('regrow').onclick = () => { S.cuts = []; regrowUi(); };   // inne parametry — inne drzewo, cięcia do niego nie pasują
 $('defaults').onclick = () => { Object.assign(S, DEF(SPECIES[S.species])); S.cuts = []; fill(); save(); regrowUi(); };
 $('newTree').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 998); S.cuts = []; fill(); save(); regrowUi(); };
@@ -275,14 +318,15 @@ function doCut() {
   const k = S.cutKind;
   if ((k === 'collar' || k === 'flush') && axisStart(sel.node).parent < 0) { why(); return null; }
   const n = tree.nodes[sel.node], pos = k === 'bud' ? Math.min(1, 0.01 / n.len) : k === 'stub' ? sel.pos : 0;
-  const t = Math.round(S.age * 1000) / 1000;
+  // w dół: cięcie nie może wypaść po chwili z suwaka — inaczej gałąź zostaje widoczna, dopóki czas nie ruszy
+  const t = Math.floor(S.age * 1000 + 1e-6) / 1000;
   const later = S.cuts.filter((c) => c.t > t).length;
   S.cuts = S.cuts.filter((c) => c.t <= t);
   S.cuts.push({ t, node: sel.node, pos, kind: k, angle: S.cutAngle });
   save();
   const i = S.cuts.length - 1;
-  const run = () => { regrow(); setAge(S.age); info = upd(); dirty = false; placeWounds(); sel = null; showSel(); zoomCut(i); $('selInfo').textContent = 'Przycięte. ▶ Rośnij pokaże, jak drzewo odrasta i jak zarasta rana; 🔍 przy cięciu na liście wraca do niego.'; if (later) $('selInfo').textContent = `Usunięte późniejsze cięcia (${later}): drzewo po nowym cięciu rośnie inaczej.`; };
-  if (window.LabLoad && window.LabLoad.run && !window.BiologyApiSync) window.LabLoad.run('Drzewo odrasta po cięciu', async () => { await new Promise((r) => setTimeout(r, 30)); run(); }); else run();
+  const after = () => { setAge(S.age); info = upd(); dirty = false; placeWounds(); sel = null; showSel(); zoomCut(i); $('selInfo').textContent = 'Przycięte. ▶ Rośnij pokaże, jak drzewo odrasta i jak zarasta rana; 🔍 przy cięciu na liście wraca do niego.'; if (later) $('selInfo').textContent = `Usunięte późniejsze cięcia (${later}): drzewo po nowym cięciu rośnie inaczej.`; };
+  if (window.BiologyApiSync) { regrow(); after(); } else regrowUi('Drzewo odrasta po cięciu', after);
   return S.cuts[i];
 }
 function woundOf(i) {
@@ -351,6 +395,7 @@ function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sun
 /* ---------------- pętla ---------------- */
 let last = performance.now(), statT = 0, buildT = 0;
 function loop(now) {
+  if (!tree) { last = now; stage.render(); requestAnimationFrame(loop); return; }   // pierwsze drzewo jeszcze się liczy
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing) { setAge(S.age + dt * S.speed); if (S.age >= tree.years - 0.002) setPlay(false); }
   if (dirty && now - buildT > (playing ? 60 : 0)) {
@@ -369,15 +414,13 @@ function loop(now) {
 }
 
 sky();
-regrow();
-setAge(S.age);
-info = upd();
-camFor('Całe drzewo');
 requestAnimationFrame(loop);
+// pierwsze drzewo w wątku — karta startowa pokazuje lata; BiologyApi pojawia się, gdy drzewo jest gotowe (applyTree)
+regrowUi('Drzewo rośnie');
 
 // BiologyApi: grow(params) — od nowa (pola jak w oknie Drzewo), at(lata) — wiek i pora roku, season('Wiosna'|…),
 // play(bool), view(nazwa ujęcia), state() — wiek, wysokość, pierśnica, liście; frame() — PNG
-window.BiologyApi = {
+const API = {
   grow(p = {}) {
     for (const [k, , lo, hi] of PARAMS) if (Object.hasOwn(p, k)) { const v = +p[k]; if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`BiologyApi.grow: ${k} poza zakresem ${lo}…${hi}`); S[k] = v; }
     fill(); save(); regrow(); setAge(S.age); info = upd(); dirty = false; return this.state();

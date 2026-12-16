@@ -200,6 +200,14 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
   Kółko myszy przybliża do 12 cm; W A S D przesuwa kamerę, Q / E — w górę / w dół.
   Czerwony pierścień wskazanego miejsca leży w płaszczyźnie cięcia: przechyla się o kąt z suwaka i wydłuża w elipsę
   (1/cos kąta), tak jak potem rana.
+- Liczenie (biologia 0.3.0): symulacja w osobnym wątku (`js/models/plants/growkit/grow-worker.js`), karta pokazuje
+  rok i liczbę metamerów, strona w tym czasie odpowiada; nowe liczenie (🎲, Wyhoduj, cięcie, ✕) przerywa poprzednie.
+  Limit 600 tys. metamerów (`MAX_NODES`, [P] — ochrona pamięci): przy skrajnych parametrach (70 lat, α 3,5, bez
+  samooczyszczania — ponad milion metamerów) symulacja kończy się na roku, w którym limit przekroczono (wtedy 58.),
+  i mówi o tym w oknie Drzewo (`tree.limit`). Na stronie zostaje odebranie drzewa z wątku i budowa modelu (~1 s przy
+  50 latach). `BiologyApi` liczy od razu na stronie (bez wątku) i pojawia się, gdy pierwsze drzewo jest gotowe.
+- Chwila cięcia zaokrąglana w dół do 0,001 roku — cięcie nie wypada po chwili z suwaka (wcześniej gałąź czasem
+  zostawała widoczna przy zatrzymanym czasie).
 - Zapis: `tornado.biology.v1`. Dla AI: `BiologyApi.grow(p)`, `at(lata)`, `season(nazwa)`, `play(bool)`,
   `view(ujęcie)`, `state()`, `stats()`, `frame()`; przycinanie: `branches({ order, min })`, `axis(node)`,
   `select({ node, pos })`, `cut({ kind, angle })`, `cuts()`, `uncut(i)`, `zoom(i | 'sel')`, `newTree(seed?)`, `camera()`, `setCamera()`.
