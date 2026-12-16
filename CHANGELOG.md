@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.103.0 — 2026-12-16
+- Laboratorium biologiczne 0.9.0: **dzika róża** (*Rosa canina*):
+  - krzew z pędami od nasady i łukowatymi pędami (`weep.from`, `weep.upright`);
+  - liście złożone z 7 listków (`pinnate`);
+  - różowe kwiaty z 5 płatkami w czerwcu (`bloom`, typ `rose`);
+  - czerwone owoce do zimy.
+  Bez przycinania. Do poprawy: pokrój (jeden silniejszy pień, brak odnawiania pędów od nasady) i kolce. Doktor:
+  4 modele czyste, dąb i lagerstremia bez zmian.
+
 ## 0.102.0 — 2026-12-16
 - Laboratorium biologiczne 0.8.0: **wierzba płacząca złota** (*Salix × sepulcralis* ‘Chrysocoma’):
   - zwisające gałązki, nowa reguła `weep` w `grow.js`;

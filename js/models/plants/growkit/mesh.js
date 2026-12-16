@@ -145,6 +145,28 @@ const HERB_FLOWER = {
     return [{ geo: geoFrom(S.pos, S.col, S.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.open - 0.02 || t > F.end) return null; const rip = smooth((t - F.close) / 0.05);
       return { c: mixC(T.flower, T.capsule, rip), w: 1, h: 1, dir: n.d }; } }];
   },
+  // dzika róża: 5 płatków (u nasady jaśniejsze), w środku żółte pręciki; po przekwitnięciu owoc (szupinka)
+  // jajowaty, zielony → pomarańczowoczerwony, zostaje na zimę
+  rose: () => {
+    const P = NEWP();
+    for (let k = 0; k < 5; k++) {
+      const a0 = k / 5 * Math.PI * 2;
+      patch(P, (u, v) => { const w = 0.55 * Math.sin(Math.PI * Math.min(1, 0.15 + v * 0.75)) * (1 - 0.25 * Math.exp(-Math.pow((u - 0.5) / 0.06, 2)) * v), a = a0 + (u - 0.5) * w * 1.4, r = 0.05 + 0.45 * v; return [Math.cos(a) * r, 0.05 + 0.12 * v * v, Math.sin(a) * r]; },
+        (u, v) => (v < 0.3 ? [1.25, 1.3, 1.3] : [1, 1, 1]), 5, 5);
+    }
+    const C = NEWP();
+    patch(C, (u, v) => { const a = u * Math.PI * 2, r = 0.12 * v; return [Math.cos(a) * r, 0.1 * (1 - v * v), Math.sin(a) * r]; }, (u, v) => (v > 0.55 ? [0.95, 0.78, 0.2] : [0.55, 0.6, 0.25]), 16, 3);
+    const H = NEWP(); lathePatch(H, (v) => 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, v * 0.95 + 0.03)), 0.8), (u, v) => (v > 0.93 ? [0.35, 0.3, 0.2] : [1, 1, 1]), 10, 8);
+    return [
+      { geo: geoFrom(P.pos, P.col, P.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.open - 0.02 || t > F.close + 0.008) return null;
+        const op = smooth((t - (F.open - 0.02)) / 0.02), fall = smooth((t - F.close) / 0.008);
+        return { c: T.flower, w: (0.25 + 0.75 * op) * (1 - fall), h: (1.6 - 0.6 * op) * (1 - fall), dir: n.d }; } },
+      { geo: geoFrom(C.pos, C.col, C.idx), stage: (n, t) => { const F = n.fl; if (t < F.open || t > F.close + 0.02) return null; return { c: [1, 1, 1], w: 1, h: 1, dir: n.d }; } },
+      { geo: geoFrom(H.pos, H.col, H.idx), stage: (n, t, T) => { const F = n.fl; if (t < F.close || t > F.end) return null;
+        const g = smooth((t - F.close) / 0.1), rip = smooth((t - F.close - 0.12) / 0.1), old = smooth((t - F.end + 0.25) / 0.25);
+        return { c: mixC(mixC([0.4, 0.55, 0.2], T.capsule, rip), [0.35, 0.12, 0.08], old), w: 0.12 + 0.12 * g, h: 0.2 + 0.2 * g, dir: n.d }; } },
+    ];
+  },
   // koszyczek ostu: okrywa jajowata, zielona, z kolcami; na szczycie pędzel fioletowych kwiatów; po przekwitnięciu
   // biały puch (puch kielichowy), potem się rozwiewa
   thistle: () => {
@@ -272,6 +294,19 @@ export function createTreeView(tree) {
     catkins.count = nc; catkins.instanceMatrix.needsUpdate = true; catkins.instanceColor.needsUpdate = true;
     return nc;
   }
+  // kwitnienie na drzewach i krzewach (species.js → bloom, róża): kwiat na końcu krótkiego pędu bocznego (do bloom.len
+  // metamerów) wyrosłego z zeszłorocznego drewna; kwitnie w roku, w którym pęd wyrósł, owoc zostaje do bloom.end
+  // następnego roku; który pęd kwitnie — los węzła (prob). Części kwiatu jak u roślin zielnych (HERB_FLOWER)
+  if (sp.bloom) {
+    const Bl = sp.bloom;
+    for (const n of nodes) {
+      if (n.fl || !(n.main < 0 || nodes[n.main].y !== n.y) || n.order < 1 || n.k + 1 > Bl.len) continue;
+      let a = n; while (a.k > 0 && a.parent >= 0) a = nodes[a.parent];
+      if (a.parent < 0 || nodes[a.parent].y >= n.y || hash(n.i, 40) >= Bl.prob) continue;
+      const j = (hash(n.i, 41) - 0.5) * (Bl.jitter || 0.02);
+      n.fl = { type: Bl.type, open: n.y + Bl.open + j, close: n.y + Bl.close + j, end: n.y + Bl.end, size: Bl.size };
+    }
+  }
   // kwiaty roślin zielnych: osobna kopia na każdą część typu (HERB_FLOWER)
   const HF = [];
   {
@@ -285,7 +320,7 @@ export function createTreeView(tree) {
       HF.push({ part, list, mesh });
     }
   }
-  const HT = { flower: (sp.flower && sp.flower.color) || [1, 1, 1], capsule: (sp.flower && sp.flower.capsule) || [0.5, 0.4, 0.2] };
+  const FL = sp.bloom || sp.flower, HT = { flower: (FL && FL.color) || [1, 1, 1], capsule: (FL && FL.capsule) || [0.5, 0.4, 0.2] };
   function updateHerbFlowers(t) {
     let total = 0;
     const dv = new THREE.Vector3(), xa = new THREE.Vector3(), za = new THREE.Vector3();
@@ -513,7 +548,7 @@ export function createTreeView(tree) {
           P[v * 3] = cx + nx * r; P[v * 3 + 1] = cy + ny * r; P[v * 3 + 2] = cz + nz * r;
           Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
           U[v * 2] = s / sides * Uc; U[v * 2 + 1] = along / 0.5;
-          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = n.regrow && t >= n.regrow ? 1 : 0; VN[v] = i;
+          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = !sp.noPrune && n.regrow && t >= n.regrow ? 1 : 0;   // gatunki bez przycinania: odrosty od nasady bez znaku VN[v] = i;
           if (j > 0 && s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
           v++;
         }

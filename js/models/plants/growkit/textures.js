@@ -232,6 +232,7 @@ export function makeLeaf(o) {
     if (T) { const fr = (b * T.n) % 1, big = T.double && Math.floor(b * T.n) % 2 === 0 ? 1.8 : 1; w -= W * T.depth * big * fr * Math.min(1, b * 8) * Math.min(1, (1 - b) * 8); }
     return Math.max(W * 0.004, w);
   };
+  if (o.pinnate) return pinnateLeaf(o, key, base, T);
   const N = 400, pts = []; for (let i = 0; i <= N; i++) { const s = i / N; pts.push([half(s), y0 - s * L]); }
   const path = (ctx) => { ctx.beginPath(); ctx.moveTo(cx, y0); for (const [w, y] of pts) ctx.lineTo(cx + w, y); for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(cx - pts[i][0], pts[i][1]); ctx.closePath(); };
   path(g); g.fillStyle = '#e2e6d2'; g.fill();
@@ -253,6 +254,42 @@ export function makeLeaf(o) {
     for (let k = 0; k <= Lb.n; k++) { const b = Math.min(0.98, (k + 0.02) / Lb.n), s = pet + b * (1 - pet), y = y0 - s * L, w = half(s); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * w * 0.95, y); g.lineTo(cx + sd * (w + W * 0.12), y - L * 0.03); g.stroke(); } }
   }
   g.restore(); hg.restore();
+  const d = hg.getImageData(0, 0, S, S), H = new Float32Array(S * S);
+  for (let i = 0; i < S * S; i++) H[i] = d.data[i * 4] / 255 + (r() - 0.5) * 0.03;
+  const map = tex(c, true); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+  const normal = tex(normalFrom(H, S, S, 2.5), false); normal.wrapS = normal.wrapT = THREE.ClampToEdgeWrapping;
+  const out = { map, normal }; _leaves.set(key, out);
+  return out;
+}
+
+// liść złożony nieparzystopierzasty (róża): osadka z pairs parami listków i listkiem szczytowym; listki z kształtu shape
+// i ząbków teeth jak liść pojedynczy; o.pinnate: { pairs, size (długość listka / długość liścia), angle (stopnie) }
+function pinnateLeaf(o, key, base, T) {
+  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S), r = lcg(o.seed || 5), P = o.pinnate;
+  const cx = S / 2, y0 = S * 0.985, L = S * 0.96, ll = L * (P.size || 0.34), lw = ll * (P.width || 0.32), pet = o.petiole || 0.15;
+  const half = (b) => { let w = lw * base(b); if (T) { const fr = (b * T.n) % 1; w -= lw * T.depth * 2 * fr * Math.min(1, b * 8) * Math.min(1, (1 - b) * 6); } return Math.max(lw * 0.01, w); };
+  const leaflet = (ctx, x, y, ang, sc) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, 0);
+    for (let i = 0; i <= 60; i++) { const b = i / 60; ctx.lineTo(half(b) * sc, -b * ll * sc); }
+    for (let i = 60; i >= 0; i--) { const b = i / 60; ctx.lineTo(-half(b) * sc, -b * ll * sc); }
+    ctx.closePath(); ctx.restore();
+  };
+  hg.fillStyle = '#000'; hg.fillRect(0, 0, S, S);
+  const top = y0 - L + ll, n = P.pairs, ang = (P.angle || 55) * Math.PI / 180, items = [];
+  for (let k = 0; k < n; k++) { const y = y0 - L * pet - (y0 - L * pet - top) * (k + 0.5) / (n + 0.2), sc = 0.8 + 0.2 * (k + 1) / n; items.push([cx, y, -ang, sc], [cx, y, ang, sc]); }
+  items.push([cx, top, 0, 1]);
+  for (const [ctx, col, w] of [[g, 'rgba(226,230,210,1)', 0], [hg, '#606060', 0]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, top); ctx.stroke();   // osadka
+    for (const [x, y, a, sc] of items) { leaflet(ctx, x, y, a, sc); ctx.fillStyle = col; ctx.fill(); }
+  }
+  // nerwy listków
+  for (const [x, y, a, sc] of items) {
+    g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = 'rgba(250,252,232,0.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -ll * sc * 0.95); g.stroke();
+    g.lineWidth = 1.5; g.strokeStyle = 'rgba(246,250,226,0.5)';
+    for (let k = 1; k <= 5; k++) for (const sd of [-1, 1]) { const b = k / 6.5; g.beginPath(); g.moveTo(0, -b * ll * sc); g.lineTo(sd * half(Math.min(0.97, b + 0.1)) * sc * 0.85, -(b + 0.1) * ll * sc); g.stroke(); }
+    g.restore();
+    hg.save(); hg.translate(x, y); hg.rotate(a); hg.strokeStyle = '#fff'; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(0, 0); hg.lineTo(0, -ll * sc * 0.95); hg.stroke(); hg.restore();
+  }
   const d = hg.getImageData(0, 0, S, S), H = new Float32Array(S * S);
   for (let i = 0; i < S * S; i++) H[i] = d.data[i * 4] / 255 + (r() - 0.5) * 0.03;
   const map = tex(c, true); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;

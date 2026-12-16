@@ -101,6 +101,32 @@ export const BIRCH = {
   // wysokość: do 25–30 m [B]; krzywa Chapmana–Richardsa ~13 m w 20 lat, ~23 m w 50 [P]; α i λ dobrane do niej
   heightRef: (t) => 27 * Math.pow(1 - Math.exp(-0.045 * t), 1.4),
 };
+// Dzika róża (róża psia) — krzew o łukowatych pędach od nasady; źródła w docs/labs/biology.md → „Dzika róża”
+export const ROSE = {
+  id: 'rose', name: 'Róża dzika (psia)', latin: 'Rosa canina', years: 12, noPrune: true,   // bez przycinania: reguł cięcia róży nie badaliśmy
+  metamer: 0.1, leaves: 2, rosette: 0, shortMin: 0.3, shortLeaves: 3,   // liście skrętoległe, złożone [B]; liczby [P]
+  apical: [0.5, 0.45], apicalAge: 5,                                      // [P]
+  alpha: 3.5, maxShoot: 20, firstFlush: 20, lammasAge: 0,                // pędy od nasady długie, łukowate [B]; liczby [P]
+  activeBuds: 4, angle: 45, divergence: 144, tropism: [0.5, 0.45, 0.05], straight: 1.4, wobble: 0.12,   // [P]
+  weep: { order: 0, g: -1.6, k: 5, from: 7, upright: true },             // pędy łukowate: najpierw w górę, potem przewisają [B]; długości [P]
+  basal: { h: 0.45, p: 0.8, lean: 0.5 },                                // wiele pędów od nasady, odrosty [B]; p [P]
+  shed: 0.03, shedYears: 2, deadStays: 2,                                // [P]
+  shadow: { a: 1, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 3, up: 0.12 },   // jak dąb [P]
+  leonardo: 2.15, r0: 0.003,                                             // [P]
+  leaf: [0.1, 0.075],                                                    // liść z 5–7 listków (listki 1,5–4 cm), ~10 cm [B]
+  phen: { burst: 0.28, flush: 0.06, lammas: 0.5, autumn: 0.78, fall: [0.8, 0.88], keepDryAge: 0 },   // [P]
+  // kwiaty: pojedyncze, 4–6 cm, 5 płatków, bladoróżowe lub białe, po 1–5, VI–VII; owoce (szupinki) czerwone, jajowate,
+  // 1,5–2 cm, dojrzewają jesienią i zostają na krzewie miesiącami [B]; udział pędów, terminy w roku [P]
+  bloom: { type: 'rose', prob: 0.45, len: 5, open: 0.45, close: 0.5, end: 1.2, size: 0.05, jitter: 0.04, color: [0.98, 0.72, 0.8], capsule: [0.85, 0.2, 0.06] },
+  look: {
+    bark: 'oak', shoot: [0.32, 0.45, 0.18], youngTint: [0.75, 0.95, 0.6],   // pędy zielone do purpurowych, starsze szarobrązowe [B]; barwy [P]
+    leafShape: { shape: 'elliptic', pinnate: { pairs: 3, size: 0.3, width: 0.34, angle: 60 }, petiole: 0.14, teeth: { n: 12, depth: 0.05 }, seed: 17 },   // 2–3 pary listków + szczytowy, piłkowane [B]
+    leafAspect: 0.75, alphaTest: 0.3,
+    young: [0.45, 0.6, 0.3], lammas: [0.45, 0.6, 0.3], mature: [0.24, 0.38, 0.2], autumn: [0.75, 0.55, 0.2], fallen: [0.5, 0.38, 0.2],   // sinozielone [B]; jesień [P]
+  },
+  // wysokość: zwykle do ~3 m (1–5 m) [B]; krzywa ~2 m w 3 lata, ~3 m po 10 [P]
+  heightRef: (t) => 3 * (1 - Math.exp(-0.4 * t)),
+};
 export const WILLOW = {
   id: 'willow', name: 'Wierzba płacząca (złota)', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 40, noPrune: true,   // bez przycinania: reguł cięcia wierzby nie badaliśmy
   metamer: 0.1, leaves: 4, rosette: 0, shortMin: 0.3, shortLeaves: 3,   // [P]
@@ -216,4 +242,4 @@ export const GRASS = {
     young: [0.3, 0.55, 0.2], lammas: [0.3, 0.55, 0.2], mature: [0.18, 0.4, 0.12], autumn: [0.5, 0.5, 0.25], fallen: [0.6, 0.55, 0.3], dryTint: [1.1, 1.0, 0.65] },   // ciemnozielona, błyszcząca [B]
   heightRef: season(0.45, 0.38, 0.03),
 };
-export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH, willow: WILLOW, sunflower: SUNFLOWER, wheat: WHEAT, tulip: TULIP, thistle: THISTLE, grass: GRASS };
+export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH, willow: WILLOW, rose: ROSE, sunflower: SUNFLOWER, wheat: WHEAT, tulip: TULIP, thistle: THISTLE, grass: GRASS };

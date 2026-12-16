@@ -111,7 +111,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   nie konkurencja o światło), kwiaty z części `HERB_FLOWER` w `mesh.js` (nowy typ kwiatu dopisuje się tam); bez przycinania.
   Przycinanie tylko dla gatunków z regułami cięcia z badań (dąb, lagerstremia); pozostałe mają `noPrune` (brzoza,
   wierzba) albo `herb`.
-  Pędy zwisające (wierzba płacząca): pole gatunku `weep` w `grow.js` (grawitropizm wzdłuż pędu).
+  Pędy zwisające i łukowate (wierzba, róża): pole gatunku `weep` w `grow.js` (grawitropizm wzdłuż pędu). Kwiaty
+  i owoce drzew i krzewów na krótkich pędach: pole `bloom` (części z `HERB_FLOWER`).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

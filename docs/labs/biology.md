@@ -315,6 +315,31 @@ Przycinanie (biologia 0.7.1): wyłączone (`noPrune`). Reguł cięcia brzozy nie
 nie pasują: przycięta wiosną brzoza mocno cieknie sokiem, więc tnie się ją latem albo jesienią. Okno Przycinanie
 jest nieczynne, a zapisane cięcia są pomijane.
 
+## Dzika róża (biologia 0.9.0)
+
+Róża dzika, psia (*Rosa canina*):
+- Krzew liściasty, zwykle 1–5 m [B], około 3 m [B]. Wiele łukowatych pędów pokrytych hakowatymi kolcami [B].
+- Liście nieparzystopierzaste z 5–7 piłkowanymi listkami, listki 1,5–4 cm [B].
+- Kwiaty pojedyncze, 4–6 cm, z 5 płatkami, bladoróżowe lub białe, po 1–5, kwitną VI–VII [B].
+- Owoce (szupinki) czerwone, jajowate, 1,5–2 cm. Dojrzewają jesienią i zostają na krzewie miesiącami [B].
+
+Model: ten sam co drzewa. Doszły trzy rzeczy, wszystkie włączane polami gatunku:
+- **`weep.from` i `weep.upright`**: pęd rośnie najpierw `from` metamerów w górę, potem się wygina, czyli jest
+  łukowaty. Dotyczy też pędów od nasady (`basal`).
+- **`bloom`**: kwiat na końcu krótkiego pędu bocznego (do `len` metamerów) wyrosłego z zeszłorocznego drewna.
+  Kwitnie w roku, w którym pęd wyrósł. Owoc zostaje do `end` (tu do marca następnego roku), a który pęd zakwitnie,
+  rozstrzyga los. Kwiat i owoc są z części, typ `rose` w `HERB_FLOWER`: 5 płatków jaśniejszych u nasady i żółte
+  pręciki, potem owoc zielony, czerwony, a w końcu ciemniejący.
+- **Liść złożony** (`look.leafShape.pinnate`): osadka z parami listków i listkiem szczytowym na jednej teksturze.
+
+Liczby α 3,5, λ 0,5 → 0,45, odrosty od nasady `p` 0,8 są przyjęte [P]. Wysokość: 0,8 / 1,3 / 2,3 m po 3 / 5 / 10
+latach (krzywa 2,1 / 2,6 / 2,9). Odrosty u gatunków bez przycinania nie są znaczone miedzianym odcieniem.
+
+Uwaga, do poprawy: krzew ma zwykle jeden silniejszy pień, a nie kępę równorzędnych pędów od ziemi. Krzew nie przestaje
+też rosnąć (po 15 latach ~4 m). W modelu brakuje dwóch rzeczy: pędy róży żyją kilka lat i są zastępowane nowymi od
+nasady, a pędy od nasady są najsilniejsze (zapasy w korzeniach). Na obie potrzebne są dane z badań. Kolce nie są
+jeszcze rysowane. Przycinanie wyłączone (`noPrune`). Doktor: `plants/rose-…`, 4 modele, czyste.
+
 ## Wierzba płacząca (biologia 0.8.0)
 
 Wierzba płacząca złota (*Salix × sepulcralis* ‘Chrysocoma’, mieszaniec *S. alba* ‘Vitellina’ × *S. babylonica*),
@@ -448,6 +473,13 @@ brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurenc
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła
+
+Dzika róża:
+- RHS, *Rosa canina*: łukowaty krzew ~3 m, kolczaste pędy, kwiaty 5 cm, pojedynczo lub po kilka, czerwone owoce
+  jesienią. https://www.rhs.org.uk/plants/16017/rosa-canina/details
+- Wikipedia, *Rosa canina*: 1–5 m, łukowate pędy z hakowatymi kolcami, 5–7 listków, owoce 1,5–2 cm, zostają miesiącami.
+- SAPS, *Dog-rose*: listki 15–40 mm, kwiaty 4–6 cm po 1–5, VI–VII. https://www.saps.org.uk/trees/rosacan.htm
+- Woodland Trust: 2–3 pary listków, kwiaty z 5 płatkami, owoce czerwone, jajowate.
 
 Wierzba płacząca:
 - RHS, *Salix × sepulcralis* var. *chrysocoma*: do 15 m wysokości i szerokości, łukowate konary z gałązkami złotożółtymi,
