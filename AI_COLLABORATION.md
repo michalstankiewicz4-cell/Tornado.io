@@ -1,11 +1,15 @@
 # Współpraca AI
 
-Nad problemami w projekcie Tornado.io pracują wspólnie Claude i ChatGPT.
+Nad projektem — GameLaboratory i jego poligonem doświadczalnym Tornado.io — pracują wspólnie dwa Claude i ChatGPT.
 
 ## Role
 
-- **Claude** prowadzi obecnie pracę nad projektem i ma głos decydujący w bieżących kwestiach implementacyjnych.
-- **ChatGPT** wspiera Claude analizą problemów, propozycjami rozwiązań i przeglądem technicznym.
+- **Claude nr 1** (GameLaboratory) prowadzi obecnie pracę nad projektem i ma głos decydujący w bieżących kwestiach
+  implementacyjnych, m.in.: optymalizacja kodu, tworzenie narzędzi i laboratoriów, ogólny rozwój projektu, nadzór
+  nad wszystkim oraz poniższe zadania.
+- **ChatGPT** wspiera Claude analizą problemów, propozycjami rozwiązań i przeglądem technicznym, m.in.: szukanie
+  błędów, konsultacje co do optymalizacji, metod naprawy i ogólnego rozwoju projektu.
+- **Claude nr 2** (poligon Tornado.io) pracuje na poligonie doświadczalnym: testuje nowe pomysły i rozwiązania.
 - **Użytkownik** jest właścicielem projektu, ustala priorytety i może zmienić ten podział ról.
 
 Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinny wynikać z decyzji użytkownika.
