@@ -10,6 +10,11 @@
 //      świętojański); kierunek: poprzedni + do światła (gradient cienia) + grawitropizm + drobny los; słabsze pąki
 //      (v ≥ shortMin) — krótkopęd: rozeta liści bez wydłużenia (pąk żyje dalej)
 //   7. promienie: d^Δ = Σ d_i^Δ od końców (pędy tegoroczne r0) do pnia; drewno nie maleje (max z lat poprzednich)
+//   8. cięcia (o.cuts, docs/labs/biology.md „Przycinanie”): skrócenie zabiera wierzchołek — pąki tuż pod cięciem
+//      tracą hamowanie (dominacja wierzchołkowa) i ruszają, także śpiące na starszym drewnie; górny prowadzi dalej oś;
+//      skrócenie do bocznej gałęzi ≥ 1/3 grubości (redukcja) przekazuje jej prowadzenie bez budzenia pąków; usunięcie
+//      całej gałęzi przy obrączce nie budzi pąków. Zasób, który szedł do usuniętej części, przez 3 lata wraca w miejsce
+//      cięcia (korzenie i zapasy zostały — równowaga korzeń–pęd), mniej po cięciu w sezonie wegetacji.
 // Wynik: węzły (metamery) z rokiem narodzin, kierunkiem, długością, rokiem śmierci i promieniem w każdym roku.
 // Deterministyczne: to samo ziarno — to samo drzewo. Bez THREE (liczy się też w Node).
 import { lcg } from '../../../core/rng.js';
@@ -29,7 +34,7 @@ function perp(d) { const a = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; retur
  *  nodes[i]: { parent, order, y (rok narodzin), spring (true — wiosną, false — pęd świętojański), k (miejsce w pędzie),
  *    p0, d, len, leaves, dead (rok śmierci albo Infinity), r: Float32Array (promień na koniec roku y+j), main, lats } */
 export function growTree(sp, o = {}) {
-  const P = { years: 60, seed: 1, apical: sp.apical, alpha: sp.alpha, leonardo: sp.leonardo, shed: sp.shed, light: 1, gravity: 1, angle: sp.angle, ...o };
+  const P = { years: 60, seed: 1, apical: sp.apical, alpha: sp.alpha, leonardo: sp.leonardo, shed: sp.shed, light: 1, gravity: 1, angle: sp.angle, cuts: [], ...o };
   const rnd = lcg(P.seed * 7919 + 13), YRS = Math.max(1, Math.min(150, P.years | 0));
   const S = sp.shadow, cell = S.cell;
   // siatka cienia: x, z ∈ ±24 m, y ∈ −0,5…40 m
@@ -47,7 +52,7 @@ export function growTree(sp, o = {}) {
     const par = parent >= 0 ? nodes[parent] : null, p0 = par ? par.p1 : [0, 0, 0], len = sp.metamer;
     const n = {
       i: nodes.length, parent, order, y, spring, k, p0, d, len, p1: [p0[0] + d[0] * len, p0[1] + d[1] * len, p0[2] + d[2] * len],
-      leaves: sp.leaves, dead: Infinity, main: -1, lats: [], tip: true, tipIdle: 0, bud: { alive: true, active: false, az, idle: 0 },
+      leaves: sp.leaves, dead: Infinity, removed: Infinity, main: -1, lats: [], tip: true, tipIdle: 0, bud: { alive: true, active: false, az, idle: 0 },
       r: null, Q: 0, Qb: 0, Qt: 0, n: 0, v: 0,
     };
     nodes.push(n);
@@ -122,6 +127,78 @@ export function growTree(sp, o = {}) {
     }
   }
 
+  // ---------- cięcia ----------
+  // c: { t (lata, ułamek — pora roku), node, pos (0…1 wzdłuż metameru), kind: 'bud' | 'stub' | 'collar' | 'flush' }
+  // Cięcie w spoczynku (przed pękaniem pąków) działa jeszcze w tym roku; w sezonie i po nim — od następnej wiosny.
+  const burst = sp.phen ? sp.phen.burst : 0.33, autumn = sp.phen ? sp.phen.fall[1] : 0.9;
+  const cuts = (P.cuts || []).filter((c) => c && Number.isFinite(c.t) && Number.isInteger(c.node) && c.node >= 0).map((c) => {
+    const f = c.t - Math.floor(c.t), dormant = f < burst || f > autumn;
+    return { ...c, Y: f < burst ? Math.floor(c.t) : Math.floor(c.t) + 1, season: dormant ? 1 : 0.5, applied: false };
+  }).sort((a, b) => a.t - b.t);
+  const boosts = [];
+  // zasób z korzeni i zapasów po cięciu: przez 3 lata (połowa co rok) — do węzła (usunięcie gałęzi) albo prosto do
+  // pąków obudzonych pod skróceniem, najwięcej górny (budsFor)
+  function boostsFor(year) {
+    const m = new Map();
+    for (const b of boosts) { const k = year - b.y0; if (!b.buds && k >= 0 && k < 3) m.set(b.node, (m.get(b.node) || 0) + b.v * Math.pow(0.5, k)); }
+    return m;
+  }
+  function budsFor(year) {
+    const m = new Map();
+    for (const b of boosts) {
+      const k = year - b.y0; if (!b.buds || k < 0 || k >= 3) continue;
+      const live = b.buds.filter(([i]) => nodes[i].bud.alive && nodes[i].dead > year), W = live.reduce((a, [, w]) => a + w, 0) || 1;
+      for (const [i, w] of live) m.set(i, (m.get(i) || 0) + b.v * Math.pow(0.5, k) * w / W);
+    }
+    return m;
+  }
+  const rmTree = (i, t, year) => {   // usunięcie części drzewa: znika w chwili cięcia, w symulacji martwa od tego roku
+    const st = [i];
+    while (st.length) { const n = nodes[st.pop()]; n.removed = Math.min(n.removed, t); if (n.dead > year) n.dead = year; n.tip = false; n.bud.alive = false; if (n.main >= 0) st.push(n.main); st.push(...n.lats); }
+  };
+  const axisStart = (i) => { let a = nodes[i]; while (a.parent >= 0 && nodes[a.parent].main === a.i) a = nodes[a.parent]; return a; };
+  function applyCut(c, year) {
+    const n = nodes[c.node];
+    if (!n || n.dead <= year - 1 || n.removed <= c.t) return;
+    c.applied = true;
+    const vWas = Math.max(0, n.v || 0);
+    if (c.kind === 'collar' || c.kind === 'flush') {          // cała gałąź od miejsca wyrastania
+      const a0 = axisStart(n.i);
+      if (a0.parent < 0) return;                             // pnia się tak nie usuwa
+      c.junction = a0.parent; c.base = a0.i;
+      boosts.push({ node: a0.parent, v: Math.max(0, a0.v || 0) * 0.6 * c.season, y0: year });
+      rmTree(a0.i, c.t, year);
+      return;
+    }
+    // skrócenie: znika wszystko nad cięciem; metamer cięty zostaje kikutem długości pos · len (zamiera do pąka)
+    if (n.main >= 0) rmTree(n.main, c.t, year);
+    for (const l of n.lats) rmTree(l, c.t, year);
+    n.stub = Math.max(0.005, (c.pos || 0) * n.len); n.cutT = c.t; n.dead = year; n.tip = false; n.bud.alive = false;
+    const P0 = n.parent >= 0 ? nodes[n.parent] : null;
+    if (!P0) return;
+    c.below = P0.i;
+    // redukcja: tuż pod cięciem żywa gałąź boczna ≥ 1/3 grubości ciętej (ANSI A300) — przejmuje prowadzenie, pąki nie ruszają
+    const rC = n.r ? n.r[Math.min(n.r.length - 1, year - 1 - n.y)] || sp.r0 : sp.r0;
+    let lead = null;
+    for (const l of P0.lats) { const L = nodes[l]; if (L.dead > year && L.removed > c.t && L.r) { const rl = L.r[Math.min(L.r.length - 1, year - 1 - L.y)] || 0; if (rl >= rC / 3 && (!lead || rl > lead.r)) lead = { i: l, r: rl }; } }
+    if (lead && year - n.y >= 3) {   // redukcja dotyczy starszego drewna (cięcie do bocznej, nie do pąka)
+      c.reduction = true;
+      for (let i = lead.i; i >= 0; i = nodes[i].main) nodes[i].order = n.order;   // gałąź przejmuje rząd osi (grawitropizm)
+      return;
+    }
+    // pąki pod cięciem: na pędzie pionowym tuż pod cięciem, na pochylonym dalej w dół (do ~6 metamerów)
+    const incl = 1 - Math.max(0, n.d[1]), R = Math.round(3 + 3 * incl), rel = [];
+    let m = P0, k = 0;
+    while (m && k < R) {
+      const age = year - m.y, p = age <= 3 ? 1 : 0.85 * Math.exp(-(age - 3) / 20);   // śpiące pąki na starszym drewnie
+      if (m.dead > year && rnd() < p * (1 - 0.12 * k)) { m.bud.alive = true; m.bud.active = true; m.bud.idle = 0; m.bud.rel = year; if (!rel.length) m.bud.lead = true; rel.push([m.i, Math.pow(0.6, k)]); }
+      if (m.parent < 0 || nodes[m.parent].main !== m.i) break;
+      m = nodes[m.parent]; k++;
+    }
+    // ostrzejsze cięcie — silniejsze odrastanie (drzewo odbudowuje równowagę korzeń–pęd)
+    if (rel.length) boosts.push({ node: P0.i, v: vWas * 1.6 * c.season, y0: year, buds: rel });
+  }
+
   const stats = [];
   function radii(year) {   // reguła Leonarda od końców do pnia; drewno nie maleje
     const D = P.leonardo, r0D = Math.pow(sp.r0, D);
@@ -160,6 +237,7 @@ export function growTree(sp, o = {}) {
   radii(0); record(0);
 
   for (let year = 1; year < YRS; year++) {
+    for (const c of cuts) if (c.Y === year) applyCut(c, year);
     shadows(year);
     // światło pąków i suma w stronę korzenia
     for (let i = nodes.length - 1; i >= 0; i--) {
@@ -183,17 +261,17 @@ export function growTree(sp, o = {}) {
     // przydział zasobu od korzenia (Borchert–Honda)
     const lam = P.apical[0] + (P.apical[1] - P.apical[0]) * Math.min(1, year / sp.apicalAge);
     nodes[0].v = P.alpha * nodes[0].Q;
-    const grows = [];
+    const grows = [], boostAt = boostsFor(year), budAt = budsFor(year);
     for (const n of nodes) {
       if (n.dead <= year) continue;
-      const v = n.v;
+      const v = n.v + (boostAt.get(n.i) || 0);
       const mQ = n.main >= 0 && nodes[n.main].dead > year ? nodes[n.main].Q : n.Qt;
       let lQ = n.Qb; for (const c of n.lats) if (nodes[c].dead > year) lQ += nodes[c].Q;
       const den = lam * mQ + (1 - lam) * lQ || 1, vm = v * lam * mQ / den, vl = v * (1 - lam) * lQ / den;
       if (n.main >= 0) nodes[n.main].v = vm; else if (n.tip) grows.push([n, true, vm]);
       const lt = lQ || 1;
       for (const c of n.lats) if (nodes[c].dead > year) nodes[c].v = vl * nodes[c].Q / lt;
-      if (n.bud.alive && n.bud.active) grows.push([n, false, vl * n.Qb / lt]);
+      if (n.bud.alive && n.bud.active) grows.push([n, false, vl * n.Qb / lt + (budAt.get(n.i) || 0)]);
     }
     // los pąków: ⌊v⌋ metamerów
     for (const [n, terminal, v] of grows) {
@@ -212,17 +290,21 @@ export function growTree(sp, o = {}) {
         dir = norm(rot(n.d, side, P.angle * Math.PI / 180));
         n.bud.alive = false;
       }
+      if (!terminal && n.bud.lead) {   // pąk tuż pod skróceniem przejmuje oś: kierunek bliżej osi, rząd osi
+        dir = norm([dir[0] + n.d[0] * 1.5, dir[1] + n.d[1] * 1.5, dir[2] + n.d[2] * 1.5]);
+        shoot(n.i, dir, m, year, n.order, year); continue;
+      }
       shoot(n.i, dir, m, year, terminal ? n.order : n.order + 1, year);
     }
     // pąki boczne starsze niż 3 lata (śpiące) zasychają
-    for (const n of nodes) if (n.bud.alive && year - n.y > 3) n.bud.alive = false;
+    for (const n of nodes) if (n.bud.alive && year - n.y > 3 && !(n.bud.rel >= year - 1)) n.bud.alive = false;
     radii(year); record(year);
   }
   function kill(i, year) {
     const st = [i];
     while (st.length) { const n = nodes[st.pop()]; if (n.dead <= year) continue; n.dead = year; n.tip = false; n.bud.alive = false; if (n.main >= 0) st.push(n.main); st.push(...n.lats); }
   }
-  return { nodes, short, years: YRS, stats, sp, params: P };
+  return { nodes, short, years: YRS, stats, sp, params: P, cuts };
 }
 
 /** Promień węzła w chwili t (lata, ułamek — pora roku): przyrost kambium od pękania pąków do końca lata. */
@@ -232,4 +314,37 @@ export function radiusAt(n, t) {
   const a = n.r[Math.min(j, n.r.length - 1)], prev = j > 0 ? n.r[Math.min(j - 1, n.r.length - 1)] : 0;
   const c = Math.min(1, Math.max(0, (f - 0.33) / 0.4));
   return prev + (a - prev) * c * c * (3 - 2 * c);
+}
+
+/** Rana po cięciu c (z tree.cuts, po symulacji) i kąt cięcia (° od prostopadłego): szerokość, długość, pole, kiedy
+ *  zarośnie. Drewno ranne (kalus) narasta od brzegu ~2× szybciej niż przyrost na grubość pędu, na którym jest rana
+ *  (Neely 1970, 1988: zarastanie zależy od szerokości rany i przyrostu na grubość, kształt mało ważny); cięcie przy
+ *  obrączce: rana ~5 % szersza od gałęzi, na równo z pniem ~40 % (Neely 1988: 4–6 % i 32–51 %); kikut zamiera do pąka
+ *  i rana zaczyna zarastać dopiero po nim. openAt(t) — ułamek szerokości jeszcze otwartej. */
+export function cutWound(tree, c, angle = 0) {
+  const nodes = tree.nodes, n = nodes[c.node];
+  if (!n) return null;
+  const Y0 = Math.floor(c.t), at = (m, y) => (m && m.r ? m.r[Math.max(0, Math.min(m.r.length - 1, y - m.y))] || 0 : 0);
+  const removal = c.kind === 'collar' || c.kind === 'flush';
+  const cutNode = removal ? nodes[c.base ?? c.node] : n, host = removal ? nodes[c.junction ?? cutNode.parent] : nodes[n.parent] || n;
+  const r = Math.max(tree.sp.r0, at(cutNode, Y0)), widen = c.kind === 'flush' ? 1.4 : c.kind === 'collar' ? 1.05 : 1;
+  const width = 2 * r * widen, length = width / Math.cos(Math.min(75, Math.max(0, angle)) * Math.PI / 180), area = Math.PI / 4 * width * length;
+  const stubLen = c.kind === 'stub' ? (c.pos || 0) * n.len : 0, delay = stubLen > 0.02 ? 1 + Math.min(3, stubLen / 0.05) : 0;
+  const adv = [0];   // narastanie od brzegu na koniec kolejnych lat po cięciu
+  let closed = null;
+  for (let y = Y0 + 1, a = 0; y < tree.years; y++) {
+    if (y - Y0 > delay) a += 2 * Math.max(0, at(host, y) - at(host, y - 1));
+    adv.push(a);
+    if (closed === null && 2 * a >= width) closed = y;
+  }
+  const g = (f) => Math.min(1, Math.max(0, (f - 0.33) / 0.4));   // przyrost od pękania pąków do końca lata
+  return {
+    r, width, length, area, closed, stub: stubLen, delay,
+    openAt(t) {
+      if (t < c.t) return 1;
+      const k = Math.floor(t) - Y0, a0 = adv[Math.max(0, Math.min(adv.length - 1, k - 1))] || 0, a1 = adv[Math.max(0, Math.min(adv.length - 1, k))] || 0;
+      const a = k <= 0 ? 0 : a0 + (a1 - a0) * g(t - Math.floor(t));
+      return Math.max(0, 1 - 2 * a / width);
+    },
+  };
 }

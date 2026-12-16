@@ -24,6 +24,7 @@
   <label class="age" title="Wiek drzewa od wykiełkowania żołędzia — ułamek roku to pora roku">Wiek <input type="range" id="age" min="0" max="60" step="0.005" aria-label="Wiek drzewa"><output id="ageV"></output></label>
   <select id="speed" title="Tempo wzrostu" aria-label="Tempo"></select>
   <span class="seasons" id="seasons"></span>
+  <button type="button" id="newTree" title="Inny osobnik tego samego gatunku (nowe ziarno losowania); cięcia znikają">🎲 Nowe drzewo</button>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
 </div>
@@ -40,6 +41,17 @@
   <div id="params"></div>
   <div class="btns"><button type="button" id="regrow">Wyhoduj od nowa</button><button type="button" id="defaults">Domyślne</button></div>
   <p class="note" id="simInfo"></p>
+</aside>
+<aside class="panel" data-window="prune" data-title="Pruning" data-title-pl="Przycinanie" data-side="left">
+  <div class="btns"><button type="button" id="pick" title="Kliknij gałąź na drzewie — tam będzie cięcie">✂ Wskaż gałąź</button><button type="button" id="zoomSel" title="Zbliż do wskazanego miejsca" disabled>🔍 Zbliż</button></div>
+  <p class="note" id="selInfo">Wskaż gałąź: włącz „Wskaż gałąź” i kliknij w gałąź. Cięcie działa w chwili, którą pokazuje suwak „Wiek” (pora roku ma znaczenie).</p>
+  <div class="row"><span>Cięcie</span><select id="cutKind" aria-label="Rodzaj cięcia"></select><output></output></div>
+  <div class="row" title="0° — prostopadle do gałęzi; skos wydłuża ranę"><span>Kąt cięcia</span><input type="range" id="cutAngle" min="0" max="60" step="5" aria-label="Kąt cięcia"><output id="cutAngleV"></output></div>
+  <p class="note" id="cutWhy"></p>
+  <div class="btns"><button type="button" id="doCut" disabled>✂ Tnij</button></div>
+  <h3>Cięcia</h3>
+  <div id="cutList" class="cuts"></div>
+  <p class="note">Co mówią badania: zabranie wierzchołka budzi pąki tuż pod cięciem (dominacja wierzchołkowa), im mocniej się tnie, tym silniej drzewo odrasta; gałąź usuwa się przy obrączce, nie na równo z pniem (Shigo); rana zarasta tym szybciej, im węższa i im lepiej drzewo przyrasta na grubość (Neely); kąt cięcia zmienia pole rany, ale nie liczbę nowych pędów. Szczegóły i źródła: docs/labs/biology.md.</p>
 </aside>
 <aside class="panel" data-window="viewopts" data-title="View" data-title-pl="Widok" data-side="right">
   <label class="chk"><input type="checkbox" id="showLeaves"> Liście</label>

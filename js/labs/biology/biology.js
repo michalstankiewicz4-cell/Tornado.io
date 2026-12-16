@@ -5,7 +5,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage, WEATHER } from '../../core/stage.js';
 import { groundDisc } from '../../world/ground.js';
 import { SPECIES } from '../../models/plants/growkit/species.js';
-import { growTree } from '../../models/plants/growkit/grow.js';
+import { growTree, cutWound } from '../../models/plants/growkit/grow.js';
 import { createTreeView } from '../../models/plants/growkit/mesh.js';
 import { loadState } from '../shared/saved.js';
 
@@ -28,7 +28,11 @@ const PARAMS = [
   ['angle', 'Kąt odgałęzień', 25, 80, 1, 'Kąt między pędem bocznym a osią (°)'],
 ];
 const DEF = (sp) => ({ species: 'oak', years: 50, seed: 1, apical0: sp.apical[0], apical1: sp.apical[1], alpha: sp.alpha, shed: sp.shed, leonardo: sp.leonardo, light: 1, gravity: 1, angle: sp.angle });
-const S = loadState(KEY, { ...DEF(SPECIES.oak), age: 40.6, speed: 1, leaves: true, autoCam: true, weather: 'fair', sunEl: 38, sunAz: 215 }, {
+const CUT_KINDS = { bud: 'Skrócenie nad pąkiem', stub: 'Skrócenie z kikutem', collar: 'Usunięcie przy obrączce', flush: 'Na równo z pniem (błąd)' };
+const okCut = (c) => c && typeof c === 'object' && Number.isFinite(c.t) && c.t >= 0 && c.t <= 70 && Number.isInteger(c.node) && c.node >= 0
+  && Number.isFinite(c.pos) && c.pos >= 0 && c.pos <= 1 && Object.hasOwn(CUT_KINDS, c.kind) && Number.isFinite(c.angle) && c.angle >= 0 && c.angle <= 60;
+const S = loadState(KEY, { ...DEF(SPECIES.oak), age: 40.6, speed: 1, leaves: true, autoCam: true, weather: 'fair', sunEl: 38, sunAz: 215, cuts: [], cutKind: 'bud', cutAngle: 0 }, {
+  cuts: (v) => Array.isArray(v) && v.length <= 200 && v.every(okCut), cutKind: Object.keys(CUT_KINDS), cutAngle: (v) => v >= 0 && v <= 60,
   species: Object.keys(SPECIES), weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, speed: (v) => v > 0 && v <= 16,
   ...Object.fromEntries(PARAMS.map(([k, , lo, hi]) => [k, (v) => v >= lo && v <= hi])),
 });
@@ -37,6 +41,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const stage = createStage($('view'), { shadow: 4096 });
 const { scene, camera, renderer } = stage;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+camera.near = 0.01; camera.updateProjectionMatrix();   // zbliżenie do cięcia na cienkiej gałęzi
 scene.add(groundDisc(160, 3));
 
 /* ---------------- drzewo ---------------- */
@@ -44,7 +49,7 @@ let tree = null, view = null, info = null, dirty = true, simMs = 0;
 function regrow() {
   const sp = SPECIES[S.species];
   const t0 = performance.now();
-  tree = growTree(sp, { years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle });
+  tree = growTree(sp, { years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: S.cuts });
   simMs = performance.now() - t0;
   if (view) { scene.remove(view.group); view.bark.geometry.dispose(); }
   view = createTreeView(tree); scene.add(view.group);
@@ -52,6 +57,7 @@ function regrow() {
   if (S.age > tree.years - 0.001) S.age = tree.years - 0.4;
   const last = tree.stats[tree.stats.length - 1];
   $('simInfo').textContent = `Policzone w ${fmt(simMs / 1000, 1)} s: ${tree.nodes.length.toLocaleString('pl')} metamerów w ${tree.years} latach (żywych na końcu ${last.nodes.toLocaleString('pl')}).`;
+  buildWounds(); cutList(); why();
   dirty = true; chart();
 }
 
@@ -116,8 +122,9 @@ for (const [k, name, lo, hi, step, title] of PARAMS) {
 }
 const fill = () => { for (const k in outs) { outs[k][0].value = S[k]; outs[k][1](); } };
 const regrowUi = () => (window.LabLoad && window.LabLoad.run ? window.LabLoad.run('Drzewo rośnie', async () => { await new Promise((r) => setTimeout(r, 30)); regrow(); }) : regrow());
-$('regrow').onclick = regrowUi;
-$('defaults').onclick = () => { Object.assign(S, DEF(SPECIES[S.species])); fill(); save(); regrowUi(); };
+$('regrow').onclick = () => { S.cuts = []; regrowUi(); };   // inne parametry — inne drzewo, cięcia do niego nie pasują
+$('defaults').onclick = () => { Object.assign(S, DEF(SPECIES[S.species])); S.cuts = []; fill(); save(); regrowUi(); };
+$('newTree').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 998); S.cuts = []; fill(); save(); regrowUi(); };
 $('showLeaves').checked = S.leaves; $('showLeaves').onchange = () => { S.leaves = $('showLeaves').checked; save(); dirty = true; };
 $('autoCam').checked = S.autoCam; $('autoCam').onchange = () => { S.autoCam = $('autoCam').checked; save(); };
 
@@ -138,13 +145,13 @@ function camFor(name) {
 }
 $('cams').replaceChildren(...Object.keys(CAMS).map((k) => { const b = el('button', { type: 'button', textContent: k }); b.onclick = () => { camMode = k; camFor(k); if (k !== 'Całe drzewo') { S.autoCam = false; $('autoCam').checked = false; save(); } }; return b; }));
 const cv = renderer.domElement; let drag = null;
-cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   orbit.yaw -= dx * 0.005; orbit.pitch = Math.max(-1.2, Math.min(1.52, orbit.pitch + dy * 0.004));
 });
-cv.addEventListener('pointerup', () => { drag = null; });
-cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(120, Math.max(0.4, orbit.dist * Math.exp(e.deltaY * 0.0011))); if (S.autoCam) { S.autoCam = false; $('autoCam').checked = false; save(); } }, { passive: false });
+cv.addEventListener('pointerup', (e) => { if (drag && picking && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) pickAt(e); drag = null; });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(120, Math.max(0.12, orbit.dist * Math.exp(e.deltaY * 0.0011))); if (S.autoCam) { S.autoCam = false; $('autoCam').checked = false; save(); } }, { passive: false });
 const held = new Set(), fwd = new THREE.Vector3(), side = new THREE.Vector3();
 addEventListener('keyup', (e) => held.delete(e.code));
 addEventListener('blur', () => held.clear());
@@ -163,6 +170,164 @@ addEventListener('keydown', (e) => {
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) held.add(e.code);
 });
 
+/* ---------------- przycinanie ---------------- */
+// Wskazanie: promień myszy w korę → metamer i miejsce wzdłuż niego. Cięcie dopisuje się do S.cuts (chwila = suwak
+// Wiek) i drzewo liczy się od nowa z cięciami (grow.js: applyCut); późniejsze cięcia znikają, bo drzewo po nich jest inne.
+let picking = false, sel = null;
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const markMat = new THREE.MeshBasicMaterial({ color: 0xff4a3a, depthTest: false, transparent: true, opacity: 0.9 });
+const mark = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 32), markMat); mark.renderOrder = 10; mark.visible = false; scene.add(mark);
+const woundGroup = new THREE.Group(); scene.add(woundGroup);
+const woodTex = (() => {   // przekrój drewna: słoje, jaśniejszy biel, ciemniejsza twardziel
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  for (let r = 128; r > 0; r -= 1) { const k = r / 128, ring = 0.5 + 0.5 * Math.sin(r * 0.9); g.fillStyle = `rgb(${Math.round(196 - 40 * (1 - k) - 14 * ring)},${Math.round(160 - 46 * (1 - k) - 12 * ring)},${Math.round(110 - 40 * (1 - k) - 10 * ring)})`; g.beginPath(); g.arc(128, 128, r, 0, Math.PI * 2); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
+const callusMat = new THREE.MeshStandardMaterial({ color: '#5e4b3a', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1 });
+const disc = new THREE.CircleGeometry(1, 40);
+let wounds = [];
+const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+function axisStart(i) { let a = tree.nodes[i]; while (a.parent >= 0 && tree.nodes[a.parent].main === a.i) a = tree.nodes[a.parent]; return a; }
+function pickAt(e) {
+  const r = cv.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObject(view.bark, false)[0];
+  if (!hit) { $('selInfo').textContent = 'Nie trafiono w gałąź — kliknij w korę (najłatwiej po zbliżeniu kółkiem myszy).'; return; }
+  const i = view.nodeAtVertex(hit.face.a), f = view.frame(i);
+  if (!f) return;
+  const p0 = V(f.p0), d = V(f.d), along = hit.point.clone().sub(p0).dot(d);
+  setSel(i, Math.min(1, Math.max(0, along / Math.max(1e-4, f.len))));
+}
+function setSel(i, pos) {
+  const n = tree.nodes[i], f = view.frame(i);
+  if (!n || !f) { sel = null; showSel(); return; }
+  sel = { node: i, pos };
+  showSel(); placeMark();
+}
+function placeMark() {
+  if (!sel || !view.frame(sel.node)) { mark.visible = false; return; }
+  const f = view.frame(sel.node), d = V(f.d), p = V(f.p0).addScaledVector(d, f.len * sel.pos);
+  mark.position.copy(p); mark.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); mark.scale.setScalar(Math.max(0.004, f.r * 1.7)); mark.visible = true;
+}
+const seasonOf = (t) => { const f = t - Math.floor(t), ph = tree.sp.phen; return f < ph.burst ? 'spoczynek przed pękaniem pąków' : f > ph.fall[1] ? 'spoczynek po opadnięciu liści' : 'sezon wegetacji'; };
+const dormant = (t) => seasonOf(t) !== 'sezon wegetacji';
+function leavesUnder(i) { let c = 0; const st = [i], Y = Math.floor(S.age); while (st.length) { const n = tree.nodes[st.pop()]; if (n.removed <= S.age || n.dead <= Y) continue; if (n.y === Y) c += n.leaves; if (n.main >= 0) st.push(n.main); st.push(...n.lats); } return c; }
+function showSel() {
+  $('zoomSel').disabled = !sel; $('doCut').disabled = !sel;
+  if (!sel) { mark.visible = false; return; }
+  const n = tree.nodes[sel.node], a0 = axisStart(sel.node), Y = Math.floor(S.age);
+  const r = Math.max(tree.sp.r0, n.r ? n.r[Math.max(0, Math.min(n.r.length - 1, Y - n.y))] : tree.sp.r0);
+  const what = a0.parent < 0 ? 'pień (przewodnik)' : `gałąź ${n.order}. rzędu`;
+  $('selInfo').textContent = `${what}, drewno ${Math.max(0, Y - n.y)}-letnie, średnica ${fmt(r * 2000, 1)} mm, ${fmt(n.p0[1], 1)} m nad ziemią; pora: ${seasonOf(S.age)}.`;
+  why();
+}
+function why() {
+  const k = S.cutKind, a = S.cutAngle, out = [];
+  out.push({
+    bud: 'Skrócenie nad pąkiem (1 cm nad nim): znika wierzchołek, więc pąki tuż pod cięciem przestają być hamowane i ruszają — na pędzie pionowym tuż pod cięciem, na pochylonym dalej w dół. Kilka silnych pędów, korona gęstnieje. Gdy tuż pod cięciem jest gałąź boczna co najmniej 1/3 grubości, a drewno ma 3+ lata, to redukcja: gałąź przejmuje prowadzenie i pąki się nie budzą.',
+    stub: 'Kikut nad pąkiem: odrasta tak samo jak przy skróceniu (w sadach długość kikuta nie zmieniała liczby nowych pędów), ale kikut zamiera do pąka i rana zaczyna zarastać dopiero po nim — dłużej otwarte martwe drewno.',
+    collar: 'Usunięcie przy obrączce (Shigo): obrączka zostaje — to strefa, która odgradza rozkład drewna; rana tylko ~5 % szersza od gałęzi. Wierzchołek osi zostaje, więc pąki się nie budzą — prawie bez nowych pędów.',
+    flush: 'Na równo z pniem — błąd do porównania: rana ~40 % szersza, zniszczona obrączka, więcej przebarwień i próchnicy w pniu; zarasta dłużej.',
+  }[k]);
+  out.push(a > 0 ? `Kąt ${a}°: rana dłuższa (pole ×${fmt(1 / Math.cos(a * Math.PI / 180), 2)}), ale zarasta od boków, więc prawie tak samo szybko; badania nie wykazały wpływu kąta na odrastanie — rada „45°” to tradycja (żeby woda spływała).` : 'Kąt 0°: prostopadle — najmniejsza rana.');
+  out.push(dormant(S.age) ? 'Teraz spoczynek: zapasy w korzeniach nietknięte — najsilniejsze odrastanie wiosną.' : 'Teraz sezon wegetacji: drzewo zużyło część zapasów — odrośnie słabiej (w modelu o połowę) i dopiero od następnej wiosny.');
+  if (sel) {
+    const Y = Math.floor(S.age), all = tree.stats[Math.min(tree.stats.length - 1, Y)].leaves || 1;
+    const root = k === 'collar' || k === 'flush' ? axisStart(sel.node).i : sel.node, part = leavesUnder(root) / all;
+    if (part > 0.25) out.push(`Uwaga: usuwasz ~${fmt(part * 100, 0)} % liści — zalecenie: najwyżej 25 % korony naraz (ANSI A300).`);
+    if ((k === 'collar' || k === 'flush') && axisStart(sel.node).parent < 0) out.push('Pnia się nie usuwa — wybierz skrócenie.');
+  }
+  $('cutWhy').textContent = out.join(' ');
+}
+$('cutKind').replaceChildren(...Object.entries(CUT_KINDS).map(([k, v]) => el('option', { value: k, textContent: v })));
+$('cutKind').value = S.cutKind; $('cutKind').onchange = () => { S.cutKind = $('cutKind').value; save(); why(); };
+$('cutAngle').value = S.cutAngle; $('cutAngleV').textContent = S.cutAngle + '°';
+$('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); };
+$('pick').onclick = () => { picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
+$('zoomSel').onclick = () => zoomSel();
+$('doCut').onclick = () => doCut();
+function zoomTo(p, r, n = null) {
+  S.autoCam = false; $('autoCam').checked = false; orbit.target.copy(p); orbit.dist = Math.max(0.14, r * 16); orbit.pitch = Math.max(orbit.pitch, 0.1);
+  if (n) {   // patrz na ranę: z góry, gdy jest na końcu pędu, z boku (od strony rany), gdy na pniu
+    const h = Math.hypot(n.x, n.z);
+    orbit.pitch = Math.min(1.1, Math.max(0.12, Math.asin(Math.min(1, Math.max(-1, n.y))) * 0.85));
+    if (h > 0.3) orbit.yaw = Math.atan2(n.x, n.z);
+  }
+  save();
+}
+function zoomSel() { if (!sel) return; const f = view.frame(sel.node); if (f) zoomTo(V(f.p0).addScaledVector(V(f.d), f.len * sel.pos), f.r); }
+function doCut() {
+  if (!sel) return null;
+  const k = S.cutKind;
+  if ((k === 'collar' || k === 'flush') && axisStart(sel.node).parent < 0) { why(); return null; }
+  const n = tree.nodes[sel.node], pos = k === 'bud' ? Math.min(1, 0.01 / n.len) : k === 'stub' ? sel.pos : 0;
+  const t = Math.round(S.age * 1000) / 1000;
+  const later = S.cuts.filter((c) => c.t > t).length;
+  S.cuts = S.cuts.filter((c) => c.t <= t);
+  S.cuts.push({ t, node: sel.node, pos, kind: k, angle: S.cutAngle });
+  save();
+  const i = S.cuts.length - 1;
+  const run = () => { regrow(); setAge(S.age); info = view.update(S.age); dirty = false; placeWounds(); sel = null; showSel(); zoomCut(i); $('selInfo').textContent = 'Przycięte. ▶ Rośnij pokaże, jak drzewo odrasta i jak zarasta rana; 🔍 przy cięciu na liście wraca do niego.'; if (later) $('selInfo').textContent = `Usunięte późniejsze cięcia (${later}): drzewo po nowym cięciu rośnie inaczej.`; };
+  if (window.LabLoad && window.LabLoad.run && !window.BiologyApiSync) window.LabLoad.run('Drzewo odrasta po cięciu', async () => { await new Promise((r) => setTimeout(r, 30)); run(); }); else run();
+  return S.cuts[i];
+}
+function woundOf(i) {
+  const c = tree.cuts.find((x) => Math.abs(x.t - S.cuts[i].t) < 1e-6 && x.node === S.cuts[i].node), w = c && c.applied ? cutWound(tree, c, S.cuts[i].angle) : null;
+  return w ? { applied: true, widthMm: +(w.width * 1000).toFixed(1), areaCm2: +(w.area * 1e4).toFixed(2), closedYear: w.closed, reduction: !!c.reduction } : { applied: false };
+}
+// rany: krąg kalusa (ciemny) i odsłonięte drewno (jaśniejsze, ze słojami) — drewno maleje, gdy rana zarasta od brzegu
+function buildWounds() {
+  woundGroup.clear(); wounds = [];
+  S.cuts.forEach((uc, i) => {
+    const c = tree.cuts.find((x) => Math.abs(x.t - uc.t) < 1e-6 && x.node === uc.node);
+    if (!c || !c.applied) return;
+    const w = cutWound(tree, c, uc.angle), g = new THREE.Group();
+    const cal = new THREE.Mesh(disc, callusMat), wood = new THREE.Mesh(disc, woodMat); wood.position.z = 0.0004;
+    g.add(cal, wood); woundGroup.add(g); wounds.push({ i, c, uc, w, g, cal, wood });
+  });
+}
+function woundPlace(W) {
+  const { c, uc, w } = W, nodes = tree.nodes;
+  if (c.kind === 'collar' || c.kind === 'flush') {
+    const J = view.frame(c.junction), a0 = nodes[c.base];
+    if (!J) return null;
+    const jd = V(J.d), out = V(a0.d).addScaledVector(jd, -V(a0.d).dot(jd)).normalize();
+    return { p: V(J.p1).addScaledVector(out, J.r * 0.98), n: out, along: jd };
+  }
+  const f = view.frame(c.node);
+  if (!f) return null;
+  const d = V(f.d), side = new THREE.Vector3(0, 1, 0).cross(d); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize();
+  return { p: V(f.p0).addScaledVector(d, f.len), n: d.clone().applyAxisAngle(side, uc.angle * Math.PI / 180), along: side };
+}
+const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
+function placeWounds() {
+  for (const W of wounds) {
+    const show = S.age >= W.uc.t, pl = show && woundPlace(W);
+    W.g.visible = !!pl; if (!pl) continue;
+    W.g.position.copy(pl.p); W.g.quaternion.setFromUnitVectors(Z, pl.n);
+    // elipsa: dłuższa oś wzdłuż skosu (przy usunięciu — wzdłuż pnia)
+    const a = new THREE.Vector3(1, 0, 0).applyQuaternion(W.g.quaternion), tw = Math.atan2(a.clone().cross(pl.along).dot(pl.n), a.dot(pl.along));
+    W.g.rotateZ(tw);
+    const R = W.w.width / 2, L = W.w.length / 2, open = W.w.openAt(S.age);
+    W.g.scale.set(L, R, 1);
+    W.wood.visible = open > 0.02; W.wood.scale.setScalar(Math.max(0.02, open));
+  }
+}
+function zoomCut(i) {
+  const W = wounds.find((x) => x.i === i); if (!W) return;
+  placeWounds(); const pl = woundPlace(W); if (pl) zoomTo(pl.p.clone().addScaledVector(pl.n, W.w.width * 0.2), W.w.width / 2, pl.n);
+}
+function cutList() {
+  const rows = S.cuts.map((uc, i) => {
+    const w = woundOf(i), y = Math.floor(uc.t), m = MONTHS[Math.min(11, Math.floor((uc.t - y) * 12))];
+    const txt = `${y} r. ${m} — ${CUT_KINDS[uc.kind].split(' (')[0].toLowerCase()}${uc.angle ? `, ${uc.angle}°` : ''}${w.applied ? `: rana ${fmt(w.widthMm, 0)} mm, ${w.closedYear ? `zarośnie ~${w.closedYear} r.` : 'nie zarośnie do końca symulacji'}${w.reduction ? ', redukcja' : ''}` : ' (nie zadziałało)'}`;
+    const z = el('button', { type: 'button', textContent: '🔍', title: 'Zbliż do cięcia' }); z.onclick = () => zoomCut(i);
+    const x = el('button', { type: 'button', textContent: '✕', title: 'Cofnij to cięcie' }); x.onclick = () => { S.cuts.splice(i, 1); save(); regrowUi(); };
+    return el('div', { className: 'cut' }, el('span', { textContent: txt }), z, x);
+  });
+  $('cutList').replaceChildren(...(rows.length ? rows : [el('span', { className: 'dimtxt', textContent: 'Jeszcze nic nie przycięto.' })]));
+}
+
 /* ---------------- światło ---------------- */
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
 $('weather').value = S.weather; $('weather').onchange = () => { S.weather = $('weather').value; sky(); save(); };
@@ -175,7 +340,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing) { setAge(S.age + dt * S.speed); if (S.age >= tree.years - 0.002) setPlay(false); }
   if (dirty && now - buildT > (playing ? 60 : 0)) {
-    info = view.update(S.age); view.leaves.visible = S.leaves; dirty = false; buildT = now;
+    info = view.update(S.age); view.leaves.visible = S.leaves; dirty = false; buildT = now; placeWounds(); placeMark();
     if (S.autoCam) camFor('Całe drzewo');
   }
   moveKeys(dt);
@@ -203,11 +368,35 @@ window.BiologyApi = {
     for (const [k, , lo, hi] of PARAMS) if (Object.hasOwn(p, k)) { const v = +p[k]; if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`BiologyApi.grow: ${k} poza zakresem ${lo}…${hi}`); S[k] = v; }
     fill(); save(); regrow(); setAge(S.age); info = view.update(S.age); dirty = false; return this.state();
   },
-  at(t) { const v = +t; if (!Number.isFinite(v)) throw new Error('BiologyApi.at: wiek w latach'); setAge(v); info = view.update(S.age); dirty = false; if (S.autoCam) camFor('Całe drzewo'); return this.state(); },
+  at(t) { const v = +t; if (!Number.isFinite(v)) throw new Error('BiologyApi.at: wiek w latach'); setAge(v); info = view.update(S.age); dirty = false; placeWounds(); placeMark(); if (S.autoCam) camFor('Całe drzewo'); return this.state(); },
   season(name) { if (!Object.hasOwn(SEASONS, name)) throw new Error(`BiologyApi.season: ${Object.keys(SEASONS).join(', ')}`); return this.at(Math.floor(S.age) + SEASONS[name]); },
   play(on = true) { setPlay(!!on); },
   view(name) { if (!Object.hasOwn(CAMS, name)) throw new Error(`BiologyApi.view: ${Object.keys(CAMS).join(', ')}`); camMode = name; S.autoCam = name === 'Całe drzewo'; camFor(name); return name; },
   state() { const s = tree.stats[Math.min(tree.stats.length - 1, Math.floor(S.age))]; return { age: S.age, height: info ? info.height : s.height, dbh: s.dbh, crown: s.crown, leaves: info ? info.leaves : 0, nodes: s.nodes, segments: info ? info.segments : 0, simMs: Math.round(simMs) }; },
   stats() { return tree.stats.map((s) => ({ ...s })); },
+  // przycinanie: select({ node, pos }) — wskazanie (jak kliknięcie), cut({ kind, angle }) — cięcie w chwili S.age,
+  // cuts() — lista z raną, uncut(i), zoom(i | 'sel'), newTree(seed?)
+  select({ node, pos = 0.5 } = {}) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = view.update(S.age); setSel(node, p); return sel && { ...sel }; },
+  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < 0 || a > 60) throw new Error('BiologyApi.cut: angle 0…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
+  cuts() { return S.cuts.map((c, i) => ({ ...c, ...woundOf(i) })); },
+  // żywe gałęzie w chwili S.age (pierwszy metamer osi): rząd, wysokość, średnica, wiek, długość w metamerach
+  branches({ order = null, min = 0 } = {}) {
+    const Y = Math.floor(S.age), out = [];
+    for (const n of tree.nodes) {
+      if (n.parent < 0 || tree.nodes[n.parent].main === n.i || n.dead <= Y || n.removed <= S.age || n.y > Y) continue;
+      if (order !== null && n.order !== order) continue;
+      const r = n.r ? n.r[Math.max(0, Math.min(n.r.length - 1, Y - n.y))] : 0; if (r * 2 < min) continue;
+      let len = 0; for (let i = n.i; i >= 0 && tree.nodes[i].removed > S.age; i = tree.nodes[i].main) len++;
+      out.push({ node: n.i, order: n.order, y: n.y, height: +n.p0[1].toFixed(2), x: +n.p0[0].toFixed(2), z: +n.p0[2].toFixed(2), diameter: +(r * 2).toFixed(4), metamers: len });
+    }
+    return out;
+  },
+  // metamery osi od węzła n w górę (do skracania w wybranym miejscu)
+  axis(node) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.axis: numer metameru'); const a = []; for (let i = node; i >= 0; i = tree.nodes[i].main) a.push({ node: i, y: tree.nodes[i].y, height: +tree.nodes[i].p0[1].toFixed(2) }); return a; },
+  camera() { return { target: orbit.target.toArray(), dist: orbit.dist, yaw: orbit.yaw, pitch: orbit.pitch }; },
+  setCamera({ target, dist, yaw, pitch } = {}) { if (Array.isArray(target) && target.length === 3 && target.every(Number.isFinite)) orbit.target.fromArray(target); if (Number.isFinite(dist) && dist > 0.05 && dist < 200) orbit.dist = dist; if (Number.isFinite(yaw)) orbit.yaw = yaw; if (Number.isFinite(pitch) && Math.abs(pitch) < 1.55) orbit.pitch = pitch; S.autoCam = false; return this.camera(); },
+  uncut(i) { if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) throw new Error('BiologyApi.uncut: numer cięcia'); S.cuts.splice(i, 1); save(); regrow(); setAge(S.age); info = view.update(S.age); return S.cuts.length; },
+  zoom(i = 'sel') { if (i === 'sel') { zoomSel(); return true; } if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) throw new Error("BiologyApi.zoom: numer cięcia albo 'sel'"); zoomCut(i); return true; },
+  newTree(seed) { const v = seed === undefined ? 1 + Math.floor(Math.random() * 998) : +seed; if (!Number.isInteger(v) || v < 1 || v > 999) throw new Error('BiologyApi.newTree: ziarno 1…999'); S.seed = v; S.cuts = []; fill(); save(); regrow(); setAge(S.age); info = view.update(S.age); return v; },
   frame() { stage.render(); return renderer.domElement.toDataURL('image/png'); },
 };

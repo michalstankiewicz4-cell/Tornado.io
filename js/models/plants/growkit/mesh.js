@@ -83,8 +83,9 @@ export function createTreeView(tree) {
     group.add(leaves);
   }
   let cap = 0, P, Nn, U, A, I, icap = 0;
+  let VN = new Int32Array(0);   // węzeł każdego wierzchołka kory — do wskazywania gałęzi myszą
   function ensure(v, ix) {
-    if (v > cap) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); }
+    if (v > cap) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); VN = new Int32Array(cap); }
     if (ix > icap) { icap = Math.ceil(ix * 1.4); I = new Uint32Array(icap); }
   }
   const tip = new Float32Array(N * 3), vis = new Uint8Array(N), cur = new Float32Array(N), rad = new Float32Array(N);
@@ -96,10 +97,11 @@ export function createTreeView(tree) {
     let height = 0;
     for (let i = 0; i < N; i++) {
       const n = nodes[i], b = born(n);
-      vis[i] = t >= b && t < gone(n) ? 1 : 0;
+      vis[i] = t >= b && t < gone(n) && t < n.removed ? 1 : 0;
       if (!vis[i]) continue;
       const e = smooth((t - b) / flushDur);
       cur[i] = n.len * Math.max(0.02, e);
+      if (n.cutT <= t) cur[i] = Math.min(cur[i], n.stub);   // skrócony: zostaje kikut nad pąkiem
       let r = Math.max(radiusAt(n, t), sp.r0 * (0.35 + 0.65 * e));
       if (n.order === 0 && n.p0[1] < 1) r *= 1 + 0.6 * Math.exp(-n.p0[1] / 0.25) * Math.min(1, t / 20);   // szyja korzeniowa
       rad[i] = r;
@@ -132,7 +134,7 @@ export function createTreeView(tree) {
         const last = j === k, i = a[Math.min(j, k - 1)], n = nodes[i];
         let cx, cy, cz, r;
         if (!last) { const par = n.parent; cx = par >= 0 ? tip[par * 3] : 0; cy = par >= 0 ? tip[par * 3 + 1] : 0; cz = par >= 0 ? tip[par * 3 + 2] : 0; r = rad[i]; }
-        else { cx = tip[i * 3]; cy = tip[i * 3 + 1]; cz = tip[i * 3 + 2]; r = rad[i] * 0.55; }
+        else { cx = tip[i * 3]; cy = tip[i * 3 + 1]; cz = tip[i * 3 + 2]; r = n.cutT <= t ? rad[i] : rad[i] * 0.55; }   // ucięty koniec — płaski
         if (j > 0 && !last) along += cur[a[j - 1]];
         if (last) along += cur[i];
         dir.set(n.d[0], n.d[1], n.d[2]);
@@ -144,7 +146,7 @@ export function createTreeView(tree) {
           P[v * 3] = cx + nx * r; P[v * 3 + 1] = cy + ny * r; P[v * 3 + 2] = cz + nz * r;
           Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
           U[v * 2] = s / sides * Uc; U[v * 2 + 1] = along / 0.5;
-          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh;
+          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; VN[v] = i;
           if (j > 0 && s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
           v++;
         }
@@ -223,5 +225,13 @@ export function createTreeView(tree) {
     leaves.count = nl; leaves.instanceMatrix.needsUpdate = true; leaves.instanceColor.needsUpdate = true;
     return { segments: segs, leaves: nl, height, triangles: ix / 3 + nl * 28 };
   }
-  return { group, bark, get leaves() { return leaves; }, update };
+  // węzeł pod wierzchołkiem kory (z promienia myszy) i miejsce metameru w ostatnio narysowanej chwili
+  const nodeAtVertex = (vi) => (vi >= 0 && vi < VN.length ? VN[vi] : -1);
+  function frame(i) {
+    const n = nodes[i];
+    if (!n || !vis[i]) return null;
+    const p0 = n.parent >= 0 ? [tip[n.parent * 3], tip[n.parent * 3 + 1], tip[n.parent * 3 + 2]] : [0, 0, 0];
+    return { p0, p1: [tip[i * 3], tip[i * 3 + 1], tip[i * 3 + 2]], d: n.d, len: cur[i], r: rad[i] };
+  }
+  return { group, bark, get leaves() { return leaves; }, update, nodeAtVertex, frame };
 }

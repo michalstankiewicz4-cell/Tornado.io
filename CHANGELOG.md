@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.95.0 — 2026-12-16
+- Laboratorium biologiczne 0.2.0: **przycinanie** (opis i badania `docs/labs/biology.md` → „Przycinanie”). GrowKit
+  `grow.js`: cięcia w symulacji (`cuts`) — skrócenie budzi pąki pod cięciem (dominacja wierzchołkowa; na pochylonym pędzie
+  dalej w dół; śpiące pąki na starszym drewnie), górny przejmuje oś, zasób usuniętej części (zapasy, korzenie) wraca do
+  obudzonych pąków przez 3 lata, słabiej po cięciu w sezonie; redukcja do bocznej ≥ 1/3 grubości; usunięcie przy
+  obrączce i na równo z pniem; rana `cutWound` (szerokość, pole z kąta, zarastanie z przyrostu na grubość, kikut).
+  `mesh.js`: znikanie usuniętych części w chwili cięcia, kikut, płaski ucięty koniec, węzeł wierzchołka kory (wskazywanie).
+  Okno Przycinanie: wskazanie gałęzi kliknięciem, rodzaj i kąt cięcia, opis skutków z badań, ostrzeżenie > 25 % liści,
+  lista cięć z raną, zbliżenie do cięcia; rany w widoku (kalus i drewno, które zarasta); przybliżenie do 12 cm;
+  przycisk 🎲 Nowe drzewo; `BiologyApi` — `branches`, `axis`, `select`, `cut`, `cuts`, `uncut`, `zoom`, `newTree`.
+
 ## 0.94.1 — 2026-12-16
 - Usunięte laboratorium „Miasto snu” (`labs/dream-city.html`, `js/labs/dream-city/`, opis, styl strony, wpis w katalogu
   i wersja) razem z poprawkami GPT z wersji 0.1.1 — była to próba (właściciel: „chciałem tylko coś przetestować”).

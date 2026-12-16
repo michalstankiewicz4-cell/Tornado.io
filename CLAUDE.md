@@ -100,6 +100,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   GrowKit `js/models/plants/growkit/` (wzrost drzewa: model samoorganizujący się, reguła Leonarda, fenologia; kora
   i liście liczone kodem). Kształt drzewa wynika z symulacji — nie poprawiać go ręcznie, tylko parametrami gatunku
   (`species.js`) albo regułami modelu. Kopia z GameLaboratory: `js/render/translucency.js`.
+  Przycinanie (2026-12-16): cięcia w symulacji `grow.js` (`cuts`, `applyCut`, rana `cutWound`) — reakcja drzewa
+  z reguł opisanych w `docs/labs/biology.md` → „Przycinanie” (z badań, ze źródłami); nowe zachowanie po cięciu dopisywać
+  jako regułę z liczbami z badań, nie dobierać pod efekt.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
