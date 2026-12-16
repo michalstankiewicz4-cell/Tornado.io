@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.95.3 — 2026-12-16
+- Laboratorium biologiczne 0.2.3: czerwony znacznik cięcia pokazuje kąt cięcia. Pierścień przechyla się o kąt z suwaka
+  (wokół tej samej osi co rana) i wydłuża w elipsę o 1/cos kąta, tak jak płaszczyzna cięcia przecina gałąź. Zmienia się
+  od razu przy przesuwaniu suwaka.
+
 ## 0.95.2 — 2026-12-16
 - Laboratorium biologiczne 0.2.2: kamera w górę / w dół klawiszami Q / E (obok W A S D). Rana po cięciu w spoczynku
   zarasta już od pierwszego sezonu po cięciu (wcześniej liczona od następnego roku).

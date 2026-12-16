@@ -207,8 +207,13 @@ function setSel(i, pos) {
 }
 function placeMark() {
   if (!sel || !view.frame(sel.node)) { mark.visible = false; return; }
-  const f = view.frame(sel.node), d = V(f.d), p = V(f.p0).addScaledVector(d, f.len * sel.pos);
-  mark.position.copy(p); mark.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); mark.scale.setScalar(Math.max(0.004, f.r * 1.7)); mark.visible = true;
+  // pierścień leży w płaszczyźnie cięcia: przechylony o kąt cięcia wokół tej samej osi co rana (woundPlace) i wydłużony
+  // o 1/cos — tak jak elipsa, którą płaszczyzna wycina z walca gałęzi
+  const f = view.frame(sel.node), d = V(f.d), p = V(f.p0).addScaledVector(d, f.len * sel.pos), a = S.cutAngle * Math.PI / 180;
+  const side = new THREE.Vector3(0, 1, 0).cross(d); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize();
+  const n = d.clone().applyAxisAngle(side, a), long = n.clone().cross(side).normalize(), s = Math.max(0.004, f.r * 1.7);
+  mark.position.copy(p); mark.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, long, n));
+  mark.scale.set(s, s / Math.cos(a), s); mark.visible = true;
 }
 const seasonOf = (t) => { const f = t - Math.floor(t), ph = tree.sp.phen; return f < ph.burst ? 'spoczynek przed pękaniem pąków' : f > ph.fall[1] ? 'spoczynek po opadnięciu liści' : 'sezon wegetacji'; };
 const dormant = (t) => seasonOf(t) !== 'sezon wegetacji';
@@ -244,7 +249,7 @@ function why() {
 $('cutKind').replaceChildren(...Object.entries(CUT_KINDS).map(([k, v]) => el('option', { value: k, textContent: v })));
 $('cutKind').value = S.cutKind; $('cutKind').onchange = () => { S.cutKind = $('cutKind').value; save(); why(); };
 $('cutAngle').value = S.cutAngle; $('cutAngleV').textContent = S.cutAngle + '°';
-$('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); };
+$('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); placeMark(); };
 $('pick').onclick = () => { picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
 $('zoomSel').onclick = () => zoomSel();
 $('doCut').onclick = () => doCut();
