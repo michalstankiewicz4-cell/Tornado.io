@@ -144,7 +144,7 @@ cięcia; research, jak to naukowo działa.
 
 - Cięcie `{ t, node, pos, kind, angle }`: chwila (lata, ułamek — pora roku), metamer, miejsce wzdłuż niego, rodzaj
   (`bud` — 1 cm [P] nad pąkiem, `stub` — tam, gdzie kliknięto, `collar` — cała gałąź przy obrączce, `flush` — na równo
-  z pniem), kąt (0–60° od prostopadłego). W spoczynku przed pękaniem pąków działa jeszcze w tym roku, w sezonie i po nim
+  z pniem), kąt (od −60° do +60° od prostopadłego; znak to tylko kierunek skosu, rana zależy od wartości bezwzględnej). W spoczynku przed pękaniem pąków działa jeszcze w tym roku, w sezonie i po nim
   — od następnej wiosny. Wszystkie liczby reakcji są w tabeli `PR` w `grow.js` ze znacznikami [B] / [P].
 - **Skrócenie:** wszystko nad cięciem znika (w chwili cięcia), cięty metamer zostaje kikutem i zamiera. Pąki pod cięciem
   budzą się: 2 metamery na pędzie pionowym [B — 15–20 cm, UGA B949], do 6 na poziomym [P — badania mówią tylko „dalej”];

@@ -30,9 +30,9 @@ const PARAMS = [
 const DEF = (sp) => ({ species: 'oak', years: 50, seed: 1, apical0: sp.apical[0], apical1: sp.apical[1], alpha: sp.alpha, shed: sp.shed, leonardo: sp.leonardo, light: 1, gravity: 1, angle: sp.angle });
 const CUT_KINDS = { bud: 'Skrócenie nad pąkiem', stub: 'Skrócenie z kikutem', collar: 'Usunięcie przy obrączce', flush: 'Na równo z pniem (błąd)' };
 const okCut = (c) => c && typeof c === 'object' && Number.isFinite(c.t) && c.t >= 0 && c.t <= 70 && Number.isInteger(c.node) && c.node >= 0
-  && Number.isFinite(c.pos) && c.pos >= 0 && c.pos <= 1 && Object.hasOwn(CUT_KINDS, c.kind) && Number.isFinite(c.angle) && c.angle >= 0 && c.angle <= 60;
+  && Number.isFinite(c.pos) && c.pos >= 0 && c.pos <= 1 && Object.hasOwn(CUT_KINDS, c.kind) && Number.isFinite(c.angle) && c.angle >= -60 && c.angle <= 60;
 const S = loadState(KEY, { ...DEF(SPECIES.oak), age: 40.6, speed: 1, leaves: true, autoCam: true, weather: 'fair', sunEl: 38, sunAz: 215, cuts: [], cutKind: 'bud', cutAngle: 0 }, {
-  cuts: (v) => Array.isArray(v) && v.length <= 200 && v.every(okCut), cutKind: Object.keys(CUT_KINDS), cutAngle: (v) => v >= 0 && v <= 60,
+  cuts: (v) => Array.isArray(v) && v.length <= 200 && v.every(okCut), cutKind: Object.keys(CUT_KINDS), cutAngle: (v) => v >= -60 && v <= 60,
   species: Object.keys(SPECIES), weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, speed: (v) => v > 0 && v <= 16,
   ...Object.fromEntries(PARAMS.map(([k, , lo, hi]) => [k, (v) => v >= lo && v <= hi])),
 });
@@ -236,7 +236,7 @@ function why() {
     collar: 'Usunięcie przy obrączce (Shigo): obrączka zostaje — to strefa, która odgradza rozkład drewna; rana tylko ~5 % szersza od gałęzi. Wierzchołek osi zostaje, więc pąki się nie budzą — prawie bez nowych pędów.',
     flush: 'Na równo z pniem — błąd do porównania: rana ~40 % szersza, zniszczona obrączka, więcej przebarwień i próchnicy w pniu; zarasta dłużej.',
   }[k]);
-  out.push(a > 0 ? `Kąt ${a}°: rana dłuższa (pole ×${fmt(1 / Math.cos(a * Math.PI / 180), 2)}), ale zarasta od boków, więc prawie tak samo szybko; badania nie wykazały wpływu kąta na odrastanie — rada „45°” to tradycja (żeby woda spływała).` : 'Kąt 0°: prostopadle — najmniejsza rana.');
+  out.push(a !== 0 ? `Kąt ${a}° (${a > 0 ? 'w jedną' : 'w drugą'} stronę — znak to tylko kierunek skosu): rana dłuższa (pole ×${fmt(1 / Math.cos(a * Math.PI / 180), 2)}), ale zarasta od boków, więc prawie tak samo szybko; badania nie wykazały wpływu kąta na odrastanie — rada „45°” to tradycja (żeby woda spływała).` : 'Kąt 0°: prostopadle — najmniejsza rana.');
   out.push(lowReserve(S.age) ? 'Teraz środek sezonu: zapasy w korzeniach najniższe — odrośnie słabiej (w modelu o połowę, liczba przyjęta) i dopiero od następnej wiosny.' : dormant(S.age) ? 'Teraz spoczynek: zapasy w korzeniach nietknięte — najsilniejsze odrastanie wiosną.' : 'Teraz początek albo koniec sezonu: zapasów jeszcze dużo (najmniej ich od końca przyrostu pędów do późnego lata).');
   if (sel) {
     const Y = Math.floor(S.age), all = tree.stats[Math.min(tree.stats.length - 1, Y)].leaves || 1;
@@ -384,7 +384,7 @@ window.BiologyApi = {
   // przycinanie: select({ node, pos }) — wskazanie (jak kliknięcie), cut({ kind, angle }) — cięcie w chwili S.age,
   // cuts() — lista z raną, uncut(i), zoom(i | 'sel'), newTree(seed?)
   select({ node, pos = 0.5 } = {}) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = view.update(S.age); setSel(node, p); return sel && { ...sel }; },
-  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < 0 || a > 60) throw new Error('BiologyApi.cut: angle 0…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
+  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < -60 || a > 60) throw new Error('BiologyApi.cut: angle −60…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
   cuts() { return S.cuts.map((c, i) => ({ ...c, ...woundOf(i) })); },
   // żywe gałęzie w chwili S.age (pierwszy metamer osi): rząd, wysokość, średnica, wiek, długość w metamerach
   branches({ order = null, min = 0 } = {}) {

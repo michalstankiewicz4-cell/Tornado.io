@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.95.4 — 2026-12-16
+- Laboratorium biologiczne 0.2.4: kąt cięcia od −60° do +60°, czyli skos w obie strony. Znak to tylko kierunek skosu,
+  widać go na znaczniku i na ranie. Pole rany liczy się z wartości bezwzględnej (`cutWound`), więc ±a° daje tę samą ranę.
+  Zapisane cięcia z kątem 0–60° wczytują się bez zmian.
+
 ## 0.95.3 — 2026-12-16
 - Laboratorium biologiczne 0.2.3: czerwony znacznik cięcia pokazuje kąt cięcia. Pierścień przechyla się o kąt z suwaka
   (wokół tej samej osi co rana) i wydłuża w elipsę o 1/cos kąta, tak jak płaszczyzna cięcia przecina gałąź. Zmienia się

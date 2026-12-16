@@ -378,7 +378,7 @@ export function cutWound(tree, c, angle = 0) {
   const removal = c.kind === 'collar' || c.kind === 'flush';
   const cutNode = removal ? nodes[c.base ?? c.node] : n, host = removal ? nodes[c.junction ?? cutNode.parent] : nodes[n.parent] || n;
   const r = Math.max(tree.sp.r0, at(cutNode, Y0)), widen = c.kind === 'flush' ? 1.4 : c.kind === 'collar' ? 1.05 : 1;
-  const width = 2 * r * widen, length = width / Math.cos(Math.min(75, Math.max(0, angle)) * Math.PI / 180), area = Math.PI / 4 * width * length;
+  const width = 2 * r * widen, length = width / Math.cos(Math.min(75, Math.abs(angle)) * Math.PI / 180), area = Math.PI / 4 * width * length;
   const stubLen = c.kind === 'stub' ? (c.pos || 0) * n.len : 0, delay = stubLen > 0.02 ? 1 + Math.min(3, stubLen / 0.05) : 0;
   // narastanie od brzegu: adv[j] — na koniec roku (start − 1 + j); pierwszy sezon to rok, w którym cięcie zadziałało
   // (cięcie w spoczynku przed pękaniem pąków — jeszcze ten sam rok)
