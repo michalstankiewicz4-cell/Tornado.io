@@ -46,6 +46,8 @@ scene.add(groundDisc(160, 3));
 
 /* ---------------- drzewo ---------------- */
 let tree = null, view = null, info = null, dirty = true, simMs = 0;
+// widok w chwili S.age; ukrytych liści nie buduje (tylko je liczy)
+const upd = () => { const r = view.update(S.age, { leaves: S.leaves }); if (view.leaves) view.leaves.visible = S.leaves; return r; };
 function regrow() {
   const sp = SPECIES[S.species];
   const t0 = performance.now();
@@ -279,7 +281,7 @@ function doCut() {
   S.cuts.push({ t, node: sel.node, pos, kind: k, angle: S.cutAngle });
   save();
   const i = S.cuts.length - 1;
-  const run = () => { regrow(); setAge(S.age); info = view.update(S.age); dirty = false; placeWounds(); sel = null; showSel(); zoomCut(i); $('selInfo').textContent = 'Przycięte. ▶ Rośnij pokaże, jak drzewo odrasta i jak zarasta rana; 🔍 przy cięciu na liście wraca do niego.'; if (later) $('selInfo').textContent = `Usunięte późniejsze cięcia (${later}): drzewo po nowym cięciu rośnie inaczej.`; };
+  const run = () => { regrow(); setAge(S.age); info = upd(); dirty = false; placeWounds(); sel = null; showSel(); zoomCut(i); $('selInfo').textContent = 'Przycięte. ▶ Rośnij pokaże, jak drzewo odrasta i jak zarasta rana; 🔍 przy cięciu na liście wraca do niego.'; if (later) $('selInfo').textContent = `Usunięte późniejsze cięcia (${later}): drzewo po nowym cięciu rośnie inaczej.`; };
   if (window.LabLoad && window.LabLoad.run && !window.BiologyApiSync) window.LabLoad.run('Drzewo odrasta po cięciu', async () => { await new Promise((r) => setTimeout(r, 30)); run(); }); else run();
   return S.cuts[i];
 }
@@ -352,7 +354,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing) { setAge(S.age + dt * S.speed); if (S.age >= tree.years - 0.002) setPlay(false); }
   if (dirty && now - buildT > (playing ? 60 : 0)) {
-    info = view.update(S.age); view.leaves.visible = S.leaves; dirty = false; buildT = now; placeWounds(); placeMark();
+    info = upd(); dirty = false; buildT = now; placeWounds(); placeMark();
     if (S.autoCam) camFor('Całe drzewo');
   }
   moveKeys(dt);
@@ -369,7 +371,7 @@ function loop(now) {
 sky();
 regrow();
 setAge(S.age);
-info = view.update(S.age);
+info = upd();
 camFor('Całe drzewo');
 requestAnimationFrame(loop);
 
@@ -378,9 +380,9 @@ requestAnimationFrame(loop);
 window.BiologyApi = {
   grow(p = {}) {
     for (const [k, , lo, hi] of PARAMS) if (Object.hasOwn(p, k)) { const v = +p[k]; if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`BiologyApi.grow: ${k} poza zakresem ${lo}…${hi}`); S[k] = v; }
-    fill(); save(); regrow(); setAge(S.age); info = view.update(S.age); dirty = false; return this.state();
+    fill(); save(); regrow(); setAge(S.age); info = upd(); dirty = false; return this.state();
   },
-  at(t) { const v = +t; if (!Number.isFinite(v)) throw new Error('BiologyApi.at: wiek w latach'); setAge(v); info = view.update(S.age); dirty = false; placeWounds(); placeMark(); if (S.autoCam) camFor('Całe drzewo'); return this.state(); },
+  at(t) { const v = +t; if (!Number.isFinite(v)) throw new Error('BiologyApi.at: wiek w latach'); setAge(v); info = upd(); dirty = false; placeWounds(); placeMark(); if (S.autoCam) camFor('Całe drzewo'); return this.state(); },
   season(name) { if (!Object.hasOwn(SEASONS, name)) throw new Error(`BiologyApi.season: ${Object.keys(SEASONS).join(', ')}`); return this.at(Math.floor(S.age) + SEASONS[name]); },
   play(on = true) { setPlay(!!on); },
   view(name) { if (!Object.hasOwn(CAMS, name)) throw new Error(`BiologyApi.view: ${Object.keys(CAMS).join(', ')}`); camMode = name; S.autoCam = name === 'Całe drzewo'; camFor(name); return name; },
@@ -388,7 +390,7 @@ window.BiologyApi = {
   stats() { return tree.stats.map((s) => ({ ...s })); },
   // przycinanie: select({ node, pos }) — wskazanie (jak kliknięcie), cut({ kind, angle }) — cięcie w chwili S.age,
   // cuts() — lista z raną, uncut(i), zoom(i | 'sel'), newTree(seed?)
-  select({ node, pos = 0.5 } = {}) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = view.update(S.age); setSel(node, p); return sel && { ...sel }; },
+  select({ node, pos = 0.5 } = {}) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = upd(); setSel(node, p); return sel && { ...sel }; },
   cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < -60 || a > 60) throw new Error('BiologyApi.cut: angle −60…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
   cuts() { return S.cuts.map((c, i) => ({ ...c, ...woundOf(i) })); },
   // żywe gałęzie w chwili S.age (pierwszy metamer osi): rząd, wysokość, średnica, wiek, długość w metamerach
@@ -407,8 +409,8 @@ window.BiologyApi = {
   axis(node) { if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.axis: numer metameru'); const a = []; for (let i = node; i >= 0; i = tree.nodes[i].main) a.push({ node: i, y: tree.nodes[i].y, height: +tree.nodes[i].p0[1].toFixed(2) }); return a; },
   camera() { return { target: orbit.target.toArray(), dist: orbit.dist, yaw: orbit.yaw, pitch: orbit.pitch }; },
   setCamera({ target, dist, yaw, pitch } = {}) { if (Array.isArray(target) && target.length === 3 && target.every(Number.isFinite)) orbit.target.fromArray(target); if (Number.isFinite(dist) && dist > 0.05 && dist < 200) orbit.dist = dist; if (Number.isFinite(yaw)) orbit.yaw = yaw; if (Number.isFinite(pitch) && Math.abs(pitch) < 1.55) orbit.pitch = pitch; S.autoCam = false; return this.camera(); },
-  uncut(i) { if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) throw new Error('BiologyApi.uncut: numer cięcia'); S.cuts.splice(i, 1); save(); regrow(); setAge(S.age); info = view.update(S.age); return S.cuts.length; },
+  uncut(i) { if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) throw new Error('BiologyApi.uncut: numer cięcia'); S.cuts.splice(i, 1); save(); regrow(); setAge(S.age); info = upd(); return S.cuts.length; },
   zoom(i = 'sel') { if (i === 'sel') { zoomSel(); return true; } if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) throw new Error("BiologyApi.zoom: numer cięcia albo 'sel'"); zoomCut(i); return true; },
-  newTree(seed) { const v = seed === undefined ? 1 + Math.floor(Math.random() * 998) : +seed; if (!Number.isInteger(v) || v < 1 || v > 999) throw new Error('BiologyApi.newTree: ziarno 1…999'); S.seed = v; S.cuts = []; fill(); save(); regrow(); setAge(S.age); info = view.update(S.age); return v; },
+  newTree(seed) { const v = seed === undefined ? 1 + Math.floor(Math.random() * 998) : +seed; if (!Number.isInteger(v) || v < 1 || v > 999) throw new Error('BiologyApi.newTree: ziarno 1…999'); S.seed = v; S.cuts = []; fill(); save(); regrow(); setAge(S.age); info = upd(); return v; },
   frame() { stage.render(); return renderer.domElement.toDataURL('image/png'); },
 };

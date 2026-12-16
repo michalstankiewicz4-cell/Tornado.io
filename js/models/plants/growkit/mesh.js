@@ -4,7 +4,7 @@
 //   pęd tegoroczny zielonawy, martwe gałęzie szare (stoją kilka lat, potem odpadają); szyja korzeniowa rozszerzona
 //   liście: instancje (3 na metamer, filotaksja 2/5), rosną wiosną z pędem, młode jasne, pędy świętojańskie czerwonawe,
 //   jesienią brązowieją i opadają; młode dęby (do ~15 lat) trzymają suche liście do wiosny (marcescencja)
-// createTreeView(tree) → { group, bark, leaves, update(t) → { segments, leaves, height }, dispose() }
+// createTreeView(tree) → { group, bark, leaves, update(t, { leaves }) → { segments, leaves, height }, dispose() }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { radiusAt } from './grow.js';
 import { oakBark, oakLeaf } from './textures.js';
@@ -91,7 +91,8 @@ export function createTreeView(tree) {
   const tip = new Float32Array(N * 3), vis = new Uint8Array(N), cur = new Float32Array(N), rad = new Float32Array(N);
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
 
-  function update(t) {
+  // update(t, { leaves: false }) — bez budowy liści (ukryte): liczy tylko, ile ich jest, tym samym losem co z budową
+  function update(t, { leaves: showLeaves = true } = {}) {
     const Y = Math.floor(t), f = t - Y;
     // widoczność, długość (wydłużanie pędu), promień, końce
     let height = 0;
@@ -182,6 +183,22 @@ export function createTreeView(tree) {
     }
     const endOf = (n) => n.main < 0 || nodes[n.main].y !== n.y;   // ostatni metamer pędu — rozeta liści
     const per = (n) => sp.leaves + (endOf(n) ? sp.rosette || 0 : 0);
+    if (!showLeaves) {
+      for (const w of want) {
+        const sh = w < 0 ? shortIdx[-1 - w] : null, i = sh ? sh.n : w, n = nodes[i];
+        const r = lcg(sh ? (seedL[i] ^ Math.imul(sh.k + 1, 2654435761)) >>> 0 : seedL[i]), lastYear = sh ? sh.y === Y - 1 : n.y === Y - 1;
+        const cnt = sh ? sp.shortLeaves : per(n);
+        for (let j = 0; j < cnt; j++) {   // te same losowania co niżej, bez macierzy i barw
+          const rr = r(), fallAt = ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]);
+          if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { r(); r(); continue; }
+          if (lastYear && rr >= 0.7) { r(); r(); continue; }
+          if (!sh && j >= sp.leaves) r();
+          r(); r(); nl++;
+        }
+      }
+      if (leaves) leaves.count = 0;
+      return { segments: segs, leaves: nl, height, triangles: ix / 3 };
+    }
     ensureLeaves(Math.max(1, want.reduce((a, i) => a + (i < 0 ? sp.shortLeaves : per(nodes[i])), 0)));
     const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), pa = new THREE.Vector3(), bl = new THREE.Vector3(), rt = new THREE.Vector3(), nm = new THREE.Vector3(), ref = new THREE.Vector3();
     const ic = leaves.instanceColor.array;

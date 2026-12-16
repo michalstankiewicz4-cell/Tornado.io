@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.95.7 — 2026-12-16
+- Laboratorium biologiczne 0.2.7 (punkt 2 z recenzji, część bezpieczna): przy wyłączonych liściach widok nie buduje ich
+  macierzy ani barw. `update(t, { leaves: false })` tylko je liczy, tymi samymi losowaniami, więc „Liście teraz” się
+  zgadza: sprawdzone w sześciu chwilach od 3,5 do 49,6 roku, np. 102 792 = 102 792. Przy 49,6 roku zamiast 189 ms jest
+  125 ms. Wszystkie wywołania widoku idą przez `upd()`, także w BiologyApi.
+
 ## 0.95.6 — 2026-12-16
 - Laboratorium biologiczne 0.2.6 (punkty 3 i 4 z recenzji):
   - Nowe drzewo (inne parametry, 🎲, cofnięcie cięcia) czyści zaznaczenie gałęzi i znacznik. Wcześniej zaznaczenie
