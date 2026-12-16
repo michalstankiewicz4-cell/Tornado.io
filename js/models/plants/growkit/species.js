@@ -71,4 +71,33 @@ export const CRAPE = {
   // (Gilman i in. 2008) [B]; krzywa Chapmana–Richardsa przez te punkty, do ~8 m [P]
   heightRef: (t) => 8 * Math.pow(1 - Math.exp(-0.12 * t), 1.2),
 };
-export const SPECIES = { oak: OAK, crape: CRAPE };
+// Brzoza brodawkowata (silver birch) — drzewo pionierskie, szybko rosnące; źródła w docs/labs/biology.md → „Brzoza”
+export const BIRCH = {
+  id: 'birch', name: 'Brzoza brodawkowata', latin: 'Betula pendula', years: 50,
+  metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.3, shortLeaves: 2,   // krótkopędy z 2 liśćmi [B]; liczby [P]
+  apical: [0.64, 0.5], apicalAge: 25,                                    // za młodu wąsko stożkowa, potem owalna [B]; λ [P]
+  alpha: 3.0, maxShoot: 10, firstFlush: 3, lammasAge: 40,                // [P]; długie pędy rosną przez lato (wzrost wolny) [B]
+  activeBuds: 5, angle: 48, divergence: 144,                             // [P]
+  tropism: [0.5, 0.45, -0.22], straight: 1.4, wobble: 0.12,              // zwisające końce gałęzi [B]; siła [P]
+  shed: 0.03, shedYears: 2, deadStays: 2,                                // światłolubna, dobrze się oczyszcza [B]; liczby [P]
+  shadow: { a: 1, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 3, up: 0.12 },   // jak dąb [P]
+  leonardo: 2.15, r0: 0.0018,                                            // cienkie gałązki [B]; liczby [P]
+  leaf: [0.075, 0.045],                                                  // blaszka 3–7 cm + ogonek 2–3 cm [B]
+  phen: { burst: 0.31, flush: 0.06, lammas: 0.5, autumn: 0.74, fall: [0.78, 0.86], keepDryAge: 0 },   // kotki i liście w kwietniu, jesienią żółte [B]; ułamki [P]
+  look: {
+    bark: 'birch', rough: [0.07, 0.14], oldR: [0.004, 0.02],              // biała już na gałęziach ~1–4 cm [B]; promienie [P]                                  // biała z czarnymi przetchlinkami, u nasady czarna, spękana [B]; promienie [P]
+    leafShape: { shape: 'rhombic', petiole: 0.3, teeth: { n: 14, depth: 0.07, double: true }, veins: 6, seed: 9 },   // trójkątny do rombowego, podwójnie piłkowany, 5–6 par nerwów [B]
+    leafAspect: 0.7,                                                     // 3–6 × 2–4 cm (bez ogonka) [B]
+    alphaTest: 0.25,                                                     // małe liście nie znikają z daleka (obraz, nie biologia)
+    young: [0.5, 0.75, 0.25], lammas: [0.5, 0.72, 0.28], mature: [0.15, 0.32, 0.08], autumn: [0.85, 0.72, 0.12], fallen: [0.55, 0.42, 0.18],   // jasnozielone, jesienią złote [B]
+  },
+  // kotki: męskie 2–4 na końcu pędu, 3–6 cm przy kwitnieniu, widoczne od lata; żeńskie 1,5–3,5 cm, wzniesione, owocostany
+  // zwisające VII–IX [B]; udział pędów z kotkami, pory w roku [P]
+  catkin: {
+    male: { prob: 0.35, n: 2, len: 0.06, dia: 0.007, form: 0.55, shed: 0.05, color: [0.82, 0.72, 0.25], winter: [0.42, 0.28, 0.2] },
+    female: { prob: 0.05, len: 0.025, dia: 0.007, hang: 0.5, end: 0.86, color: [0.45, 0.62, 0.25], ripe: [0.46, 0.34, 0.2] },
+  },
+  // wysokość: do 25–30 m [B]; krzywa Chapmana–Richardsa ~13 m w 20 lat, ~23 m w 50 [P]; α i λ dobrane do niej
+  heightRef: (t) => 27 * Math.pow(1 - Math.exp(-0.045 * t), 1.4),
+};
+export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH };

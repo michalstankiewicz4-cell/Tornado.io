@@ -188,3 +188,6 @@ models.push({ id: 'plants/crape-1-topped-7.6', label: 'Lagerstremia 1 ogłowiona
   const cuts = T.nodes.filter((n) => n.dead > 6 && n.p0[1] <= 1.35 && n.p1[1] > 1.35 && 2 * R(n, 5) >= 0.012).map((n) => ({ t: 6.2, node: n.i, pos: 0.01, kind: 'bud', angle: 0 }));
   return treeModel(1, 7.6, cuts, 'crape');
 } });
+// brzoza brodawkowata: etapy 2, 10, 25 lat — lato i zima (kotki, biała i czarna kora)
+for (const [t, what] of [[2.6, 'młoda, lato'], [10.6, 'lato'], [25.05, 'zima, kotki'], [25.6, 'lato']])
+  models.push({ id: `plants/birch-1-${t}`, label: `Brzoza 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'birch') });

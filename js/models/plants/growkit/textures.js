@@ -200,3 +200,108 @@ export function floretMap() {
   const map = tex(c, true);
   return (_floret = map);
 }
+
+// ---------- liść z parametrów (wspólny dla gatunków: species.js → look.leafShape jako obiekt) ----------
+// o: { shape: 'elliptic' | 'ovate' | 'rhombic' | 'deltoid' | 'lanceolate' | 'linear' | 'cordate', petiole (ułamek
+//   długości), teeth: { n, depth, double } (ząbki skierowane ku wierzchołkowi; double — co drugi większy),
+//   lobes: { n, depth, spines } (wcięcia klapowane, kolce na końcach klap), veins (pary nerwów bocznych; 0 —
+//   nerwy równoległe, jak u traw), seed }. Blaszka na całą szerokość tekstury — proporcje daje model (look.leafAspect).
+const _leaves = new Map();
+export function makeLeaf(o) {
+  const key = JSON.stringify(o);
+  if (_leaves.has(key)) return _leaves.get(key);
+  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S), r = lcg(o.seed || 5);
+  const cx = S / 2, pet = o.petiole || 0, y0 = S * 0.985, L = S * 0.97, W = S * 0.47;
+  const base = (s) => {
+    switch (o.shape) {
+      case 'rhombic': return s < 0.4 ? Math.pow(s / 0.4, 0.8) : Math.pow((1 - s) / 0.6, 1.1);
+      case 'deltoid': return s < 0.18 ? Math.pow(s / 0.18, 0.6) : Math.pow((1 - s) / 0.82, 1.05);
+      case 'ovate': return Math.pow(Math.sin(Math.PI * Math.pow(s, 0.7)), 0.85);
+      case 'lanceolate': return Math.pow(Math.sin(Math.PI * Math.pow(s, 0.55)), 1.3);
+      case 'linear': return Math.min(1, s / 0.04) * Math.pow(1 - Math.pow(s, 4), 0.6);
+      case 'cordate': return Math.pow(Math.sin(Math.PI * Math.pow(s, 0.62)), 0.75) * (1 + 0.3 * Math.exp(-Math.pow((s - 0.1) / 0.09, 2)));
+      default: return Math.pow(Math.sin(Math.PI * s), 0.9);
+    }
+  };
+  const T = o.teeth, Lb = o.lobes;
+  const half = (s) => {
+    if (s < pet) return W * 0.03;
+    const b = (s - pet) / (1 - pet);
+    let w = W * base(b);
+    if (Lb) w *= 1 - Lb.depth * (1 - Math.pow(Math.abs(Math.cos(Math.PI * b * Lb.n)), 0.5));
+    if (T) { const fr = (b * T.n) % 1, big = T.double && Math.floor(b * T.n) % 2 === 0 ? 1.8 : 1; w -= W * T.depth * big * fr * Math.min(1, b * 8) * Math.min(1, (1 - b) * 8); }
+    return Math.max(W * 0.004, w);
+  };
+  const N = 400, pts = []; for (let i = 0; i <= N; i++) { const s = i / N; pts.push([half(s), y0 - s * L]); }
+  const path = (ctx) => { ctx.beginPath(); ctx.moveTo(cx, y0); for (const [w, y] of pts) ctx.lineTo(cx + w, y); for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(cx - pts[i][0], pts[i][1]); ctx.closePath(); };
+  path(g); g.fillStyle = '#e2e6d2'; g.fill();
+  g.save(); path(g); g.clip(); g.lineWidth = 6; g.strokeStyle = 'rgba(110,120,90,0.3)'; path(g); g.stroke(); g.restore();
+  hg.fillStyle = '#000'; hg.fillRect(0, 0, S, S); path(hg); hg.fillStyle = '#606060'; hg.fill();
+  const vein = (ctx, x0, a0, x1, a1, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, a0); ctx.quadraticCurveTo((x0 + x1) / 2, (a0 + a1) / 2 - 6, x1, a1); ctx.stroke(); };
+  g.save(); path(g); g.clip(); hg.save(); path(hg); hg.clip();
+  vein(g, cx, y0, cx, y0 - L * 0.97, 5, 'rgba(250,252,232,0.8)'); vein(hg, cx, y0, cx, y0 - L * 0.97, 6, '#fff');
+  const nv = o.veins ?? 6;
+  if (nv) for (let k = 1; k <= nv; k++) for (const side of [-1, 1]) {
+    const sB = pet + (1 - pet) * k / (nv + 1.5), sT = Math.min(0.97, sB + 0.1), xT = cx + side * half(sT) * 0.9;
+    vein(g, cx, y0 - sB * L, xT, y0 - sT * L, 2.5, 'rgba(246,250,226,0.6)'); vein(hg, cx, y0 - sB * L, xT, y0 - sT * L, 3, '#c8c8c8');
+  } else for (let k = -3; k <= 3; k++) if (k) {   // nerwy równoległe (trawy, tulipan)
+    const xs = (s) => cx + half(s) * k / 4;
+    g.strokeStyle = 'rgba(246,250,226,0.35)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 60; i++) { const s = pet + (1 - pet) * i / 60; i ? g.lineTo(xs(s), y0 - s * L) : g.moveTo(xs(s), y0 - s * L); } g.stroke();
+  }
+  if (Lb && Lb.spines) {   // kolce na końcach klap
+    g.strokeStyle = 'rgba(240,236,200,1)'; g.lineWidth = 3;
+    for (let k = 0; k <= Lb.n; k++) { const b = Math.min(0.98, (k + 0.02) / Lb.n), s = pet + b * (1 - pet), y = y0 - s * L, w = half(s); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * w * 0.95, y); g.lineTo(cx + sd * (w + W * 0.12), y - L * 0.03); g.stroke(); } }
+  }
+  g.restore(); hg.restore();
+  const d = hg.getImageData(0, 0, S, S), H = new Float32Array(S * S);
+  for (let i = 0; i < S * S; i++) H[i] = d.data[i * 4] / 255 + (r() - 0.5) * 0.03;
+  const map = tex(c, true); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+  const normal = tex(normalFrom(H, S, S, 2.5), false); normal.wrapS = normal.wrapT = THREE.ClampToEdgeWrapping;
+  const out = { map, normal }; _leaves.set(key, out);
+  return out;
+}
+
+let _birch = null;
+/** Kora brzozy: stara — biała, z poziomymi czarnymi przetchlinkami (kreski) i łuszczącymi się płatami; młoda — czerwonobrązowa,
+ *  z brodawkami; gruba u nasady (rough) — czarna, głęboko spękana. { old, young, rough } jak oakBark(). */
+export function birchBark() {
+  if (_birch) return _birch;
+  const W = 1024, h = new Float32Array(W * W), [c, g] = cnv(W, W), d = g.createImageData(W, W);
+  const n1 = tileNoise(8, 51), n2 = tileNoise(32, 52), n3 = tileNoise(64, 53), nl = tileNoise(16, 54);
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const u = x / W, v = y / W;
+    // przetchlinki: krótkie poziome kreski (wzdłuż obwodu = u), gęste rzędy
+    const row = (v * 26 + (n1(u * 8, v * 8) - 0.5) * 0.6) % 1, lenX = nl(u * 16, Math.floor(v * 26) * 3.7);
+    const lent = Math.exp(-Math.pow((row - 0.5) / 0.05, 2)) * (lenX > 0.62 ? 1 : 0);
+    const peel = n2(u * 32, v * 8), patch = n1(u * 8, v * 2), crack = Math.max(0, n3(u * 64, v * 16) - 0.8) * 4;
+    let R = 232, G = 230, B = 222;
+    R -= (1 - peel) * 18; G -= (1 - peel) * 16; B -= (1 - peel) * 10;
+    if (patch < 0.3) { R -= 30; G -= 28; B -= 22; }                     // starsza, szarawa kora
+    if (peel > 0.82) { R = 214; G = 168; B = 136; }                       // płat odchodzi — pod spodem różowobrązowo
+    const k = Math.min(1, lent * 1.2 + crack * 0.5); R = R * (1 - k) + 30 * k; G = G * (1 - k) + 28 * k; B = B * (1 - k) + 26 * k;
+    h[y * W + x] = -lent * 0.5 - crack * 0.4 + peel * 0.08;
+    const o = (y * W + x) * 4; d.data[o] = R; d.data[o + 1] = G; d.data[o + 2] = B; d.data[o + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  const old = { map: tex(c, true), normal: tex(normalFrom(h, W, W, 4), false) };
+  const w = 256, hy = new Float32Array(w * w), [c2, g2] = cnv(w, w), d2 = g2.createImageData(w, w), m1 = tileNoise(16, 61), m2 = tileNoise(64, 62);
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / w, wart = m2(u * 64, v * 64) > 0.78 ? 1 : 0, st = m1(u * 16, v * 4) - 0.5;
+    hy[y * w + x] = wart * 0.4 + st * 0.05;
+    const o = (y * w + x) * 4; d2.data[o] = 118 + st * 20 + wart * 60; d2.data[o + 1] = 70 + st * 12 + wart * 50; d2.data[o + 2] = 52 + st * 8 + wart * 40; d2.data[o + 3] = 255;
+  }
+  g2.putImageData(d2, 0, 0);
+  const young = { map: tex(c2, true), normal: tex(normalFrom(hy, w, w, 3), false) };
+  // gruba kora u nasady: czarne, głęboko spękane płyty, między nimi pasma białej
+  const W3 = 512, h3 = new Float32Array(W3 * W3), [c3, g3] = cnv(W3, W3), d3 = g3.createImageData(W3, W3), q1 = tileNoise(6, 71), q2 = tileNoise(24, 72);
+  for (let y = 0; y < W3; y++) for (let x = 0; x < W3; x++) {
+    const u = x / W3, v = y / W3, xr = u * 6 + (q1(u * 6, v * 3) - 0.5) * 1.2, fr = xr - Math.floor(xr), ridge = 1 - Math.abs(fr - 0.5) * 2;
+    const white = q2(u * 24, v * 6) > 0.72 ? 1 : 0, k = Math.min(1, Math.max(0, (ridge - 0.2) / 0.6));
+    h3[y * W3 + x] = k * 0.6 + (q2(u * 24, v * 24) - 0.5) * 0.1;
+    let R = 34 + 40 * k, G = 32 + 36 * k, B = 30 + 32 * k; if (white && k > 0.5) { R = 196; G = 194; B = 186; }
+    const o = (y * W3 + x) * 4; d3.data[o] = R; d3.data[o + 1] = G; d3.data[o + 2] = B; d3.data[o + 3] = 255;
+  }
+  g3.putImageData(d3, 0, 0);
+  const rough = { map: tex(c3, true), normal: tex(normalFrom(h3, W3, W3, 6), false) };
+  return (_birch = { old, young, rough });
+}

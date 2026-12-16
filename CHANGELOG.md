@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.100.0 — 2026-12-16
+- Laboratorium biologiczne 0.6.0: **brzoza brodawkowata** (*Betula pendula*):
+  - biała kora z przetchlinkami, czarna u nasady;
+  - rombowe, podwójnie piłkowane liście, złote jesienią;
+  - kotki męskie i żeńskie;
+  - zwisające gałązki.
+  Nowe w GrowKit: liść z parametrów (`makeLeaf`), trzecia warstwa kory (`look.rough`), próg starej kory gatunku
+  (`look.oldR`), kotki (`catkin`), próg przezroczystości liścia gatunku. Doktor: 4 etapy brzozy czyste, dąb bez zmian.
+
 ## 0.99.1 — 2026-12-16
 - Laboratorium biologiczne 0.5.1: po zmianie gatunku na krótszą symulację (dąb 50 lat → lagerstremia 25) suwak
   i napis wieku pokazują przycięty wiek. Wcześniej zostawało np. „40 lat”, a drzewo miało 24,6 roku.

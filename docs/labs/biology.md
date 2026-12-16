@@ -288,6 +288,29 @@ skrzyżowane), wiechy jako stożki z kwiatkami w teksturze (`floretMap`), od `fl
 do wiosny. Koniec osi, z którego rosną dalej pędy, ma pełną grubość i denko (bez szpica — inaczej pnie wyglądały
 jak łańcuch). Pierśnica: najgrubszy żywy pęd na 1,3 m (wiele pni). Doktor: `plants/crape-…` — 11 modeli, czyste.
 
+## Brzoza (biologia 0.6.0)
+
+Brzoza brodawkowata (*Betula pendula*): drzewo do 25–30 m, za młodu wąsko stożkowe, z cienkimi, zwisającymi
+gałązkami. Kora biała, łuszcząca się, z czarnymi przetchlinkami, u nasady starszych drzew czarna i spękana. Liście
+trójkątne do rombowych, 3–6 (7) cm, podwójnie piłkowane, 5–6 par nerwów, ogonek 2–3 cm, jesienią żółte. Kotki
+męskie po 2–4 na końcach pędów (3–6 cm), żeńskie krótsze, wzniesione, kwitnie w kwietniu i maju, owocostany zwisają
+od lipca do września. Źródła: RHS, Woodland Trust, Royal Botanic Gardens Victoria (HortFlora), KPU, UConn.
+
+Model: ten sam co dąb, tylko liczby gatunku (`species.js` → `BIRCH`) i wygląd. Nowe ogólne rzeczy w GrowKit:
+- **Liść z parametrów** (`makeLeaf` w `textures.js`): kształt (elipsa, jajowaty, romb, trójkąt, lanceta, równowąski,
+  sercowaty), ogonek, ząbki (podwójne), klapy z kolcami, nerwy pierzaste albo równoległe. Proporcje daje
+  `look.leafAspect`. Przyda się kolejnym gatunkom.
+- **Trzecia warstwa kory** (`look.rough`): gruba kora od podanego promienia, tu czarna u nasady (7–14 cm [P]). Próg
+  starej kory też zależy od gatunku (`look.oldR`: brzoza biała od ~1 cm, dąb od 1,2 cm jak dotąd).
+- **Kotki** (`catkin`): męskie zawiązane latem, zimą zwinięte, w kwietniu wydłużone i żółte, potem opadają. Żeńskie
+  wiosną wzniesione, latem zwisające i brązowe, jesienią się rozsypują.
+- **Próg przezroczystości liścia** (`look.alphaTest` 0,25): małe liście z daleka uśredniały się z tłem i korona
+  wyglądała na bezlistną. To kwestia obrazu, nie biologii.
+
+Wzrost: α 3,0 i λ 0,64 → 0,50 w 25 lat dobrane do krzywej wysokości (`heightRef`, ~13 m w 20 lat, ~23 m w 50 [P]):
+model 3,1 / 6,9 / 13,3 / 15,6 / 19,0 m po 5 / 10 / 20 / 30 / 45 latach (krzywa 2,9 / 6,5 / 13,0 / 17,7 / 22,1). Doktor:
+`plants/birch-…`, 4 modele, czyste.
+
 ## Opadanie liści i ściółka (biologia 0.5.0)
 
 - **Usychanie na drzewie:** przez `DRY` = 0,025 roku (~9 dni) [P] przed opadnięciem liść przechodzi od barwy jesiennej
@@ -319,6 +342,13 @@ brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurenc
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła
+
+Brzoza:
+- RHS, *Betula pendula* — do 25 m, zwisające gałązki, kora biała, u nasady czarna i spękana, liście rombowe, ząbkowane.
+- Woodland Trust, *Silver birch* — do 30 m, kotki męskie i żeńskie na jednym drzewie, IV–V; Nature's Calendar —
+  męskie kotki po 2–4 na końcu gałązki, żeńskie bardziej wzniesione.
+- Royal Botanic Gardens Victoria, HortFlora: *Betula pendula* — liście 3–6 cm, podwójnie ząbkowane, 5–6 par nerwów,
+  ogonek 2–3 cm. KPU Plant Database — męskie kotki 3–6 cm, żeńskie 1,5–3,5 cm. UConn Plant Database — kwitnie w kwietniu.
 
 Opadanie liści i ściółka:
 - Andersen, A., U. Pesavento, Z. J. Wang (2005): Unsteady aerodynamics of fluttering and tumbling plates. *Journal of
