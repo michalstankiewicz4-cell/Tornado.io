@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.97.2 — 2026-12-16
+- Laboratorium biologiczne 0.3.3: rana przy nasadzie gałęzi bocznej jest widoczna w całości. Skrócenie i kikut liczą
+  się od kory macierzystej, nie od jej osi (`stubIn` w `applyCut`). Powierzchnia cięcia wychodzi cała poza korę.
+  Wcześniej skrócenie „1 cm nad pąkiem” wypadało w pniu (rany nie było widać), a krótki kikut przecinał korę
+  (wycięcie w krążku rany). Opóźnienie zarastania liczy się z części kikuta ponad korą. Przykład z ziarnem 7 bez zmian.
+
 ## 0.97.1 — 2026-12-16
 - Doktor modeli: dąb GrowKit (`plants/…`), 13 modeli. Dwa osobniki na etapach 1, 5, 12, 20 i 40 lat, lato i zima,
   oraz drzewo po cięciach.

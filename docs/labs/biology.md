@@ -98,6 +98,12 @@ pniem — jak u dębów rosnących na otwartej przestrzeni. Symulacja 50 lat: ~1
   jesienią brązowy; długość 8,4–12,6 cm, szerokość ~6 cm [P] (w typowym zakresie dla dębu szypułkowego, do sprawdzenia).
 - Cienie liści z tą samą przezroczystością (głębia z mapą liścia).
 
+Cięcie przy nasadzie gałęzi bocznej (biologia 0.3.3): pierwszy metamer gałęzi zaczyna się w osi macierzystej, więc jego
+początek leży w drewnie macierzystym. Skrócenie i kikut liczą się teraz od kory: powierzchnia cięcia (koło o promieniu
+gałęzi) wychodzi cała poza korę, s = (R_mac + r · |cos θ|) / sin θ (`stubIn`). Wcześniej skrócenie „1 cm nad pąkiem”
+przy nasadzie wypadało w pniu, więc rany nie było widać, a krótki kikut przecinał korę i krążek rany miał wycięcie.
+Opóźnienie zarastania liczy się z części kikuta ponad korą.
+
 Doktor modeli (biologia 0.3.2, `python3 tools/doctor.py plants/`): 13 etapów i wariantów drzewa. Znalazł prześwity
 w starych drzewach. Rura gałęzi bocznej zaczynała się otwarta w osi gałęzi macierzystej, a gruba gałąź (prawie jak
 macierzysta) wystawała brzegiem poza jej korę, więc od boku widać było wnętrze. Końce pędów (pierścień 0,55 r) też były

@@ -222,7 +222,21 @@ export function growTree(sp, o = {}) {
     addDose(n.i, year);
     if (n.main >= 0) rmTree(n.main, c.t, year);
     for (const l of n.lats) rmTree(l, c.t, year);
-    n.stub = Math.max(0.005, (c.pos || 0) * n.len); n.cutT = c.t; n.dead = year; n.tip = false; n.bud.alive = false;
+    // pierwszy metamer gałęzi bocznej zaczyna się w osi macierzystej: jego początek jest w drewnie macierzystym.
+    // Cięcie (i kikut) liczy się od kory: powierzchnia cięcia (koło o promieniu gałęzi) musi wyjść całe poza korę
+    // macierzystą — s = (R_mac + r · |cos θ|) / sin θ wzdłuż gałęzi (θ — kąt do osi macierzystej)
+    let stubIn = 0;
+    const Pn = n.parent >= 0 ? nodes[n.parent] : null;
+    if (Pn && Pn.main !== n.i && Pn.r) {
+      const rP = Pn.r[Math.max(0, Math.min(Pn.r.length - 1, year - 1 - Pn.y))] || sp.r0, rN = n.r ? n.r[Math.max(0, Math.min(n.r.length - 1, year - 1 - n.y))] || sp.r0 : sp.r0;
+      const cs = Math.abs(n.d[0] * Pn.d[0] + n.d[1] * Pn.d[1] + n.d[2] * Pn.d[2]), sn = Math.max(0.2, Math.sqrt(Math.max(0, 1 - cs * cs)));
+      stubIn = Math.min(n.len, (rP + rN * cs) / sn);
+    }
+    n.stubIn = stubIn;
+    // nad pąkiem: 1 cm (pos) ponad korę; z kikutem: miejsce wskazane na korze, ale nie w drewnie macierzystym
+    const at = Math.max(0.005, (c.pos || 0) * n.len);
+    n.stub = Math.min(n.len, c.kind === 'stub' ? Math.max(at, stubIn + 0.005) : stubIn + at);
+    n.cutT = c.t; n.dead = year; n.tip = false; n.bud.alive = false;
     const P0 = n.parent >= 0 ? nodes[n.parent] : null;
     if (!P0) return;
     c.below = P0.i;
@@ -387,7 +401,7 @@ export function cutWound(tree, c, angle = 0) {
   const cutNode = removal ? nodes[c.base ?? c.node] : n, host = removal ? nodes[c.junction ?? cutNode.parent] : nodes[n.parent] || n;
   const r = Math.max(tree.sp.r0, at(cutNode, Y0)), widen = c.kind === 'flush' ? 1.4 : c.kind === 'collar' ? 1.05 : 1;
   const width = 2 * r * widen, length = width / Math.cos(Math.min(75, Math.abs(angle)) * Math.PI / 180), area = Math.PI / 4 * width * length;
-  const stubLen = c.kind === 'stub' ? (c.pos || 0) * n.len : 0, delay = stubLen > 0.02 ? 1 + Math.min(3, stubLen / 0.05) : 0;
+  const stubLen = c.kind === 'stub' ? Math.max(0, (n.stub || 0) - (n.stubIn || 0)) : 0, delay = stubLen > 0.02 ? 1 + Math.min(3, stubLen / 0.05) : 0;
   // narastanie od brzegu: adv[j] — na koniec roku (start − 1 + j); pierwszy sezon to rok, w którym cięcie zadziałało
   // (cięcie w spoczynku przed pękaniem pąków — jeszcze ten sam rok)
   const start = Number.isInteger(c.Y) ? c.Y : Y0 + 1, adv = [0];
