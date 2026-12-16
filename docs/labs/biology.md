@@ -1,8 +1,25 @@
 # Laboratorium biologiczne (`labs/biology.html`)
 
-Pierwszy moduł: **wzrost drzewa rok po roku** — dąb szypułkowy (*Quercus robur*) od żołędzia. GrowKit:
-`js/models/plants/growkit/` (`species.js` — dane gatunku, `grow.js` — symulacja, `mesh.js` — wygląd w chwili t,
-`textures.js` — kora i liść liczone w przeglądarce). Strona: `js/labs/biology/biology.js`, `ui/pages/biology.css`.
+Pierwszy moduł: **wzrost drzewa rok po roku**, zaczęty od dębu szypułkowego (*Quercus robur*) od żołędzia. Potem
+doszły kolejne gatunki:
+- drzewa i krzewy, liczone wspólnym modelem z polami gatunku: lagerstremia, brzoza, wierzba płacząca, dzika róża;
+- rośliny zielne, liczone osobnym modelem w sezonie: słonecznik, pszenica jara, tulipan, oset, życica.
+
+GrowKit: `js/models/plants/growkit/`:
+- `species.js` — dane gatunków;
+- `grow.js` — symulacja drzew i krzewów;
+- `herb.js` — rośliny zielne;
+- `mesh.js` — wygląd w chwili t;
+- `textures.js` — kora i liście liczone w przeglądarce;
+- `grow-worker.js` — liczenie w wątku.
+
+Strona: `js/labs/biology/biology.js`, `ui/pages/biology.css`.
+
+Gatunki w kolejności opisu: dąb (cały opis do „Laboratorium”), lagerstremia, brzoza, dzika róża, wierzba płacząca,
+rośliny zielne, opadanie liści.
+
+Przycinanie mają tylko dąb i lagerstremia, bo tylko dla nich są reguły cięcia z badań. Pozostałe gatunki mają
+`noPrune` albo są roślinami zielnymi; okno Przycinanie jest wtedy nieczynne.
 
 **Liczby w tym opisie** (właściciel, 2026-12-16): każda liczba wejściowa modelu ma znacznik — **[B]** z badań (źródło
 obok albo w „Źródłach”), **[P]** przyjęta, do sprawdzenia (dobrana tak, żeby wynik był sensowny, bez pomiaru za nią).
@@ -203,11 +220,11 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
 - Pasek: **▶ Rośnij** (spacja), **Wiek** (lata, ułamek — pora roku), tempo 0,25–16 lat/s, **Wiosna / Lato / Jesień /
   Zima** (ten sam rok).
 - Opis: wiek, wysokość (z porównaniem), pierśnica na 1,3 m, korona, metamery, liście; wykres wysokości i pierśnicy.
-- Okno Drzewo: gatunek, lata symulacji, ziarno, λ młode i stare, α, próg samooczyszczania, wykładnik Leonarda,
+- Okno Drzewo: gatunek (11, lista z `SPECIES`), lata symulacji (od 1 — rośliny zielne), ziarno, λ młode i stare, α, próg samooczyszczania, wykładnik Leonarda,
   foto- i grawitropizm, kąt odgałęzień — **Wyhoduj od nowa**.
 - Okno Widok: liście, kamera dopasowana do drzewa, ujęcia (całe drzewo, korona od dołu, pień, liście, z góry).
 - Pasek: **🎲 Nowe drzewo** — inny osobnik (nowe ziarno losowania, cięcia znikają).
-- Okno **Przycinanie**: ✂ Wskaż gałąź (kliknięcie w korę), 🔍 Zbliż, rodzaj cięcia, kąt, opis skutków z badań
+- Okno **Przycinanie** (dąb i lagerstremia; u innych gatunków nieczynne, z wyjaśnieniem): ✂ Wskaż gałąź (kliknięcie w korę), 🔍 Zbliż, rodzaj cięcia, kąt, opis skutków z badań
   (z ostrzeżeniem przy > 25 % liści), ✂ Tnij (w chwili z suwaka Wiek), lista cięć z raną i czasem zarastania, 🔍 i ✕.
   Kółko myszy przybliża do 12 cm; W A S D przesuwa kamerę, Q / E — w górę / w dół.
   Czerwony pierścień wskazanego miejsca leży w płaszczyźnie cięcia: przechyla się o kąt z suwaka i wydłuża w elipsę
@@ -496,9 +513,27 @@ Doktor: `plants/sunflower-…`, `wheat-…`, `tulip-…`, `thistle-…`, `grass-
 
 ## Dalej (propozycje)
 
-Przycinanie: poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia,
-opadanie odciętej gałęzi, próchnica pod złym cięciem (przebarwienie drewna w przekroju). Wiatr (kołysanie gałęzi i drganie liści), żołędzie i kwiaty, korzenie, więcej gatunków (sosna — okółki co rok,
-brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurencja), siedlisko (żyzność, woda).
+Przycinanie:
+- poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia;
+- opadanie odciętej gałęzi;
+- próchnica pod złym cięciem (przebarwienie drewna w przekroju);
+- reguły cięcia z badań dla brzozy, wierzby i róży (dziś `noPrune`).
+
+Rośliny:
+- wiatr (kołysanie gałęzi i drganie liści);
+- żołędzie;
+- korzenie;
+- więcej gatunków, np. sosna (okółki co rok);
+- las: kilka drzew w jednej siatce cienia (konkurencja);
+- siedlisko (żyzność, woda).
+
+Dopasowanie:
+- wierzba: korona bardziej zaokrąglona przy tej samej wysokości;
+- róża: liczby `basal.lam`, `q`, `life` z pomiarów, gdy się znajdą;
+- okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają.
+
+Wspólne „DNA” roślin (mieszanie cech gatunków) — pomysł właściciela, na razie tylko propozycja.
+
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła

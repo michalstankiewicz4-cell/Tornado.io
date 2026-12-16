@@ -22,7 +22,9 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Studio filmowe (montaż, przejścia, napisy, MP4): `labs/film-studio.html`
   - Player filmów (MP4, projekty na żywo, galeria): `tools/player.html`
   - Mowa (polska wymowa z reguł, syntezator formantowy): `labs/speech.html`
-  - Biologia (wzrost dębu i lagerstremii rok po roku, pory roku, kwitnienie, przycinanie): `labs/biology.html`
+  - Biologia (wzrost roślin rok po roku: dąb, lagerstremia, brzoza, wierzba płacząca, dzika róża; rośliny zielne w sezonie:
+    słonecznik, pszenica, tulipan, oset, życica; pory roku, kwitnienie, owoce, opadanie liści, przycinanie dębu
+    i lagerstremii): `labs/biology.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.
