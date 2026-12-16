@@ -101,6 +101,30 @@ export const BIRCH = {
   // wysokość: do 25–30 m [B]; krzywa Chapmana–Richardsa ~13 m w 20 lat, ~23 m w 50 [P]; α i λ dobrane do niej
   heightRef: (t) => 27 * Math.pow(1 - Math.exp(-0.045 * t), 1.4),
 };
+export const WILLOW = {
+  id: 'willow', name: 'Wierzba płacząca (złota)', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 40, noPrune: true,   // bez przycinania: reguł cięcia wierzby nie badaliśmy
+  metamer: 0.1, leaves: 4, rosette: 0, shortMin: 0.3, shortLeaves: 3,   // [P]
+  apical: [0.63, 0.45], apicalAge: 15,                                  // krótki pień, korona często szersza niż wysoka [B]; λ [P]
+  alpha: 5.0, maxShoot: 14, firstFlush: 3, lammasAge: 40,                // szybko rośnie, długie pędy przez lato [B]; liczby [P]
+  activeBuds: 6, angle: 65, divergence: 144,                             // liście skrętoległe [B]; liczby [P]
+  tropism: [0.5, 0.45, 0], straight: 1.8, wobble: 0.12,                  // konary szeroko rozpostarte, łukowate [B]; siła [P]
+  weep: { order: 2, g: -3, k: 2 },                                       // gałązki i pędy zwisają prawie pionowo, często do ziemi [B]; siła [P]
+  shed: 0.01, shedYears: 2, deadStays: 2,                                // zwisające pędy w cieniu górnych nie zamierają od razu [P]
+  shadow: { a: 0.5, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 5, up: 0.12 },   // wąskie liście — rzadszy cień niż dąb [B: liście 1–2 cm szer.]; liczby [P]
+  leonardo: 2.15, r0: 0.0016,                                            // cienkie, długie gałązki [B]; liczby [P]
+  leaf: [0.12, 0.016],                                                   // wąskolancetowate 8–15 × 1–2 cm, ogonek do 1 cm [B]
+  phen: { burst: 0.27, flush: 0.06, lammas: 0.5, autumn: 0.8, fall: [0.83, 0.9], keepDryAge: 0 },   // liście i kotki w kwietniu [B]; jesień, ułamki [P]
+  look: {
+    bark: 'oak', shoot: [0.66, 0.56, 0.16], youngTint: [1.35, 1.2, 0.55],  // kora szarobrązowa, głęboko spękana; gałązki złotożółte [B]; barwy [P]
+    leafShape: { shape: 'lanceolate', petiole: 0.07, teeth: { n: 34, depth: 0.018 }, veins: 9, seed: 13 },   // drobno piłkowane, długo zaostrzone [B]
+    leafAspect: 0.16, alphaTest: 0.25,
+    young: [0.62, 0.72, 0.28], lammas: [0.55, 0.7, 0.3], mature: [0.28, 0.45, 0.18], autumn: [0.82, 0.75, 0.25], fallen: [0.55, 0.45, 0.2],   // młode żółtozielone, potem błyszczące zielone [B]; jesień [P]
+  },
+  // kotki z liśćmi w kwietniu, na krótkich ulistnionych pędach, 1,5–3 cm, smukłe; u 'Chrysocoma' obupłciowe [B]; udział [P]
+  catkin: { female: { prob: 0.3, len: 0.03, dia: 0.006, hang: 0.4, end: 0.45, color: [0.78, 0.76, 0.3], ripe: [0.6, 0.55, 0.3] } },
+  // wysokość: do 15 m (do ~22 m) w 10–20 lat [B]; krzywa ~8 m w 10 lat, ~13 m w 20 [P]
+  heightRef: (t) => 16 * Math.pow(1 - Math.exp(-0.09 * t), 1.2),
+};
 // ---------- rośliny zielne (herb.js): kalendarz rozwoju zamiast konkurencji o światło ----------
 // herb: { life, cycle { emerge, senesce, leafOff, dryStem, gone } (ułamki roku), shoots (liczba pędów albo funkcja roku),
 //   stem / tiller / rosette / branch (pędy: nodes, phyllo — lata między węzłami, internode i leafLen — profile wzdłuż
@@ -192,4 +216,4 @@ export const GRASS = {
     young: [0.3, 0.55, 0.2], lammas: [0.3, 0.55, 0.2], mature: [0.18, 0.4, 0.12], autumn: [0.5, 0.5, 0.25], fallen: [0.6, 0.55, 0.3], dryTint: [1.1, 1.0, 0.65] },   // ciemnozielona, błyszcząca [B]
   heightRef: season(0.45, 0.38, 0.03),
 };
-export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH, sunflower: SUNFLOWER, wheat: WHEAT, tulip: TULIP, thistle: THISTLE, grass: GRASS };
+export const SPECIES = { oak: OAK, crape: CRAPE, birch: BIRCH, willow: WILLOW, sunflower: SUNFLOWER, wheat: WHEAT, tulip: TULIP, thistle: THISTLE, grass: GRASS };

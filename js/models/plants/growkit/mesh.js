@@ -23,14 +23,17 @@ function barkMaterial(sp) {
     sh.uniforms.mapY = { value: B.young.map }; sh.uniforms.normalY = { value: B.young.normal };
     // trzecia warstwa (gruba kora u nasady, np. czarna brzozy): aBark.x = stara (0…1) + gruba (0…1)
     sh.uniforms.dryTint = { value: new THREE.Vector3(...((sp.look && sp.look.dryTint) || [0.95, 0.93, 0.9])) };   // martwa gałąź / sucha łodyga
+    // barwa pędu tegorocznego i odcień młodej kory gatunku (look.shoot, look.youngTint — wierzba: złotożółte gałązki)
+    sh.uniforms.shootC = { value: new THREE.Vector3(...((sp.look && sp.look.shoot) || [0.34, 0.36, 0.2])) };
+    sh.uniforms.youngTint = { value: new THREE.Vector3(...((sp.look && sp.look.youngTint) || [1, 1, 1])) };
     sh.uniforms.mapR = { value: (B.rough || B.old).map }; sh.uniforms.normalR = { value: (B.rough || B.old).normal };
     sh.vertexShader = 'attribute vec3 aBark;\nattribute float aMark;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vBark = aBark; vMark = aMark;');
-    sh.fragmentShader = 'uniform sampler2D mapY; uniform sampler2D normalY; uniform sampler2D mapR; uniform sampler2D normalR; uniform vec3 dryTint;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D mapY; uniform sampler2D normalY; uniform sampler2D mapR; uniform sampler2D normalR; uniform vec3 dryTint; uniform vec3 shootC; uniform vec3 youngTint;\nvarying vec3 vBark;\nvarying float vMark;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `
-        vec4 cOld = texture2D( map, vMapUv ), cYoung = texture2D( mapY, vMapUv * vec2( 2.0, 3.0 ) );
+        vec4 cOld = texture2D( map, vMapUv ), cYoung = texture2D( mapY, vMapUv * vec2( 2.0, 3.0 ) ); cYoung.rgb *= youngTint;
         float oldK = clamp( vBark.x, 0.0, 1.0 ), roughK = clamp( vBark.x - 1.0, 0.0, 1.0 );
         vec4 bark = mix( mix( cYoung, cOld, oldK ), texture2D( mapR, vMapUv * vec2( 1.0, 0.5 ) ), roughK );
-        bark.rgb = mix( bark.rgb, vec3( 0.34, 0.36, 0.2 ) * ( 0.8 + 0.4 * cYoung.r ), vBark.z );          // pęd tegoroczny
+        bark.rgb = mix( bark.rgb, shootC * ( 0.8 + 0.4 * texture2D( mapY, vMapUv * vec2( 2.0, 3.0 ) ).r ), vBark.z );          // pęd tegoroczny
         bark.rgb = mix( bark.rgb, vec3( dot( bark.rgb, vec3( 0.33 ) ) ) * dryTint * 1.15, vBark.y );   // martwa gałąź
         bark.rgb = mix( bark.rgb, vec3( 0.78, 0.4, 0.18 ) * ( 0.75 + 0.5 * dot( bark.rgb, vec3( 0.33 ) ) ), 0.8 * vMark );   // odrost po cięciu — miedziany odcień
         diffuseColor *= bark;`)
@@ -226,12 +229,12 @@ export function createTreeView(tree) {
   if (CK) {
     for (const n of nodes) {
       const tipOf = n.main < 0 || nodes[n.main].y !== n.y;
-      if (tipOf && hash(n.i, 11) < CK.male.prob) ckMale.push(n);
-      else if (!tipOf && n.order > 0 && hash(n.i, 12) < CK.female.prob) ckFem.push(n);
+      if (tipOf && CK.male && hash(n.i, 11) < CK.male.prob) ckMale.push(n);
+      else if (!tipOf && n.order > 0 && CK.female && hash(n.i, 12) < CK.female.prob) ckFem.push(n);
     }
     const prof = []; for (let k = 0; k <= 8; k++) { const y = k / 8; prof.push(new THREE.Vector2(0.5 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.04 + y * 0.96)), 0.35), y)); }
     const cg = new THREE.LatheGeometry(prof, 7);
-    catkins = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ roughness: 0.85 }), Math.max(1, ckMale.length * CK.male.n + ckFem.length));
+    catkins = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ roughness: 0.85 }), Math.max(1, ckMale.length * (CK.male ? CK.male.n : 0) + ckFem.length));
     catkins.name = 'kotki'; catkins.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(catkins.count * 3), 3);
     catkins.castShadow = true; catkins.frustumCulled = false; catkins.count = 0; group.add(catkins);
   }

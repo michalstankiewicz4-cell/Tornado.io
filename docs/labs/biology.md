@@ -315,6 +315,42 @@ Przycinanie (biologia 0.7.1): wyłączone (`noPrune`). Reguł cięcia brzozy nie
 nie pasują: przycięta wiosną brzoza mocno cieknie sokiem, więc tnie się ją latem albo jesienią. Okno Przycinanie
 jest nieczynne, a zapisane cięcia są pomijane.
 
+## Wierzba płacząca (biologia 0.8.0)
+
+Wierzba płacząca złota (*Salix × sepulcralis* ‘Chrysocoma’, mieszaniec *S. alba* ‘Vitellina’ × *S. babylonica*),
+najczęściej sadzona wierzba płacząca.
+- Pokrój: do 15 m wysokości i szerokości w 10–20 lat (do ok. 22 m) [B]. Łukowate konary kończą się złotożółtymi
+  gałązkami [B], które zwisają prawie pionowo, często do ziemi [B]. Pień krótki, korona często szersza niż wysoka [B].
+- Kora szarobrązowa, głęboko spękana [B].
+- Liście wąskolancetowate, 8–15 × 1–2 cm, drobno piłkowane, długo zaostrzone, ogonek do 1 cm [B]. Młode
+  żółtozielone, potem błyszczące zielone [B].
+- Kotki 1,5–3 cm, smukłe, pojawiają się razem z liśćmi w kwietniu [B]; u ‘Chrysocoma’ obupłciowe [B].
+- Rośnie szybko, żyje krótko [B].
+
+Model: ten sam co dąb. Nowa reguła `weep` (pędy zwisające) w `grow.js`: pędy od rzędu `weep.order` (tu gałązki na
+konarach) mają grawitropizm, który na pierwszych `weep.k` metamerach przechodzi od wartości gatunku do `weep.g`
+(ujemny). Pęd zgina się więc od razu i zwisa; tak samo rosną jego przedłużenia w kolejnych latach i pędy z niego.
+Gatunki bez `weep` (dąb, lagerstremia, brzoza) liczą się jak przedtem.
+
+Zwisające pędy wiszą jeden pod drugim i ocieniają się. Przy cieniu dębu prawie wszystkie zamierały. Wierzba ma
+wąskie liście, więc cień jest rzadszy: `shadow.a` 0,5 zamiast 1, pojemność woksela 5, próg samooczyszczania 0,01.
+Liczby są przyjęte [P].
+
+Wzrost: α 5,0 i λ 0,63 → 0,45 w 15 lat dobrane do krzywej wysokości (~9 m w 10 lat, ~13 m w 20 [P]): model
+10,5 / 12,4 / 14,0 m po 10 / 20 / 30 latach (krzywa 8,6 / 12,9 / 14,7). Szerokość korony podobna jak wysokość albo
+większa. Na pędach zwisających wyrasta 76–91% żywych metamerów.
+
+Wygląd: kora jak u dębu (szarobrązowa, spękana). Młoda kora ma złoty odcień (`look.youngTint`), a pęd tegoroczny
+własną barwę (`look.shoot`). Domyślne wartości zostawiają dąb, lagerstremię i brzozę bez zmian. Liść z parametrów
+(`makeLeaf`, lanceta z drobnymi ząbkami), kotki tylko jednego rodzaju (pole `female`).
+
+Przycinanie: wyłączone (`noPrune`), bo reguł cięcia wierzby nie zbadaliśmy. Doktor: `plants/willow-…`, 4 modele,
+czyste. Dąb bez zmian.
+
+Uwaga: przewodnik zostaje mocny, więc z daleka korona jest bardziej stożkowa niż u starej wierzby z krótkim pniem.
+Słabsza kontrola wierzchołkowa daje kształt bardziej zaokrąglony, ale drzewo za niskie (6–9 m po 30 latach). Do
+dalszego dopasowania.
+
 ## Rośliny zielne (biologia 0.7.0)
 
 Słonecznik, pszenica jara, tulipan, oset (ostrożeń lancetowaty) i trawa (życica trwała). U roślin zielnych model
@@ -412,6 +448,16 @@ brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurenc
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła
+
+Wierzba płacząca:
+- RHS, *Salix × sepulcralis* var. *chrysocoma*: do 15 m wysokości i szerokości, łukowate konary z gałązkami złotożółtymi,
+  dojrzałość 10–20 lat; kotki z liśćmi wiosną. https://www.rhs.org.uk/plants/81798/salix-sepulcralis-var-chrysocoma/details
+- Wikipedia, *Salix ‘Chrysocoma’*: mieszaniec *S. alba* ‘Vitellina’ × *S. babylonica*, do ok. 22 m, kora szarobrązowa,
+  głęboko spękana, kotki obupłciowe.
+- VicFlora, *Salix babylonica*: pień krótki, korona często szersza niż wysoka, pędy bardzo długie, zwisające prawie
+  pionowo, często do ziemi; liście 5–18 × 1–2,5 cm. https://vicflora.rbg.vic.gov.au/flora/taxon/1142574f-4f29-4f7b-9021-cbd4d1ed6009
+- Royal Botanic Gardens Victoria (HortFlora), *Salix babylonica*: liście 8–15 × 1–2 cm, ogonek do 1 cm, kotki 1–2,5 cm
+  z liśćmi; World Agroforestry: liście 9–16 cm, kotki 1,5–3 cm, IV–V.
 
 Rośliny zielne:
 - RHS, *Helianthus annuus*: liście 10–40 cm, koszyczki do 30 cm; KPU Plant Database: łodyga 1–3 m, ogonki 2–20 cm;

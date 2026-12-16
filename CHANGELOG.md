@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.102.0 — 2026-12-16
+- Laboratorium biologiczne 0.8.0: **wierzba płacząca złota** (*Salix × sepulcralis* ‘Chrysocoma’):
+  - zwisające gałązki, nowa reguła `weep` w `grow.js`;
+  - złote młode pędy (`look.shoot`, `look.youngTint`);
+  - wąskie, drobno piłkowane liście;
+  - kotki z liśćmi w kwietniu.
+  Bez przycinania. Doktor: 4 modele czyste, dąb bez zmian.
+
 ## 0.101.1 — 2026-12-16
 - Laboratorium biologiczne 0.7.1: brzoza bez przycinania (`noPrune`). Brak badań nad cięciem brzozy, a reguły dębu
   do niej nie pasują. Przycinanie zostaje dla dębu i lagerstremii.

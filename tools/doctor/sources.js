@@ -191,6 +191,9 @@ models.push({ id: 'plants/crape-1-topped-7.6', label: 'Lagerstremia 1 ogłowiona
 // brzoza brodawkowata: etapy 2, 10, 25 lat — lato i zima (kotki, biała i czarna kora)
 for (const [t, what] of [[2.6, 'młoda, lato'], [10.6, 'lato'], [25.05, 'zima, kotki'], [25.6, 'lato']])
   models.push({ id: `plants/birch-1-${t}`, label: `Brzoza 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'birch') });
+// wierzba płacząca: etapy 5, 10, 20 lat — lato i zima (zwisające gałązki, złote pędy, kotki wiosną)
+for (const [t, what] of [[5.6, 'młoda, lato'], [10.3, 'kotki, wiosna'], [20.6, 'lato'], [20.05, 'zima']])
+  models.push({ id: `plants/willow-1-${t}`, label: `Wierzba płacząca 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'willow') });
 // rośliny zielne (herb.js): etapy sezonu — liście, kwitnienie, dojrzewanie (kwiaty z części, liście zasychają)
 for (const [sp, name, stages] of [['sunflower', 'Słonecznik', [[0.45, 'liście'], [0.58, 'kwitnie'], [0.68, 'dojrzewa']]], ['wheat', 'Pszenica', [[0.4, 'strzelanie w źdźbło'], [0.46, 'kłos'], [0.53, 'dojrzała']]],
   ['tulip', 'Tulipan', [[0.25, 'pąk'], [1.32, 'kwitnie'], [2.4, 'torebka']]], ['thistle', 'Oset', [[0.7, 'rozeta'], [1.56, 'kwitnie'], [1.66, 'puch']]], ['grass', 'Życica', [[0.6, 'kępa'], [2.44, 'kłosy']]]])

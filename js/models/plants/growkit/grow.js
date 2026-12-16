@@ -66,12 +66,17 @@ export function growTree(sp, o = {}) {
   // shoot: pęd z pąka; dir0 — kierunek pierwszego metameru; n metamerów; z węzła parent (−1 — siewka)
   function shoot(parent, dir0, n, year, order, age, upright = false, mark = 0) {
     let d = dir0.slice(), prev = parent, az = rnd() * Math.PI * 2;
-    const g = order === 0 || upright ? sp.tropism[1] : sp.tropism[2], first = [];
+    const g0 = order === 0 || upright ? sp.tropism[1] : sp.tropism[2], first = [];
     const lammas = age < sp.lammasAge;
     const nn = lammas ? n : Math.min(n, sp.firstFlush);
+    const W = sp.weep && !upright && order >= sp.weep.order ? sp.weep : null;   // pędy zwisające (wierzba płacząca)
     for (let k = 0; k < nn; k++) {
+      // pęd zwisający: grawitropizm przechodzi wzdłuż pędu od g gatunku do weep.g (ujemny — pęd wygina się i zwisa)
+      // w weep.k metamerach; zgina się już pierwszy metamer (u wierzby zwisają też krótkie pędy)
+      if (W && k === 0) d = norm([d[0] * sp.straight, d[1] * sp.straight + (g0 + (W.g - g0) / W.k) * P.gravity, d[2] * sp.straight]);
       if (k > 0) {
         // kierunek: poprzedni (prosto) + do światła + w górę + drobny los
+        const g = W ? g0 + (W.g - g0) * Math.min(1, (k + 1) / W.k) : g0;
         const opt = lightDir(nodes[prev].p1);
         d = norm([
           d[0] * sp.straight + opt[0] * sp.tropism[0] * P.light + (rnd() - 0.5) * sp.wobble * 2,
