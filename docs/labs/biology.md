@@ -311,6 +311,10 @@ Wzrost: α 3,0 i λ 0,64 → 0,50 w 25 lat dobrane do krzywej wysokości (`heigh
 model 3,1 / 6,9 / 13,3 / 15,6 / 19,0 m po 5 / 10 / 20 / 30 / 45 latach (krzywa 2,9 / 6,5 / 13,0 / 17,7 / 22,1). Doktor:
 `plants/birch-…`, 4 modele, czyste.
 
+Przycinanie (biologia 0.7.1): wyłączone (`noPrune`). Reguł cięcia brzozy nie zbadaliśmy, a reguły dębu do niej
+nie pasują: przycięta wiosną brzoza mocno cieknie sokiem, więc tnie się ją latem albo jesienią. Okno Przycinanie
+jest nieczynne, a zapisane cięcia są pomijane.
+
 ## Rośliny zielne (biologia 0.7.0)
 
 Słonecznik, pszenica jara, tulipan, oset (ostrożeń lancetowaty) i trawa (życica trwała). U roślin zielnych model

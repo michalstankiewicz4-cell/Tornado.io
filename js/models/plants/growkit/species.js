@@ -27,6 +27,7 @@
 //                pod nim (wzrost sympodialny)
 //   basal        odrosty z szyi korzeniowej: { h (m — strefa przy ziemi), p (szansa na metamer w strefie na rok), lean }
 //   prune        nadpisane liczby reakcji na cięcie (tabela PR w grow.js)
+//   noPrune      bez przycinania w laboratorium (brak reguł cięcia z badań dla gatunku)
 //   look         wygląd: kora (bark), liść (leafShape), barwy liści { young, lammas, mature, autumn, fallen }
 // Znaczniki: [B] — z badań (źródła w docs/labs/biology.md), [P] — przyjęta, do sprawdzenia.
 export const OAK = {
@@ -73,7 +74,7 @@ export const CRAPE = {
 };
 // Brzoza brodawkowata (silver birch) — drzewo pionierskie, szybko rosnące; źródła w docs/labs/biology.md → „Brzoza”
 export const BIRCH = {
-  id: 'birch', name: 'Brzoza brodawkowata', latin: 'Betula pendula', years: 50,
+  id: 'birch', name: 'Brzoza brodawkowata', latin: 'Betula pendula', years: 50, noPrune: true,   // bez przycinania: reguł cięcia brzozy nie badaliśmy
   metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.3, shortLeaves: 2,   // krótkopędy z 2 liśćmi [B]; liczby [P]
   apical: [0.64, 0.5], apicalAge: 25,                                    // za młodu wąsko stożkowa, potem owalna [B]; λ [P]
   alpha: 3.0, maxShoot: 10, firstFlush: 3, lammasAge: 40,                // [P]; długie pędy rosną przez lato (wzrost wolny) [B]

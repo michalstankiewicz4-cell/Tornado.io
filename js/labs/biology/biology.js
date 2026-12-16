@@ -51,7 +51,7 @@ const upd = () => { const r = view.update(S.age, { leaves: S.leaves }); if (view
 // limit metamerów: przy skrajnych parametrach (70 lat, duży zasób, bez samooczyszczania) drzewo ma ponad milion
 // metamerów i kilka GB pamięci; symulacja kończy się wtedy na roku, w którym limit przekroczono — i mówi o tym
 const MAX_NODES = 600000;
-const simOpts = () => ({ years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: S.cuts, maxNodes: MAX_NODES });
+const simOpts = () => ({ years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: canPrune(SPECIES[S.species]) ? S.cuts : [], maxNodes: MAX_NODES });
 // liczenie na tej stronie (BiologyApi, testy — od razu, bez czekania)
 function regrow() {
   if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }   // liczenie w wątku jest już nieaktualne
@@ -302,13 +302,15 @@ $('cutKind').replaceChildren(...Object.entries(CUT_KINDS).map(([k, v]) => el('op
 $('cutKind').value = S.cutKind; $('cutKind').onchange = () => { S.cutKind = $('cutKind').value; save(); why(); };
 $('cutAngle').value = S.cutAngle; $('cutAngleV').textContent = S.cutAngle + '°';
 $('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); placeMark(); };
-// rośliny zielne nie mają przycinania (okno nieczynne, bez wskazywania i znacznika)
-function prunable() { return !(tree && tree.sp.herb); }
+// przycinanie tylko u gatunków z regułami cięcia z badań (dąb, lagerstremia); pozostałe (brzoza, rośliny zielne —
+// `noPrune` albo `herb` w species.js) bez przycinania: okno nieczynne, bez wskazywania i znacznika
+function canPrune(sp) { return !(sp.herb || sp.noPrune); }
+function prunable() { return !(tree && !canPrune(tree.sp)); }
 function pruneUi() {
   const on = prunable();
   if (!on) { picking = false; $('pick').classList.remove('on'); document.body.classList.remove('picking'); sel = null; showSel(); mark.visible = false; }
   $('pick').disabled = !on; $('cutKind').disabled = !on; $('cutAngle').disabled = !on;
-  $('selInfo').textContent = on ? SEL_HINT : 'Przycinanie jest tylko dla drzew i krzewów — rośliny zielnej się tu nie przycina.';
+  $('selInfo').textContent = on ? SEL_HINT : 'Ten gatunek nie ma przycinania — reguły cięcia z badań są na razie tylko dla dębu i lagerstremii.';
 }
 $('pick').onclick = () => { if (!prunable()) return; picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
 $('zoomSel').onclick = () => zoomSel();
@@ -449,8 +451,8 @@ const API = {
   stats() { return tree.stats.map((s) => ({ ...s })); },
   // przycinanie: select({ node, pos }) — wskazanie (jak kliknięcie), cut({ kind, angle }) — cięcie w chwili S.age,
   // cuts() — lista z raną, uncut(i), zoom(i | 'sel'), newTree(seed?)
-  select({ node, pos = 0.5 } = {}) { if (!prunable()) throw new Error('BiologyApi.select: roślina zielna — bez przycinania'); if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = upd(); setSel(node, p); return sel && { ...sel }; },
-  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!prunable()) throw new Error('BiologyApi.cut: roślina zielna — bez przycinania'); if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < -60 || a > 60) throw new Error('BiologyApi.cut: angle −60…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
+  select({ node, pos = 0.5 } = {}) { if (!prunable()) throw new Error('BiologyApi.select: ten gatunek nie ma przycinania'); if (!Number.isInteger(node) || !tree.nodes[node]) throw new Error('BiologyApi.select: node — numer metameru'); const p = +pos; if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error('BiologyApi.select: pos 0…1'); info = upd(); setSel(node, p); return sel && { ...sel }; },
+  cut({ kind = S.cutKind, angle = S.cutAngle } = {}) { if (!prunable()) throw new Error('BiologyApi.cut: ten gatunek nie ma przycinania'); if (!Object.hasOwn(CUT_KINDS, kind)) throw new Error(`BiologyApi.cut: kind — ${Object.keys(CUT_KINDS).join(', ')}`); const a = +angle; if (!Number.isFinite(a) || a < -60 || a > 60) throw new Error('BiologyApi.cut: angle −60…60'); S.cutKind = kind; S.cutAngle = a; window.BiologyApiSync = true; try { return doCut(); } finally { window.BiologyApiSync = false; } },
   cuts() { return S.cuts.map((c, i) => ({ ...c, ...woundOf(i) })); },
   // żywe gałęzie w chwili S.age (pierwszy metamer osi): rząd, wysokość, średnica, wiek, długość w metamerach
   branches({ order = null, min = 0 } = {}) {

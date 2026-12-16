@@ -109,6 +109,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `flower`, `basal`, `prune`, `look`; nowy gatunek nie może zmienić wyniku dębu (sprawdzać: ziarno 1, przykład z ziarnem 7).
   Rośliny zielne (2026-12-16): model w sezonie `js/models/plants/growkit/herb.js` (gatunek z polem `herb`; kalendarz,
   nie konkurencja o światło), kwiaty z części `HERB_FLOWER` w `mesh.js` (nowy typ kwiatu dopisuje się tam); bez przycinania.
+  Przycinanie tylko dla gatunków z regułami cięcia z badań (dąb, lagerstremia); pozostałe mają `noPrune` (brzoza,
+  wierzba) albo `herb`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.101.1 — 2026-12-16
+- Laboratorium biologiczne 0.7.1: brzoza bez przycinania (`noPrune`). Brak badań nad cięciem brzozy, a reguły dębu
+  do niej nie pasują. Przycinanie zostaje dla dębu i lagerstremii.
+
 ## 0.101.0 — 2026-12-16
 - Laboratorium biologiczne 0.7.0: **rośliny zielne**. Nowe gatunki:
   - słonecznik: koszyczek zwrócony na wschód, potem zwisa;
