@@ -25,6 +25,8 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Biologia (wzrost roślin rok po roku: dąb, lagerstremia, brzoza, wierzba płacząca, dzika róża; rośliny zielne w sezonie:
     słonecznik, pszenica, tulipan, oset, życica; pory roku, kwitnienie, owoce, opadanie liści, przycinanie dębu
     i lagerstremii): `labs/biology.html`
+  - Genetyka (rośliny z jednego DNA — geny pokroju, liścia, kory, kwiatu, kolców i pór roku od różnych gatunków,
+    losowanie genów): `labs/genetics.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.

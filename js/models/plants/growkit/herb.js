@@ -52,7 +52,7 @@ export function growHerb(sp, o = {}) {
       ids.push(n.i); prev = n.i;
     }
     const top = nodes[ids[ids.length - 1]];
-    if (ctx.flower) {
+    if (ctx.flower && sp.flower) {   // bez sp.flower (DNA bez kwiatu) — pęd kończy się bez kwiatostanu
       const F = sp.flower, jit = (rnd() - 0.5) * (F.jitter ?? 0.01);
       top.flower = ctx.year;
       top.fl = { type: F.type, open: ctx.year + F.open + jit + (ctx.flDelay ?? 0), close: ctx.year + F.close + jit + (ctx.flDelay ?? 0), end: ctx.gone ?? ctx.year + (F.end ?? 1), size: F.size * (ctx.flScale ?? 1) * (0.9 + 0.2 * rnd()) };

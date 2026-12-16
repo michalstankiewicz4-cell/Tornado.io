@@ -4,11 +4,12 @@
 // Anulowanie: strona kończy wątek (terminate) i tworzy nowy.
 import { growTree } from './grow.js';
 import { SPECIES } from './species.js';
+import { fromDNA } from './dna.js';
 
 self.onmessage = (e) => {
-  const { id, species, opts } = e.data;
+  const { id, species, dna, opts } = e.data;
   try {
-    const tree = growTree(SPECIES[species], {
+    const tree = growTree(dna ? fromDNA(dna) : SPECIES[species], {   // dna — roślina z laboratorium genetycznego
       ...opts,
       onYear: (year, years, nodes) => { if (year % 5 === 0 || year === years - 1) self.postMessage({ id, progress: [year, years, nodes] }); },
     });

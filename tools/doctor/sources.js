@@ -162,7 +162,8 @@ import { growTree } from '../../js/models/plants/growkit/grow.js';
 import { createTreeView } from '../../js/models/plants/growkit/mesh.js';
 import { SPECIES as PLANT_SPECIES } from '../../js/models/plants/growkit/species.js';
 function treeModel(seed, t, cuts = [], species = 'oak') {
-  const tree = growTree(PLANT_SPECIES[species], { years: Math.floor(t) + 1, seed, cuts }), view = createTreeView(tree);
+  const sp = typeof species === 'string' ? PLANT_SPECIES[species] : species;   // obiekt — roślina z DNA (dna.js)
+  const tree = growTree(sp, { years: Math.floor(t) + 1, seed, cuts }), view = createTreeView(tree);
   view.update(t);
   const src = view.bark.geometry, n = src.drawRange.count, idx = src.index.array.slice(0, n);
   let nv = 0; for (let i = 0; i < n; i++) if (idx[i] >= nv) nv = idx[i] + 1;
@@ -194,6 +195,11 @@ for (const [t, what] of [[2.6, 'młoda, lato'], [10.6, 'lato'], [25.05, 'zima, k
 // dzika róża: krzew 3 i 8 lat — kwitnie (VI), owoce (IX), zima (owoce na bezlistnych pędach)
 for (const [t, what] of [[3.47, "kwitnie"], [9.47, "kwitnie"], [9.75, "owoce"], [10.05, "zima, owoce"]])
   models.push({ id: `plants/rose-1-${t}`, label: `Róża dzika 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'rose') });
+// laboratorium genetyczne (dna.js): rośliny z jednego DNA — dąb z liśćmi brzozy i kwiatami róży, róża z koszyczkami
+// słonecznika, słonecznik z liśćmi brzozy i kwiatem tulipana, wierzba z kwiatami tulipana i kolcami
+import { fromDNA, parseCode } from '../../js/models/plants/growkit/dna.js';
+for (const [code, t, what] of [['D---BDR-D', 12.47, 'dąb, liście brzozy, kwiaty róży'], ['RRR-RRSRR', 6.6, 'róża z koszyczkami słonecznika'], ['S---BDT--', 0.58, 'słonecznik, liście brzozy, kwiat tulipana'], ['W-W-WWTRW', 8.36, 'wierzba z kwiatami tulipana i kolcami']])
+  models.push({ id: `plants/gmo-${code.replace(/-/g, '_')}-${t}`, label: `DNA ${code}: ${what}`, family: 'plants', build: () => treeModel(1, t, [], fromDNA(parseCode(code))) });
 // wierzba płacząca: etapy 5, 10, 20 lat — lato i zima (zwisające gałązki, złote pędy, kotki wiosną)
 for (const [t, what] of [[5.6, 'młoda, lato'], [10.3, 'kotki, wiosna'], [20.6, 'lato'], [20.05, 'zima']])
   models.push({ id: `plants/willow-1-${t}`, label: `Wierzba płacząca 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'willow') });

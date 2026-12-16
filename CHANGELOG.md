@@ -1,5 +1,17 @@
 # Zmiany
 
+## 0.106.0 — 2026-12-16
+- Nowe **laboratorium genetyczne** 0.1.0 (`labs/genetics.html`): wszystkie rośliny mają jedno DNA.
+  - Dziewięć genów: pokrój i wzrost, pędy od nasady, pędy zwisające, ulistnienie, liść, kora, kwiat i owoc, kolce,
+    pory roku. Każdy to allel jednego gatunku, nic spoza repertuaru.
+  - Przykłady: dąb z kwiatami róży i liśćmi brzozy, róża z koszyczkami słonecznika.
+  - 🎲 Losuj geny, DNA gatunku, zapis literami.
+  - `js/models/plants/growkit/dna.js`; strona wspólna z biologią (tryb `genetics`).
+  - Wątek liczy też rośliny z DNA.
+  - Rośliny zielne bez kwiatu nie kończą się błędem.
+  - Doktor: 4 rośliny z DNA czyste.
+- Laboratorium biologiczne 0.12.0: ta sama strona obsługuje oba laboratoria; gatunki naturalne bez zmian.
+
 ## 0.105.0 — 2026-12-16
 - Laboratorium biologiczne 0.11.0, dzika róża:
   - pędy łukowate: wygięcie liczone od nasady osi przez wszystkie lata (`ax` w `grow.js`), więc przedłużenie

@@ -113,6 +113,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   wierzba) albo `herb`.
   Pędy zwisające i łukowate (wierzba, róża): pole gatunku `weep` w `grow.js` (grawitropizm wzdłuż pędu). Kwiaty
   i owoce drzew i krzewów na krótkich pędach: pole `bloom` (części z `HERB_FLOWER`).
+- Laboratorium genetyczne (2026-12-16): `labs/genetics.html` — ta sama strona co biologia (`biology.js`, tryb
+  `data-mode="genetics"`), DNA `js/models/plants/growkit/dna.js` (geny = allele gatunków, `fromDNA` składa gatunek),
+  opis `docs/labs/genetics.md`. Nic spoza repertuaru: gen bierze pola dawcy bez zmian, bez wartości pośrednich.
+  Nowy gatunek w `species.js` — dopisać literę w `CODE` i sprawdzić allele genów (`GENES`).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

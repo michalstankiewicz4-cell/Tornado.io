@@ -8,10 +8,13 @@ import { SPECIES } from '../../models/plants/growkit/species.js';
 import { growTree, cutWound } from '../../models/plants/growkit/grow.js';
 import { createTreeView } from '../../models/plants/growkit/mesh.js';
 import { loadState } from '../shared/saved.js';
+import { GENES, CODE, speciesDNA, allowed, fixDNA, okDNA, dnaCode, parseCode, randomDNA, fromDNA } from '../../models/plants/growkit/dna.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
-const KEY = 'tornado.biology.v1';
+// laboratorium genetyczne (labs/genetics.html, body data-mode="genetics"): ta sama strona, roślina z DNA (dna.js)
+const GEN = document.body.dataset.mode === 'genetics';
+const KEY = GEN ? 'tornado.genetics.v1' : 'tornado.biology.v1';
 const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString('pl', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
 const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
 // parametry modelu w UI: [klucz, nazwa, min, max, krok, opis]
@@ -31,11 +34,14 @@ const DEF = (sp) => ({ species: sp.id, years: sp.years || 50, seed: 1, apical0: 
 const CUT_KINDS = { bud: 'Skrócenie nad pąkiem', stub: 'Skrócenie z kikutem', collar: 'Usunięcie przy obrączce', flush: 'Na równo z pniem (błąd)' };
 const okCut = (c) => c && typeof c === 'object' && Number.isFinite(c.t) && c.t >= 0 && c.t <= 70 && Number.isInteger(c.node) && c.node >= 0
   && Number.isFinite(c.pos) && c.pos >= 0 && c.pos <= 1 && Object.hasOwn(CUT_KINDS, c.kind) && Number.isFinite(c.angle) && c.angle >= -60 && c.angle <= 60;
-const S = loadState(KEY, { ...DEF(SPECIES.oak), age: 40.6, speed: 1, leaves: true, autoCam: true, weather: 'fair', sunEl: 38, sunAz: 215, cuts: [], cutKind: 'bud', cutAngle: 0 }, {
+const DNA0 = { ...speciesDNA('oak'), leaf: 'birch', flower: 'rose' };   // pierwsza roślina laboratorium genetycznego: dąb z liśćmi brzozy i kwiatami róży
+const S = loadState(KEY, { ...(GEN ? { ...DEF(fromDNA(DNA0)), dna: DNA0, age: 12.47 } : DEF(SPECIES.oak)), ...(GEN ? {} : { age: 40.6 }), dnaAge: 0, speed: 1, leaves: true, autoCam: true, weather: 'fair', sunEl: 38, sunAz: 215, cuts: [], cutKind: 'bud', cutAngle: 0 }, {
   cuts: (v) => Array.isArray(v) && v.length <= 200 && v.every(okCut), cutKind: Object.keys(CUT_KINDS), cutAngle: (v) => v >= -60 && v <= 60,
-  species: Object.keys(SPECIES), weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, speed: (v) => v > 0 && v <= 16,
+  species: GEN ? ['gmo'] : Object.keys(SPECIES), dna: okDNA, weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, speed: (v) => v > 0 && v <= 16,
   ...Object.fromEntries(PARAMS.map(([k, , lo, hi]) => [k, (v) => v >= lo && v <= hi])),
 });
+// gatunek teraz: w laboratorium genetycznym — złożony z DNA
+const spNow = () => (GEN ? fromDNA(S.dna) : SPECIES[S.species]);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 
 const stage = createStage($('view'), { shadow: 4096 });
@@ -51,32 +57,32 @@ const upd = () => { const r = view.update(S.age, { leaves: S.leaves }); if (view
 // limit metamerów: przy skrajnych parametrach (70 lat, duży zasób, bez samooczyszczania) drzewo ma ponad milion
 // metamerów i kilka GB pamięci; symulacja kończy się wtedy na roku, w którym limit przekroczono — i mówi o tym
 const MAX_NODES = 600000;
-const simOpts = () => ({ years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: canPrune(SPECIES[S.species]) ? S.cuts : [], maxNodes: MAX_NODES });
+const simOpts = () => ({ years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: canPrune(spNow()) ? S.cuts : [], maxNodes: MAX_NODES });
 // liczenie na tej stronie (BiologyApi, testy — od razu, bez czekania)
 function regrow() {
   if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }   // liczenie w wątku jest już nieaktualne
   const t0 = performance.now();
-  applyTree(growTree(SPECIES[S.species], simOpts()), performance.now() - t0);
+  applyTree(growTree(spNow(), simOpts()), performance.now() - t0);
 }
 // liczenie w osobnym wątku (grow-worker.js): strona odpowiada; nowe liczenie przerywa poprzednie
 let worker = null, cancelJob = null, jobId = 0;
 function growAsync(onProgress) {
   if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }
   return new Promise((resolve, reject) => {
-    const species = S.species, id = ++jobId, t0 = performance.now();
+    const species = S.species, dna = GEN ? { ...S.dna } : null, spJob = spNow(), id = ++jobId, t0 = performance.now();
     let w;
     try { w = new Worker(new URL('../../models/plants/growkit/grow-worker.js', import.meta.url), { type: 'module' }); }
-    catch { const t = growTree(SPECIES[species], simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); return; }
+    catch { const t = growTree(spJob, simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); return; }
     worker = w; cancelJob = () => { cancelJob = null; reject(Object.assign(new Error('przerwane'), { cancelled: true })); };
     const end = () => { w.terminate(); if (worker === w) { worker = null; cancelJob = null; } };
     w.onmessage = (e) => {
       const d = e.data; if (d.id !== id) return;
       if (d.progress) { if (onProgress) onProgress(...d.progress); return; }
       end();
-      if (d.error) reject(new Error(d.error)); else { d.tree.sp = SPECIES[species]; resolve({ tree: d.tree, ms: performance.now() - t0 }); }
+      if (d.error) reject(new Error(d.error)); else { d.tree.sp = spJob; resolve({ tree: d.tree, ms: performance.now() - t0 }); }
     };
-    w.onerror = (ev) => { ev.preventDefault(); end(); try { const t = growTree(SPECIES[species], simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); } catch (err) { reject(err); } };
-    w.postMessage({ id, species, opts: simOpts() });
+    w.onerror = (ev) => { ev.preventDefault(); end(); try { const t = growTree(spJob, simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); } catch (err) { reject(err); } };
+    w.postMessage({ id, species, dna, opts: simOpts() });
   });
 }
 let started = false;
@@ -159,10 +165,10 @@ function chart() {
 }
 
 /* ---------------- UI drzewa ---------------- */
-Object.entries(SPECIES).forEach(([k, s]) => $('species').append(el('option', { value: k, textContent: `${s.name} (${s.latin})` })));
-$('species').value = S.species;
+if ($('species')) Object.entries(SPECIES).forEach(([k, s]) => $('species').append(el('option', { value: k, textContent: `${s.name} (${s.latin})` })));
+if ($('species')) $('species').value = S.species;
 // inny gatunek — jego parametry domyślne i nowe drzewo (cięcia do niego nie pasują)
-$('species').onchange = () => { const k = $('species').value; if (!Object.hasOwn(SPECIES, k)) return; Object.assign(S, DEF(SPECIES[k])); S.cuts = []; fill(); save(); regrowUi(); };
+if ($('species')) $('species').onchange = () => { const k = $('species').value; if (!Object.hasOwn(SPECIES, k)) return; Object.assign(S, DEF(SPECIES[k])); S.cuts = []; fill(); save(); regrowUi(); };
 const outs = {};
 for (const [k, name, lo, hi, step, title] of PARAMS) {
   const inp = el('input', { type: 'range', min: lo, max: hi, step, value: S[k], title }), out = el('output');
@@ -173,7 +179,33 @@ for (const [k, name, lo, hi, step, title] of PARAMS) {
 }
 const fill = () => { for (const k in outs) { outs[k][0].value = S[k]; outs[k][1](); } };
 $('regrow').onclick = () => { S.cuts = []; regrowUi(); };   // inne parametry — inne drzewo, cięcia do niego nie pasują
-$('defaults').onclick = () => { Object.assign(S, DEF(SPECIES[S.species])); S.cuts = []; fill(); save(); regrowUi(); };
+$('defaults').onclick = () => { Object.assign(S, DEF(spNow())); S.cuts = []; fill(); save(); regrowUi(); };
+/* ---------------- laboratorium genetyczne: geny ---------------- */
+// każdy gen — lista dawców (gatunków), których allel wolno wybrać przy danym pokroju; zmiana genu — nowa roślina
+// (parametry z okna Drzewo wracają do wartości pokroju, bo to on niesie geny wzrostu)
+const SP_NAME = (k) => (k === '-' ? 'brak' : SPECIES[k].name);
+function setDNA(d, why) { S.dna = fixDNA(d); Object.assign(S, DEF(fromDNA(S.dna))); S.cuts = []; fill(); save(); genesUi(); if (why) $('dnaWhy').textContent = why; regrowUi('Roślina rośnie'); }
+function genesUi() {
+  if (!GEN) return;
+  const d = S.dna;
+  $('genes').replaceChildren(...GENES.map((g) => {
+    const sel = el('select', { title: g.what }); sel.setAttribute('aria-label', g.name);
+    for (const k of allowed(g.key, d.form)) sel.append(el('option', { value: k, textContent: (k === '-' ? '— ' : `${CODE[k]} · `) + SP_NAME(k) }));
+    sel.value = d[g.key];
+    sel.onchange = () => setDNA({ ...S.dna, [g.key]: sel.value }, `${g.name}: ${SP_NAME(sel.value)}.`);
+    return el('div', { className: 'row', title: g.what }, el('span', { textContent: g.name }), sel, el('output', { textContent: d[g.key] === '-' ? '-' : CODE[d[g.key]] }));
+  }));
+  $('dnaCode').value = dnaCode(d);
+  $('dnaName').textContent = fromDNA(d).name;
+  $('dnaStrand').replaceChildren(...GENES.map((g) => { const k = d[g.key]; return el('span', { className: `base b-${k === '-' ? 'none' : k}`, textContent: k === '-' ? '-' : CODE[k], title: `${g.name}: ${SP_NAME(k)}` }); }));
+}
+if (GEN) {
+  Object.entries(SPECIES).forEach(([k, s]) => $('dnaFrom').append(el('option', { value: k, textContent: `${CODE[k]} · ${s.name}` })));
+  $('dnaRandom').onclick = () => setDNA(randomDNA(), 'Wylosowany zestaw genów.');
+  $('dnaLike').onclick = () => { const k = $('dnaFrom').value; if (Object.hasOwn(SPECIES, k)) setDNA(speciesDNA(k), `DNA gatunku: ${SPECIES[k].name}.`); };
+  $('dnaCode').onchange = () => { const d = parseCode($('dnaCode').value); if (d) setDNA(d, 'DNA z zapisu.'); else { $('dnaWhy').textContent = `Zły zapis: ${GENES.length} znaków, litery gatunków (${Object.values(CODE).join(' ')}) albo „-”, geny pasujące do pokroju.`; $('dnaCode').value = dnaCode(S.dna); } };
+  genesUi();
+}
 $('newTree').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 998); S.cuts = []; fill(); save(); regrowUi(); };
 $('showLeaves').checked = S.leaves; $('showLeaves').onchange = () => { S.leaves = $('showLeaves').checked; save(); dirty = true; };
 $('autoCam').checked = S.autoCam; $('autoCam').onchange = () => { S.autoCam = $('autoCam').checked; save(); };
@@ -435,8 +467,13 @@ regrowUi('Drzewo rośnie');
 // BiologyApi: grow(params) — od nowa (pola jak w oknie Drzewo, species: 'oak' | 'crape'), at(lata) — wiek i pora roku, season('Wiosna'|…),
 // play(bool), view(nazwa ujęcia), state() — wiek, wysokość, pierśnica, liście; frame() — PNG
 const API = {
+  // laboratorium genetyczne: dna(d | zapis literami) — nowa roślina; random() — losowy zestaw genów; genes() — opis genów
+  dna(d) { if (!GEN) throw new Error('BiologyApi.dna: tylko w labs/genetics.html'); const v = typeof d === 'string' ? parseCode(d) : d && okDNA(d) ? d : null; if (!v) throw new Error('BiologyApi.dna: złe DNA'); S.dna = fixDNA(v); Object.assign(S, DEF(fromDNA(S.dna))); S.cuts = []; fill(); save(); genesUi(); regrow(); setAge(S.age); info = upd(); dirty = false; return { code: dnaCode(S.dna), name: tree.sp.name, ...this.state() }; },
+  random() { return this.dna(randomDNA()); },
+  genes() { return GENES.map((g) => ({ key: g.key, name: g.name, value: GEN ? S.dna[g.key] : null, allowed: GEN ? allowed(g.key, S.dna.form) : g.tree })); },
   grow(p = {}) {
     if (p.species !== undefined) {   // inny gatunek: jego parametry domyślne, cięcia znikają
+      if (GEN) throw new Error('BiologyApi.grow: w laboratorium genetycznym gatunek ustawia dna()');
       if (!Object.hasOwn(SPECIES, p.species)) throw new Error(`BiologyApi.grow: species — ${Object.keys(SPECIES).join(', ')}`);
       Object.assign(S, DEF(SPECIES[p.species])); S.cuts = []; $('species').value = S.species;
     }
