@@ -136,6 +136,128 @@ export function createTreeView(tree) {
   }
 
   // update(t, { leaves: false }) — bez budowy liści (ukryte): liczy tylko, ile ich jest, tym samym losem co z budową
+  // ---------- opadanie liści ----------
+  // Liczby [B]/[P] w docs/labs/biology.md → „Opadanie liści i ściółka”.
+  const DRY = 0.025;          // [P] usychanie na drzewie przed opadnięciem: ~9 dni
+  const DECAY = 0.45;         // [B] rozkład ściółki dębu: 25–55 % masy w pierwszym roku → k ≈ 0,3–0,8 na rok; środek
+  const LITTER_MIN = 0.35;    // [P] poniżej tej masy liść rozpada się na okruchy — znika ze ściółki (~2,3 roku)
+  const LITTER_CAP = 50000;   // [P] najwięcej liści ściółki na karcie — przy większej liczbie co któryś (ten sam los co rok)
+  const FALL_V = 1.0;         // [B] prędkość opadania liścia ~1 m/s: opór płaskiej blaszki (Cd ~1,2, 80 g/m²) — liczone, nie mierzone
+  // losowania liścia: tyle samo, czy liść jest na drzewie, czy już spadł (inaczej los kolejnych liści zależy od chwili)
+  const skipR = (r, sh, j) => { if (!sh && j >= sp.leaves) r(); r(); r(); };
+  const dryIdx = [];          // liście, które zaraz spadną (indeksy w leaves) — start spadających
+  const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
+  // węzły i krótkopędy według roku narodzin (liście opadają z liści danego roku)
+  const byYear = [], shortByYear = [];
+  for (const n of nodes) (byYear[n.y] ||= []).push(n);
+  for (const sh of tree.short) (shortByYear[sh.y] ||= []).push(sh);
+  let litter = null, litterCap = 0;
+  function ensureLitter(n) {
+    if (n <= litterCap) return;
+    if (litter) { group.remove(litter); litter.dispose(); }
+    litterCap = Math.ceil(n * 1.3 + 64);
+    litter = new THREE.InstancedMesh(leafGeo, lm, litterCap); litter.name = 'ściółka';
+    litter.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(litterCap * 3), 3);
+    litter.receiveShadow = true; litter.frustumCulled = false; group.add(litter);
+  }
+  // ściółka: liście, które spadły (rok y w chwili y + fallAt; zostające na zimę — wiosną, gdy pękają pąki), leżą tam,
+  // gdzie upadły (spod gałęzi, odniesione o 0,15–0,5 wysokości spadania — trzepotanie i koziołkowanie), płasko;
+  // brązowieją, ciemnieją, kurczą się (masa e^(−k·t)) i znikają, gdy zostanie LITTER_MIN masy
+  // dane ściółki roku y (liczone raz): dla każdego liścia [x, z, odchylenie, chwila upadku, wielkość, los]; co któryś,
+  // gdy liści jest więcej niż LITTER_CAP / 4 na rok (ten sam los przy każdym wywołaniu)
+  const litterYear = new Map();
+  function litterOf(yy) {
+    if (litterYear.has(yy)) return litterYear.get(yy);
+    const keepDryY = yy + ph.fall[1] < ph.keepDryAge, out = [];
+    const visit = (n, sh) => {
+      if (n.dead <= yy) return;
+      const r = lcg(sh ? (seedL[n.i] ^ Math.imul(sh.k + 1, 2654435761)) >>> 0 : seedL[n.i]), cnt = sh ? sp.shortLeaves : (n.main < 0 || nodes[n.main].y !== n.y ? sp.leaves + (sp.rosette || 0) : sp.leaves);
+      for (let j = 0; j < cnt; j++) {
+        const rr = r(); skipR(r, sh, j);
+        const land = keepDryY && rr < 0.7 ? yy + 1 + ph.burst + rr * 0.05 : yy + ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]);
+        if (n.removed <= land) continue;
+        const sk = sh ? sh.k + 1 : 0, h1 = hash(n.i * 31 + j, sk * 7 + 1), h2 = hash(n.i * 31 + j, sk * 7 + 2), h3 = hash(n.i * 31 + j, sk * 7 + 3);
+        const hgt = Math.max(0, n.p1[1]), dist = hgt * (0.15 + 0.35 * h1), a = h2 * Math.PI * 2;
+        out.push(n.p1[0] + Math.cos(a) * dist, n.p1[2] + Math.sin(a) * dist, (h1 * 17) % (Math.PI * 2), land, sp.leaf[0] * (0.8 + 0.4 * rr), h3);
+      }
+    };
+    for (const n of byYear[yy] || []) visit(n, null);
+    for (const sh of shortByYear[yy] || []) visit(nodes[sh.n], sh);
+    const total = out.length / 6, keep = Math.min(1, LITTER_CAP / 4 / Math.max(1, total)), arr = [];
+    for (let q = 0; q < out.length; q += 6) if (keep >= 1 || hash(q, yy) < keep) for (let k = 0; k < 6; k++) arr.push(out[q + k]);
+    const A = new Float32Array(arr); litterYear.set(yy, A);
+    if (litterYear.size > 8) litterYear.delete(litterYear.keys().next().value);
+    return A;
+  }
+  // ściółka: liście, które spadły (rok y w chwili y + fallAt; zostające na zimę — wiosną, gdy pękają pąki), leżą tam,
+  // gdzie upadły (spod gałęzi, odniesione o 0,15–0,5 wysokości spadania — trzepotanie i koziołkowanie), płasko;
+  // brązowieją, ciemnieją, kurczą się (masa e^(−k·t)) i znikają, gdy zostanie LITTER_MIN masy
+  function updateLitter(t) {
+    const Y0 = Math.floor(t), years = [];
+    let total = 0;
+    for (let yy = Math.max(0, Y0 - 3); yy <= Y0; yy++) { const A = litterOf(yy); years.push(A); total += A.length / 6; }
+    if (!total) { if (litter) litter.count = 0; return 0; }
+    ensureLitter(total);
+    const ic = litter.instanceColor.array, e = m4.elements;
+    let nl = 0;
+    for (const A of years) for (let q = 0; q < A.length; q += 6) {
+      const land = A[q + 3];
+      if (t < land) continue;
+      const M = Math.exp(-DECAY * (t - land));
+      if (M < LITTER_MIN) continue;
+      const yaw = A[q + 2], Lg = A[q + 4] * Math.sqrt(M), h3 = A[q + 5], c = Math.cos(yaw), sn = Math.sin(yaw), W = Lg * 0.75;
+      // płasko na ziemi: x — w poprzek liścia, y (długość liścia) — wzdłuż gruntu, z (normalna) — w górę
+      e[0] = -sn * W; e[1] = 0; e[2] = c * W; e[3] = 0;
+      e[4] = c * Lg; e[5] = (h3 - 0.5) * 0.15 * Lg; e[6] = sn * Lg; e[7] = 0;
+      e[8] = 0; e[9] = Lg; e[10] = 0; e[11] = 0;
+      e[12] = A[q]; e[13] = 0.003 + 0.004 * h3; e[14] = A[q + 1]; e[15] = 1;
+      litter.setMatrixAt(nl, m4);
+      const age = Math.min(1, (1 - M) / (1 - LITTER_MIN)), v = 0.9 + 0.2 * h3;
+      col.setRGB((LK.fallen[0] + (0.2 - LK.fallen[0]) * age) * v, (LK.fallen[1] + (0.15 - LK.fallen[1]) * age) * v, (LK.fallen[2] + (0.1 - LK.fallen[2]) * age) * v, THREE.SRGBColorSpace);
+      ic[nl * 3] = col.r; ic[nl * 3 + 1] = col.g; ic[nl * 3 + 2] = col.b;
+      nl++;
+    }
+    litter.count = nl; litter.instanceMatrix.needsUpdate = true; litter.instanceColor.needsUpdate = true;
+    return nl;
+  }
+  // spadające liście (czas rzeczywisty): start z liścia, który usycha i zaraz spadnie; spadają z prędkością FALL_V,
+  // trzepoczą na boki i kołyszą się (ruch płytek: trzepotanie i koziołkowanie), na ziemi znikają — ściółkę liczy
+  // updateLitter z czasu symulacji. Ile ich naraz — pokazowo (prawdziwe tempo przy zatrzymanym czasie to kilka na
+  // minutę, przy szybkim — dziesiątki tysięcy na sekundę): w biegu z tempa opadania × tempa czasu, do 150 na s;
+  // zatrzymany czas — kilka na sekundę, gdy liście właśnie usychają
+  const FX_CAP = 400, fxList = [];
+  let fx = null, fxAcc = 0;
+  function tick(dt, speed) {
+    if (!leaves || !leaves.visible) { if (fx) fx.count = 0; fxList.length = 0; return; }
+    if (!fx) {
+      fx = new THREE.InstancedMesh(leafGeo, lm, FX_CAP); fx.name = 'spadające liście';
+      fx.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(FX_CAP * 3), 3); fx.frustumCulled = false; fx.count = 0; group.add(fx);
+    }
+    const nd = dryIdx.length, rate = nd ? Math.min(150, Math.max(Math.min(25, nd * 0.02), nd / DRY * speed)) : 0;
+    fxAcc += rate * dt;
+    while (fxAcc >= 1 && fxList.length < FX_CAP && nd) {
+      fxAcc -= 1;
+      const k = dryIdx[Math.floor(Math.random() * nd)], M = new THREE.Matrix4(); leaves.getMatrixAt(k, M);
+      const c = leaves.instanceColor.array, a = Math.random() * Math.PI * 2;
+      fxList.push({ M, p: new THREE.Vector3().setFromMatrixPosition(M), t: 0, ph: Math.random() * 6.28, w: 2 + Math.random() * 1.5, A: 0.15 + Math.random() * 0.2, dx: Math.cos(a), dz: Math.sin(a), col: [c[k * 3], c[k * 3 + 1], c[k * 3 + 2]] });
+    }
+    if (fxAcc > 1) fxAcc = 1;
+    const q = new THREE.Quaternion(), ax = new THREE.Vector3(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), rot = new THREE.Quaternion();
+    let m = 0;
+    for (let i = fxList.length - 1; i >= 0; i--) {
+      const L = fxList[i]; L.t += dt;
+      L.p.y -= FALL_V * dt; L.p.x += (L.dx * 0.15 + L.dz * L.A * L.w * Math.cos(L.w * L.t + L.ph)) * dt; L.p.z += (L.dz * 0.15 - L.dx * L.A * L.w * Math.cos(L.w * L.t + L.ph)) * dt;
+      if (L.p.y < 0.01) { fxList.splice(i, 1); continue; }
+    }
+    for (const L of fxList) {
+      L.M.decompose(pos, rot, sc);
+      ax.set(L.dx, 0, L.dz); q.setFromAxisAngle(ax, 0.8 * Math.sin(L.w * L.t + L.ph)).multiply(rot);
+      m4.compose(L.p, q, sc); fx.setMatrixAt(m, m4);
+      fx.instanceColor.array[m * 3] = L.col[0]; fx.instanceColor.array[m * 3 + 1] = L.col[1]; fx.instanceColor.array[m * 3 + 2] = L.col[2];
+      m++;
+    }
+    fx.count = m; fx.instanceMatrix.needsUpdate = true; fx.instanceColor.needsUpdate = true;
+  }
   // z końca osi rosną dalej pędy boczne (wzrost sympodialny — oś zakończona wiechą, para pąków pod nią)
   const cont = (n) => n.lats.some((l) => vis[l]);
   function update(t, { leaves: showLeaves = true } = {}) {
@@ -252,17 +374,19 @@ export function createTreeView(tree) {
         const cnt = sh ? sp.shortLeaves : per(n);
         for (let j = 0; j < cnt; j++) {   // te same losowania co niżej, bez macierzy i barw
           const rr = r(), fallAt = ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]);
-          if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { r(); r(); continue; }
-          if (lastYear && rr >= 0.7) { r(); r(); continue; }
-          if (!sh && j >= sp.leaves) r();
-          r(); r(); nl++;
+          if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { skipR(r, sh, j); continue; }
+          if (lastYear && rr >= 0.7) { skipR(r, sh, j); continue; }
+          skipR(r, sh, j); nl++;
         }
       }
       if (leaves) leaves.count = 0;
+      if (litter) litter.count = 0;
+      dryIdx.length = 0;
       updateFlowers(t);
       return { segments: segs, leaves: nl, height, triangles: ix / 3 };
     }
     ensureLeaves(Math.max(1, want.reduce((a, i) => a + (i < 0 ? sp.shortLeaves : per(nodes[i])), 0)));
+    dryIdx.length = 0;
     const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), pa = new THREE.Vector3(), bl = new THREE.Vector3(), rt = new THREE.Vector3(), nm = new THREE.Vector3(), ref = new THREE.Vector3();
     const ic = leaves.instanceColor.array;
     for (const w of want) {
@@ -279,18 +403,21 @@ export function createTreeView(tree) {
       for (let j = 0; j < cnt; j++) {
         const rr = r(), fallAt = ph.fall[0] + rr * (ph.fall[1] - ph.fall[0]);
         // zostają: tegoroczne przed opadnięciem; zeszłoroczne suche (młody dąb, ~70 %)
-        if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { r(); r(); continue; }
-        if (lastYear && rr >= 0.7) { r(); r(); continue; }
+        if (!lastYear && f > fallAt && !(keepDry && rr < 0.7)) { skipR(r, sh, j); continue; }
+        if (lastYear && rr >= 0.7) { skipR(r, sh, j); continue; }
+        // usychanie na drzewie: DRY lat przed opadnięciem liść brązowieje, zwija się i zwisa; zeszłoroczne (marcescencja)
+        // i te, które zostają na zimę, są suche
+        const dry = lastYear || f > fallAt ? 1 : smooth((f - (fallAt - DRY)) / DRY);
         // liście naprzeciwległe (opposite): para w jednym miejscu metameru, kolejne pary skręcone o 90°
         const pj = sp.opposite ? j >> 1 : j, pn = sp.opposite ? Math.max(1, sp.leaves >> 1) : sp.leaves;
         const az = (n.bud.az || 0) + (sp.opposite ? (j & 1) * 180 + pj * 90 : j * (sp.leafSpread ?? sp.divergence)) * Math.PI / 180, s = sh ? 0.97 : j < sp.leaves ? (pj + 0.6) / pn : 0.92 + 0.08 * r();
         pa.copy(ax0).applyAxisAngle(d, az);
-        bl.copy(pa).multiplyScalar(0.8).addScaledVector(d, 0.45).addScaledVector(up, 0.35 + r() * 0.3).normalize();
+        bl.copy(pa).multiplyScalar(0.8).addScaledVector(d, 0.45).addScaledVector(up, 0.35 + r() * 0.3 - 0.9 * dry).normalize();
         rt.crossVectors(bl, up); if (rt.lengthSq() < 1e-4) rt.copy(pa); rt.normalize();
         nm.crossVectors(rt, bl).normalize();
         const roll = (r() - 0.5) * 0.7; rt.applyAxisAngle(bl, roll); nm.applyAxisAngle(bl, roll);
         const Lg = sp.leaf[0] * (0.8 + 0.4 * rr) * Math.max(0.05, e);
-        m4.makeBasis(rt.clone().multiplyScalar(Lg), bl.clone().multiplyScalar(Lg), nm.clone().multiplyScalar(Lg));
+        m4.makeBasis(rt.clone().multiplyScalar(Lg * (1 - 0.4 * dry)), bl.clone().multiplyScalar(Lg), nm.clone().multiplyScalar(Lg));
         m4.setPosition(px + d.x * len * s + pa.x * 0.008, py + d.y * len * s + pa.y * 0.008, pz + d.z * len * s + pa.z * 0.008);
         leaves.setMatrixAt(nl, m4);
         // barwa: młody liść jasnożółtozielony (świętojański — czerwonawy), dojrzały ciemnozielony, jesienią brązowy
@@ -298,15 +425,18 @@ export function createTreeView(tree) {
         const young = sh || n.spring ? LK.young : LK.lammas, mature = [LK.mature[0] + rr * 0.04, LK.mature[1] + rr * 0.05, LK.mature[2]];
         let c = young.map((x, k) => x + (mature[k] - x) * smooth(age));
         const au = lastYear ? 1 : smooth((f - ph.autumn - rr * 0.035) / 0.05);
-        if (au > 0) { const brown = au > 0.6 && (f > fallAt || lastYear) ? LK.fallen : [LK.autumn[0] + rr * 0.15, LK.autumn[1], LK.autumn[2]]; c = c.map((x, k) => x + (brown[k] - x) * au); }
+        if (au > 0) { const ac = [LK.autumn[0] + rr * 0.15, LK.autumn[1], LK.autumn[2]]; c = c.map((x, k) => x + (ac[k] - x) * au); }
+        if (dry > 0) c = c.map((x, k) => x + (LK.fallen[k] - x) * dry);
+        if (dry > 0.3 && !lastYear && f <= fallAt) dryIdx.push(nl);   // zaraz spadnie — stąd startują spadające liście (tick)
         col.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
         ic[nl * 3] = col.r; ic[nl * 3 + 1] = col.g; ic[nl * 3 + 2] = col.b;
         nl++;
       }
     }
     leaves.count = nl; leaves.instanceMatrix.needsUpdate = true; leaves.instanceColor.needsUpdate = true;
+    const nlit = updateLitter(t);
     const nfl = updateFlowers(t);
-    return { segments: segs, leaves: nl, height, triangles: ix / 3 + nl * 28 + nfl * 160, flowers: nfl };
+    return { segments: segs, leaves: nl, height, triangles: ix / 3 + (nl + nlit) * 28 + nfl * 160, flowers: nfl, litter: nlit };
   }
   // węzeł pod wierzchołkiem kory (z promienia myszy) i miejsce metameru w ostatnio narysowanej chwili
   const nodeAtVertex = (vi) => (vi >= 0 && vi < VN.length ? VN[vi] : -1);
@@ -321,7 +451,9 @@ export function createTreeView(tree) {
     geo.dispose(); bark.material.dispose();
     if (leaves) { group.remove(leaves); leaves.dispose(); leaves = null; leafCap = 0; }
     leafGeo.dispose(); lm.dispose(); depth.dispose();
+    if (litter) { group.remove(litter); litter.dispose(); litter = null; }
+    if (fx) { group.remove(fx); fx.dispose(); fx = null; }
     if (flowers) { group.remove(flowers); flowers.geometry.dispose(); flowers.material.dispose(); flowers.customDepthMaterial.dispose(); flowers.dispose(); }
   }
-  return { group, bark, get leaves() { return leaves; }, update, nodeAtVertex, frame, dispose };
+  return { group, bark, get leaves() { return leaves; }, get litter() { return litter; }, get falling() { return fxList.length; }, update, tick, nodeAtVertex, frame, dispose };
 }

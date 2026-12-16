@@ -288,6 +288,29 @@ skrzyżowane), wiechy jako stożki z kwiatkami w teksturze (`floretMap`), od `fl
 do wiosny. Koniec osi, z którego rosną dalej pędy, ma pełną grubość i denko (bez szpica — inaczej pnie wyglądały
 jak łańcuch). Pierśnica: najgrubszy żywy pęd na 1,3 m (wiele pni). Doktor: `plants/crape-…` — 11 modeli, czyste.
 
+## Opadanie liści i ściółka (biologia 0.5.0)
+
+- **Usychanie na drzewie:** przez `DRY` = 0,025 roku (~9 dni) [P] przed opadnięciem liść przechodzi od barwy jesiennej
+  do suchej, brązowej (`look.fallen`), zwija się (szerokość −40 %) i zwisa. Chwila opadnięcia każdego liścia jest
+  z `phen.fall` jak dotąd. Liście zostające na zimę (młody dąb, marcescencja) są suche do wiosny, a spadają, gdy
+  pękają pąki (pąki wypychają je wiosną — [B], ~2 tygodnie rozrzutu [P]).
+- **Spadanie:** spadające liście to obraz w czasie rzeczywistym. Startują z liści, które właśnie usychają, i spadają
+  z prędkością ~1 m/s, trzepocząc na boki i kołysząc się. Ruch liści i płytek to według badań trzepotanie
+  (z boku na bok) i koziołkowanie (Andersen, Pesavento, Wang 2005). Prędkość 1 m/s jest policzona z oporu płaskiej blaszki
+  (Cd ~1,2, ~80 g/m²) — nie z pomiaru [P]. Ile leci naraz — pokazowo: w biegu z tempa opadania i tempa czasu
+  (najwyżej 150 na s), przy zatrzymanym czasie kilka na sekundę, gdy liście właśnie usychają. Naprawdę przy
+  zatrzymanym czasie spadałoby kilka liści na minutę.
+- **Ściółka:** liść leży tam, gdzie upadł: pod swoją gałęzią, odniesiony o 0,15–0,5 wysokości spadania [P]. Liście
+  o kształcie symetrycznym spadają szybciej i bliżej drzewa, a klapowane i niesymetryczne dalej (Biviano i Jensen 2025).
+  Leży płasko, brązowieje i ciemnieje, kurczy się z masą
+  M = e^(−k·t), k = 0,45 na rok [B]: ściółka dębu traci w pierwszym roku 25–55 % masy (zebrane wyniki z badań
+  w workach siatkowych), czyli k ≈ 0,3–0,8. Zimą rozkład jest wolniejszy (< 10 % w pierwszych 50 dniach) — model
+  tego nie uwzględnia [P]. Liść znika, gdy zostanie 35 % masy (~2,3 roku) [P]. Liczone 4 ostatnie lata, najwyżej
+  50 tys. liści naraz [P] — przy większej liczbie co któryś liść (ten sam przy każdym widoku). Dane roku liczone raz.
+- Losowania liścia są teraz takie same bez względu na to, czy liść jest na drzewie, czy już spadł (wcześniej liście
+  rozety ze szczytu pędu losowały inaczej po opadnięciu sąsiednich, więc ściółka nie zgadzałaby się z drzewem);
+  w lecie liczba i ułożenie liści bez zmian.
+
 ## Dalej (propozycje)
 
 Przycinanie: poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia,
@@ -296,6 +319,15 @@ brzoza — zwisające pędy), las: kilka drzew w jednej siatce cienia (konkurenc
 Do przeniesienia do GameLaboratory razem z PlantKit.
 
 ## Źródła
+
+Opadanie liści i ściółka:
+- Andersen, A., U. Pesavento, Z. J. Wang (2005): Unsteady aerodynamics of fluttering and tumbling plates. *Journal of
+  Fluid Mechanics* 541: 65–90 — trzepotanie i koziołkowanie spadających płytek przy Re ~10³ (jak liść).
+- Biviano, M. D., K. H. Jensen (2025): Settling aerodynamics is a driver of symmetry in deciduous tree leaves.
+  *Journal of the Royal Society Interface* (arXiv 2409.05514) — kształt liścia a prędkość i odległość spadania.
+- Przegląd w PMC3760071 (Strickland i in.): utrata masy ściółki po roku — dąb 25–55 %, dereń 50–75 %; zimą < 10 %
+  w pierwszych 50 dniach. Davey i in. (2007), *Canadian Journal of Botany* 85: 16–24 — ściółka *Quercus robur*,
+  worki na 3–31 miesięcy, granica rozkładu 57–95 % masy.
 
 Lagerstremia:
 - Gilman, E. F., G. W. Knox, P. Gomez-Zlatar (2008): Pruning method affects flowering and sprouting on crapemyrtle.

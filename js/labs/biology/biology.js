@@ -404,6 +404,7 @@ function loop(now) {
     info = upd(); dirty = false; buildT = now; placeWounds(); placeMark();
     if (S.autoCam) camFor('Całe drzewo');
   }
+  view.tick(dt, playing ? S.speed : 0);   // spadające liście (czas rzeczywisty)
   moveKeys(dt);
   camera.position.set(orbit.target.x + orbit.dist * Math.sin(orbit.yaw) * Math.cos(orbit.pitch), orbit.target.y + orbit.dist * Math.sin(orbit.pitch), orbit.target.z + orbit.dist * Math.cos(orbit.yaw) * Math.cos(orbit.pitch));
   if (camera.position.y < 0.15) camera.position.y = 0.15;
@@ -435,7 +436,7 @@ const API = {
   season(name) { if (!Object.hasOwn(SEASONS, name)) throw new Error(`BiologyApi.season: ${Object.keys(SEASONS).join(', ')}`); return this.at(Math.floor(S.age) + SEASONS[name]); },
   play(on = true) { setPlay(!!on); },
   view(name) { if (!Object.hasOwn(CAMS, name)) throw new Error(`BiologyApi.view: ${Object.keys(CAMS).join(', ')}`); camMode = name; S.autoCam = name === 'Całe drzewo'; camFor(name); return name; },
-  state() { const s = tree.stats[Math.min(tree.stats.length - 1, Math.floor(S.age))]; return { age: S.age, height: info ? info.height : s.height, dbh: s.dbh, crown: s.crown, leaves: info ? info.leaves : 0, nodes: s.nodes, segments: info ? info.segments : 0, simMs: Math.round(simMs) }; },
+  state() { const s = tree.stats[Math.min(tree.stats.length - 1, Math.floor(S.age))]; return { age: S.age, height: info ? info.height : s.height, dbh: s.dbh, crown: s.crown, leaves: info ? info.leaves : 0, litter: info ? info.litter || 0 : 0, falling: view ? view.falling : 0, nodes: s.nodes, segments: info ? info.segments : 0, simMs: Math.round(simMs) }; },
   stats() { return tree.stats.map((s) => ({ ...s })); },
   // przycinanie: select({ node, pos }) — wskazanie (jak kliknięcie), cut({ kind, angle }) — cięcie w chwili S.age,
   // cuts() — lista z raną, uncut(i), zoom(i | 'sel'), newTree(seed?)

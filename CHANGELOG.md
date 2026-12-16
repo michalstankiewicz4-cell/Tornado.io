@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.99.0 — 2026-12-16
+- Laboratorium biologiczne 0.5.0: opadanie liści. Opis i liczby w `docs/labs/biology.md` → „Opadanie liści
+  i ściółka”.
+  - **Usychanie na drzewie:** ok. 9 dni przed opadnięciem liść brązowieje, zwija się i zwisa.
+  - **Spadające liście** w czasie rzeczywistym: ~1 m/s, trzepoczą i kołyszą się. Ile ich leci naraz — pokazowo.
+  - **Ściółka:** liście leżą pod gałęzią, z której spadły. Rozkładają się z k = 0,45 na rok (dąb: 25–55 % masy
+    w pierwszym roku), ciemnieją, kurczą się i znikają po ~2,3 roku. Najwyżej 50 tys. liści naraz.
+  - Liście zostające na zimę spadają wiosną, gdy pękają pąki.
+- `BiologyApi.state()`: `litter`, `falling`. Losowania liścia nie zależą od tego, czy liść już spadł. Przykład dębu
+  bez zmian.
+
 ## 0.98.0 — 2026-12-16
 - Laboratorium biologiczne 0.4.0: **lagerstremia indyjska** (*Lagerstroemia indica*), drugi gatunek GrowKit (wybór
   gatunku w oknie Drzewo, `BiologyApi.grow({ species: 'crape' })`). Ten sam rdzeń modelu co dąb plus cztery reguły
