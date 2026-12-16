@@ -51,7 +51,9 @@ function regrow() {
   const t0 = performance.now();
   tree = growTree(sp, { years: S.years, seed: S.seed, apical: [S.apical0, S.apical1], alpha: S.alpha, shed: S.shed, leonardo: S.leonardo, light: S.light, gravity: S.gravity, angle: S.angle, cuts: S.cuts });
   simMs = performance.now() - t0;
-  if (view) { scene.remove(view.group); view.bark.geometry.dispose(); }
+  // zaznaczenie wskazuje metamer starego drzewa — w nowym ten numer to inna gałąź albo nic
+  if (sel) { sel = null; showSel(); $('selInfo').textContent = SEL_HINT; }
+  if (view) { scene.remove(view.group); view.dispose(); }   // kora, liście, materiały — tekstury są wspólne, zostają
   view = createTreeView(tree); scene.add(view.group);
   $('age').max = String(tree.years - 0.001);
   if (S.age > tree.years - 0.001) S.age = tree.years - 0.4;
@@ -175,6 +177,7 @@ addEventListener('keydown', (e) => {
 // Wskazanie: promień myszy w korę → metamer i miejsce wzdłuż niego. Cięcie dopisuje się do S.cuts (chwila = suwak
 // Wiek) i drzewo liczy się od nowa z cięciami (grow.js: applyCut); późniejsze cięcia znikają, bo drzewo po nich jest inne.
 let picking = false, sel = null;
+const SEL_HINT = $('selInfo').textContent;
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 const markMat = new THREE.MeshBasicMaterial({ color: 0xff4a3a, depthTest: false, transparent: true, opacity: 0.9 });
 const mark = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 32), markMat); mark.renderOrder = 10; mark.visible = false; scene.add(mark);
@@ -220,6 +223,7 @@ const dormant = (t) => seasonOf(t) !== 'sezon wegetacji';
 const lowReserve = (t) => { const f = t - Math.floor(t), ph = tree.sp.phen; return f > ph.burst + ph.flush && f < 0.75; };   // jak w grow.js (Kays i Canham 1991)
 function leavesUnder(i) { let c = 0; const st = [i], Y = Math.floor(S.age); while (st.length) { const n = tree.nodes[st.pop()]; if (n.removed <= S.age || n.dead <= Y) continue; if (n.y === Y) c += n.leaves; if (n.main >= 0) st.push(n.main); st.push(...n.lats); } return c; }
 function showSel() {
+  if (sel && !tree.nodes[sel.node]) sel = null;
   $('zoomSel').disabled = !sel; $('doCut').disabled = !sel;
   if (!sel) { mark.visible = false; return; }
   const n = tree.nodes[sel.node], a0 = axisStart(sel.node), Y = Math.floor(S.age);
@@ -238,7 +242,7 @@ function why() {
   }[k]);
   out.push(a !== 0 ? `Kąt ${a}° (${a > 0 ? 'w jedną' : 'w drugą'} stronę — znak to tylko kierunek skosu): rana dłuższa (pole ×${fmt(1 / Math.cos(a * Math.PI / 180), 2)}), ale zarasta od boków, więc prawie tak samo szybko; badania nie wykazały wpływu kąta na odrastanie — rada „45°” to tradycja (żeby woda spływała).` : 'Kąt 0°: prostopadle — najmniejsza rana.');
   out.push(lowReserve(S.age) ? 'Teraz środek sezonu: zapasy w korzeniach najniższe — odrośnie słabiej (w modelu o połowę, liczba przyjęta) i dopiero od następnej wiosny.' : dormant(S.age) ? 'Teraz spoczynek: zapasy w korzeniach nietknięte — najsilniejsze odrastanie wiosną.' : 'Teraz początek albo koniec sezonu: zapasów jeszcze dużo (najmniej ich od końca przyrostu pędów do późnego lata).');
-  if (sel) {
+  if (sel && tree.nodes[sel.node]) {
     const Y = Math.floor(S.age), all = tree.stats[Math.min(tree.stats.length - 1, Y)].leaves || 1;
     const root = k === 'collar' || k === 'flush' ? axisStart(sel.node).i : sel.node, part = leavesUnder(root) / all;
     if (part > 0.25) out.push(`Uwaga: usuwasz ~${fmt(part * 100, 0)} % liści — zalecenie: najwyżej 25 % korony naraz (ANSI A300). Ponad to drzewo przez 2 lata rośnie wolniej, pień przyrasta słabiej, a na poziomych konarach wyrasta więcej wilków.`);
@@ -264,6 +268,7 @@ function zoomTo(p, r, n = null) {
 }
 function zoomSel() { if (!sel) return; const f = view.frame(sel.node); if (f) zoomTo(V(f.p0).addScaledVector(V(f.d), f.len * sel.pos), f.r); }
 function doCut() {
+  if (sel && !tree.nodes[sel.node]) { sel = null; showSel(); }
   if (!sel) return null;
   const k = S.cutKind;
   if ((k === 'collar' || k === 'flush') && axisStart(sel.node).parent < 0) { why(); return null; }

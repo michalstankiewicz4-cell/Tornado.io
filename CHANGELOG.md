@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.95.6 — 2026-12-16
+- Laboratorium biologiczne 0.2.6 (punkty 3 i 4 z recenzji):
+  - Nowe drzewo (inne parametry, 🎲, cofnięcie cięcia) czyści zaznaczenie gałęzi i znacznik. Wcześniej zaznaczenie
+    wskazywało numer metameru starego drzewa: zmiana lat z zaznaczoną gałęzią rzucała TypeError w `leavesUnder()`.
+    Dodatkowo `showSel`, `why` i `doCut` sprawdzają, czy wskazana gałąź istnieje.
+  - `createTreeView(…).dispose()` zwalnia geometrię i materiał kory, liście (InstancedMesh), ich geometrię, materiał
+    i materiał cienia. Tekstury są wspólne, więc zostają. Wcześniej przy każdej podmianie drzewa zostawały bufory liści
+    na karcie. Teraz przy sześciu kolejnych drzewach liczba buforów WebGL się nie zmienia (32).
+
 ## 0.95.5 — 2026-12-16
 - Laboratorium biologiczne 0.2.5: poprawione zawieszanie strony. Zwisające dolne konary schodziły pod ziemię, wypadały
   z siatki cienia i dostawały pełne światło (`budLight` poza siatką = 1). U części drzew, np. przy ziarnie 8, od ok.

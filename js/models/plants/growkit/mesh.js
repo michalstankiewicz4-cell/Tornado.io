@@ -4,7 +4,7 @@
 //   pęd tegoroczny zielonawy, martwe gałęzie szare (stoją kilka lat, potem odpadają); szyja korzeniowa rozszerzona
 //   liście: instancje (3 na metamer, filotaksja 2/5), rosną wiosną z pędem, młode jasne, pędy świętojańskie czerwonawe,
 //   jesienią brązowieją i opadają; młode dęby (do ~15 lat) trzymają suche liście do wiosny (marcescencja)
-// createTreeView(tree) → { group, bark, leaves, update(t) → { segments, leaves, height } }
+// createTreeView(tree) → { group, bark, leaves, update(t) → { segments, leaves, height }, dispose() }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { radiusAt } from './grow.js';
 import { oakBark, oakLeaf } from './textures.js';
@@ -233,5 +233,11 @@ export function createTreeView(tree) {
     const p0 = n.parent >= 0 ? [tip[n.parent * 3], tip[n.parent * 3 + 1], tip[n.parent * 3 + 2]] : [0, 0, 0];
     return { p0, p1: [tip[i * 3], tip[i * 3 + 1], tip[i * 3 + 2]], d: n.d, len: cur[i], r: rad[i] };
   }
-  return { group, bark, get leaves() { return leaves; }, update, nodeAtVertex, frame };
+  // zwolnienie zasobów karty przy podmianie drzewa; tekstury (textures.js) są wspólne dla wszystkich drzew — zostają
+  function dispose() {
+    geo.dispose(); bark.material.dispose();
+    if (leaves) { group.remove(leaves); leaves.dispose(); leaves = null; leafCap = 0; }
+    leafGeo.dispose(); lm.dispose(); depth.dispose();
+  }
+  return { group, bark, get leaves() { return leaves; }, update, nodeAtVertex, frame, dispose };
 }
