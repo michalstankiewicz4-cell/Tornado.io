@@ -358,8 +358,16 @@ Wysokość (ziarna 1 i 2): po 2 / 3 / 5 / 8 / 12 latach 0,7–0,8 / 0,9–1,1 / 
 Kolce (`look.prickles`): płaskie, hakowate, pochylone w dół pędu, rozproszone, ok. 2,5 na 10 cm, 8 mm [P: gęstość
 i wielkość; B: kształt].
 
-Do poprawy: krzew jest jeszcze mało łukowaty, a kwiatów jest mniej niż na zdjęciach. Przycinanie wyłączone
-(`noPrune`). Doktor: `plants/rose-…`, 4 modele, czyste.
+Łuk i kwiaty (biologia 0.11.0):
+- **Łuk pędu liczony przez wszystkie lata:** pęd łukowaty (`weep.from`) wygina się według numeru metameru w osi
+  (`ax`), liczonego od nasady przez wszystkie lata. Wcześniej liczba ta zaczynała się od nowa co rok, więc przedłużenie
+  zeszłorocznego pędu znów szło w górę i krzew wyglądał na sztywny. Teraz pęd od nasady idzie w górę ok. 0,5 m, potem
+  przewisa i dalej rośnie łukiem [B: pędy łukowate, przewisające]. U wierzby (bez `from`) bez zmian.
+- **Kwiaty w kwiatostanach:** po 1–5 na końcu krótkiego pędu (`bloom.cluster`) [B], na krótkich szypułkach
+  odchylonych od osi.
+
+Po 9 latach na kwitnienie nadaje się ok. 320 końców krótkich pędów. Przy udziale 0,45 [P] i 1–5 kwiatach w kwiatostanie
+daje to kilkaset kwiatów na krzewie. Przycinanie wyłączone (`noPrune`). Doktor: `plants/rose-…`, 4 modele, czyste.
 
 ## Wierzba płacząca (biologia 0.8.0)
 

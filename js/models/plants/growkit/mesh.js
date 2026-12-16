@@ -341,7 +341,8 @@ export function createTreeView(tree) {
       let a = n; while (a.k > 0 && a.parent >= 0) a = nodes[a.parent];
       if (a.parent < 0 || nodes[a.parent].y >= n.y || hash(n.i, 40) >= Bl.prob) continue;
       const j = (hash(n.i, 41) - 0.5) * (Bl.jitter || 0.02);
-      n.fl = { type: Bl.type, open: n.y + Bl.open + j, close: n.y + Bl.close + j, end: n.y + Bl.end, size: Bl.size };
+      const C = Bl.cluster || [1, 1], cn = C[0] + Math.min(C[1] - C[0], Math.floor(hash(n.i, 42) * (C[1] - C[0] + 1)));   // kwiaty w kwiatostanie
+      n.fl = { type: Bl.type, open: n.y + Bl.open + j, close: n.y + Bl.close + j, end: n.y + Bl.end, size: Bl.size, n: cn };
     }
   }
   // kwiaty roślin zielnych: osobna kopia na każdą część typu (HERB_FLOWER)
@@ -351,8 +352,9 @@ export function createTreeView(tree) {
     for (const n of nodes) if (n.fl) (byType[n.fl.type] ||= []).push(n);
     for (const [type, list] of Object.entries(byType)) for (const part of (HERB_FLOWER[type] || (() => []))()) {
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.75 });
-      const mesh = new THREE.InstancedMesh(part.geo, mat, list.length); mesh.name = 'kwiaty';
-      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3);
+      const cap = list.reduce((a, n) => a + (n.fl.n || 1), 0);   // kwiatostan: n kwiatów na węźle
+      const mesh = new THREE.InstancedMesh(part.geo, mat, cap); mesh.name = 'kwiaty';
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; group.add(mesh);
       HF.push({ part, list, mesh });
     }
@@ -367,13 +369,17 @@ export function createTreeView(tree) {
         if (!vis[n.i]) continue;
         const st = part.stage(n, t, HT); if (!st) continue;
         const S = n.fl.size;
-        dv.set(st.dir[0], st.dir[1], st.dir[2]).normalize();
-        xa.set(1, 0, 0); if (Math.abs(dv.x) > 0.9) xa.set(0, 0, 1); za.crossVectors(xa, dv).normalize(); xa.crossVectors(dv, za).normalize();
-        m4.makeBasis(xa.multiplyScalar(S * st.w), dv.clone().multiplyScalar(S * st.h), za.multiplyScalar(S * st.w));
-        const lift = (st.lift || 0) * S;
-        m4.setPosition(tip[n.i * 3] + dv.x * lift, tip[n.i * 3 + 1] + dv.y * lift, tip[n.i * 3 + 2] + dv.z * lift);
-        mesh.setMatrixAt(m, m4); col.setRGB(st.c[0], st.c[1], st.c[2], THREE.SRGBColorSpace);
-        mesh.instanceColor.array[m * 3] = col.r; mesh.instanceColor.array[m * 3 + 1] = col.g; mesh.instanceColor.array[m * 3 + 2] = col.b; m++;
+        for (let c = 0; c < (n.fl.n || 1); c++) {
+          // kolejne kwiaty kwiatostanu: na krótkich szypułkach odchylonych od osi
+          const ox = c ? hash(n.i * 7 + c, 43) - 0.5 : 0, oz = c ? hash(n.i * 7 + c, 44) - 0.5 : 0;
+          dv.set(st.dir[0] + ox * 1.6, st.dir[1], st.dir[2] + oz * 1.6).normalize();
+          xa.set(1, 0, 0); if (Math.abs(dv.x) > 0.9) xa.set(0, 0, 1); za.crossVectors(xa, dv).normalize(); xa.crossVectors(dv, za).normalize();
+          m4.makeBasis(xa.multiplyScalar(S * st.w), dv.clone().multiplyScalar(S * st.h), za.multiplyScalar(S * st.w));
+          const lift = (st.lift || 0) * S, off = c ? S * 0.9 : 0;
+          m4.setPosition(tip[n.i * 3] + dv.x * (lift + off), tip[n.i * 3 + 1] + dv.y * (lift + off) - (c ? S * 0.3 : 0), tip[n.i * 3 + 2] + dv.z * (lift + off));
+          mesh.setMatrixAt(m, m4); col.setRGB(st.c[0], st.c[1], st.c[2], THREE.SRGBColorSpace);
+          mesh.instanceColor.array[m * 3] = col.r; mesh.instanceColor.array[m * 3 + 1] = col.g; mesh.instanceColor.array[m * 3 + 2] = col.b; m++;
+        }
       }
       mesh.count = m; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; total += m;
     }

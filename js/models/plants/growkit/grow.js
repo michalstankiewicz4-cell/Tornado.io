@@ -72,13 +72,16 @@ export function growTree(sp, o = {}) {
     // pędy zwisające (wierzba płacząca) albo łukowate (róża: weep.from metamerów w górę, potem wygięcie; upright —
     // także pędy od nasady)
     const W = sp.weep && (!upright || sp.weep.upright) && order >= sp.weep.order ? sp.weep : null, wf = W ? W.from || 0 : 0;
+    // pęd łukowaty (weep.from): wygięcie liczone od nasady osi przez wszystkie lata, nie od nowa w każdym roku
+    // (ax — numer metameru w osi); przedłużenie zeszłorocznego pędu idzie dalej łukiem
+    const par0 = parent >= 0 ? nodes[parent] : null, ax0 = par0 && par0.order === order && par0.tip ? (par0.ax || 0) + 1 : 0;
     for (let k = 0; k < nn; k++) {
       // pęd zwisający: grawitropizm przechodzi wzdłuż pędu od g gatunku do weep.g (ujemny — pęd wygina się i zwisa)
       // w weep.k metamerach; zgina się już pierwszy metamer (u wierzby zwisają też krótkie pędy)
       if (W && k === 0 && !wf) d = norm([d[0] * sp.straight, d[1] * sp.straight + (g0 + (W.g - g0) / W.k) * P.gravity, d[2] * sp.straight]);
       if (k > 0) {
         // kierunek: poprzedni (prosto) + do światła + w górę + drobny los
-        const g = W && k >= wf ? g0 + (W.g - g0) * Math.min(1, (k - wf + 1) / W.k) : g0;
+        const kk = wf ? ax0 + k : k, g = W && kk >= wf ? g0 + (W.g - g0) * Math.min(1, (kk - wf + 1) / W.k) : g0;
         const opt = lightDir(nodes[prev].p1);
         d = norm([
           d[0] * sp.straight + opt[0] * sp.tropism[0] * P.light + (rnd() - 0.5) * sp.wobble * 2,
@@ -88,6 +91,7 @@ export function growTree(sp, o = {}) {
       }
       az += sp.divergence * Math.PI / 180;
       const m = addNode(prev, d.slice(), year, k < sp.firstFlush, k, order, az);
+      if (wf) m.ax = ax0 + k;
       if (mark) m.regrow = mark;
       if (prev >= 0) {
         const pp = nodes[prev];

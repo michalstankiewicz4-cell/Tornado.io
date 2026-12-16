@@ -108,7 +108,7 @@ export const ROSE = {
   apical: [0.5, 0.45], apicalAge: 5,                                      // [P]
   alpha: 3.5, maxShoot: 20, firstFlush: 20, lammasAge: 0,                // pędy od nasady długie, łukowate [B]; liczby [P]
   activeBuds: 4, angle: 45, divergence: 144, tropism: [0.5, 0.45, 0.05], straight: 1.4, wobble: 0.12,   // [P]
-  weep: { order: 0, g: -1.6, k: 5, from: 7, upright: true },             // pędy łukowate: najpierw w górę, potem przewisają [B]; długości [P]
+  weep: { order: 0, g: -2, k: 6, from: 5, upright: true },                // pędy łukowate: najpierw w górę, potem przewisają [B]; długości [P]
   // krzew basitoniczny: przy nasadzie słaba kontrola wierzchołkowa (lam), pędy od nasady najsilniejsze [B: basitonia —
   // Barthélémy i Caraglio 2007]; pęd żyje life lat, potem obumiera i zastępują go nowe od nasady [B: krzew osiąga pełny
   // rozmiar w 5–8 lat, starzejące się pędy ogałacają się]; lam, life, p [P]
@@ -120,7 +120,7 @@ export const ROSE = {
   phen: { burst: 0.28, flush: 0.06, lammas: 0.5, autumn: 0.78, fall: [0.8, 0.88], keepDryAge: 0 },   // [P]
   // kwiaty: pojedyncze, 4–6 cm, 5 płatków, bladoróżowe lub białe, po 1–5, VI–VII; owoce (szupinki) czerwone, jajowate,
   // 1,5–2 cm, dojrzewają jesienią i zostają na krzewie miesiącami [B]; udział pędów, terminy w roku [P]
-  bloom: { type: 'rose', prob: 0.45, len: 5, open: 0.45, close: 0.5, end: 1.2, size: 0.05, jitter: 0.04, color: [0.98, 0.72, 0.8], capsule: [0.85, 0.2, 0.06] },
+  bloom: { type: 'rose', prob: 0.45, len: 5, cluster: [1, 5], open: 0.45, close: 0.5, end: 1.2, size: 0.05, jitter: 0.04, color: [0.98, 0.72, 0.8], capsule: [0.85, 0.2, 0.06] },
   look: {
     bark: 'oak', shoot: [0.32, 0.45, 0.18], youngTint: [0.75, 0.95, 0.6],   // pędy zielone do purpurowych, starsze szarobrązowe [B]; barwy [P]
     leafShape: { shape: 'elliptic', pinnate: { pairs: 3, size: 0.3, width: 0.34, angle: 60 }, petiole: 0.14, teeth: { n: 12, depth: 0.05 }, seed: 17 },   // 2–3 pary listków + szczytowy, piłkowane [B]

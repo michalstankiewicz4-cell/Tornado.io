@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.105.0 — 2026-12-16
+- Laboratorium biologiczne 0.11.0, dzika róża:
+  - pędy łukowate: wygięcie liczone od nasady osi przez wszystkie lata (`ax` w `grow.js`), więc przedłużenie
+    zeszłorocznego pędu dalej idzie łukiem;
+  - kwiaty w kwiatostanach po 1–5 (`bloom.cluster`).
+  Wierzba, dąb i lagerstremia bez zmian, doktor: 50 modeli roślin czystych.
+
 ## 0.104.0 — 2026-12-16
 - Laboratorium biologiczne 0.10.0: pokrój dzikiej róży:
   - basitonia: słaba kontrola wierzchołkowa przy nasadzie (`basal.lam`) i pąki od nasady rosnące z zapasów korzeni
