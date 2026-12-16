@@ -130,7 +130,8 @@ wartości domyślne.
 
 Przykład `SAMPLES.film` (`SAMPLE_FILM` w `edit.js`, 1:21, 17 ujęć): trzy próby złączone w jedną akcję na własnej
 trasie — pola i tytuł, wsiadanie i rozmowa, jazda, trąba idzie przez pola na drogę, zawracanie (zawrotka z próby
-„Zawracanie”) i ucieczka, kran z napisami. Lekarz filmu: bez uwag.
+„Zawracanie”) i ucieczka, kran z napisami. Lekarz filmu: bez uwag. Nagranie (1280 × 536, H.264 + AAC, 14 MB):
+`films/lowcy-burz.mp4` — https://michalstankiewicz4-cell.github.io/Tornado.io/films/lowcy-burz.mp4
 
 ## Dalej (plan studia)
  Muzyka w ścieżce dźwięku —
