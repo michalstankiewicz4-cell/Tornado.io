@@ -27,6 +27,9 @@ pokazuje laboratorium modeli `labs/chem-models.html`, które ma przycisk badania
 ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mech/`.
 Przecięty agat (`rocks/…` — każda odmiana z `js/models/rocks/agate.js`, dwa kamienie, szczegóły 1 i 0,6); laboratorium
 skał i minerałów ma przycisk badania doktorem.
+Dąb GrowKit z laboratorium biologicznego (`plants/…`): dwa osobniki (ziarna 1 i 7) na etapach 1, 5, 12, 20 i 40 lat,
+lato (z liśćmi) i zima (bez), oraz dąb 7 po cięciach w 12. roku oglądany w 14. (odrosty, kikut). Kora to siatka widoku
+przycięta do tego, co jest rysowane; liście są kopiami (InstancedMesh). `python3 tools/doctor.py plants/`.
 Piła do kamienia na mokro (`workshop/stone-saw`), imadło (`workshop/saw-vise-…`) i dłoń z przegubami w ułożeniach z `POSES`
 (`human/fps-hand-…`) — skóra na kościach (SkinnedMesh) „upieczona” w ułożeniu (`bakeHand`), bo SkinnedMesh doktor pomija.
 

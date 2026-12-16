@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.97.1 — 2026-12-16
+- Doktor modeli: dąb GrowKit (`plants/…`), 13 modeli. Dwa osobniki na etapach 1, 5, 12, 20 i 40 lat, lato i zima,
+  oraz drzewo po cięciach.
+- Laboratorium biologiczne 0.3.2: doktor znalazł prześwity w korze starych drzew (`seethrough`, 21–27 widoków na
+  model). Gałąź boczna zaczynała się otwartą rurą w osi macierzystej i przy podobnej grubości jej brzeg wystawał
+  poza korę. Otwarte były też końce pędów. Teraz jest denko na początku gałęzi bocznej i na płaskim końcu po cięciu,
+  a wierzchołek pędu kończy się szpicem. Wszystkie 13 modeli są czyste, kora ma ok. 15 % trójkątów więcej.
+
 ## 0.97.0 — 2026-12-16
 - Laboratorium biologiczne 0.3.1: odrosty po cięciu oznaczone miedzianym odcieniem kory. Oznaczone są pędy z pąków
   obudzonych cięciem (także pąk przejmujący oś) i wilki, razem ze wszystkim, co z nich później wyrośnie (`regrow`

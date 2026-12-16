@@ -117,7 +117,7 @@ export function createTreeView(tree) {
     for (const a of axes) {
       if (!vis[a[0]]) continue;
       let k = 0; while (k < a.length && vis[a[k]]) k++;
-      const s = sidesOf(rad[a[0]]); nv += (k + 1) * (s + 1); ni += k * s * 6;
+      const s = sidesOf(rad[a[0]]); nv += (k + 1) * (s + 1) + 2; ni += k * s * 6 + 2 * s * 3;   // + denka (caps)
     }
     ensure(nv, ni);
     let v = 0, ix = 0, segs = 0;
@@ -132,11 +132,12 @@ export function createTreeView(tree) {
       tmpB.crossVectors(dir, tmpN).normalize(); tmpN.crossVectors(tmpB, dir).normalize();
       prevD.copy(dir);
       let along = 0;
+      const ring0 = v;
       for (let j = 0; j <= k; j++) {
         const last = j === k, i = a[Math.min(j, k - 1)], n = nodes[i];
         let cx, cy, cz, r;
         if (!last) { const par = n.parent; cx = par >= 0 ? tip[par * 3] : 0; cy = par >= 0 ? tip[par * 3 + 1] : 0; cz = par >= 0 ? tip[par * 3 + 2] : 0; r = rad[i]; }
-        else { cx = tip[i * 3]; cy = tip[i * 3 + 1]; cz = tip[i * 3 + 2]; r = n.cutT <= t ? rad[i] : rad[i] * 0.55; }   // ucięty koniec — płaski
+        else { cx = tip[i * 3]; cy = tip[i * 3 + 1]; cz = tip[i * 3 + 2]; r = n.cutT <= t ? rad[i] : 0; }   // ucięty koniec — płaski (z denkiem), wierzchołek pędu — szpic (zamknięty bez denka)
         if (j > 0 && !last) along += cur[a[j - 1]];
         if (last) along += cur[i];
         dir.set(n.d[0], n.d[1], n.d[2]);
@@ -154,6 +155,21 @@ export function createTreeView(tree) {
         }
         segs++;
       }
+      // denka: początek gałęzi bocznej (rura zaczyna się w osi macierzystej; gruba gałąź wystawała brzegiem poza jej
+      // korę — od boku widać było wnętrze, doktor: seethrough) i płaski koniec po skróceniu
+      const cap = (base, nd, sgn) => {
+        let cx = 0, cy = 0, cz = 0;
+        for (let q = 0; q < sides; q++) { cx += P[(base + q) * 3]; cy += P[(base + q) * 3 + 1]; cz += P[(base + q) * 3 + 2]; }
+        P[v * 3] = cx / sides; P[v * 3 + 1] = cy / sides; P[v * 3 + 2] = cz / sides;
+        Nn[v * 3] = sgn * nd.d[0]; Nn[v * 3 + 1] = sgn * nd.d[1]; Nn[v * 3 + 2] = sgn * nd.d[2];
+        U[v * 2] = U[base * 2]; U[v * 2 + 1] = U[base * 2 + 1];
+        A[v * 3] = A[base * 3]; A[v * 3 + 1] = A[base * 3 + 1]; A[v * 3 + 2] = A[base * 3 + 2]; M[v] = M[base]; VN[v] = VN[base];
+        for (let q = 0; q < sides; q++) { I[ix++] = v; if (sgn > 0) { I[ix++] = base + q; I[ix++] = base + q + 1; } else { I[ix++] = base + q + 1; I[ix++] = base + q; } }
+        v++;
+      };
+      if (n0.parent >= 0) cap(ring0, n0, -1);
+      const nk = nodes[a[k - 1]];
+      if (nk.cutT <= t) cap(ring0 + k * (sides + 1), nk, 1);   // płaski koniec po skróceniu
     }
     const set = (name, arr, size, cnt) => {
       let at = geo.getAttribute(name);

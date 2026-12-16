@@ -98,6 +98,12 @@ pniem — jak u dębów rosnących na otwartej przestrzeni. Symulacja 50 lat: ~1
   jesienią brązowy; długość 8,4–12,6 cm, szerokość ~6 cm [P] (w typowym zakresie dla dębu szypułkowego, do sprawdzenia).
 - Cienie liści z tą samą przezroczystością (głębia z mapą liścia).
 
+Doktor modeli (biologia 0.3.2, `python3 tools/doctor.py plants/`): 13 etapów i wariantów drzewa. Znalazł prześwity
+w starych drzewach. Rura gałęzi bocznej zaczynała się otwarta w osi gałęzi macierzystej, a gruba gałąź (prawie jak
+macierzysta) wystawała brzegiem poza jej korę, więc od boku widać było wnętrze. Końce pędów (pierścień 0,55 r) też były
+otwarte. Teraz gałąź boczna ma denko na początku, płaski koniec po cięciu ma denko, a wierzchołek pędu kończy się szpicem.
+Wszystkie 13 modeli są czyste, kora ma ok. 15 % trójkątów więcej (dąb 7, 40 lat: 598 tys. zamiast 520 tys.).
+
 ## Przycinanie (biologia 0.2.0)
 
 Zamówienie (właściciel, 2026-12-16): drzewo za każdym razem wychodzi to samo; symulacja wzrostu i odrastania po

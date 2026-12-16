@@ -153,3 +153,28 @@ for (const p of Object.keys(HAND_POSES)) models.push({ id: `human/fps-hand-${p}`
 // imadło do piły (js/models/workshop/saw-vise.js): rozwarte i zaciśnięte
 import { makeSawVise } from '../../js/models/workshop/saw-vise.js';
 for (const [nm, d] of [['open', 0.008], ['closed', -0.0012]]) models.push({ id: `workshop/saw-vise-${nm}`, label: `Imadło do piły (${nm})`, family: 'workshop', build: () => { const v = makeSawVise({ halfW: 0.045, cy: 0.04 }); v.setOpen(d); return done(v.group, { planeEps: 0.0004 }); } });
+
+// laboratorium biologiczne: dąb GrowKit (js/models/plants/growkit/) na kilku etapach rozwoju — siewka, młode drzewo,
+// drzewo w sile wieku, stare; lato (z liśćmi) i zima (bez); dwa osobniki (ziarna) i drzewo po cięciach (skrócenie,
+// usunięcie przy obrączce, na równo z pniem) w chwili, gdy odrosty już rosną, a rany jeszcze nie zarosły.
+// Kora: siatka widoku przycięta do tego, co jest rysowane (bufor widoku ma zapas na wzrost); liście: InstancedMesh.
+import { growTree } from '../../js/models/plants/growkit/grow.js';
+import { createTreeView } from '../../js/models/plants/growkit/mesh.js';
+import { SPECIES as PLANT_SPECIES } from '../../js/models/plants/growkit/species.js';
+function treeModel(seed, t, cuts = []) {
+  const tree = growTree(PLANT_SPECIES.oak, { years: Math.floor(t) + 1, seed, cuts }), view = createTreeView(tree);
+  view.update(t);
+  const src = view.bark.geometry, n = src.drawRange.count, idx = src.index.array.slice(0, n);
+  let nv = 0; for (let i = 0; i < n; i++) if (idx[i] >= nv) nv = idx[i] + 1;
+  const g = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(name, new THREE.BufferAttribute(src.getAttribute(name).array.slice(0, nv * size), size));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const bark = new THREE.Mesh(g, view.bark.material); bark.name = 'kora';
+  const root = G(bark);
+  if (view.leaves && view.leaves.count) { view.leaves.name = 'liście'; view.group.remove(view.leaves); root.add(view.leaves); }
+  return done(root, { ground: 0, planeEps: 0.0002 });
+}
+const OAK_CUTS = [{ t: 12.1, node: 116, pos: 0.01, kind: 'bud', angle: 0 }, { t: 12.1, node: 232, pos: 0, kind: 'collar', angle: 0 }];
+for (const seed of [1, 7]) for (const [t, what] of [[1.6, 'siewka, lato'], [5.6, 'młody, lato'], [12.05, 'młody, zima'], [20.6, 'w sile wieku, lato'], [40.05, 'stary, zima'], [40.6, 'stary, lato']])
+  models.push({ id: `plants/oak-${seed}-${t}`, label: `Dąb ${seed}: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(seed, t) });
+models.push({ id: 'plants/oak-7-cut-14.6', label: 'Dąb 7 po cięciach w 12. roku: 14 lat, lato (odrosty, rany)', family: 'plants', build: () => treeModel(7, 14.6, OAK_CUTS) });
