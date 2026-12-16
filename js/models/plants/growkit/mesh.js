@@ -294,6 +294,43 @@ export function createTreeView(tree) {
     catkins.count = nc; catkins.instanceMatrix.needsUpdate = true; catkins.instanceColor.needsUpdate = true;
     return nc;
   }
+  // kolce (species.js → look.prickles: { per — na metamer, len, base (m), color }): płaskie, zakrzywione w dół, na
+  // korze w losowych miejscach pędu; wielkość nie rośnie z grubością pędu
+  const PK = sp.look && sp.look.prickles;
+  let prickles = null;
+  if (PK) {
+    const prof = [new THREE.Vector2(1, 0), new THREE.Vector2(0.55, 0.35), new THREE.Vector2(0.18, 0.75), new THREE.Vector2(0.001, 1)];
+    const pg = new THREE.LatheGeometry(prof, 6), pp = pg.attributes.position;
+    for (let i = 0; i < pp.count; i++) { const y = pp.getY(i); pp.setX(i, pp.getX(i) + 0.9 * y * y); pp.setZ(i, pp.getZ(i) * 0.45); }   // haczyk, spłaszczony
+    pg.computeVertexNormals();
+    prickles = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...PK.color, THREE.SRGBColorSpace), roughness: 0.6 }), Math.max(1, Math.ceil(nodes.length * PK.per)));
+    prickles.name = 'kolce'; prickles.frustumCulled = false; prickles.count = 0; group.add(prickles);
+  }
+  function updatePrickles() {
+    if (!prickles) return 0;
+    const dv = new THREE.Vector3(), rv = new THREE.Vector3(), ax = new THREE.Vector3(), hx = new THREE.Vector3(), zz = new THREE.Vector3();
+    let m = 0;
+    for (const n of nodes) {
+      if (!vis[n.i] || cur[n.i] <= 0) continue;
+      const k0 = Math.floor(n.i * PK.per), k1 = Math.floor((n.i + 1) * PK.per), par = n.parent;
+      const bx = par >= 0 ? tip[par * 3] : 0, by = par >= 0 ? tip[par * 3 + 1] : 0, bz = par >= 0 ? tip[par * 3 + 2] : 0;
+      dv.set(n.d[0], n.d[1], n.d[2]);
+      for (let k = k0; k < k1 && m < prickles.instanceMatrix.count; k++) {
+        const f = hash(k, 50), a = hash(k, 51) * Math.PI * 2;
+        rv.set(1, 0, 0); if (Math.abs(dv.x) > 0.9) rv.set(0, 0, 1); rv.crossVectors(rv, dv).normalize().applyAxisAngle(dv, a);   // w bok od osi
+        ax.copy(rv).multiplyScalar(0.85).addScaledVector(dv, -0.5).normalize();                                      // pochylony w dół pędu
+        hx.copy(dv).multiplyScalar(-1).addScaledVector(ax, ax.dot(dv)).normalize();                                   // haczyk w dół
+        zz.crossVectors(hx, ax).normalize();
+        const L = PK.len * (0.75 + 0.5 * hash(k, 52)), B = PK.base * (0.75 + 0.5 * hash(k, 52));
+        m4.makeBasis(hx.clone().multiplyScalar(B * 0.5), ax.clone().multiplyScalar(L), zz.multiplyScalar(B * 0.5));
+        const r = rad[n.i] * 0.9;
+        m4.setPosition(bx + dv.x * cur[n.i] * f + rv.x * r, by + dv.y * cur[n.i] * f + rv.y * r, bz + dv.z * cur[n.i] * f + rv.z * r);
+        prickles.setMatrixAt(m++, m4);
+      }
+    }
+    prickles.count = m; prickles.instanceMatrix.needsUpdate = true;
+    return m;
+  }
   // kwitnienie na drzewach i krzewach (species.js → bloom, róża): kwiat na końcu krótkiego pędu bocznego (do bloom.len
   // metamerów) wyrosłego z zeszłorocznego drewna; kwitnie w roku, w którym pęd wyrósł, owoc zostaje do bloom.end
   // następnego roku; który pęd kwitnie — los węzła (prob). Części kwiatu jak u roślin zielnych (HERB_FLOWER)
@@ -615,7 +652,7 @@ export function createTreeView(tree) {
       if (leaves) leaves.count = 0;
       if (litter) litter.count = 0;
       dryIdx.length = 0;
-      updateFlowers(t); updateCatkins(t); updateHerbFlowers(t);
+      updateFlowers(t); updateCatkins(t); updateHerbFlowers(t); updatePrickles();
       return { segments: segs, leaves: nl, height, triangles: ix / 3 };
     }
     ensureLeaves(Math.max(1, want.reduce((a, i) => a + (i < 0 ? sp.shortLeaves : per(nodes[i])), 0)));
@@ -670,7 +707,7 @@ export function createTreeView(tree) {
     }
     leaves.count = nl; leaves.instanceMatrix.needsUpdate = true; leaves.instanceColor.needsUpdate = true;
     const nlit = updateLitter(t);
-    const nfl = updateFlowers(t) + updateCatkins(t) + updateHerbFlowers(t);
+    const nfl = updateFlowers(t) + updateCatkins(t) + updateHerbFlowers(t); updatePrickles();
     return { segments: segs, leaves: nl, height, triangles: ix / 3 + (nl + nlit) * 28 + nfl * 160, flowers: nfl, litter: nlit };
   }
   // węzeł pod wierzchołkiem kory (z promienia myszy) i miejsce metameru w ostatnio narysowanej chwili
@@ -689,6 +726,7 @@ export function createTreeView(tree) {
     if (litter) { group.remove(litter); litter.dispose(); litter = null; }
     if (fx) { group.remove(fx); fx.dispose(); fx = null; }
     for (const { mesh } of HF) { group.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
+    if (prickles) { group.remove(prickles); prickles.geometry.dispose(); prickles.material.dispose(); prickles.dispose(); }
     if (catkins) { group.remove(catkins); catkins.geometry.dispose(); catkins.material.dispose(); catkins.dispose(); }
     if (flowers) { group.remove(flowers); flowers.geometry.dispose(); flowers.material.dispose(); flowers.customDepthMaterial.dispose(); flowers.dispose(); }
   }

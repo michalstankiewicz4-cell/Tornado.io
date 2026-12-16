@@ -348,6 +348,8 @@ export function growTree(sp, o = {}) {
       const own = S.a * (S.self ?? 0.35);
       if (n.tip) n.Qt = budLight(n.p1, own);
       if (n.bud.alive && n.bud.active) n.Qb = budLight(n.p1, own) * 0.9 * (sp.opposite ? 2 : 1);
+      // pąk od nasady krzewu (species.js → basal.q): rośnie z zapasów korzeni, nie tylko ze światła przy ziemi
+      if (n.bud.basal && sp.basal.q) n.Qb = Math.max(n.Qb, sp.basal.q);
       let Q = n.Qt + n.Qb, cnt = 1;
       if (n.main >= 0 && nodes[n.main].dead > year) { Q += nodes[n.main].Q; cnt += nodes[n.main].n; }
       for (const c of n.lats) if (nodes[c].dead > year) { Q += nodes[c].Q; cnt += nodes[c].n; }
@@ -358,6 +360,16 @@ export function growTree(sp, o = {}) {
       if (n.dead <= year || n.parent < 0 || n.k !== 0 || nodes[n.parent].main === n.i || year - n.y < 2) continue;
       if (n.Q / n.n < P.shed) n.low = (n.low || 0) + 1; else n.low = 0;
       if (n.low >= sp.shedYears) kill(n.i, year);
+    }
+    // krzew (species.js → basal.life): pęd od nasady żyje life lat — potem obumiera nad strefą nasady, a strefa
+    // z pąkami zostaje i wypuszcza nowe pędy (odnawianie krzewu od dołu)
+    if (sp.basal && sp.basal.life) {
+      const B = sp.basal;
+      for (const n of nodes) {
+        if (n.dead <= year || n.k !== 0 || n.p0[1] > B.h || (n.parent >= 0 && nodes[n.parent].main === n.i) || year - n.y < B.life * (1 - (B.lifeVar || 0) + 2 * (B.lifeVar || 0) * hrnd(n.i * 5 + 3, 0))) continue;   // lifeVar — rozrzut długości życia pędów
+        let a = n; while (a.p0[1] <= B.h && a.main >= 0) a = nodes[a.main];
+        if (a.p0[1] > B.h && a.dead > year) kill(a.i, year);
+      }
     }
     // przydział zasobu od korzenia (Borchert–Honda)
     const lam = P.apical[0] + (P.apical[1] - P.apical[0]) * Math.min(1, year / sp.apicalAge);
@@ -370,7 +382,9 @@ export function growTree(sp, o = {}) {
       const v = n.v + (boostAt.get(n.i) || 0);
       const mQ = n.main >= 0 && nodes[n.main].dead > year ? nodes[n.main].Q : n.Qt;
       let lQ = n.Qb; for (const c of n.lats) if (nodes[c].dead > year) lQ += nodes[c].Q;
-      const den = lam * mQ + (1 - lam) * lQ || 1, vm = v * lam * mQ / den, vl = v * (1 - lam) * lQ / den;
+      // basitonia (species.js → basal.lam): przy nasadzie kontrola wierzchołkowa słaba — pędy od nasady dostają więcej
+      const L = sp.basal && sp.basal.lam != null && n.p1[1] <= sp.basal.h ? sp.basal.lam : lam;
+      const den = L * mQ + (1 - L) * lQ || 1, vm = v * L * mQ / den, vl = v * (1 - L) * lQ / den;
       if (n.main >= 0) nodes[n.main].v = vm; else if (n.tip) grows.push([n, true, vm]);
       const lt = lQ || 1;
       for (const c of n.lats) if (nodes[c].dead > year) nodes[c].v = vl * nodes[c].Q / lt;

@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.104.0 — 2026-12-16
+- Laboratorium biologiczne 0.10.0: pokrój dzikiej róży:
+  - basitonia: słaba kontrola wierzchołkowa przy nasadzie (`basal.lam`) i pąki od nasady rosnące z zapasów korzeni
+    (`basal.q`);
+  - odnawianie: pęd od nasady żyje kilka lat, potem obumiera i zastępują go nowe (`basal.life`, `lifeVar`);
+  - kolce (`look.prickles`).
+  Krzew ma teraz kępę pędów od ziemi i nie rośnie bez końca. Dąb i lagerstremia bez zmian, doktor: 4 modele czyste.
+
 ## 0.103.0 — 2026-12-16
 - Laboratorium biologiczne 0.9.0: **dzika róża** (*Rosa canina*):
   - krzew z pędami od nasady i łukowatymi pędami (`weep.from`, `weep.upright`);

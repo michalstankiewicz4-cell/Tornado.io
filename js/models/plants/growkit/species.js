@@ -109,8 +109,11 @@ export const ROSE = {
   alpha: 3.5, maxShoot: 20, firstFlush: 20, lammasAge: 0,                // pędy od nasady długie, łukowate [B]; liczby [P]
   activeBuds: 4, angle: 45, divergence: 144, tropism: [0.5, 0.45, 0.05], straight: 1.4, wobble: 0.12,   // [P]
   weep: { order: 0, g: -1.6, k: 5, from: 7, upright: true },             // pędy łukowate: najpierw w górę, potem przewisają [B]; długości [P]
-  basal: { h: 0.45, p: 0.8, lean: 0.5 },                                // wiele pędów od nasady, odrosty [B]; p [P]
-  shed: 0.03, shedYears: 2, deadStays: 2,                                // [P]
+  // krzew basitoniczny: przy nasadzie słaba kontrola wierzchołkowa (lam), pędy od nasady najsilniejsze [B: basitonia —
+  // Barthélémy i Caraglio 2007]; pęd żyje life lat, potem obumiera i zastępują go nowe od nasady [B: krzew osiąga pełny
+  // rozmiar w 5–8 lat, starzejące się pędy ogałacają się]; lam, life, p [P]
+  basal: { h: 0.45, p: 0.8, lean: 0.5, lam: 0.3, q: 1, life: 7, lifeVar: 0.4 },
+  shed: 0.03, shedYears: 2, deadStays: 1,                                // [P]
   shadow: { a: 1, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 3, up: 0.12 },   // jak dąb [P]
   leonardo: 2.15, r0: 0.003,                                             // [P]
   leaf: [0.1, 0.075],                                                    // liść z 5–7 listków (listki 1,5–4 cm), ~10 cm [B]
@@ -121,6 +124,7 @@ export const ROSE = {
   look: {
     bark: 'oak', shoot: [0.32, 0.45, 0.18], youngTint: [0.75, 0.95, 0.6],   // pędy zielone do purpurowych, starsze szarobrązowe [B]; barwy [P]
     leafShape: { shape: 'elliptic', pinnate: { pairs: 3, size: 0.3, width: 0.34, angle: 60 }, petiole: 0.14, teeth: { n: 12, depth: 0.05 }, seed: 17 },   // 2–3 pary listków + szczytowy, piłkowane [B]
+    prickles: { per: 2.5, len: 0.008, base: 0.008, color: [0.55, 0.28, 0.18] },   // kolce rozproszone, hakowate, spłaszczone, z wydłużoną podstawą [B]; gęstość, wielkość [P]
     leafAspect: 0.75, alphaTest: 0.3,
     young: [0.45, 0.6, 0.3], lammas: [0.45, 0.6, 0.3], mature: [0.24, 0.38, 0.2], autumn: [0.75, 0.55, 0.2], fallen: [0.5, 0.38, 0.2],   // sinozielone [B]; jesień [P]
   },

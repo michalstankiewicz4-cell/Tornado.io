@@ -332,13 +332,34 @@ Model: ten sam co drzewa. Doszły trzy rzeczy, wszystkie włączane polami gatun
   pręciki, potem owoc zielony, czerwony, a w końcu ciemniejący.
 - **Liść złożony** (`look.leafShape.pinnate`): osadka z parami listków i listkiem szczytowym na jednej teksturze.
 
-Liczby α 3,5, λ 0,5 → 0,45, odrosty od nasady `p` 0,8 są przyjęte [P]. Wysokość: 0,8 / 1,3 / 2,3 m po 3 / 5 / 10
-latach (krzywa 2,1 / 2,6 / 2,9). Odrosty u gatunków bez przycinania nie są znaczone miedzianym odcieniem.
+### Pokrój krzewu: basitonia i odnawianie pędów (biologia 0.10.0)
 
-Uwaga, do poprawy: krzew ma zwykle jeden silniejszy pień, a nie kępę równorzędnych pędów od ziemi. Krzew nie przestaje
-też rosnąć (po 15 latach ~4 m). W modelu brakuje dwóch rzeczy: pędy róży żyją kilka lat i są zastępowane nowymi od
-nasady, a pędy od nasady są najsilniejsze (zapasy w korzeniach). Na obie potrzebne są dane z badań. Kolce nie są
-jeszcze rysowane. Przycinanie wyłączone (`noPrune`). Doktor: `plants/rose-…`, 4 modele, czyste.
+Krzew różni się od drzewa tym, gdzie roślina rozgałęzia się najsilniej. U drzewa wygrywają pędy przy szczycie
+(akrotonia). U krzewu wygrywają pędy u nasady (basitonia), bo pąk szczytowy słabo hamuje pąki przy ziemi [B:
+Barthélémy i Caraglio 2007; CIRAD — basitonia leży u podstaw pokroju krzewiastego]. Dzika róża rośnie szybko przez
+pierwsze lata, w 5–8 lat osiąga pełny rozmiar, a potem rośnie wolniej [B]. Krzew bez cięcia się starzeje i ogałaca,
+a młode pędy od nasady są najżywotniejsze [B, poradniki].
+
+W modelu doszły trzy pola `basal`:
+- **`lam`**: kontrola wierzchołkowa w strefie nasady (0,3 zamiast λ całej rośliny). Pędy od nasady dostają większą
+  część zasobu niż przy zwykłym podziale.
+- **`q`**: pąk od nasady rośnie też z zapasów korzeni, nie tylko ze światła przy ziemi (`Qb` co najmniej `q`). Bez
+  tego nowe pędy w cieniu krzewu prawie nie rosły.
+- **`life` i `lifeVar`**: pęd od nasady żyje `life` lat (7 ± 40%), potem obumiera nad strefą nasady. Strefa
+  z pąkami zostaje i wypuszcza nowe pędy. Rozrzut sprawia, że pędy nie giną wszystkie naraz.
+
+Liczby `lam`, `q`, `life`, `lifeVar`, `p` są przyjęte [P]. Nie znalazłem badań, które podawałyby długość życia pędu
+dzikiej róży w latach. Lagerstremia (`basal` bez tych pól) i dąb liczą się jak przedtem.
+
+Wysokość (ziarna 1 i 2): po 2 / 3 / 5 / 8 / 12 latach 0,7–0,8 / 0,9–1,1 / 1,5–1,8 / 2,7–2,8 / 3,5–3,8 m (krzywa
+1,7 / 2,1 / 2,6 / 2,9 / 3,0). Żywych pędów od nasady 6–22. Wysokość nie rośnie bez końca, bo stare pędy zamierają
+(po 15 latach 1,5–2,1 m, potem odrasta).
+
+Kolce (`look.prickles`): płaskie, hakowate, pochylone w dół pędu, rozproszone, ok. 2,5 na 10 cm, 8 mm [P: gęstość
+i wielkość; B: kształt].
+
+Do poprawy: krzew jest jeszcze mało łukowaty, a kwiatów jest mniej niż na zdjęciach. Przycinanie wyłączone
+(`noPrune`). Doktor: `plants/rose-…`, 4 modele, czyste.
 
 ## Wierzba płacząca (biologia 0.8.0)
 
@@ -480,6 +501,11 @@ Dzika róża:
 - Wikipedia, *Rosa canina*: 1–5 m, łukowate pędy z hakowatymi kolcami, 5–7 listków, owoce 1,5–2 cm, zostają miesiącami.
 - SAPS, *Dog-rose*: listki 15–40 mm, kwiaty 4–6 cm po 1–5, VI–VII. https://www.saps.org.uk/trees/rosacan.htm
 - Woodland Trust: 2–3 pary listków, kwiaty z 5 płatkami, owoce czerwone, jajowate.
+- D. Barthélémy, Y. Caraglio, *Plant architecture: a dynamic, multilevel and comprehensive approach to plant form,
+  structure and ontogeny*, Annals of Botany 99, 2007; CIRAD/GreenLab, kurs architektury roślin: akrotonia i basitonia
+  jako podstawa pokroju drzewa i krzewu.
+- Monaco Nature Encyclopedia, *Rosa canina*: 1,5–2,5 m, szybki wzrost przez pierwsze lata, pełny rozmiar w 5–8 lat,
+  krzew zwisający, prawie półkulisty.
 
 Wierzba płacząca:
 - RHS, *Salix × sepulcralis* var. *chrysocoma*: do 15 m wysokości i szerokości, łukowate konary z gałązkami złotożółtymi,

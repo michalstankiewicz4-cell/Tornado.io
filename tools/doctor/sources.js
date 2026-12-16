@@ -192,7 +192,7 @@ models.push({ id: 'plants/crape-1-topped-7.6', label: 'Lagerstremia 1 ogłowiona
 for (const [t, what] of [[2.6, 'młoda, lato'], [10.6, 'lato'], [25.05, 'zima, kotki'], [25.6, 'lato']])
   models.push({ id: `plants/birch-1-${t}`, label: `Brzoza 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'birch') });
 // dzika róża: krzew 3 i 8 lat — kwitnie (VI), owoce (IX), zima (owoce na bezlistnych pędach)
-for (const [t, what] of [[3.47, 'kwitnie'], [8.47, 'kwitnie'], [8.75, 'owoce'], [9.05, 'zima, owoce']])
+for (const [t, what] of [[3.47, "kwitnie"], [9.47, "kwitnie"], [9.75, "owoce"], [10.05, "zima, owoce"]])
   models.push({ id: `plants/rose-1-${t}`, label: `Róża dzika 1: ${Math.floor(t)} lat (${what})`, family: 'plants', build: () => treeModel(1, t, [], 'rose') });
 // wierzba płacząca: etapy 5, 10, 20 lat — lato i zima (zwisające gałązki, złote pędy, kotki wiosną)
 for (const [t, what] of [[5.6, 'młoda, lato'], [10.3, 'kotki, wiosna'], [20.6, 'lato'], [20.05, 'zima']])
