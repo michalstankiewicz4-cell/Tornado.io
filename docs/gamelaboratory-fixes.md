@@ -39,3 +39,15 @@ i `destruction.js` — nie zmieniany (właściciel nie prosił); przy przyspiesz
 W GameLaboratory to laboratorium nazywa się `labs/building-materials.html` (skrypty `js/labs/building-materials/`),
 żeby nie myliło się z laboratorium budynków `labs/buildings.html` (moduły bazy) — przy przenoszeniu zmian to ta sama
 strona.
+
+## 2026-12-18 — VoiceKit: ten sam głos dla tego samego ziarna (GameLaboratory 0.176.0)
+
+`js/audio/voice/voicekit.js` (kopia z GameLaboratory `1697fa1`): `planBabble` losował cały plan, a przesunięcia
+w buforze szumu (spółgłoski i oddech) `babble` losował dopiero po nim — liczby z tego samego `rand` szły w innej kolejności
+niż w dawnym `babble`, więc głosy postaci w GameLaboratory (okno dialogowe UI gry, MusicKit, zasób „voice”) brzmiały
+inaczej przy tym samym ziarnie (render offline: każdy z 48 przypadków różny). Teraz plan losuje przesunięcia w miejscu,
+w którym robiło to dawne `babble` (`off` przy spółgłoskach, `breath` w wyniku), a `babble` je bierze (gdy plan ich nie ma —
+losuje jak dotąd). Wynik: głos jak przed planem (różnica ≤ 0,00003 — zaokrąglenia czasu).
+
+Skutek tutaj: przy tym samym ziarnie plan wypowiedzi (a więc głos i usta w filmie „Łowcy burz”) wygląda trochę inaczej niż
+przed tą kopią — inne drobne losowe różnice długości sylab i wysokości głosu; tekst, tempo i rodzaj głosu bez zmian.
