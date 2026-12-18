@@ -117,7 +117,9 @@ function syllablesOf(text) {
 }
 
 /** Plan wypowiedzi głosem z formantów (bez dźwięku): tekst → zdarzenia od chwili 0 — samogłoski { k: 'v', t, len, v, hz,
- *  f: [F1, F2, F3] }, spółgłoski { k: 'fric' | 'plos' | 'nas', t, c }, przerwy { k: 'gap', t, len }; → { ev, end }.
+ *  f: [F1, F2, F3] }, spółgłoski { k: 'fric' | 'plos' | 'nas', t, c, off }, przerwy { k: 'gap', t, len }; → { ev, end, breath }.
+ *  off i breath — przesunięcia w buforze szumu, losowane w tej samej kolejności co przed planem (GameLaboratory 2026-12-18:
+ *  ten sam rand daje ten sam głos co dawne babble).
  *  Ten sam plan prowadzi dźwięk (babble) i usta (js/render/film/lipsync.js); rand — generator 0…1 (ziarno). */
 export function planBabble(text, o = {}) {
   const v = normalizeVoice({ ...o, mode: 'formant' }), rand = o.rand || Math.random;
@@ -127,8 +129,8 @@ export function planBabble(text, o = {}) {
   syl.forEach((s, i) => {
     const len = (0.11 + (s.v === 'a' || s.v === 'o' ? 0.04 : 0) + rand() * 0.04) * sp;
     for (const c of s.c.slice(-2)) {
-      if (FRIC.includes(c)) { ev.push({ k: 'fric', t: at, c, hp: c === 'f' || c === 'h' ? 1800 : 4200 * fs }); at += 0.06 * sp; }
-      else if (PLOS.includes(c)) { ev.push({ k: 'plos', t: at, c, bp: (c === 'k' || c === 'g' ? 1800 : c === 't' || c === 'd' ? 3800 : 900) * fs }); at += 0.03 * sp; }
+      if (FRIC.includes(c)) { ev.push({ k: 'fric', t: at, c, hp: c === 'f' || c === 'h' ? 1800 : 4200 * fs, off: rand() * 2 }); at += 0.06 * sp; }
+      else if (PLOS.includes(c)) { ev.push({ k: 'plos', t: at, c, bp: (c === 'k' || c === 'g' ? 1800 : c === 't' || c === 'd' ? 3800 : 900) * fs, off: rand() * 2 }); at += 0.03 * sp; }
       else if (NAS.includes(c)) { ev.push({ k: 'nas', t: at, c }); at += 0.05 * sp; }
     }
     const f = VF[s.v].map((x) => x * fs * (1 + (rand() - 0.5) * 0.04));
@@ -140,7 +142,7 @@ export function planBabble(text, o = {}) {
     at += len;
     if (s.end) { const g = (s.stop ? 0.35 : s.pause ? 0.2 : 0.05 + rand() * 0.04) * sp; ev.push({ k: 'gap', t: at, len: g }); at += g; }   // przerwa między wyrazami (dłuższa po przecinku i na końcu zdania)
   });
-  return { ev, end: at, voice: v };
+  return { ev, end: at, voice: v, breath: rand() * 2 };
 }
 
 /** Głos z formantów: tekst → mowa od czasu t; o: { hz, size, speed, melody, breath, rand }; → czas końca.
@@ -162,11 +164,11 @@ export function babble(ctx, out, t, text, o = {}) {
     if (e.k === 'fric') {   // szum (s, sz, f…)
       const n = ctx.createBufferSource(); n.buffer = noise; const hp = F(ctx, 'highpass', e.hp), g = ctx.createGain();
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.35, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07 * sp);
-      n.connect(hp); hp.connect(g); g.connect(out); n.start(at, rand() * 2); n.stop(at + 0.09 * sp);
+      n.connect(hp); hp.connect(g); g.connect(out); n.start(at, e.off ?? rand() * 2); n.stop(at + 0.09 * sp);
     } else if (e.k === 'plos') {   // zwarcie (p, t, k…): cisza, potem trzask
       voiced.gain.setValueAtTime(0, at); const a2 = at + 0.03 * sp;
       const n = ctx.createBufferSource(); n.buffer = noise; const bp = F(ctx, 'bandpass', e.bp, 1.2), g = ctx.createGain();
-      g.gain.setValueAtTime(0.5, a2); g.gain.exponentialRampToValueAtTime(0.0001, a2 + 0.03); n.connect(bp); bp.connect(g); g.connect(out); n.start(a2, rand() * 2); n.stop(a2 + 0.04);
+      g.gain.setValueAtTime(0.5, a2); g.gain.exponentialRampToValueAtTime(0.0001, a2 + 0.03); n.connect(bp); bp.connect(g); g.connect(out); n.start(a2, e.off ?? rand() * 2); n.stop(a2 + 0.04);
     } else if (e.k === 'nas') {   // nosówka (m, n, l…)
       bands[0].frequency.setTargetAtTime(280 * fs, at, 0.01); bands[1].frequency.setTargetAtTime(1300 * fs, at, 0.01); bands[2].frequency.setTargetAtTime(2500 * fs, at, 0.01);
       voiced.gain.setTargetAtTime(0.45, at, 0.01);
@@ -178,7 +180,7 @@ export function babble(ctx, out, t, text, o = {}) {
   }
   const end = t + plan.end;
   voiced.gain.setTargetAtTime(0, end, 0.03); air.gain.setTargetAtTime(0, end, 0.03);
-  src.start(t); vib.start(t); breath.start(t, rand() * 2);
+  src.start(t); vib.start(t); breath.start(t, plan.breath ?? rand() * 2);
   const stopAt = end + 0.3;
   src.stop(stopAt); vib.stop(stopAt); breath.stop(stopAt);
   return end;
