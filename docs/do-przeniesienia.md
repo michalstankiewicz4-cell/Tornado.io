@@ -53,14 +53,22 @@ Później przeszły tylko agaty (laboratorium minerałów, 0.173.0). Baza do ł�
    obecną mowę usunąć. **Nie usuwać VoiceKit jako kitu.** Używają go okno dialogowe UI gry (głosy postaci,
    `js/gameui/sounds.js`), MusicKit (warstwy „voice” i „whispers”) i zasób sceny „voice” (`js/scene/assets.js`).
    VoiceKit to bełkot postaci z formantów, szept i mowa przeglądarki, a SpeechKit to prawdziwa polska mowa, czyli dwie
-   różne rzeczy. Propozycja: SpeechKit jako pierwszy tryb laboratorium, a dotychczasowe głosy jako tryb „Głosy postaci”
-   (żeby dalej dało się zapisywać zasób „voice”). Usunięcie dotychczasowych trybów tylko po potwierdzeniu właściciela
-   i po przepięciu tego, co z nich korzysta.
+   różne rzeczy. **Potwierdzone (2026-12-18):** SpeechKit jako pierwszy tryb laboratorium, a dotychczasowe głosy
+   zostają jako tryb „Głosy postaci” (dalej da się zapisywać zasób „voice”).
 3. **Film to nowe laboratorium: studio filmowe** (kamera filmowa jako jego część; player filmów jako narzędzie).
    Kategoria: nowa „Film” albo istniejąca, do ustalenia przy przenoszeniu (właściciel wskazał laboratorium, nie kategorię).
 4. **Cięcie kamienia to nowa scena edytora.** **Geologia to nowa kategoria** z przeciętymi kamieniami: dziś to grupa
    (skały · minerały) w kategorii Świat. Nowa kategoria `geology` w `cats` katalogu (barwa `--cat-geology` w tokenach),
-   a w niej laboratorium minerałów. Czy laboratorium skał przechodzi razem z nią, do potwierdzenia u właściciela.
+   a w niej laboratorium minerałów i **laboratorium skał** (potwierdzone 2026-12-18). Grupa skały · minerały zostaje,
+   tylko w nowej kategorii; scena cięcia kamienia w Scenach.
+6. **Ruch ust jako skrypt** (pomysł właściciela, 2026-12-18): LipsyncKit (`js/render/film/lipsync.js`, `mouthAt(plan,
+   t)`) jako skrypt silnika `js/scripts/lipsync.js` (rodzaj: animacja, wpis w `registry.js` i w bibliotece panelu
+   Skrypty), który można przypiąć do każdej postaci w scenie — do twarzy LifeKit (`face.set('jawOpen' | 'mouthPucker' |
+   'mouthSmile', …)`, jak w `js/labs/film-camera/cast.js`). Kanał skryptu: bieżąca wypowiedź `{ plan, at }`; plan daje
+   ten, kto mówi — VoiceKit `planBabble` (głosy postaci, okno dialogowe UI gry) albo SpeechKit (plan zgodny
+   z LipsyncKit, `js/labs/film-camera/set.js`). Funkcja czasu, bez pamięci — działa tak samo w scenie, w grze
+   i w klatkach filmu. Studio filmowe może potem używać tego samego skryptu zamiast własnego kodu w `cast.js`.
+   Przenosić razem z punktem 1 (VoiceKit `planBabble`) i punktem 8 (SpeechKit); opis w `docs/scripts/README.md`.
 5. **Rośnięcie i przycinanie to nowe laboratorium w kategorii Świat** (biologia). **Zabawa z genetyką to nowa scena
    edytora**: rośliny z DNA w scenie (prefabrykat rośliny z polem `dna`, GrowKit jako model, liczenie w wątku).
 
