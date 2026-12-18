@@ -37,22 +37,32 @@ Później przeszły tylko agaty (laboratorium minerałów, 0.173.0). Baza do ł�
   (1827 linii) i `film-studio.js` (581 linii). Wyniki muszą zostać te same.
 - **Przed każdym wypchnięciem:** `node tools/quality.mjs --static`, doktor (`node tools/doctor.mjs`), składnia,
   `tools/paths.mjs --strict`.
+- **Co jest lepsze na poligonie, może zmienić GameLaboratory** (właściciel, 2026-12-18). Jeśli rozwiązanie z poligonu
+  jest lepsze od tego w GameLaboratory (np. dokładniejsza fizyka, szybsze rysowanie, prostsze API), wolno dopasować
+  GameLaboratory do niego, a nie odwrotnie. Warunek: dotychczasowe wyniki innych laboratoriów i scen nie gorsze
+  (sprawdzone przed i po) i wpis w `CHANGELOG.md`, co i dlaczego zmieniono.
 - **Jedna pozycja na raz.** Każda z wpisem w `CHANGELOG.md`, wersją i opisem `docs/labs/<lab>.md` (opisy z poligonu
   można wziąć i poprawić ścieżki).
 
-## Decyzje właściciela przed przeniesieniem
+## Decyzje właściciela (2026-12-18)
 
-Te pytania warto zadać właścicielowi przed przenoszeniem, bo od odpowiedzi zależy, gdzie co trafi:
-
-1. **Strandbeest i Pascaline:** osobne laboratoria (kategoria Maszyny i mechanika) czy stanowiska w laboratorium
-   mechaniki?
-2. **Laboratorium mowy (SpeechKit):** czwarta zakładka grupy dźwięku (muzyka · efekty · mowa) czy tryb w istniejącym
-   `labs/sound-speech.html` (VoiceKit)?
-3. **Film** (kamera, studio, player): w GameLaboratory nie ma kategorii Film. Nowa kategoria czy któraś istniejąca
-   (np. Efekty albo UI i dźwięk)?
-4. **Cięcie kamienia:** trzecia zakładka grupy Geologia (skały · minerały · cięcie) czy osobne laboratorium?
-5. **Biologia i genetyka:** w kategorii Życie czy Świat (obok laboratorium roślin)? Mają też być grupą (biologia ·
-   genetyka), bo to jedna strona w dwóch trybach?
+1. **Strandbeest i Pascaline to sceny edytora**, nie laboratoria, bo składają się z modeli. Modele idą do
+   `js/models/mech/`, bryły sztywne i ich ruch jako zachowanie sceny (`js/scene/behaviors.js`), sceny do
+   `editor/js/scenes/scenes.js` i do `scenes` w katalogu (obrazek w `assets/scenes/`), jak „engine” i „workshop”.
+2. **Mowa (SpeechKit) to tryb w laboratorium mowy** (`labs/sound-speech.html`). Właściciel zastanawia się, czy
+   obecną mowę usunąć. **Nie usuwać VoiceKit jako kitu.** Używają go okno dialogowe UI gry (głosy postaci,
+   `js/gameui/sounds.js`), MusicKit (warstwy „voice” i „whispers”) i zasób sceny „voice” (`js/scene/assets.js`).
+   VoiceKit to bełkot postaci z formantów, szept i mowa przeglądarki, a SpeechKit to prawdziwa polska mowa, czyli dwie
+   różne rzeczy. Propozycja: SpeechKit jako pierwszy tryb laboratorium, a dotychczasowe głosy jako tryb „Głosy postaci”
+   (żeby dalej dało się zapisywać zasób „voice”). Usunięcie dotychczasowych trybów tylko po potwierdzeniu właściciela
+   i po przepięciu tego, co z nich korzysta.
+3. **Film to nowe laboratorium: studio filmowe** (kamera filmowa jako jego część; player filmów jako narzędzie).
+   Kategoria: nowa „Film” albo istniejąca, do ustalenia przy przenoszeniu (właściciel wskazał laboratorium, nie kategorię).
+4. **Cięcie kamienia to nowa scena edytora.** **Geologia to nowa kategoria** z przeciętymi kamieniami: dziś to grupa
+   (skały · minerały) w kategorii Świat. Nowa kategoria `geology` w `cats` katalogu (barwa `--cat-geology` w tokenach),
+   a w niej laboratorium minerałów. Czy laboratorium skał przechodzi razem z nią, do potwierdzenia u właściciela.
+5. **Rośnięcie i przycinanie to nowe laboratorium w kategorii Świat** (biologia). **Zabawa z genetyką to nowa scena
+   edytora**: rośliny z DNA w scenie (prefabrykat rośliny z polem `dna`, GrowKit jako model, liczenie w wątku).
 
 ## Kolejność
 
@@ -70,31 +80,36 @@ Pliki pochodzą z GameLaboratory. Na poligonie dopisano do nich nowe rzeczy albo
 | `tools/doctor/modeldoctor.js` | `userData.clashWith = ['.j', 'crank']`: część może wchodzić tylko w modele sceny o podanych końcówkach nazw (sworzeń w swojej tulei), kolizja z każdym innym jest zgłaszana. Opis: `docs/tools/doctor.md` → „Złożenie”. | Duże własne zmiany (od bazy ok. 240 linii) | Przenieść **samą regułę** do `clash` w doktorze GameLaboratory (nie kopiować pliku). Wzorzec doktora bez zmian dla obecnych modeli. |
 | `js/models/atoms/` | Nowe pliki: `elements-chem.js` (właściwości pierwiastków dla chemii; generator `tools/atoms/build-elements-chem.mjs`), `props.js`, `fluorescence.js` (fluorescencja dla lampy UV). | `elements.js`, `elements-data.js` takie same; jest dodatkowo `atom.js` | Dopisać nowe pliki i generator. Istniejących nie ruszać. Wynik generatora porównać z plikiem z poligonu. |
 
-### 2. Strandbeest (laboratorium mechaniki, poligon 0.48)
+### 2. Strandbeest (poligon 0.48) — scena edytora (decyzja 1)
 
 - **Pliki:**
   - bryły sztywne z przegubami XPBD `js/behaviors/mech/rigid.js` → `js/behaviors/land/mech/rigid.js` (bez Three.js,
     sama matematyka);
   - wiatr `js/behaviors/mech/strandbeest.js` → `js/behaviors/land/mech/strandbeest.js`;
   - model `js/models/mech/linkage/`;
-  - strona `labs/strandbeest.html`, `js/labs/strandbeest/strandbeest.js`, `ui/pages/strandbeest.css`;
-  - opis `docs/labs/strandbeest.md`.
-- **Dopasowanie:** scena przez `lab-stage.js`, klucz `gameLab.strandbeest.v1`, doktor `tools/doctor/sources/mech.js`
-  (`clashWith` z punktu 1). Ruch tylko z sił i więzów: bez ustawiania kątów i bez wyliczania kroku z geometrii (zasada
-  poligonu).
+  - strona laboratorium poligonu (`labs/strandbeest.html`, `js/labs/strandbeest/`) — tylko jako wzór, bo w GameLaboratory
+    to **scena edytora** (decyzja 1);
+  - opis `docs/labs/strandbeest.md` → opis sceny (`docs/scene/`).
+- **Dopasowanie:**
+  - prefabrykat maszyny w scenie, a ruch z wiatru i brył jako zachowanie sceny (wiatr z pogody sceny, jeśli to możliwe);
+  - doktor `tools/doctor/sources/mech.js` (`clashWith` z punktu 1);
+  - ruch tylko z sił i więzów: bez ustawiania kątów i bez wyliczania kroku z geometrii (zasada poligonu);
+  - okna i przyciski laboratorium poligonu (wiatr, kamera) — jako ustawienia sceny albo zachowania, jeśli edytor to
+    pozwala.
 - **Bryły sztywne a wspólny silnik:** `rigid.js` to trzeci silnik brył obok przedmiotów (`land/items.js`) i odłamków
   (`land/destruct/physics.js`). Ma to, czego tamte nie mają: sworznie, styk kapsuł, sprężyny w przegubach i „rękę”.
   Teraz przenieść go osobno, bez łączenia z tamtymi. Zapisać przy zadaniu „Wspólny silnik brył sztywnych na lądzie”
   w `TODO.md` GameLaboratory, że przeguby są w `rigid.js`.
-- **Sprawdzenie:** to samo przejście maszyny przy tym samym wietrze i ziarnie co na poligonie (`StrandbeestApi`).
-  Doktor czysty.
+- **Sprawdzenie:** to samo przejście maszyny przy tym samym wietrze i ziarnie co na poligonie (`StrandbeestApi` na
+  poligonie, w scenie przez API sceny `js/scene/api.js`). Doktor czysty.
 
-### 3. Pascaline (poligon 0.49)
+### 3. Pascaline (poligon 0.49) — scena edytora (decyzja 1)
 
 - **Pliki:** model `js/models/mech/pascaline/`, maszyna w świecie brył `js/behaviors/mech/pascaline.js` →
   `js/behaviors/land/mech/pascaline.js`, strona `labs/pascaline.html` z `js/labs/pascaline/` i `ui/pages/pascaline.css`,
   opis `docs/labs/pascaline.md`.
 - **Wymaga:** `rigid.js` z punktu 2 (styk kapsuł, sprężyny w sworzniach, uchwyt punktu) i `clashWith` w doktorze.
+- **Dopasowanie:** jak Strandbeest — scena edytora; ręka skryptowa i kręcenie kołami myszą jako zachowanie sceny.
 - **Sprawdzenie:** testy z opisu (22/22 działań, 25 i 40 losowych dodawań z rzędu), doktor z `--scene` (złożenie
   w ruchu).
 
@@ -153,7 +168,7 @@ z laboratorium chemicznym (laboratorium · tryb gry). To decyzja właściciela.
 `js/labs/building-materials/lang.js`). Doktor: katalog do `tools/doctor/sources/chem.js` (82 warianty, czyste na
 poligonie). Wymaga punktu 4.
 
-### 7. Cięcie kamienia (poligon 0.79 → 0.84)
+### 7. Cięcie kamienia (poligon 0.79 → 0.84) — scena edytora (decyzja 4)
 
 - **Pliki:**
   - piła `js/models/workshop/stone-saw.js`, imadło `saw-vise.js`;
@@ -161,15 +176,19 @@ poligonie). Wymaga punktu 4.
   - strona `labs/stone-cut.html`, `js/labs/stone-cut/`, `ui/pages/stone-cut.css`, `docs/labs/stone-cut.md`.
 - **Wymaga:** SfxKit z punktu 1 (`stonesaw`). Używa agatu (`agate.js`, w GameLaboratory już jest, z dopasowanym rng),
   wody LiquidKit (taka sama po obu stronach), `look.js` i MatKit (w GameLaboratory nowsze, więc sprawdzić).
-- **Dopasowanie:** dwa klucze `tornado.stonecut…` → `gameLab.stonecut…`, `../building/lang.js` → `building-materials`.
+- **Dopasowanie:** scena edytora z graczem w pierwszej osobie (prefabrykat `humans/player`, zachowanie `walk`), dłonie
+  `fps-hands.js` przy kamerze gracza, piła i imadło jako prefabrykaty, przebieg cięcia, woda i szlam jako zachowanie sceny,
+  dźwięk `stonesaw` przez dźwięk w scenie (`js/scene/sounds.js`). Strona laboratorium poligonu tylko jako wzór.
+  Przy okazji **nowa kategoria Geologia** (decyzja 4).
 - **Sprawdzenie:** doktor `workshop/` i `human/`, przebieg cięcia jak na poligonie.
 
 ### 8. Laboratorium mowy (SpeechKit, poligon 0.91)
 
-`js/audio/speech/` (wymowa z reguł `g2p.js`, prozodia, syntezator formantowy LF, głoski), `labs/speech.html`,
-`js/labs/speech/`, `ui/pages/speech.css`, `docs/labs/speech.md`. Kod własny z opisów fonetyki. Nie podmieniać go na
-cudze syntezatory (eSpeak NG itp.). Miejsce zależy od decyzji 2. Przed studiem filmowym, bo studio mówi kwestie przez
-SpeechKit.
+`js/audio/speech/` (wymowa z reguł `g2p.js`, prozodia, syntezator formantowy LF, głoski) do `js/audio/speech/`; strona
+poligonu `labs/speech.html` (`js/labs/speech/`, `ui/pages/speech.css`, `docs/labs/speech.md`) staje się **trybem
+laboratorium mowy** `labs/sound-speech.html` (decyzja 2), opis dopisany do `docs/labs/sound-speech.md`. Kod własny
+z opisów fonetyki. Nie podmieniać go na cudze syntezatory (eSpeak NG itp.). Dotychczasowe głosy VoiceKit zostają (patrz
+decyzja 2). Przed studiem filmowym, bo studio mówi kwestie przez SpeechKit.
 
 ### 9. Kamera filmowa, studio filmowe i player filmów (poligon 0.85 → 0.92)
 
@@ -186,9 +205,11 @@ SpeechKit.
 - **Zasada filmu:** wszystko, co rusza się w kadrze, ustawiane z czasu, bez przyrostów z klatki na klatkę (podklatki
   pytają o dowolną chwilę).
 - **Sprawdzenie:** przykład „Łowcy burz (cały film)” daje te same klatki co na poligonie (porównanie kilku klatek przy
-  tym samym czasie) i zapisuje się do MP4. Miejsce w menu zależy od decyzji 3.
+  tym samym czasie) i zapisuje się do MP4.
+- **Miejsce:** nowe laboratorium „Studio filmowe” (decyzja 3). Kamera filmowa z poligonu jako tryb albo okno studia
+  (to samo `set.js`), player filmów jako narzędzie w `tools/`.
 
-### 10. Biologia i genetyka (GrowKit, poligon 0.93 → 0.106)
+### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106
 
 - **Pliki:**
   - GrowKit `js/models/plants/growkit/` (`grow.js`, `herb.js`, `mesh.js`, `textures.js`, `species.js`, `dna.js`,
@@ -208,6 +229,10 @@ SpeechKit.
     przykład z ziarnem 7 identyczny);
   - przycinanie tylko dla dębu i lagerstremii;
   - liczby oznaczone [B] (z badań) i [P] (przyjęte).
+- **Genetyka jako scena** (decyzja 5): prefabrykat rośliny z DNA (`dna` jako zapis literami, np. `D---BDR-D`), model
+  z GrowKit (`fromDNA` → `growTree` w wątku → `createTreeView`), wiek i pora roku z czasu sceny; okno Geny
+  z poligonu (lista genów, 🎲 Losuj geny, DNA gatunku) jako ustawienia obiektu w edytorze albo zasób z nazwą.
+  Laboratorium biologiczne dostaje tylko tryb gatunków naturalnych.
 - **Doktor:** 50 modeli roślin i 4 rośliny z DNA (`tools/doctor/sources.js` poligonu → `tools/doctor/sources/plants.js`),
   wszystkie czyste.
 - **Sprawdzenie:** liczby wzrostu jak wyżej, ten sam wygląd w kilku chwilach (`BiologyApi.at`), praca w wątku.
