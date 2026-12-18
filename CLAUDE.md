@@ -4,7 +4,9 @@
 - Nigdy nie dodawaj własnych pomysłów — tylko je proponuj; implementuj to, o co poproszono.
 - Po każdym zadaniu: commit i push na `main` (jedyna gałąź; GitHub Pages wdraża ją sam — `.github/workflows/static.yml`).
 - Pomysły na później (propozycje, które właściciel kazał zapisać): `TODO.md`.
-- Co z poligonu czeka na przeniesienie do GameLaboratory (kolejność, dopasowanie, sprawdzenie): `docs/do-przeniesienia.md`.
+- Kopiowanie do GameLaboratory (właściciel, 2026-12-18: kopiujemy, nie przenosimy): plan w GameLaboratory `docs/guides/poligon.md`,
+  stan plików — jego narzędzie `tools/poligon.mjs`; tu tylko odnośnik `docs/do-przeniesienia.md`. Przy kopiowaniu
+  z GameLaboratory tutaj najpierw commit samej kopii („Kopia z GameLaboratory <commit>”), potem zmiany.
 
 ## Co to jest
 
