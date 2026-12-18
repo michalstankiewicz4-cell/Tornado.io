@@ -64,22 +64,33 @@ function fit() {
 
 /* ---------------- wszystkie naraz ---------------- */
 let allItems = [];
+// modele na stole rzędami od przodu; duże (meble: dygestorium, szafy) na podłodze obok stołu, pod ścianą — na stole
+// zasłaniały resztę i kamerę. allView: kamera z obrysu modeli na stole (widać je wszystkie; meble — obrotem w prawo)
+let allView = null;
+const BIG = (sz) => sz.y > 0.6 || sz.x > 0.7;
 function buildAll() {
   for (const it of allItems) { allRoot.remove(it.root); dispose(it.root); } allItems = [];
-  let x = -1.3, z = -0.12, rowD = 0;
+  let x = -1.3, z = -0.12, rowD = 0, fx = bench.size[0] / 2 + 0.15;
+  const onBench = new THREE.Box3(), wallZ = -bench.size[1] / 2 - 0.12;
   for (const m of MODELS) {
     const b = m.build(defaults(m), T), r = b.root; allRoot.add(r); r.updateMatrixWorld(true);
     const box = boxOf(r), sz = box.getSize(new THREE.Vector3());
-    if (x + sz.x > 1.3) { x = -1.3; z += rowD + 0.05; rowD = 0; }
-    r.position.set(x - box.min.x + 0.01, -(box.min.y - TOP), z - box.min.z); x += sz.x + 0.04; rowD = Math.max(rowD, sz.z);
+    if (BIG(sz)) { r.position.set(fx - box.min.x, -box.min.y, wallZ + 0.02 - box.min.z); fx += sz.x + 0.1; }
+    else {
+      if (x + sz.x > 1.3) { x = -1.3; z += rowD + 0.05; rowD = 0; }
+      r.position.set(x - box.min.x + 0.01, -(box.min.y - TOP), z - box.min.z); x += sz.x + 0.04; rowD = Math.max(rowD, sz.z);
+      r.updateMatrixWorld(true); onBench.union(boxOf(r));
+    }
     r.traverse((q) => { q.userData.modelId = m.id; }); allItems.push({ m, root: r, tick: b.tick });
   }
+  const c = onBench.getCenter(new THREE.Vector3()), R = onBench.getSize(new THREE.Vector3()).length() / 2;
+  allView = { target: c, dist: Math.min(4, Math.max(0.5, R * 1.25)), yaw: 0, pitch: 0.75 };
 }
 function setMode(mode) {
   S.mode = mode; save();
   for (const b of document.querySelectorAll('#modes button')) b.classList.toggle('on', b.dataset.mode === mode);
   turn.visible = mode === 'one'; allRoot.visible = mode === 'all';
-  if (mode === 'all') { if (!allItems.length) buildAll(); Object.assign(orbit, { dist: 1.9, yaw: 0, pitch: 0.75 }); orbit.target.set(0, TOP, 0.05); status(T('Kliknij model, by obejrzeć go osobno', 'Click a model to view it on its own')); }
+  if (mode === 'all') { if (!allItems.length) buildAll(); Object.assign(orbit, { dist: allView.dist, yaw: allView.yaw, pitch: allView.pitch }); orbit.target.copy(allView.target); status(T('Kliknij model, by obejrzeć go osobno', 'Click a model to view it on its own')); }
   else { fit(); status(''); }
 }
 

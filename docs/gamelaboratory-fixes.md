@@ -68,3 +68,13 @@ GameLaboratory `tools/quality.mjs`):
   `run` — sekundy 0–3600, krok 0,01–60 s, najwyżej 100 000 kroków.
 
 W GameLaboratory ChemApi nie ma `_stage` (kontrola API przechodziła przez wnętrze sceny); tutaj zostaje bez zmian.
+
+## 2026-12-18 — laboratorium modeli sprzętu chemicznego: widok „Wszystkie” (GameLaboratory 0.181.1)
+
+`js/labs/chem-models/chem-models.js` (ta sama zmiana co w GameLaboratory `c90c01b`, właściciel przyjął propozycję):
+w trybie „Wszystkie” duże meble (dygestorium, szafa na odczynniki, szafka pod blatem — wyższe niż 0,6 m albo szersze
+niż 0,7 m) stały na blacie razem z resztą i zasłaniały ją, a kamera ze stałego miejsca (odległość 1,9 m nad środkiem
+stołu) wypadała w środku dygestorium — widać było tylko jego ścianę. Teraz meble stoją na podłodze obok stołu (po
+prawej, pod ścianą), a kamera startuje z obrysu modeli na stole (`allView`: środek i odległość z ich obrysu).
+
+W GameLaboratory to laboratorium jest też w grupie Chemia (laboratorium · tryb gry · modele) — to tylko katalog stron.
