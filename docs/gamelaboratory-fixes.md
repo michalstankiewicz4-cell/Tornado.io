@@ -51,3 +51,20 @@ losuje jak dotąd). Wynik: głos jak przed planem (różnica ≤ 0,00003 — zao
 
 Skutek tutaj: przy tym samym ziarnie plan wypowiedzi (a więc głos i usta w filmie „Łowcy burz”) wygląda trochę inaczej niż
 przed tą kopią — inne drobne losowe różnice długości sylab i wysokości głosu; tekst, tempo i rodzaj głosu bez zmian.
+
+## 2026-12-18 — laboratorium chemiczne: powietrze, mikroskop (GameLaboratory 0.179.0)
+
+Kopia z GameLaboratory `11f3b73` (poprawki znalezione przy kopiowaniu laboratorium chemicznego, kontrola jakości
+GameLaboratory `tools/quality.mjs`):
+
+- `js/behaviors/chem/air.js`: `add(k, …)` sprawdzało gaz przez `k in AIR_LIMITS` — klucz z łańcucha prototypów
+  (`'toString'`, `'__proto__'`) przechodził. Teraz `Object.hasOwn(AIR_LIMITS, k)`.
+- `js/labs/chemistry/scope.js`: przeciąganie obrazu w okularze kończyło tylko `pointerup` — po anulowaniu wskaźnika
+  albo utracie przechwycenia stolik dalej jechał za kursorem. Teraz `onGestureEnd` z `js/core/gesture.js` (nowy plik,
+  kopia: puszczenie, anulowanie, utrata przechwycenia; wspólny pomocnik GameLaboratory dla każdego gestu).
+- `js/labs/chemistry/scope.js`, API mikroskopu (`ChemApi.scope`): zły argument kończył się błędem we wnętrzu
+  (`suck(Infinity)`, `obj(Infinity)` — TypeError) albo pętlą bez końca (`run(Infinity)`). Teraz sprawdzenie z opisem przed
+  zmianą: naczynie, część kropli `top` / `mid` / `bottom`, obiektyw z listy, przesunięcie ±50 000 µm, ostrość 0–1,
+  `run` — sekundy 0–3600, krok 0,01–60 s, najwyżej 100 000 kroków.
+
+W GameLaboratory ChemApi nie ma `_stage` (kontrola API przechodziła przez wnętrze sceny); tutaj zostaje bez zmian.
