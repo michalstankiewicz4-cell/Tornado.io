@@ -28,7 +28,7 @@ export function createAir({ V = 60, ach = 2 } = {}) {
   for (const k in AIR_LIMITS) { c[k] = 0; src[k] = 0; }
   let pend = {}, captured = {};
   // mol wydzielone w kroku; captured — ułamek zabrany przez wyciąg (0–1)
-  function add(k, mol, cap = 0) { if (!(k in AIR_LIMITS) || !(mol > 0)) return; pend[k] = (pend[k] || 0) + mol * (1 - cap); captured[k] = (captured[k] || 0) + mol * cap; }
+  function add(k, mol, cap = 0) { if (!Object.hasOwn(AIR_LIMITS, k) || !(mol > 0)) return; pend[k] = (pend[k] || 0) + mol * (1 - cap); captured[k] = (captured[k] || 0) + mol * cap; }
   // extraQ — dodatkowy wyciąg z pracowni (m³/s, dygestorium)
   function step(dt, extraQ = 0) {
     if (dt <= 0) return;

@@ -6,9 +6,11 @@
 //   createScope(C) → { step(dt, cdt), pipetteRow(v) → [elementy do panelu naczynia], open(), close(), api }
 import { microscope, slide as makeSlide, pasteur, SCOPE, SLIDE } from '../../models/chem/instruments.js';
 import { createField } from './scope-field.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const DROP = 0.04e-3;   // L — kropla z pipety Pasteura (ok. 40 µl)
 // obiektywy: powiększenie, apertura numeryczna (100× — immersja olejowa), głębia ostrości λ·n/NA² (µm, λ 0,55 µm)
+const need = (ok, msg) => { if (!ok) throw new Error(msg); };
 const OBJ = SCOPE.objectives.map(([x, na]) => ({ x, na, dof: 0.55 * (x === 100 ? 1.515 : 1) / (na * na) }));
 
 export function createScope(C) {
@@ -79,7 +81,7 @@ export function createScope(C) {
   let drag = null;
   cvs.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; cvs.setPointerCapture(e.pointerId); });
   cvs.addEventListener('pointermove', (e) => { if (!drag) return; const r = cvs.getBoundingClientRect(), umPx = SCOPE.fieldNumber / OBJ[S.obj].x * 1e6 / (r.width - 8); S.pan.x -= (e.clientX - drag[0]) * umPx; S.pan.y -= (e.clientY - drag[1]) * umPx; drag = [e.clientX, e.clientY]; });
-  cvs.addEventListener('pointerup', () => { drag = null; });
+  onGestureEnd(cvs, () => { drag = null; });   // puszczenie, anulowanie, utrata przechwycenia
   function refreshUI() {
     if (!S.open) return;
     const objB = OBJ.map((o, i) => { const b = el('button', { type: 'button', textContent: `${o.x}×`, className: i === S.obj ? 'on' : '' }); b.onclick = () => { S.obj = i; M.setObjective(i); refreshUI(); }; return b; });
@@ -213,10 +215,20 @@ export function createScope(C) {
   }
   return {
     step, pipetteRow, open, close, group: M.group,
+    // dla AI i testów (ChemApi.scope); zły argument — błąd z opisem, zanim cokolwiek się zmieni
     api: {
-      suck: (v, part = 'mid') => { suck(v, part); return !!pip; }, drop: () => { dropOnSlide(); return !!slide.sample; }, stage: (on = true) => { setStage(on); return slide.onStage; },
-      cover: (on = true) => { slide.covered = on; field.reset(); showDrop(); return on; }, obj: (i) => { S.obj = i; M.setObjective(i); refreshUI(); return OBJ[i].x; }, pan: (x, y) => { S.pan.x = x; S.pan.y = y; return S.pan; }, focus: (f) => { S.focus = f; return f; }, oil: (on) => { S.oil = on; return on; },
-      run: (sec, h = 5) => { const o = S.open; S.open = false; for (let t = 0; t < sec; t += h) step(0, h); S.open = o; return slide.sample ? slide.sample.V * 1e6 : 0; },   // test: czas na szkiełku bez rysowania
+      suck: (v, part = 'mid') => { need(v && typeof v === 'object' && v.mix && Number.isFinite(v.mix.V), 'scope.suck: a vessel (ChemApi._v(id))'); need(['top', 'mid', 'bottom'].includes(part), 'scope.suck: part "top", "mid" or "bottom"'); suck(v, part); return !!pip; },
+      drop: () => { dropOnSlide(); return !!slide.sample; }, stage: (on = true) => { setStage(!!on); return slide.onStage; },
+      cover: (on = true) => { slide.covered = !!on; field.reset(); showDrop(); return slide.covered; },
+      obj: (i) => { need(Number.isInteger(i) && i >= 0 && i < OBJ.length, `scope.obj: objective 0–${OBJ.length - 1}`); S.obj = i; M.setObjective(i); refreshUI(); return OBJ[i].x; },
+      pan: (x, y) => { need([x, y].every((a) => Number.isFinite(a) && Math.abs(a) <= 5e4), 'scope.pan: x, y — µm within ±50 000'); S.pan.x = x; S.pan.y = y; return S.pan; },
+      focus: (f) => { need(Number.isFinite(f) && f >= 0 && f <= 1, 'scope.focus: 0–1'); S.focus = f; return f; }, oil: (on) => { S.oil = !!on; return S.oil; },
+      // test: czas na szkiełku bez rysowania; sec 0–3600, krok h 0,01–60 s, najwyżej 100 000 kroków
+      run: (sec, h = 5) => {
+        need(Number.isFinite(sec) && sec >= 0 && sec <= 3600, 'scope.run: seconds 0–3600'); need(Number.isFinite(h) && h >= 0.01 && h <= 60, 'scope.run: step 0.01–60 s');
+        need(sec / h <= 1e5, 'scope.run: too many steps (sec / h over 100 000)');
+        const o = S.open; S.open = false; for (let t = 0; t < sec; t += h) step(0, h); S.open = o; return slide.sample ? slide.sample.V * 1e6 : 0;
+      },
       reset: () => { slide.sample = null; slide.covered = false; field.reset(); pip = null; PIP.userData.fill(0); setStage(false); showDrop(); close(); return true; },
       open, close, state: () => ({ pip: !!pip, slide: !!slide.sample, V: slide.sample ? slide.sample.V * 1e6 : 0, T: slide.sample ? slide.sample.T : null, onStage: slide.onStage, covered: slide.covered, parts: view ? view.parts.length : 0, cryst: view ? view.cryst.length : 0, clusters: view ? view.clusters : 0, fRing: view ? view.fRing : 0, front: view ? view.front : null }),
     },
