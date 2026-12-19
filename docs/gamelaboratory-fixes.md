@@ -78,3 +78,26 @@ stołu) wypadała w środku dygestorium — widać było tylko jego ścianę. Te
 prawej, pod ścianą), a kamera startuje z obrysu modeli na stole (`allView`: środek i odległość z ich obrysu).
 
 W GameLaboratory to laboratorium jest też w grupie Chemia (laboratorium · tryb gry · modele) — to tylko katalog stron.
+
+## 2026-12-19 — kamera filmowa, studio filmowe, player: poprawki przy kopiowaniu (GameLaboratory 0.188.0)
+
+Tutaj kod bez zmian (kopia, nie przeprowadzka) — opis do przeniesienia, gdy właściciel zechce:
+
+- **Ujemny krok pierwszej klatki** (`js/labs/film-camera/film-camera.js`, `js/labs/film-studio/film-studio.js`, `loop`):
+  znacznik czasu z `requestAnimationFrame` bywa wcześniejszy niż `last = performance.now()` przy starcie, więc pierwszy
+  krok był ujemny i czas cofał się poniżej zera — kod czasowy pokazywał `-1:-1:-1:-12`. Teraz
+  `dt = Math.max(0, Math.min(0.1, …))`.
+- **FilmCameraApi.refine(n)** dokładało do 248 podklatek w jednym wywołaniu — na karcie programowej (testy bez okna)
+  to dziesiątki sekund pracy karty i strona przestawała odpowiadać. Teraz w jednym wywołaniu najwyżej 64 nowe (po więcej
+  — wołać znowu), a `n` spoza 1…256 lub nieliczba — błąd z opisem.
+- **Złe argumenty API — błąd z opisem zamiast TypeError:** `FilmCameraApi.set(null)`, `FilmCameraApi.rig(obiekt)`
+  (id spoza listy albo nie napis, `params` nie obiekt), `FilmStudioApi.worldKey(obiekt)` (klucz przez `Object.hasOwn`),
+  `FilmStudioApi.ease(k, '__proto__')` (ścieżka ujęcia przez `Object.hasOwn`).
+- **Przeciąganie bez drogi wyjścia:** obrót wolnej kamery (`pointerup` → `onGestureEnd` z GameLaboratory
+  `js/core/gesture.js` — też anulowanie i utrata fokusu) i przewijanie paska playera (`js/tools/player/player.js`).
+- **Player — zapis tylko poprawnych wartości:** `tornado.player.v1` czytany przez `loadState` (podklatki 1, 2, 4, 8,
+  rozdzielczość 0,5 / 0,75 / 1, głośność 0…1).
+
+W GameLaboratory poza tym: scena ze wspólnej sceny bazowej (`lab-stage.js` z `prepare(cam)` i `light`, płaski grunt
+z trawą zamiast `js/world/ground.js`), usta ze skryptu `js/scripts/lipsync.js`, strony po polsku i angielsku (słownik
+`js/labs/film-camera/lang.js` — kity filmu bez zmian). Ten sam film daje te same pozy kamery, auto i trąbę.
