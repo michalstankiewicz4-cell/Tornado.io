@@ -457,9 +457,11 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   /* ---------------- szlif, trawienie, topnik ---------------- */
   // Szlif płaski obu stron do grubości t (wokół środka grubości kęsa): materiał poza pasem usunięty, siatka przekrojów
   // przebudowana (w — z miejsca materiału). Zgorzelina i barwy nalotowe znikają, szlifowane strony są gładkie.
+  // Środek pasa: mediana środków kolumn (grube, nieprzekute końce nie przesuwają go), szlif obu stron równolegle.
   B.grind = function (t) {
-    let zmin = Infinity, zmax = -Infinity; for (let n = 0; n < N; n++) { zmin = Math.min(zmin, pt(n, 2)); zmax = Math.max(zmax, pt(n, 2)); }
-    const zc = (zmin + zmax) / 2, tt = Math.max(5e-4, Math.min(t, zmax - zmin));
+    const mids = [], hs = []; for (let c = 0; c < NC; c++) { mids.push((geo.zb[c] + geo.zt[c]) / 2); hs.push(geo.zt[c] - geo.zb[c]); }
+    mids.sort((a, b) => a - b); hs.sort((a, b) => a - b);
+    const zc = mids[mids.length >> 1], tt = Math.max(5e-4, Math.min(t, hs[hs.length - 1]));
     regrid([zc - tt / 2, zc + tt / 2]); B.twisted = false;
     let z0 = Infinity; for (let n = 0; n < N; n++) z0 = Math.min(z0, pt(n, 2)); for (let n = 0; n < N; n++) P[n * 3 + 2] -= z0;
     col.mO.fill(1e-5); col.film.fill(0); col.ground.fill(1); B.etchMin = 0; measure(); B.rev++;
@@ -487,7 +489,8 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       const h = B.hardness(c); hv += h * v; hvMin = Math.min(hvMin, h); hvMax = Math.max(hvMax, h);
     }
     const mass = V * RHO;
-    return { L: xmax - xmin, W: ymax - ymin, H: zmax - zmin, V, mass, loss, Tavg: Tsum / V, Tmin, Tmax, a: a / V, m: m / V, p: p / V, weld: w / V, crack, burnt, layers: B.layers,
+    const hs = []; for (let c = 0; c < NC; c++) hs.push(geo.zt[c] - geo.zb[c]); hs.sort((a, b) => a - b);
+    return { L: xmax - xmin, W: ymax - ymin, H: zmax - zmin, Hmed: hs[hs.length >> 1], V, mass, loss, Tavg: Tsum / V, Tmin, Tmax, a: a / V, m: m / V, p: p / V, weld: w / V, crack, burnt, layers: B.layers,
       hv: hv / V, hvMin, hvMax, hrc: hv2hrc(hv / V), hrcMax: hv2hrc(hvMax), hrcMin: hv2hrc(hvMin), scale: scaleThick(mO / V), ops: B.ops.map((o) => o.k), weldOld: B.ops.slice(0, -1).map((o) => o.weld) };
   };
   return B;

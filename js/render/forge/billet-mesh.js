@@ -161,8 +161,10 @@ export function createBilletMesh(B, { glowK = 0.01, sub = 3 } = {}) {
         vec3 forged = mix(vec3(0.42, 0.42, 0.43), vec3(0.075, 0.072, 0.07), sc);
         float gnd = vG * (1.0 - sc);
         diffuseColor.rgb = mix(forged, ground, gnd);
-        fgMetal = mix(mix(0.6, 0.05, sc), 1.0, gnd);
-        fgRough = mix(mix(0.55, 0.9, sc), mix(0.22, 0.5, uEtch), gnd);
+        // szlif: wypolerowany metal (lustro); po trawieniu powierzchnia jest matowa i chropowata (rozpuszczone ziarna,
+        // nalot tlenków) — odbija rozproszenie, barwa warstw widać w świetle, nie tylko w odbiciach
+        fgMetal = mix(mix(0.6, 0.05, sc), mix(1.0, 0.35, uEtch), gnd);
+        fgRough = mix(mix(0.55, 0.9, sc), mix(0.22, 0.55, uEtch), gnd);
       }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = fgRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = fgMetal;')

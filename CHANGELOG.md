@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.107.4 — 2026-12-21
+- Kuźnia 0.1.4:
+  - Wanna z olejem znów stoi w kuźni (w 0.1.1 komentarz zjadł `scene.add` — zostawała sama skrzynia-podstawa);
+    pokrywa otwarta od ściany.
+  - Szlif: środek pasa i domyślna grubość z typowej grubości kęsa (mediana kolumn), nie z obrysu — grube, nieprzekute
+    końce nie przesuwają szlifu poza przekuty środek; w oknie „typowa grubość”.
+  - Wytrawiona powierzchnia matowa (mniej lustra) — warstwy widać w świetle, nie tylko w odbiciach.
+  - Poprawiony błąd składni w przycisku szlifu (komentarz w środku linii).
+
 ## 0.107.3 — 2026-12-21
 - Kuźnia 0.1.3: cofnięte uderzanie prawym przyciskiem (właściciel zmienił zdanie) — prawy przycisk znów do rozglądania.
 

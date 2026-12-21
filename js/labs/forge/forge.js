@@ -85,7 +85,7 @@ const FACE_Y = anvil.faceY;
 const forge = makeGasForge(MATS); forge.group.rotation.y = Math.PI / 2; forge.group.position.set(-0.78, 0, 0.5); scene.add(forge.group);
 const oil = makeQuench(MATS, 'oil'), water = makeQuench(MATS, 'water');
 const stand = new THREE.Mesh(worldUV(new THREE.BoxGeometry(0.75, 0.45, 0.4), 0.4), MATS.paint); stand.position.set(0.82, 0.225, 0.52); stand.castShadow = stand.receiveShadow = true; scene.add(stand);
-oil.group.position.set(0.82, 0.45, 0.42); oil.group.rotation.y = -Math.PI / 2;   // pokrywa na zawiasie od strony ściany, nie od kowala scene.add(oil.group);
+oil.group.position.set(0.82, 0.45, 0.42); oil.group.rotation.y = -Math.PI / 2; scene.add(oil.group);   // pokrywa na zawiasie od strony ściany, nie od kowala
 water.group.position.set(0.82, 0.45, 0.85); scene.add(water.group);
 const bench = makeBench(MATS); bench.group.position.set(0, 0, 1.08); bench.group.rotation.y = Math.PI; scene.add(bench.group);
 for (const g of [anvil.group, forge.group, oil.group, water.group, bench.group]) g.traverse((o) => { if (o.isMesh && o.name !== 'forgeLining') { o.castShadow = true; o.receiveShadow = true; } });
@@ -475,7 +475,7 @@ const ui = {
     const sw = el('span', { className: 'hot' }); { const g = glow(Math.max(s.Tmax, 300)), m = Math.max(...g.rgb) || 1, L = Math.min(1, Math.log10(1 + g.L) / 3); sw.style.backgroundColor = s.Tmax > 480 ? `rgb(${g.rgb.map((v) => Math.round(255 * Math.pow(v / m * L, 1 / 2.2))).join(',')})` : '#3a3a3a'; }
     const phase = `${num(s.a * 100)} / ${num(s.m * 100)} / ${num(s.p * 100)} %`;
     const out = [el('h3', { textContent: T('Kęs', 'Billet') }), rows([
-      [T('Wymiary', 'Size'), `${num(s.L * 1000)} × ${num(s.W * 1000)} × ${num(s.H * 1000, 1)} mm`], [T('Masa', 'Mass'), `${num(s.mass * 1000)} g (${T('zgorzelina', 'scale')} −${num(s.loss * 1000, 1)} g)`],
+      [T('Wymiary', 'Size'), `${num(s.L * 1000)} × ${num(s.W * 1000)} × ${num(s.H * 1000, 1)} mm (${T('typowa grubość', 'typical thickness')} ${num(s.Hmed * 1000, 1)})`], [T('Masa', 'Mass'), `${num(s.mass * 1000)} g (${T('zgorzelina', 'scale')} −${num(s.loss * 1000, 1)} g)`],
       [T('Warstwy', 'Layers'), `${s.layers}${s.ops.length > 1 ? ` (${s.ops.slice(1).map((k) => '×' + k).join(' ')})` : ''}`],
       [T('Temperatura', 'Temperature'), `${num(s.Tavg)} °C (${num(s.Tmin)}–${num(s.Tmax)})`], [T('Barwa żaru', 'Heat colour'), heatName(s.Tmax)],
       [T('Austenit / martenzyt / perlit', 'Austenite / martensite / pearlite'), phase], [T('Zgrzanie warstw', 'Layers welded'), `${num(s.weld * 100)} %${billet.fluxOn ? T(' · boraks', ' · borax') : ''}`],
@@ -527,8 +527,8 @@ const ui = {
       out.push(ms);
       if (S.medium === 'water' && billet.comp.C >= 0.6) out.push(el('p', { className: 'warn', textContent: T('Stal wysokowęglowa w wodzie często pęka od naprężeń hartowniczych.', 'High-carbon steel often cracks in water from quench stresses.') }));
     } else {
-      out.push(ri(T('Szlif do grubości', 'Grind to'), 'grindT', 0, 30, 0.5, 'mm'));
-      btn(T('Szlifuj obie strony płasko', 'Grind both sides flat'), () => { if (billet.stats().Tmax > 100) { cutMsg = '!' + T('Kęs jest gorący — najpierw ostudź.', 'The billet is hot — cool it first.'); ui.billet(); return; } const t = S.grindT > 0 ? S.grindT / 1000 : billet.stats().H * 0.8; billet.grind(t); cutMsg = T(`Zeszlifowane do ${num(t * 1000, 1)} mm.`, `Ground to ${num(t * 1000, 1)} mm.`); ui.billet(); });
+      out.push(ri(T('Szlif do grubości (0 — 80 %)', 'Grind to (0 — 80 %)'), 'grindT', 0, 30, 0.5, 'mm'));
+      btn(T('Szlifuj obie strony płasko', 'Grind both sides flat'), () => { if (billet.stats().Tmax > 100) { cutMsg = '!' + T('Kęs jest gorący — najpierw ostudź.', 'The billet is hot — cool it first.'); ui.billet(); return; } const t = S.grindT > 0 ? S.grindT / 1000 : billet.stats().Hmed * 0.8; /* 0 — 80 % typowej grubości kęsa */ billet.grind(t); cutMsg = T(`Zeszlifowane do ${num(t * 1000, 1)} mm.`, `Ground to ${num(t * 1000, 1)} mm.`); ui.billet(); });
       out.push(acts);
       out.push(ri(T('Trawienie FeCl₃', 'FeCl₃ etch'), 'etchMin', 1, 60, 1, 'min'));
       const a2 = el('div', { className: 'acts' }); const eb = el('button', { type: 'button', textContent: T('Trawić', 'Etch') }); eb.onclick = () => { if (!billet.col.ground[0]) { cutMsg = '!' + T('Wzór widać dopiero na szlifie.', 'The pattern only shows on a ground face.'); } else billet.etch(S.etchMin); ui.billet(); }; a2.append(eb); out.push(a2);
@@ -609,7 +609,7 @@ window.ForgeApi = {
 buildHammer(); newBillet(); bar(); ui.steel();
 // pierwsza klatka: kęs na kowadle, zimny
 camera.updateMatrixWorld(); placeCamera(0); forge.group.updateMatrixWorld(true);
-forgeLight.position.copy(forge.mouth).applyMatrix4(forge.group.matrixWorld).add(new THREE.Vector3(0.06, 0, 0));
+forgeLight.position.copy(forge.mouth).applyMatrix4(forge.group.matrixWorld).add(new THREE.Vector3(0.25, 0, 0));   // przed otworem: światło wychodzi z komory, nie oświetla czoła pieca z bliska
 placeBillet(0); view.update(true);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
 (function defaultWindows() {
