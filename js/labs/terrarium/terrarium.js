@@ -19,19 +19,21 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const num = (v, d = 0) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', T(',', '.')));
 const big = (v) => (v == null || !Number.isFinite(v) ? '—' : Math.round(v).toLocaleString(T('pl-PL', 'en-GB')));
 const KEY = 'tornado.terrarium.v1';
+const SHELL = { yellow: ['żółta', 'yellow'], pink: ['różowa', 'pink'], brown: ['brązowa', 'brown'] };
+const SSTATE = { active: ['żeruje (noc)', 'feeding (night)'], rest: ['odpoczywa', 'resting'], dorm: ['w uśpieniu (sucho)', 'dormant (dry)'] };
 const LIDS = { sealed: ['Zakręcona szczelnie', 'Sealed'], closed: ['Zakręcona (nieszczelna)', 'Closed, not airtight'], open: ['Zdjęta', 'Off'] };
 const LIGHTS = { north: ['Okno północne', 'North window'], south: ['Okno południowe', 'South window'], lamp: ['Lampa LED', 'LED lamp'] };
-const SPEEDS = [[60, '1 min/s'], [600, '10 min/s'], [3600, '1 h/s'], [21600, '6 h/s'], [86400, T('1 doba/s', '1 day/s')], [604800, T('1 tydz./s', '1 week/s')]];
+const SPEEDS = [[1, T('1 s/s (zwykły czas)', '1 s/s (real time)')], [60, '1 min/s'], [600, '10 min/s'], [3600, '1 h/s'], [21600, '6 h/s'], [86400, T('1 doba/s', '1 day/s')], [604800, T('1 tydz./s', '1 week/s')]];
 const DEF = {
   jar: 'jar1', drain: 25, water: 30, charcoal: 5, separator: true, soil: 'peat', soilH: 40, wet: 80,
-  moss: 50, fern: 1, fittonia: 1, springtails: 20, isopods: 0, rocks: 2, lid: 'sealed',
+  moss: 50, fern: 1, fittonia: 1, springtails: 20, isopods: 0, worms: 2, snails: 2, rocks: 2, lid: 'sealed',
   light: 'north', ppfd: 120, hours: 12, Tday: 22, Tnight: 18, seed: 1, speed: 3600, pour: 10,
 };
 const CH = {
   jar: Object.keys(JARS), soil: Object.keys(SOILS), lid: Object.keys(LIDS), light: Object.keys(LIGHTS), speed: SPEEDS.map((s) => s[0]),
   drain: (v) => v >= 0 && v <= 40, water: (v) => v >= 0 && v <= 300, charcoal: (v) => v >= 0 && v <= 15, soilH: (v) => v >= 15 && v <= 60, wet: (v) => v >= 20 && v <= 130,
   moss: (v) => v >= 0 && v <= 100, fern: (v) => Number.isInteger(v) && v >= 0 && v <= 3, fittonia: (v) => Number.isInteger(v) && v >= 0 && v <= 3, springtails: (v) => Number.isInteger(v) && v >= 0 && v <= 200,
-  isopods: (v) => Number.isInteger(v) && v >= 0 && v <= 10, rocks: (v) => Number.isInteger(v) && v >= 0 && v <= 4, ppfd: (v) => v >= 10 && v <= 1500, hours: (v) => v >= 0 && v <= 24,
+  isopods: (v) => Number.isInteger(v) && v >= 0 && v <= 10, worms: (v) => Number.isInteger(v) && v >= 0 && v <= 4, snails: (v) => Number.isInteger(v) && v >= 0 && v <= 2, rocks: (v) => Number.isInteger(v) && v >= 0 && v <= 4, ppfd: (v) => v >= 10 && v <= 1500, hours: (v) => v >= 0 && v <= 24,
   pour: [5, 10, 20, 50], Tday: (v) => v >= 5 && v <= 35, Tnight: (v) => v >= 0 && v <= 35, seed: (v) => Number.isInteger(v) && v > 0, separator: (v) => typeof v === 'boolean',
 };
 const S = loadState(KEY, DEF, CH);
@@ -40,7 +42,7 @@ translateDom();
 // opcje symulacji z ustawień (milimetry → metry, ml → kg, % → ułamki)
 const simOpts = () => ({
   jar: S.jar, soil: S.soil, drain: S.drain / 1000, charcoal: S.charcoal / 1000, soilH: S.soilH / 1000, water: S.water / 1000, wet: S.wet / 100,
-  separator: S.separator, plants: { moss: S.moss / 100, fern: S.fern, fittonia: S.fittonia }, springtails: S.springtails, isopods: S.isopods,
+  separator: S.separator, plants: { moss: S.moss / 100, fern: S.fern, fittonia: S.fittonia }, springtails: S.springtails, isopods: S.isopods, worms: S.worms, snails: S.snails,
   lid: S.lid, light: { kind: S.light, ppfd: S.ppfd, hours: S.hours }, Tday: S.Tday, Tnight: S.Tnight, seed: S.seed, rocks: S.rocks,
 });
 
@@ -195,7 +197,10 @@ const ui = {
       el('h3', { textContent: T('Rośliny i zwierzęta', 'Plants and animals') }),
       rng(T('Mech (pokrycie)', 'Moss (cover)'), 'moss', 0, 100, 5, '%'), rng(T('Paproć (zanokcica)', 'Fern (spleenwort)'), 'fern', 0, 3, 1, T('szt.', 'pcs')),
       rng(T('Fitonia', 'Fittonia'), 'fittonia', 0, 3, 1, T('szt.', 'pcs')), rng(T('Skoczogonki', 'Springtails'), 'springtails', 0, 200, 5, T('szt.', 'pcs')),
-      rng(T('Równonogi', 'Isopods'), 'isopods', 0, 10, 1, T('szt.', 'pcs')), rng(T('Kamienie', 'Stones'), 'rocks', 0, 4, 1, T('szt.', 'pcs')),
+      rng(T('Równonogi', 'Isopods'), 'isopods', 0, 10, 1, T('szt.', 'pcs')),
+      rng(T('Dżdżownice kompostowe', 'Compost worms'), 'worms', 0, 4, 1, T('szt.', 'pcs'), 0, 'Eisenia fetida'),
+      rng(T('Ślimaki (wstężyk gajowy)', 'Snails (grove snail)'), 'snails', 0, 2, 1, T('szt.', 'pcs'), 0, 'Cepaea nemoralis'),
+      el('p', { className: 'note', textContent: T('Oba gatunki to obojnaki — para wygląda różnie (wielkość, odmiana muszli), rozmnażanie nie jest liczone. Jedzą opadłe liście i pleśń; ślimak też trochę żywych liści.', 'Both species are hermaphrodites — the pair looks different (size, shell morph); breeding is not computed. They eat leaf litter and mould; the snail also some living leaves.') }), rng(T('Kamienie', 'Stones'), 'rocks', 0, 4, 1, T('szt.', 'pcs')),
       el('h3', { textContent: T('Zakrętka', 'Lid') }), opt('lid', LIDS),
       el('h3', { textContent: T('Światło i pokój', 'Light and room') }), opt('light', LIGHTS),
       rng(T('Światło (PPFD)', 'Light (PPFD)'), 'ppfd', 10, 1500, 10, 'µmol/m²/s', 0, T('W południe przy słoiku (okno) albo stale (lampa)', 'At noon at the jar (window) or steady (lamp)')),
@@ -226,8 +231,15 @@ const ui = {
       el('h3', { textContent: T('Życie', 'Life') }),
       rows([...plantRows,
         [T('Skoczogonki', 'Springtails'), `${big(st.springtails)}`], ...(S.isopods || st.isopods ? [[T('Równonogi', 'Isopods'), `${big(st.isopods)}`]] : []),
+        ...st.worms.map((a, i) => [`${T('Dżdżownica', 'Worm')} ${i + 1}`, a.alive ? `${num(a.m * 1e6)} mg${a.adult ? T(' · dorosła (siodełko)', ' · adult (clitellum)') : T(' · młoda', ' · juvenile')}` : T('padła (do szczątków)', 'dead (to litter)')]),
+        ...st.snails.map((a, i) => [`${T('Ślimak', 'Snail')} ${i + 1} (${T(...SHELL[a.colour])}, ${a.bands})`, a.alive ? `${num(a.m * 1e6)} mg ${T('ciała', 'body')} · ${T(...SSTATE[a.state] || SSTATE.rest)}` : T('padł — została muszla', 'dead — the shell remains')]),
         [T('Opadłe liście', 'Leaf litter'), `${num(st.litter * 1e6)} mg`], [T('Pleśń', 'Mould'), `${num(st.mold * 1e6, 1)} mg`]]),
     ];
+    if (st.worms.some((a) => a.alive)) {
+      if (st.pH < 5) out.push(el('p', { className: 'warn', textContent: T('Podłoże ma pH < 5 — dżdżownice giną w ciągu tygodnia.', 'Substrate pH < 5 — worms die within a week.') }));
+      if (st.co2 > 4000) out.push(el('p', { className: 'note', textContent: T('CO₂ ponad 0,4 % hamuje oddychanie dżdżownic (pomiar), o ile — nie wiadomo; nie liczone.', 'CO₂ above 0.4 % inhibits worm respiration (measured); by how much is unknown; not computed.') }));
+      if (st.food.fM < 0.5) out.push(el('p', { className: 'warn', textContent: T('Ziemia za sucha — dżdżownice prawie nie żerują.', 'Soil too dry — worms hardly feed.') }));
+    }
     if (st.co2 > 10000) out.push(el('p', { className: 'warn', textContent: T('CO₂ ponad 10 000 ppm — w takich słoikach siewki ginęły (relacje z doświadczeń, opis w docs). Wpływ na rośliny nie jest liczony.', 'CO₂ above 10 000 ppm — seedlings died in such jars (reported experiments, see docs). The effect on plants is not computed.') }));
     if (st.wet > 1.05) out.push(el('p', { className: 'warn', textContent: T('Ziemia ponad pojemność polową — woda ścieka do drenażu.', 'Soil above field capacity — water drains to the bottom.') }));
     // wykresy
@@ -303,6 +315,7 @@ function frame(now, fixedDt) {
   if (SIM.playing) advance(real * S.speed);
   placeCamera(real); lights(real);
   meshT += real; if (meshT > 0.2 || fixedDt !== undefined) { meshT = 0; view.update(sim, sim.t); }
+  view.tick(real, sim);
   if (flashT > 0) flashT -= real;
   uiT += real; if (uiT > 1) { uiT = 0; ui.measure(); status(); }
   if (window.LabPerf) window.LabPerf.begin(renderer);

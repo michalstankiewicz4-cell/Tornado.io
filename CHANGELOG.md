@@ -1,5 +1,22 @@
 # Zmiany
 
+## 0.112.0 — 2026-12-22
+- Terrarium 0.3.0 (prośby właściciela):
+  - Dżdżownice kompostowe (*Eisenia fetida*) i ślimaki (wstężyk gajowy, *Cepaea nemoralis*) — para, różna z wyglądu
+    (obojnaki, bez rozmnażania). Każdy osobnik ma bilans: jedzenie (opadłe liście, pleśń; dżdżownice też podłoże,
+    ślimaki ok. 9 % żywych liści), przyswojenie, oddychanie, wzrost albo głód; warunki z badań (pH, wilgotność,
+    temperatura, CO₂), węgiel i woda ciał w bilansach słoika. pH podłoży.
+  - Wygląd z opisów gatunków: segmenty z jaśniejszymi pasami, siodełko u dorosłych, żółtawy ogon; muszla — tło
+    żółte, różowe albo brązowe, pasy (12345), warga; mokra skóra PBR (śluz jako clearcoat, guzki ślimaka w shaderze).
+    Dżdżownica widoczna przez szkło (otwór w ścianie ziemi), ślimak żeruje nocą, za dnia chowa się w muszli.
+  - Krople się łączą (wokół dużej nie ma małych) i spływają: nadmiar wody z pasa szkła to krople o promieniu
+    krytycznym, które zjeżdżają i zostawiają czysty ślad; kropelki w śladzie odrastają z szybkością skraplania.
+  - Rośliny opierają się o szkło i zakrętkę: łańcuch odcinków o stałej długości ślizga się po ściance, listki
+    obracają się wzdłuż niej (geometria, bez sił).
+  - Tempo 1 s/s (zwykły czas).
+- Doktor modeli: kopia z GameLaboratory (a135ecec) — nowe sprawdzenia `dangling`, `uvstretch`, `uvsmear`; terrarium
+  w 7 stanach (ze zwierzętami, nocą, słoik 0,5 l pełny roślin po roku) — bez uwag.
+
 ## 0.111.0 — 2026-12-21
 - Terrarium 0.2.0 (prośby właściciela): „Otwórz / Zamknij zakrętkę” w trakcie (zakręcona z powrotem tak, jak
   w zawartości) i „Podlej” (5 / 10 / 20 / 50 ml na ziemię; nadmiar ponad pojemność polową ścieka do drenażu; bilans

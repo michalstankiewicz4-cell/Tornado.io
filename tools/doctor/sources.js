@@ -248,13 +248,16 @@ for (const [sp, name, stages] of [['sunflower', 'Słonecznik', [[0.45, 'liście'
   ['tulip', 'Tulipan', [[0.25, 'pąk'], [1.32, 'kwitnie'], [2.4, 'torebka']]], ['thistle', 'Oset', [[0.7, 'rozeta'], [1.56, 'kwitnie'], [1.66, 'puch']]], ['grass', 'Życica', [[0.6, 'kępa'], [2.44, 'kłosy']]]])
   for (const [t, what] of stages) models.push({ id: `plants/${sp}-1-${t}`, label: `${name} 1: ${what} (${t})`, family: 'plants', build: () => treeModel(1, t, [], sp) });
 
-// terrarium w słoiku (js/models/terrarium/terrarium-mesh.js) w stanach symulacji (js/behaviors/terrarium/terrarium.js):
+// terrarium w słoiku (js/models/terrarium/terrarium-mesh.js, zwierzęta js/models/terrarium/fauna.js) w stanach symulacji (js/behaviors/terrarium/terrarium.js):
 // świeżo założone, po 60 dniach, po roku, otwarte (zakrętka na stole), słoik 3 l z równonogami i bez separatora
 import { createTerrarium, stepTerrarium } from '../../js/behaviors/terrarium/terrarium.js';
 import { createTerrariumMesh } from '../../js/models/terrarium/terrarium-mesh.js';
+// (+ dżdżownice i ślimaki — w dzień schowane, nocą żerują; mały słoik po roku z lampą — liście opierają się o szkło)
 const TERR = {
-  fresh: [{}, 0], 'day60': [{}, 60], year: [{}, 365],
-  open: [{ lid: 'open' }, 20], 'jar3-isopods': [{ jar: 'jar3', isopods: 6, separator: false, plants: { moss: 0.7, fern: 2, fittonia: 2 }, rocks: 3 }, 90],
+  fresh: [{ worms: 2, snails: 2 }, 0], 'day60': [{ worms: 2, snails: 2 }, 60], year: [{ worms: 2, snails: 2 }, 365],
+  'night-fauna': [{ worms: 2, snails: 2 }, 15 / 24], open: [{ lid: 'open', worms: 1, snails: 1 }, 20],
+  'jar3-isopods': [{ jar: 'jar3', isopods: 6, separator: false, plants: { moss: 0.7, fern: 2, fittonia: 2 }, rocks: 3, worms: 4, snails: 2 }, 90],
+  'jar05-wall': [{ jar: 'jar05', plants: { moss: 0.5, fern: 1, fittonia: 2 }, light: { kind: 'lamp', ppfd: 200, hours: 14 }, worms: 1, snails: 1 }, 365],
 };
 for (const [id, [o, days]] of Object.entries(TERR)) models.push({
   id: `terrarium/${id}`, label: `Terrarium w słoiku (${id})`, family: 'terrarium',

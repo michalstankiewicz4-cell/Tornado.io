@@ -1,7 +1,8 @@
 # Doktor modeli (`tools/doctor.html`, `tools/doctor.py`)
 
-Kopia doktora z GameLaboratory (`tools/doctor/modeldoctor.js`, wspólne `common.js`) z dwoma ulepszeniami ogólnymi
-(do przeniesienia z powrotem do GameLaboratory):
+Kopia doktora z GameLaboratory (`tools/doctor/modeldoctor.js`, wspólne `common.js`). Od 2026-12-22 (właściciel: „z GL,
+bo tam jest lepszy”) plik `modeldoctor.js` to kopia GameLaboratory a135ecec — zawiera już ulepszenia z Tornado.io opisane
+niżej (przeniesione do GL) i nowe sprawdzenia `dangling`, `uvstretch`, `uvsmear`. Ulepszenia z Tornado.io (historia):
 
 - `opts.ground` — wysokość gruntu, na którym model stoi (ulice, wyposażenie, budynki): nikt nie ogląda go spod ziemi —
   `seethrough` pomija promienie, które najpierw trafiają w grunt, a `facing` liczy grunt jako trafienie promienia w dół;

@@ -134,6 +134,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `docs/labs/terrarium.md`) — symulacja `js/behaviors/terrarium/terrarium.js` (bez Three.js; bilans węgla i wody ma się
   zamykać — sprawdzać `carbon(T)` i `water(T)` po zmianie), obraz `js/models/terrarium/terrarium-mesh.js` (ilości na
   obrazie z symulacji: liście z powierzchni liści, kępki mchu z masy, krople z masy skroplin), doktor `terrarium/`.
+  Dżdżownice i ślimaki (2026-12-22): bilans osobnika w `animals()` (liczby ze źródeł w docs), wygląd
+  `js/models/terrarium/fauna.js`; rośliny opierają się o szkło (`chain`, `ellipse` z `wall` w terrarium-mesh.js).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

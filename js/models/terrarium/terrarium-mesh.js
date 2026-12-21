@@ -10,7 +10,8 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { glassMat } from '../chem/glassware.js';
 import { makeRock } from '../rocks/rockkit.js';
-import { PLANTS, crownR, dropRadius, rhoSat } from '../../behaviors/terrarium/terrarium.js';
+import { PLANTS, crownR, dropRadius, rhoSat, HOLD, R_SLIDE, SLIDE_MASS, WORM, SNAIL } from '../../behaviors/terrarium/terrarium.js';
+import { wormGeometry, wormMaterial, snailShell, snailBody, snailMaterials } from './fauna.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -52,6 +53,7 @@ class Helix extends THREE.Curve { constructor(r, y0, pitch, turns) { super(); Ob
 const DROP_VERT = `varying vec3 vP; varying vec3 vN; varying vec3 vW;
 void main() { vP = position; vN = normalize(normalMatrix * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const DROP_FRAG = `uniform float uFilm[8]; uniform float uY0; uniform float uY1; uniform float uR; uniform int uDisc; uniform float uK; uniform vec3 uLight; uniform float uBright;
+uniform sampler2D uMask; uniform vec4 uSlide[16]; uniform float uRS;
 varying vec3 vP; varying vec3 vN; varying vec3 vW;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 h22(vec2 p) { float a = h21(p); return vec2(a, h21(p + a)); }
@@ -60,46 +62,64 @@ float filmAt(float y) {
   float a = 0.0, b = 0.0; for (int k = 0; k < 8; k++) { if (k == i) a = uFilm[k]; if (k == j) b = uFilm[k]; }
   return mix(a, b, f);
 }
+// soczewka kropli: ciemny brzeg, jaśniejszy środek, odblask; d — położenie względem środka w promieniach
+void lens(vec2 d, float e, float sub, inout vec3 col, inout float a) {
+  float q = dot(d, d), inside = 1.0 - smoothstep(1.0 - e, 1.0 + e, sqrt(q));
+  if (inside <= 0.0) return;
+  float z = sqrt(max(0.0, 1.0 - q)); vec3 n = normalize(vec3(d * 0.9, z));
+  float spec = pow(max(0.0, dot(n, normalize(uLight))), 60.0), rim = smoothstep(0.6, 1.0, sqrt(q));
+  float da = mix(0.06, 0.45, rim); vec3 dc = mix(vec3(0.7), vec3(0.2), rim) * da + vec3(spec) * 1.4;
+  float sa = clamp(da + spec, 0.0, 1.0) * inside * sub;
+  col = dc * inside * sub * uBright + col * (1.0 - sa); a = sa + a * (1.0 - sa);
+}
 void main() {
-  vec2 uv; float film;
+  vec2 uv; float film, mask = 1.0, L = 6.2831853 * uR;
   if (uDisc == 1) { uv = vP.xz; film = uFilm[0]; }
-  else { uv = vec2(atan(vP.z, vP.x) * uR, vP.y); film = filmAt(vP.y); if (vP.y < uY0 || vP.y > uY1) discard; }
-  float rm = uK * film;                       // średni promień kropli [m]
+  else {
+    float ang = atan(vP.z, vP.x); uv = vec2(ang * uR, vP.y); film = filmAt(vP.y); if (vP.y < uY0 || vP.y > uY1) discard;
+    // ślad po spływającej kropli: kropelki odrastają od zera (maska z obrazu, 1 — bez śladu)
+    mask = texture2D(uMask, vec2(ang / 6.2831853 + 0.5, (vP.y - uY0) / (uY1 - uY0))).r;
+  }
+  float rm = uK * film * mask;                // średni promień kropli [m]
   float a = 0.0; vec3 col = vec3(0.0);
-  float fog = smoothstep(0.0005, 0.02, film) * (1.0 - 0.6 * smoothstep(0.0002, 0.0008, rm));
+  float fog = smoothstep(0.0005, 0.02, film) * (1.0 - 0.6 * smoothstep(0.0002, 0.0008, rm)) * (0.3 + 0.7 * mask);
   a = 0.12 * fog; col = vec3(0.8) * a * uBright;
-  float r = 0.00012, px = max(1e-7, length(fwidth(uv)));
-  for (int L = 0; L < 5; L++) {
+  float px = max(1e-7, length(fwidth(uv)));
+  // warstwy od największych kropel do najmniejszych: wokół dużej kropli (zebrała sąsiadki, łącząc się z nimi) małych nie ma
+  float r = 0.00012 * pow(2.2, 4.0), clear = 0.0;
+  for (int Ly = 4; Ly >= 0; Ly--) {
     float c = r * 2.4; vec2 g = uv / c, id = floor(g), f = fract(g);
     float pres = smoothstep(r * 0.45, r * 1.0, rm) * (1.0 - smoothstep(r * 3.0, r * 6.0, rm) * 0.85);
-    float sub = 1.0 - smoothstep(0.8, 2.0, r / px);   // kropla mniejsza niż ok. 1,5 piksela — tylko średnie pokrycie
-    if (sub > 0.0) { float cov = pres * 0.5 * 3.1416 * 0.6 * 0.6 / (2.4 * 2.4) * sub; col = vec3(0.8) * uBright * cov * 0.55 + col * (1.0 - cov * 0.55); a = cov * 0.55 + a * (1.0 - cov * 0.55); }
-    // kropla w każdej komórce (z prawdopodobieństwem pres) w dowolnym miejscu komórki — szukanie w sąsiednich komórkach,
-    // żeby środki nie układały się w siatkę
+    float sub = 1.0 - smoothstep(0.8, 2.0, r / px);
+    if (sub > 0.0) { float cov = pres * 0.5 * 3.1416 * 0.36 / 5.76 * sub * (1.0 - clear); col = vec3(0.8) * uBright * cov * 0.55 + col * (1.0 - cov * 0.55); a = cov * 0.55 + a * (1.0 - cov * 0.55); }
+    float near = 0.0;
     if (sub < 1.0) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-      vec2 cid = id + vec2(float(i), float(j)), h = h22(cid + float(L) * 17.0);
+      vec2 cid = id + vec2(float(i), float(j)), h = h22(cid + float(Ly) * 17.0);
       if (h.x >= pres) continue;
-      float rad = r * (0.5 + 0.5 * h.y) / c; vec2 cen = vec2(float(i), float(j)) + h22(cid + 3.1 + float(L) * 5.0);
-      vec2 d = (f - cen) / rad; float q = dot(d, d), e = px / (rad * c);
-      float inside = 1.0 - smoothstep(1.0 - e, 1.0 + e, sqrt(q));
-      if (inside > 0.0) {
-        float z = sqrt(max(0.0, 1.0 - q)); vec3 n = normalize(vec3(d * 0.9, z));
-        float spec = pow(max(0.0, dot(n, normalize(uLight))), 60.0);
-        float rim = smoothstep(0.6, 1.0, sqrt(q));
-        float da = mix(0.06, 0.45, rim); vec3 dc = mix(vec3(0.7), vec3(0.2), rim) * da + vec3(spec) * 1.4;
-        float sa = clamp(da + spec, 0.0, 1.0) * inside * (1.0 - sub);
-        col = dc * inside * (1.0 - sub) * uBright + col * (1.0 - sa); a = sa + a * (1.0 - sa);
-      }
+      // promień rośnie z masą wody, aż do rozmiaru warstwy — potem pojawia się warstwa większa (krople się łączą)
+      float rad = r * (0.5 + 0.5 * h.y) * clamp(rm / r, 0.55, 1.0) / c; vec2 cen = vec2(float(i), float(j)) + h22(cid + 3.1 + float(Ly) * 5.0);
+      vec2 d = (f - cen) / rad; float dn = length(d);
+      near = max(near, 1.0 - smoothstep(1.0, 1.5, dn));
+      if (clear < 0.99) lens(d, px / (rad * c), (1.0 - sub) * (1.0 - clear), col, a);
     }
-    r *= 2.2;
+    clear = max(clear, near);
+    r /= 2.2;
+  }
+  // spływające krople (u, y, promień, 1 — w ruchu): wydłużone w dół, przed nimi ciemniejszy brzeg
+  if (uDisc == 0) for (int k = 0; k < 16; k++) {
+    vec4 S = uSlide[k]; if (S.w < 0.5) continue;
+    float du = mod(uv.x - S.x + 0.5 * L, L) - 0.5 * L, dy = uv.y - S.y;
+    vec2 d = vec2(du / S.z, dy / (S.z * (dy > 0.0 ? 1.35 : 1.0)));
+    lens(d, px / S.z, 1.0, col, a);
   }
   if (a < 0.003) discard;
   gl_FragColor = vec4(col, a);
 }`;
-function dropMaterial(D, side, disc) {
+function dropMaterial(D, side, disc, mask) {
   return new THREE.ShaderMaterial({
     uniforms: { uFilm: { value: new Array(8).fill(0) }, uY0: { value: D.ys }, uY1: { value: D.yB }, uR: { value: D.R }, uDisc: { value: disc ? 1 : 0 },
-      uK: { value: dropRadius(1) }, uLight: { value: new THREE.Vector3(-0.4, 0.6, 0.7) }, uBright: { value: 1 } },
+      uK: { value: dropRadius(1) }, uLight: { value: new THREE.Vector3(-0.4, 0.6, 0.7) }, uBright: { value: 1 },
+      uMask: { value: mask }, uSlide: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uRS: { value: R_SLIDE } },
     vertexShader: DROP_VERT, fragmentShader: DROP_FRAG, transparent: true, depthWrite: false, side,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   });
@@ -139,15 +159,50 @@ function fittoniaTex() {
 // bufor trójkątów z barwą
 function Buf() { const P = [], N = [], C = [], U = [], I = []; return { P, N, C, U, I, v(p, n, c, u = [0, 0]) { P.push(p.x, p.y, p.z); N.push(n.x, n.y, n.z); C.push(c[0], c[1], c[2]); U.push(u[0], u[1]); return P.length / 3 - 1; }, geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; } }; }
 // listek-elipsa w płaszczyźnie (o, kierunek osi ax, w poprzek sd), półosie a (wzdłuż) i b, wygięty (cup) w stronę normalnej
-function ellipse(B, o, ax, sd, a, b, col, cup = 0.25, n = 10, uvMap = null) {
-  const nr = new THREE.Vector3().crossVectors(ax, sd).normalize(), c0 = B.v(o.clone().addScaledVector(ax, a).addScaledVector(nr, -cup * b * 0.2), nr, col, uvMap ? uvMap(0.5, 0.5) : [0.5, 0.5]);
-  const ring = [];
-  for (let k = 0; k <= n; k++) {
-    const t = k / n * Math.PI * 2, x = Math.cos(t), y = Math.sin(t);
-    const p = o.clone().addScaledVector(ax, a + a * x).addScaledVector(sd, b * y).addScaledVector(nr, cup * b * y * y);
-    ring.push(B.v(p, nr, col, uvMap ? uvMap(0.5 + 0.5 * x, 0.5 + 0.5 * y) : [0, 0]));
+// ściana słoika (właściciel, 2026-12-22: „roślina opiera się o brzeg słoika, obliczeniami, nie sztucznie, ale i nie w pełni
+// fizycznie”): łańcuch odcinków o stałej długości od nasady — odcinek, który wszedłby w szkło, ślizga się po ściance
+// (składowa w stronę szkła usunięta), następne zaczynają od nowego położenia w swoim pierwotnym kierunku, więc liść
+// układa się wzdłuż szkła; listki (wierzchołki blaszki) za ścianą — rzutowane na ściankę. wall: { r(y), yMax }
+function inWall(p, wall) { if (!wall) return p; const r = Math.hypot(p.x, p.z), R = wall.r(p.y); if (r > R) { p.x *= R / r; p.z *= R / r; } if (p.y > wall.yMax) p.y = wall.yMax; return p; }
+function chain(pts, wall) {
+  if (!wall) return pts;
+  const out = [pts[0].clone()], d = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let k = 1; k < pts.length; k++) {
+    d.subVectors(pts[k], pts[k - 1]); const L = d.length();
+    let p = out[k - 1].clone().add(d);
+    if (Math.hypot(p.x, p.z) > wall.r(p.y) || p.y > wall.yMax) {
+      n.set(p.x, 0, p.z).normalize(); const t = d.clone().addScaledVector(n, -Math.max(0, d.dot(n)));
+      if (p.y > wall.yMax && t.y > 0) t.y = 0;
+      if (t.lengthSq() < 1e-14) t.set(0, -1, 0);
+      p = out[k - 1].clone().addScaledVector(t.normalize(), L);
+      inWall(p, wall);
+    }
+    out.push(p);
   }
-  for (let k = 0; k < n; k++) B.I.push(c0, ring[k], ring[k + 1]);
+  return out;
+}
+function ellipse(B, o, ax0, sd0, a, b, col, cup = 0.25, n = 10, uvMap = null, wall = null) {
+  // listek sztywny: gdy wchodzi w szkło, obraca się wokół nasady tak, by leżał wzdłuż ścianki (oś bez składowej w stronę
+  // szkła); dopiero resztę (nasada tuż przy szkle) rzutuje się na ściankę
+  let ax = ax0.clone(), sd = sd0.clone();
+  const pts = (ax, sd, nr) => { const out = []; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2, x = Math.cos(t), y = Math.sin(t); out.push(o.clone().addScaledVector(ax, a + a * x).addScaledVector(sd, b * y).addScaledVector(nr, cup * b * y * y)); } return out; };
+  let nr = new THREE.Vector3().crossVectors(ax, sd).normalize(), ring = pts(ax, sd, nr);
+  if (wall && ring.some((p) => Math.hypot(p.x, p.z) > wall.r(p.y) || p.y > wall.yMax)) {
+    // pod zakrętką (strop) — też bez składowej w górę; listek kładzie się płasko pod stropem
+    const rn = new THREE.Vector3(o.x, 0, o.z).normalize(), top = ring.some((p) => p.y > wall.yMax), side = ring.some((p) => Math.hypot(p.x, p.z) > wall.r(p.y));
+    if (side) ax.addScaledVector(rn, -Math.max(0, ax.dot(rn)));
+    if (top) ax.y = Math.min(0, ax.y);
+    if (ax.lengthSq() < 1e-10) ax.crossVectors(UP, rn); ax.normalize();
+    if (top) sd.y = 0;
+    sd.addScaledVector(ax, -sd.dot(ax)); if (sd.lengthSq() < 1e-10) sd.crossVectors(ax, top ? UP : rn); sd.normalize();
+    nr = new THREE.Vector3().crossVectors(ax, sd).normalize(); ring = pts(ax, sd, nr);
+    // nasada tuż przy szkle albo pod stropem: cały listek przesunięty o tyle, ile wystaje (bez zgniatania kształtu)
+    let dy = 0, dr = 0; for (const p of ring) { dy = Math.max(dy, p.y - wall.yMax); dr = Math.max(dr, Math.hypot(p.x, p.z) - wall.r(p.y)); }
+    if (dy > 0 || dr > 0) { const sh = new THREE.Vector3(0, -Math.max(0, dy), 0).addScaledVector(rn, -Math.max(0, dr)); o = o.clone().add(sh); ring = ring.map((p) => p.add(sh)); }
+  }
+  const c0 = B.v(inWall(o.clone().addScaledVector(ax, a).addScaledVector(nr, -cup * b * 0.2), wall), nr, col, uvMap ? uvMap(0.5, 0.5) : [0.5, 0.5]);
+  const idx = ring.map((p, k) => { const t = k / n * Math.PI * 2; return B.v(inWall(p, wall), nr, col, uvMap ? uvMap(0.5 + 0.5 * Math.cos(t), 0.5 + 0.5 * Math.sin(t)) : [0, 0]); });
+  for (let k = 0; k < n; k++) B.I.push(c0, idx[k], idx[k + 1]);
 }
 function tint(base, health, age = 0) {   // health 0…1 (1 — zdrowa), age 0…1 (stare liście żółkną)
   const y = [0.55, 0.5, 0.12], br = [0.3, 0.2, 0.08], h = clamp(health, 0, 1), k = clamp(age * 0.35 + Math.max(0, 0.4 - h) * 1.5, 0, 1);
@@ -156,7 +211,7 @@ function tint(base, health, age = 0) {   // health 0…1 (1 — zdrowa), age 0�
 const UP = new THREE.Vector3(0, 1, 0);
 // zanokcica skalna: rozeta liści — ogonek i oś czarnobrązowe, listki okrągłe parami; liczba liści z powierzchni liści
 // w symulacji (pole listków jednego liścia liczone z tego samego wzoru, którym jest rysowany)
-function fernGeometry(p, health) {
+function fernGeometry(p, health, wall) {
   const P = PLANTS.fern, r = rng(p.seed), Bf = Buf();
   const L = Math.max(0.015, crownR(p) * 1.6), m = 18, rp0 = L / m * 0.62;
   let frondA = 0; for (let i = 0; i < m; i++) { const rp = rp0 * (1 - 0.6 * i / m); frondA += 2 * Math.PI * rp * rp * 0.75; }
@@ -168,8 +223,9 @@ function fernGeometry(p, health) {
     const h0 = Math.cos(az), h1 = Math.sin(az);
     const at = (s) => { const th = el - droop * s * s * 0.5; return th; };
     let pos = new THREE.Vector3(p.x, 0, p.z), prev = pos.clone();
-    const seg = 16, pts = [pos.clone()];
+    const seg = 16; let pts = [pos.clone()];
     for (let k = 1; k <= seg; k++) { const s = k / seg, th = at(s), d = Lf / seg; pos = pos.clone().add(new THREE.Vector3(h0 * Math.cos(th) * d, Math.sin(th) * d, h1 * Math.cos(th) * d)); pts.push(pos); }
+    pts = chain(pts, wall);
     // oś liścia: wąska wstęga (0,6 mm)
     const side = new THREE.Vector3(-h1, 0, h0);
     for (let k = 0; k < seg; k++) {
@@ -186,7 +242,7 @@ function fernGeometry(p, health) {
       for (const sg of [-1, 1]) {
         const out = side.clone().multiplyScalar(sg).addScaledVector(dir, 0.25).normalize(), sd = new THREE.Vector3().crossVectors(UP, out).normalize();
         if (sd.lengthSq() < 1e-6) sd.copy(dir);
-        ellipse(Bf, a, out.clone().addScaledVector(UP, 0.15).normalize(), sd, rp, rp * 0.75, col, 0.3, 8);
+        ellipse(Bf, a, out.clone().addScaledVector(UP, 0.15).normalize(), sd, rp, rp * 0.75, col, 0.3, 8, null, wall);
       }
     }
   }
@@ -194,7 +250,7 @@ function fernGeometry(p, health) {
 }
 // fitonia: kilka pędów płożących się i wzniesionych, liście naprzeciwległe, pary skrzyżowane (co 90°); liczba liści
 // z powierzchni liści; długość liścia rośnie z wielkością rośliny (pierwiastek trzeciego stopnia z masy)
-function fittoniaGeometry(p, health) {
+export function fittoniaGeometry(p, health, wall) {
   const P = PLANTS.fittonia, r = rng(p.seed), Bf = Buf();
   const ell = clamp(0.02 * Math.cbrt(p.B / 1e-3), 0.008, 0.035), leafA = Math.PI * (ell / 2) * (0.65 * ell / 2);
   const la = P.fLeaf * p.B / P.LMA, nLeaf = clamp(Math.round(la / leafA), 2, 120);
@@ -205,10 +261,12 @@ function fittoniaGeometry(p, health) {
     const az = s / nStem * Math.PI * 2 + r() * 0.6, rise = 0.12 + r() * 0.45, dir = new THREE.Vector3(Math.cos(az) * Math.cos(rise), Math.sin(rise), Math.sin(az) * Math.cos(rise));
     const node = ell * 0.42; let pos = new THREE.Vector3(p.x, 0.001, p.z);
     for (let k = 0; k < perStem && placed < nLeaf; k++) {
-      const next = pos.clone().addScaledVector(dir, node);
+      const next = chain([pos, pos.clone().addScaledVector(dir, node)], wall)[1];
       // łodyżka
       const side = new THREE.Vector3().crossVectors(dir, UP).normalize(), nrm = new THREE.Vector3().crossVectors(side, dir).normalize(), w = 0.0008;
-      const i0 = Bf.v(pos.clone().addScaledVector(side, -w), nrm, stemC), i1 = Bf.v(pos.clone().addScaledVector(side, w), nrm, stemC), i2 = Bf.v(next.clone().addScaledVector(side, -w), nrm, stemC), i3 = Bf.v(next.clone().addScaledVector(side, w), nrm, stemC);
+      // UV łodyżki w tej samej skali co liście (liść ell ↔ 1): skrawek tekstury przy brzegu blaszki
+      const kU = 1 / ell, v0 = (k * node * kU) % 0.8, v1 = v0 + node * kU;
+      const i0 = Bf.v(pos.clone().addScaledVector(side, -w), nrm, stemC, [0.02, v0]), i1 = Bf.v(pos.clone().addScaledVector(side, w), nrm, stemC, [0.02 + 2 * w * kU, v0]), i2 = Bf.v(next.clone().addScaledVector(side, -w), nrm, stemC, [0.02, v1]), i3 = Bf.v(next.clone().addScaledVector(side, w), nrm, stemC, [0.02 + 2 * w * kU, v1]);
       Bf.I.push(i0, i1, i2, i1, i3, i2);
       const age = 1 - k / perStem, col = tint([1, 1, 1], health, age * 0.6);
       const rot = (k % 2) * Math.PI / 2;
@@ -217,7 +275,7 @@ function fittoniaGeometry(p, health) {
         const out = side.clone().applyAxisAngle(dir, rot).multiplyScalar(sg).addScaledVector(UP, 0.2).normalize(), sd = new THREE.Vector3().crossVectors(out, UP).normalize();
         if (sd.lengthSq() < 1e-6) sd.copy(dir);
         const sz = ell * (0.55 + 0.45 * age);
-        ellipse(Bf, next, out, sd, sz / 2, sz * 0.65 / 2, col, 0.2, 12, (u, v) => [u, v]);
+        ellipse(Bf, next, out, sd, sz / 2, sz * 0.65 / 2, col, 0.2, 12, (u, v) => [u, v], wall);
         placed++;
       }
       pos = next; dir.addScaledVector(UP, 0.06).normalize();
@@ -293,7 +351,22 @@ export function createTerrariumMesh(T) {
   // podłoże: walec z powierzchnią lekko pofalowaną (±1,5 mm), barwa ciemnieje z wilgotnością
   const soilMat = new THREE.MeshStandardMaterial({ map: soilTex(T.o.soil || 'peat', T.S.color, (T.o.seed ?? 1) + 11), roughness: 0.95 });
   const soilH = D.ys - D.yc - 0.0006;
-  const soilSide = new THREE.Mesh(new THREE.CylinderGeometry(Ri, Ri, soilH, 72, 1, true), soilMat); soilSide.position.y = D.yc + 0.0006 + soilH / 2; soilSide.receiveShadow = true;
+  // ściana ziemi przy szkle: tam, gdzie dżdżownica przylega do szkła, ziemi nie widać (otwór w kształcie ciała — punkty
+// osi u = kąt·R, y i promień; 0 — przerwa między osobnikami)
+  const soilSideMat = soilMat.clone(), wormPts = Array.from({ length: 96 }, () => new THREE.Vector3());
+  soilSideMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uWorm = { value: wormPts }; sh.uniforms.uRi = { value: Ri };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform vec3 uWorm[96]; uniform float uRi; uniform mat4 uInv;')
+      .replace('void main() {', `void main() {
+  { vec3 lp = (uInv * vec4(vWp, 1.0)).xyz; vec2 q = vec2(atan(lp.z, lp.x) * uRi, lp.y); float L = 6.2831853 * uRi;
+    for (int i = 0; i < 95; i++) { vec3 a = uWorm[i], b = uWorm[i + 1]; if (a.z <= 0.0 || b.z <= 0.0) continue;
+      vec2 ab = b.xy - a.xy, aq = q - a.xy; aq.x = mod(aq.x + 0.5 * L, L) - 0.5 * L;
+      float t = clamp(dot(aq, ab) / max(1e-12, dot(ab, ab)), 0.0, 1.0); if (length(aq - ab * t) < mix(a.z, b.z, t)) discard; } }`);
+    sh.uniforms.uInv = { value: invGroup };
+  };
+  const invGroup = new THREE.Matrix4();
+  const soilSide = new THREE.Mesh(new THREE.CylinderGeometry(Ri, Ri, soilH, 72, 1, true), soilSideMat); soilSide.position.y = D.yc + 0.0006 + soilH / 2; soilSide.receiveShadow = true;
   soilSide.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = i % 2 ? v * soilH / 0.03 : v * 2 * Math.PI * Ri / 0.03; }); soilSide.geometry.attributes.uv.needsUpdate = true;
   const soilTop = new THREE.Mesh(new THREE.CircleGeometry(Ri, 72, 0, Math.PI * 2), soilMat); soilTop.rotation.x = -Math.PI / 2; soilTop.position.y = D.ys; soilTop.receiveShadow = true;
   {
@@ -337,6 +410,10 @@ export function createTerrariumMesh(T) {
   const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
   const fitMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: fittoniaTex(), roughness: 0.55, side: THREE.DoubleSide });
   const plantMesh = new Map();
+  const wall = {
+    r: (y) => { const yw = y + D.ys; const R = yw < D.yB ? D.R : yw < D.yN ? D.R + (D.Rn - D.R) * (0.5 - 0.5 * Math.cos(Math.PI * (yw - D.yB) / (D.yN - D.yB))) : D.Rn; return R - 0.0012; },
+    yMax: D.yTop - 0.003 - D.ys,
+  };
   const plants = new THREE.Group(); plants.position.y = D.ys; group.add(plants);
   // opadłe liście, pleśń, skoczogonki, równonogi
   const litter = inst(new THREE.CircleGeometry(1, 7), new THREE.MeshStandardMaterial({ color: 0x5a3f22, roughness: 0.9, side: THREE.DoubleSide }), 300, 'litter');
@@ -349,18 +426,71 @@ export function createTerrariumMesh(T) {
   const isoGeo = (() => { const g = new THREE.SphereGeometry(1, 12, 8), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = Math.max(-0.1, p.getY(i)); p.setY(i, y); const seg = 0.5 + 0.5 * Math.cos(x * 22); c.push(0.28 + 0.06 * seg, 0.28 + 0.06 * seg, 0.3 + 0.06 * seg); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; })();
   const iso = inst(isoGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), 30, 'isopods'); group.add(iso);
   // skropliny
+  // maska śladów spływających kropel (kąt × wysokość): 1 — kropelki w pełni, 0 — świeżo zebrane; odrasta z szybkością
+  // skraplania (masa HOLD przy pełnym rozmiarze); spływające krople: do 16 naraz, ruch ok. 5 mm/s w czasie ekranu
+  // (założenie — w czasie symulacji przy przyspieszeniu byłoby niewidoczne)
+  const MW_ = 256, MH_ = 64, maskF = new Float32Array(MW_ * MH_).fill(1), maskB = new Uint8Array(MW_ * MH_).fill(255);
+  const maskTex = new THREE.DataTexture(maskB, MW_, MH_, THREE.RedFormat, THREE.UnsignedByteType); maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter; maskTex.wrapS = THREE.RepeatWrapping; maskTex.needsUpdate = true;
+  const slides = [], slideAcc = new Float64Array(8), slidePrev = Float64Array.from(T.slideB || new Float64Array(8)), m1 = SLIDE_MASS();
   const dropCyl = new THREE.CylinderGeometry(D.R - 0.00012, D.R - 0.00012, D.yB - D.ys, 96, 1, true); dropCyl.translate(0, (D.yB + D.ys) / 2, 0);
-  const dropBack = new THREE.Mesh(dropCyl, dropMaterial(D, THREE.BackSide, false)), dropFront = new THREE.Mesh(dropCyl, dropMaterial(D, THREE.FrontSide, false));
+  const dropBack = new THREE.Mesh(dropCyl, dropMaterial(D, THREE.BackSide, false, maskTex)), dropFront = new THREE.Mesh(dropCyl, dropMaterial(D, THREE.FrontSide, false, maskTex));
   dropBack.renderOrder = 11; dropFront.renderOrder = 13; dropBack.userData.doctorOk = dropFront.userData.doctorOk = OK; dropBack.name = 'dropsBack'; dropFront.name = 'dropsFront';
-  const dropLid = new THREE.Mesh(new THREE.CircleGeometry(D.Rn, 48), dropMaterial(D, THREE.DoubleSide, true)); dropLid.rotation.x = Math.PI / 2; dropLid.position.y = D.yTop - 0.0012; dropLid.renderOrder = 13; dropLid.userData.doctorOk = OK; dropLid.name = 'dropsLid';
+  const dropLid = new THREE.Mesh(new THREE.CircleGeometry(D.Rn, 48), dropMaterial(D, THREE.DoubleSide, true, maskTex)); dropLid.rotation.x = Math.PI / 2; dropLid.position.y = D.yTop - 0.0012; dropLid.renderOrder = 13; dropLid.userData.doctorOk = OK; dropLid.name = 'dropsLid';
   group.add(dropBack, dropFront, dropLid);
   A.push(glass);
 
+  // dżdżownice i ślimaki (js/models/terrarium/fauna.js)
+  const fauna = new THREE.Group(); fauna.name = 'fauna'; group.add(fauna);
+  const wMat = wormMaterial(), worms = new Map(), snails = new Map();
+  const wormShape = (a, i) => {   // oś ciała: przy szkle, w górnej warstwie ziemi (gatunek przypowierzchniowy)
+    const s3 = Math.cbrt(a.m / WORM.adult), L = 0.065 * s3, rw = 0.0016 * s3, Rw = D.R - 0.0002 - rw;
+    const depthMax = Math.max(0.004, D.ys - D.yc - 0.004), pts = [], hole = [];
+    for (let k = 0; k <= 15; k++) {
+      const q = a.dist - L * k / 15, u = a.a0 * Rw + a.dir * q;
+      const y = D.ys - Math.min(depthMax, 0.005 + 0.007 * (0.5 + 0.5 * Math.sin(q * 45 + (a.seed % 100)))) + 0.0012 * Math.sin(q * 160);
+      const ang = u / Rw; pts.push(new THREE.Vector3(Math.cos(ang) * Rw, y, Math.sin(ang) * Rw)); hole.push([ang * Ri, y, rw * 0.85]);
+    }
+    return { pts, hole, rw, i };
+  };
+  const snailPose = (a) => { const Rp = Ri * 0.55, th = a.a0 + a.dir * a.dist / Rp; return { x: Math.cos(th) * Rp, z: Math.sin(th) * Rp, head: th + a.dir * Math.PI / 2 }; };
+  function updateFauna(Tn) {
+    const holes = [];
+    Tn.worms.forEach((a, i) => {
+      let e = worms.get(a);
+      if (!a.alive) { if (e) { fauna.remove(e.mesh); e.mesh.geometry.dispose(); worms.delete(a); } return; }
+      const sh = wormShape(a, i), adult = a.m >= WORM.mature;
+      const geo = wormGeometry(sh.pts, sh.rw, { adult, seed: a.seed, out: (p) => new THREE.Vector3(p.x, 0, p.z).normalize() });
+      if (!e) { e = { mesh: new THREE.Mesh(geo, wMat) }; e.mesh.name = 'worm'; e.mesh.castShadow = true; e.mesh.userData.doctorOk = ['clash']; fauna.add(e.mesh); worms.set(a, e); }
+      else { e.mesh.geometry.dispose(); e.mesh.geometry = geo; }
+      if (holes.length) holes.push([0, 0, 0]);
+      holes.push(...sh.hole);
+    });
+    for (let k = 0; k < wormPts.length; k++) { const h = holes[k]; if (h) wormPts[k].set(h[0], h[1], h[2]); else wormPts[k].set(0, 0, 0); }
+    Tn.snails.forEach((a) => {
+      let e = snails.get(a);
+      const W = 0.022 * Math.cbrt(Math.max(a.mMax, 1e-6) / SNAIL.tissue);   // muszla rośnie z masą ciała; po śmierci zostaje
+      if (!e) {
+        const M = snailMaterials(a.body), shell = new THREE.Mesh(snailShell(W, { colour: a.colour, bands: a.bands, lip: a.lip }), M.shell); shell.castShadow = true;
+        const bodyG = snailBody(W), body = new THREE.Group(), foot = new THREE.Mesh(bodyG.userData.parts.foot, M.body); foot.castShadow = true; body.add(foot);
+        for (const t of bodyG.userData.parts.tent) { body.add(new THREE.Mesh(t.geo, M.body)); if (t.eye) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03 * W, 10, 8), M.eye); eye.position.copy(t.tip); body.add(eye); } }
+        const root = new THREE.Group(); root.name = 'snail'; root.add(body, shell); fauna.add(root);
+        e = { root, body, shell, W, L: bodyG.userData.L, Hh: bodyG.userData.Hh }; snails.set(a, e);
+      }
+      const P = snailPose(a), active = a.alive && a.state === 'active';
+      e.root.position.set(P.x, D.ys, P.z); e.root.rotation.set(0, -P.head, 0);
+      e.body.visible = active;
+      // muszla: otwór (kierunek końca rurki) do przodu i w dół, na nodze; schowany — otworem w dół, na ziemi
+      const ap = e.shell.geometry.userData.aperture.dir, want = active ? new THREE.Vector3(1, -0.55, 0).normalize() : new THREE.Vector3(0.25, -1, 0).normalize();
+      e.shell.quaternion.setFromUnitVectors(ap, want); e.shell.position.set(0, 0, 0); e.shell.updateMatrix();
+      const bb = new THREE.Box3().setFromBufferAttribute(e.shell.geometry.attributes.position).applyMatrix4(e.shell.matrix);
+      e.shell.position.set(active ? -0.1 * e.W - (bb.min.x + bb.max.x) / 2 : -(bb.min.x + bb.max.x) / 2, (active ? e.Hh * 0.8 : 0.0005) - bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    });
+  }
   const cnt = { moss: 0, fern: 0, fittonia: 0, litter: 0, mold: 0, springtails: 0, isopods: 0 };
   function update(Tn = T, tSec = Tn.t) {
     const st = Tn, theta = st.Wsoil / 1000 / st.Vsoil, wet = clamp(theta / st.S.fc, 0, 1.4);
     // podłoże: mokre ciemnieje (do ok. 55 % jasności suchego)
-    soilMat.color.setScalar(1.25 - 0.55 * clamp(wet, 0, 1));
+    soilMat.color.setScalar(1.25 - 0.55 * clamp(wet, 0, 1)); soilSideMat.color.copy(soilMat.color);
     // woda w drenażu
     const poolMax = st.Vdrain * 0.4 * 1000, hp = poolMax > 0 ? (st.drain - 0.002) * clamp(st.Wpool / poolMax, 0, 1) : 0;
     water.visible = hp > 0.0005; if (water.visible) { water.scale.y = hp; water.position.y = D.y0 + hp / 2; }
@@ -378,7 +508,7 @@ export function createTerrariumMesh(T) {
       const health = p.alive ? clamp(0.5 + ((p.gross || 0) - (p.resp || 0)) / Math.max(1e-12, (p.gross || 0) + (p.resp || 0) + 1e-12) * 0.5, 0, 1) : 0;
       if (!p.alive) { if (e) { plants.remove(e.mesh); e.mesh.geometry.dispose(); plantMesh.delete(p); } continue; }
       if (!e || Math.abs(p.B - e.B) / e.B > 0.04 || Math.abs(health - e.h) > 0.2) {
-        const g = p.kind === 'fern' ? fernGeometry(p, health) : fittoniaGeometry(p, health);
+        const g = p.kind === 'fern' ? fernGeometry(p, health, wall) : fittoniaGeometry(p, health, wall);
         if (e) { e.mesh.geometry.dispose(); e.mesh.geometry = g.geo; } else { const m = new THREE.Mesh(g.geo, p.kind === 'fern' ? leafMat : fitMat); m.castShadow = true; m.receiveShadow = true; m.name = p.kind; m.userData.doctorOk = ['seethrough', 'clash']; plants.add(m); e = { mesh: m }; plantMesh.set(p, e); }
         e.B = p.B; e.h = health; e.n = g.n;
       }
@@ -405,12 +535,37 @@ export function createTerrariumMesh(T) {
     // skropliny
     for (const m of [dropBack, dropFront]) { const u = m.material.uniforms.uFilm.value; for (let b = 0; b < 8; b++) u[b] = st.film[b] || 0; }
     dropLid.material.uniforms.uFilm.value[0] = lidOn() ? st.lidFilm : 0; dropLid.visible = lidOn();
-    placeLid();
+    placeLid(); updateFauna(st);
     moss.instanceMatrix.needsUpdate = true;
   }
   update(T, T.t);
   return {
     group, dims: D, update, counts: () => ({ ...cnt }),
+    // co klatkę: spływające krople (czas ekranu) i odrastanie kropelek w śladach (czas symulacji)
+    tick(real, Tn = T) {
+      group.updateMatrixWorld(); invGroup.copy(group.matrixWorld).invert();
+      const Hs = D.yB - D.ys;
+      for (let b = 0; b < 8; b++) {
+        const d = (Tn.slideB[b] - slidePrev[b]) / m1; slidePrev[b] = Tn.slideB[b]; slideAcc[b] = Math.min(3, slideAcc[b] + Math.max(0, d));
+        while (slideAcc[b] >= 1 && slides.length < 16) { slideAcc[b] -= 1; slides.push({ u: Math.random() * 2 * Math.PI * D.R, y: D.yB - (b + 0.5) / 8 * Hs, r: R_SLIDE * (0.9 + 0.2 * Math.random()) }); }
+      }
+      // odrastanie: masa skroplin na m² w czasie / masa przy pełnych kroplach
+      const simDt = Tn.t - (this._t ?? Tn.t); this._t = Tn.t;
+      const rate = Math.max(0, (Tn.flux.glass || 0) / (2 * Math.PI * D.R * D.J.H)), inc = simDt > 0 ? simDt * rate / HOLD : 0;
+      let dirty = false;
+      if (inc > 0) for (let i = 0; i < maskF.length; i++) if (maskF[i] < 1) { maskF[i] = Math.min(1, maskF[i] + inc); dirty = true; }
+      for (const sd of slides) {
+        const y0 = sd.y; sd.y -= 0.005 * real;
+        // zebrane po drodze: pas szerokości kropli od starego do nowego położenia
+        const L = 2 * Math.PI * D.R, cx = (((sd.u / L) + 0.5) % 1) * MW_, half = sd.r / L * MW_ * 1.2;
+        const ya = Math.floor((sd.y - D.ys) / Hs * MH_), yb = Math.ceil((y0 + sd.r - D.ys) / Hs * MH_);
+        for (let yy = Math.max(0, ya); yy <= Math.min(MH_ - 1, yb); yy++) for (let xx = Math.floor(cx - half); xx <= Math.ceil(cx + half); xx++) { const k = yy * MW_ + ((xx % MW_) + MW_) % MW_; maskF[k] = 0; }
+        dirty = true;
+      }
+      for (let i = slides.length - 1; i >= 0; i--) if (slides[i].y < D.ys - slides[i].r) slides.splice(i, 1);
+      if (dirty) { for (let i = 0; i < maskF.length; i++) maskB[i] = maskF[i] * 255; maskTex.needsUpdate = true; }
+      for (const m of [dropBack, dropFront]) { const u = m.material.uniforms.uSlide.value; for (let k = 0; k < 16; k++) { const sd = slides[k]; if (sd) u[k].set(sd.u, sd.y, sd.r, 1); else u[k].set(0, 0, 0, 0); } }
+    },
     setLight(dir, bright) { for (const m of [dropBack, dropFront, dropLid]) { m.material.uniforms.uLight.value.copy(dir); m.material.uniforms.uBright.value = bright; } },
     dispose() { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && !Array.isArray(o.material) && o.material !== glassMat('clear', THREE.BackSide) && o.material !== glassMat('clear', THREE.FrontSide)) { if (o.material.map && o.material.map !== FIT_TEX) o.material.map.dispose(); o.material.dispose(); } }); },
   };
