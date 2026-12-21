@@ -165,8 +165,9 @@ ok. 0,03 g na 168 g po roku).
 ### Dżdżownice i ślimaki
 
 Właściciel, 2026-12-22: „dżdżownica i ślimak”, „samiec i samica — chodzi o wygląd, nie muszą kopulować”, „pełny
-research”. Oba gatunki to obojnaki: para różni się wyglądem (wielkość, odmiana muszli, barwa ciała). Rozmnażanie nie jest
-liczone. Każdy osobnik ma bilans: jedzenie → przyswojenie → oddychanie → wzrost albo spalanie ciała. Węgiel i woda ciała
+research”, potem: „nie ma samca i samicy — niech będą po dwa identyczne z drobnymi naturalnymi różnicami”. Oba gatunki to
+obojnaki. Osobniki w słoiku są prawie jednakowe: dżdżownice różnią się masą (±15 %), ślimaki są z jednej odmiany muszli
+(barwa, pasy, warga — z ziarna) i różnią się masą (±10 %) oraz odcieniem ciała (±0,05). Rozmnażanie nie jest liczone. Każdy osobnik ma bilans: jedzenie → przyswojenie → oddychanie → wzrost albo spalanie ciała. Węgiel i woda ciała
 są w bilansach słoika; martwe ciało idzie do opadłych liści, woda z niego do ziemi.
 
 **Dżdżownica kompostowa (*Eisenia fetida*)**
@@ -228,7 +229,7 @@ są w bilansach słoika; martwe ciało idzie do opadłych liści, woda z niego d
 - **Wygląd**:
   - tło muszli żółte, różowe albo brązowe, do pięciu ciemnobrązowych pasów (zapis 12345 — pasy od góry; Cain,
     Sheppard 1950; Cook 1970);
-  - częstości w próbie z wydm belgijskich: 00300 — 38,9 %, 00000 — 20,2 %, kolejne 12345 (De Smet 1982). Przyjęto
+  - jedna odmiana na słoik, losowana z częstości; częstości w próbie z wydm belgijskich: 00300 — 38,9 %, 00000 — 20,2 %, kolejne 12345 (De Smet 1982). Przyjęto
     pasy: 00300 39 %, 12345 31 %, 00000 20 %, 00345 i 10345 po 5 %; tło: żółte 60 %, różowe 30 %, brązowe 10 %
     (założenie — częstości zmieniają się między populacjami);
   - warga zwykle ciemnobrązowa, rzadko biała (95 % / 5 % — założenie);

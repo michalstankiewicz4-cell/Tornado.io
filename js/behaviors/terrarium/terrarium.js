@@ -116,10 +116,13 @@ export function createTerrarium(o = {}) {
   for (let k = 0; k < (pl.fittonia | 0); k++) { const [x, z] = place(J.R * 0.45); T.plants.push({ kind: 'fittonia', B: PLANTS.fittonia.B0 * (0.8 + 0.4 * rnd()), x, z, seed: (rnd() * 1e9) | 0, alive: true, age: 0 }); }
   if (pl.moss > 0) T.plants.push({ kind: 'moss', B: clamp(pl.moss, 0, 1) * A0 * PLANTS.moss.areaMass * 0.6, x: 0, z: 0, seed: (rnd() * 1e9) | 0, alive: true, age: 0, cover0: clamp(pl.moss, 0, 1) });
   T.B0 = T.plants.map((p) => p.B);
-  // dżdżownice i ślimaki: masa z ziarna (±10 %), wygląd ślimaka z odmian muszli (barwa tła, pasy — częstości: założenie
+  // dżdżownice i ślimaki: masa z ziarna (dżdżownice ±15 %), odmiana muszli z częstości (barwa tła, pasy — założenie
   // z prób populacji, De Smet 1982), barwa ciała od jasnoszarej do czarnej (Cain, Sheppard 1952)
   for (let k = 0; k < (o.worms | 0); k++) { const m = WORM.adult * (0.85 + 0.3 * rnd()); T.worms.push({ m, mMax: m, alive: true, seed: (rnd() * 1e9) | 0, a0: rnd() * Math.PI * 2, dir: rnd() < 0.5 ? -1 : 1, dist: 0, dead: 0 }); }
-  for (let k = 0; k < (o.snails | 0); k++) { const m = SNAIL.tissue * (0.9 + 0.2 * rnd()); T.snails.push({ m, mMax: m, alive: true, seed: (rnd() * 1e9) | 0, a0: rnd() * Math.PI * 2, dir: rnd() < 0.5 ? -1 : 1, dist: 0, state: 'rest', colour: pickW(SNAIL_MORPHS.colour, rnd()), bands: pickW(SNAIL_MORPHS.bands, rnd()), body: 0.25 + 0.6 * rnd(), lip: rnd() < 0.95 ? 'dark' : 'white', dead: 0 }); }
+  // ślimaki (właściciel, 2026-12-22: „po dwa identyczne z drobnymi naturalnymi różnicami”): jedna odmiana muszli na słoik
+  // (barwa, pasy, warga — z ziarna), osobniki różnią się masą (±10 %) i odcieniem ciała (±0,05)
+  const morph = { colour: pickW(SNAIL_MORPHS.colour, rnd()), bands: pickW(SNAIL_MORPHS.bands, rnd()), lip: rnd() < 0.95 ? 'dark' : 'white', body: 0.3 + 0.5 * rnd() };
+  for (let k = 0; k < (o.snails | 0); k++) { const m = SNAIL.tissue * (0.9 + 0.2 * rnd()); T.snails.push({ m, mMax: m, alive: true, seed: (rnd() * 1e9) | 0, a0: rnd() * Math.PI * 2, dir: rnd() < 0.5 ? -1 : 1, dist: 0, state: 'rest', colour: morph.colour, bands: morph.bands, body: clamp(morph.body + (rnd() - 0.5) * 0.1, 0, 1), lip: morph.lip, dead: 0 }); }
   T.rand = rng((o.seed ?? 1) * 7 + 3);
   T.rocks = []; for (let k = 0; k < (o.rocks ?? 2); k++) { const [x, z] = place(J.R * 0.3); T.rocks.push({ x, z, s: 0.008 + rnd() * 0.01, seed: (rnd() * 1e9) | 0 }); }
   T.Cair0 = carbon(T); T.W0 = water(T);

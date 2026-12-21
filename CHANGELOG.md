@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.112.2 — 2026-12-22
+- Terrarium 0.3.2 (właściciel: „nie ma samca i samicy — po dwa identyczne z drobnymi naturalnymi różnicami”): ślimaki
+  w słoiku z jednej odmiany muszli (barwa, pasy, warga), różnią się masą (±10 %) i odcieniem ciała; dżdżownice masą.
+
 ## 0.112.1 — 2026-12-22
 - Terrarium 0.3.1: nocą szkło nie świeci odbiciem okna (odbicia pokoju jasne jak pokój — w południe przy oknie
   północnym 1, nocą prawie zero); ekspozycja dopasowuje się do ok. 2 lx w nocy, a w półmroku obraz traci barwy
