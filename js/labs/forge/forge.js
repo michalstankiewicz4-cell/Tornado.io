@@ -609,7 +609,7 @@ window.ForgeApi = {
 buildHammer(); newBillet(); bar(); ui.steel();
 // pierwsza klatka: kęs na kowadle, zimny
 camera.updateMatrixWorld(); placeCamera(0); forge.group.updateMatrixWorld(true);
-forgeLight.position.copy(forge.mouth).applyMatrix4(forge.group.matrixWorld).add(new THREE.Vector3(0.25, 0, 0));   // przed otworem: światło wychodzi z komory, nie oświetla czoła pieca z bliska
+forgeLight.position.copy(forge.mouth).applyMatrix4(forge.group.matrixWorld).add(new THREE.Vector3(-0.01, 0, 0));   // 1 cm w głąb otworu: światło wychodzi z komory, czoło pieca (w płaszczyźnie otworu) nie jest nim oświetlone
 placeBillet(0); view.update(true);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
 (function defaultWindows() {

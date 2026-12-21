@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.107.5 — 2026-12-21
+- Kuźnia 0.1.5: światło pieca 1 cm w głąb otworu — czoło pieca (w płaszczyźnie otworu) nie jest już prześwietlone na biało.
+
 ## 0.107.4 — 2026-12-21
 - Kuźnia 0.1.4:
   - Wanna z olejem znów stoi w kuźni (w 0.1.1 komentarz zjadł `scene.add` — zostawała sama skrzynia-podstawa);
