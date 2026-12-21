@@ -14,8 +14,10 @@
 //   seethrough a hole or gap: rays from viewpoints all around the model whose first hit is the BACK of a one-sided  error
 //              face (you look into the model — a missing cap, a gap between surfaces)
 //   arc        a gun's line of fire hits its own ship inside the mount's training arc         warning (AA: info)
-//   zfight     two pieces' faces in one plane, overlapping — they flicker                     warning
-//   floating   a piece that touches nothing of the rest of the model                          warning
+//   zfight     two pieces' faces in one plane, overlapping — they flicker (not when neither writes depth)  warning
+//   floating   a piece that touches nothing of the rest of the model (see-through solids hold too)      warning
+//   dangling   a slanted rod (a brace, a strut) held at one end only, the other, lower end hanging in the air      warning
+//              (a brace coming out of the joint instead of supporting it from below)
 //   waterline  a piece above the hull reaching below the waterline (y < 0)                    warning
 //   poke       a fitting sticking out through the hull side below the deck edge               warning
 //   budget     the merged model is over the game's per-ship budget (triangles, draw calls)    warning
@@ -24,15 +26,26 @@
 //   clash      in an assembly (opts.components): a piece of one model enters a closed piece of ANOTHER model    warning
 //              deeper than opts.clashDepth (bolt head in a stand, part through a housing) — models must not
 //              interpenetrate; touching and fits (shaft in its bore) are fine
-//   hidden     a piece entirely inside another one — drawn for nothing                        info
+//   hidden     a piece entirely inside another one — drawn for nothing (a see-through one hides nothing)  info
 //   speck      a piece too small to ever be seen — a draw call (or triangles) for nothing     info
 //   sliver     long, thin triangles that shade badly (needles)                                info
+//   uvstretch  the texture on a piece's surface converges or is pulled out HERE, against the rest of the piece:     warning
+//              per triangle the map from the surface (metres) to the texture (UV) — texel density against the
+//              median (by area) of its UV island (one continuous textured surface, ≥ 8 triangles) ×3 denser (squeezed: it converges at a pole, a pinched centre, a hollow) or
+//              ×3 sparser (stretched over a bump, degenerate UVs), or smeared one way ×4 more than the island's median
+//              smear; reported when it covers ≥ 0,5 % of the surface. Only pieces with a texture read through UVs and
+//              at least 1 % of the model's size; UVs covering no area (triplanar, dummy attribute) are skipped
+//   uvsmear    the whole piece's texture stretched one way ×4 or more, evenly (UVs 0…1 on a long face, a thin      info
+//              cylinder, a torus — not in metres); a scale per axis, not a local glitch
 //
 // Allow-list what is meant: userData.doctorOk = 'floating' (or an array of check ids) on the piece or any
 // ancestor. Part names: every ancestor with userData.part joined by " › ", then the mesh name.
 //
 // API: examine(root, opts) → { findings, stats }
 //   opts.tolerance   fraction of the model's size for "touching" (default 0.004)
+//   opts.ground      y of the ground the model stands on (streets, lamps, buildings): nothing is seen from below it —
+//                    "seethrough" skips rays that meet the ground first, "facing" counts the ground as hit, "zfight"
+//                    skips faces lying on it face-down
 //   opts.planeEps    distance that counts as "the same plane" for zfight (default 0.06 % of the model)
 //   opts.ignoreAllow true: report allow-listed pieces too
 //   opts.checks      subset of CHECKS to run (default all)
@@ -41,8 +54,6 @@
 //   opts.waterline   true: run "waterline"; opts.below(name) → true for pieces allowed under water (hull, screws…)
 //   opts.hullSide    (z, y) → half-breadth of the hull for "poke"; opts.outboard(name) → true when allowed
 //   opts.budget      { triangles, drawCalls, measured: { triangles, drawCalls } } for "budget"
-//   opts.ground      y of the ground the model stands on (streets, lamps, buildings): nothing is seen from below it —
-//                    "seethrough" skips rays that meet the ground first, "facing" counts the ground as hit
 //   opts.colliders   [{ at: [x,y,z], half: [hx,hy,hz], rot?: [rx,ry,rz], name? }] — the model's collider boxes in its
 //                    own frame, for "pierce"; opts.pierceOk(a, b) → true for crossings that are meant
 //   opts.components  [Object3D] — the separate models of an assembly (scene) for "clash"; a piece belongs to the nearest
@@ -50,8 +61,8 @@
 //                    userData.clashWith = [name suffixes] on a part — it may enter only those models (a pin in a bore)
 import * as THREE from '../../vendor/three/three.module.js';
 
-export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'hidden', 'speck', 'sliver'];
-export const SEVERITY = { nan: 'error', inverted: 'error', facing: 'error', seethrough: 'error', arc: 'warning', zfight: 'warning', floating: 'warning', waterline: 'warning', poke: 'warning', budget: 'warning', pierce: 'warning', clash: 'warning', hidden: 'info', speck: 'info', sliver: 'info' };
+export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'uvstretch', 'hidden', 'speck', 'sliver', 'uvsmear'];
+export const SEVERITY = { nan: 'error', inverted: 'error', facing: 'error', seethrough: 'error', arc: 'warning', zfight: 'warning', floating: 'warning', dangling: 'warning', waterline: 'warning', poke: 'warning', budget: 'warning', pierce: 'warning', clash: 'warning', uvstretch: 'warning', hidden: 'info', speck: 'info', sliver: 'info', uvsmear: 'info' };
 export const ABOUT = {
   nan: 'positions that are not numbers (broken maths)',
   inverted: 'closed shape built inside-out: its outside is culled',
@@ -60,11 +71,14 @@ export const ABOUT = {
   arc: 'gun line of fire hits the own ship inside the training arc',
   zfight: 'faces of two pieces in one plane overlap and flicker',
   floating: 'piece touches nothing of the main body',
+  dangling: 'slanted rod held at its upper end only: the lower end hangs in the air',
   waterline: 'piece above the hull reaches below the waterline',
   poke: 'fitting sticks out through the hull side',
   budget: 'over the per-ship budget of the game',
   pierce: 'a collider passes right through a thin one (things moving along it stop there)',
   clash: 'a piece of one model enters another model of the assembly',
+  uvstretch: 'the texture converges (squeezed) or is pulled out (stretched, smeared) on part of the surface',
+  uvsmear: 'the whole piece\'s texture stretched one way (UVs not in metres)',
   hidden: 'piece entirely inside another, drawn for nothing',
   speck: 'piece too small to ever be seen',
   sliver: 'needle triangles that shade badly',
@@ -75,10 +89,18 @@ const SOLID_MATS = ['isMeshStandardMaterial', 'isMeshPhysicalMaterial', 'isMeshL
 
 const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
 const matsOf = (o) => (Array.isArray(o.material) ? o.material : [o.material]);
+// drawn without writing depth (glass drawn in two passes, see-through covers): such a piece never fights another one
+// in depth — the drawing order decides what is on top
+const noDepth = (o) => matsOf(o).every((x) => x && x.depthWrite === false);
+// see-through: what is inside it can be seen (glass, a clear cover) — transparent and not writing depth, faint, or
+// transmitting light
+const clearPiece = (o) => matsOf(o).some((x) => x && (x.transmission > 0 || (x.transparent && (x.opacity < 0.95 || x.depthWrite === false))));
 
 function visibleInTree(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+// a mesh with several materials is examined only when all of them are solid: one transparent group drops the whole mesh
+// (its solid triangles too) — no model has such a mesh yet (docs/tools/doctor.md)
 function isSolid(o) {
-  if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o) || o.userData.doctorSkip) return false;
+  if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o) || o.userData.doctorSkip) return false;   // doctorSkip: kształt z shadera (np. włosy) — geometria nic nie mówi
   return matsOf(o).every((m) => m && m.visible !== false && SOLID_MATS.some((k) => m[k]) && !(m.transparent && m.opacity < 0.95)
     && m.blending !== THREE.AdditiveBlending);
 }
@@ -143,6 +165,88 @@ function triVerts(m, t, a, b, c) {
   const i0 = m.idx ? m.idx[t * 3] : t * 3, i1 = m.idx ? m.idx[t * 3 + 1] : t * 3 + 1, i2 = m.idx ? m.idx[t * 3 + 2] : t * 3 + 2;
   a.fromArray(m.W, i0 * 3);
   if (m.mirrored) { c.fromArray(m.W, i1 * 3); b.fromArray(m.W, i2 * 3); } else { b.fromArray(m.W, i1 * 3); c.fromArray(m.W, i2 * 3); }
+}
+// uvstretch: the texture channel the piece's maps read (texture.channel → 'uv', 'uv1'…), −1 without a UV texture
+function texChannel(o) {
+  for (const mat of matsOf(o)) if (mat) for (const k of Object.keys(mat)) {
+    const t = mat[k];
+    if (t && t.isTexture && !t.isCubeTexture && k !== 'envMap' && t.mapping === THREE.UVMapping) return t.channel || 0;
+  }
+  return -1;
+}
+// per triangle: the map from the surface (in its own plane, metres) to UV, A = D·P⁻¹; its singular values σ1 ≥ σ2;
+// density √(σ1σ2) = √(UV area / area), one-way stretch σ1 / σ2. Squeezed / stretched against the area-weighted median
+// of its UV island (one continuous textured surface, at least UV_ISLAND triangles)
+const UV_DENSE = 3, UV_ANISO = 4, UV_AREA = 0.005, UV_ISLAND = 8;
+function uvStretch(m, L) {
+  const ch = texChannel(m.o); if (ch < 0) return null;
+  const uv = m.g.attributes[ch ? 'uv' + ch : 'uv']; if (!uv) return null;
+  const T = m.tris, area = new Float64Array(T), rho = new Float64Array(T), ani = new Float64Array(T);
+  const u = new Float32Array(6); let tot = 0, uvTot = 0;
+  for (let k = 0; k < T; k++) {
+    const i0 = m.idx ? m.idx[k * 3] : k * 3, i1 = m.idx ? m.idx[k * 3 + 1] : k * 3 + 1, i2 = m.idx ? m.idx[k * 3 + 2] : k * 3 + 2;
+    v0.fromArray(m.W, i0 * 3); v1.fromArray(m.W, i1 * 3); v2.fromArray(m.W, i2 * 3);
+    e1.subVectors(v1, v0); e2.subVectors(v2, v0); n.crossVectors(e1, e2);
+    const a2 = n.length(), l1 = e1.length(); if (!(a2 > 0) || !(l1 > 0)) continue;
+    // the triangle in its own plane: x along e1, y across it
+    const px1 = l1, px2 = e1.dot(e2) / l1, py2 = a2 / l1;
+    u[0] = uv.getX(i0); u[1] = uv.getY(i0); u[2] = uv.getX(i1); u[3] = uv.getY(i1); u[4] = uv.getX(i2); u[5] = uv.getY(i2);
+    const du1 = u[2] - u[0], dv1 = u[3] - u[1], du2 = u[4] - u[0], dv2 = u[5] - u[1];
+    // A = D · P⁻¹, P = [[px1, px2], [0, py2]]
+    const a = du1 / px1, b = (du2 - a * px2) / py2, c = dv1 / px1, d = (dv2 - c * px2) / py2;
+    const S = a * a + b * b + c * c + d * d, det = Math.abs(a * d - b * c), q = Math.sqrt(Math.max(0, S * S - 4 * det * det));
+    const s1 = Math.sqrt((S + q) / 2), s2 = Math.sqrt(Math.max(0, (S - q) / 2));
+    area[k] = a2 / 2; rho[k] = Math.sqrt(det); ani[k] = s2 > 1e-12 * s1 ? s1 / s2 : Infinity;
+    tot += area[k]; uvTot += det * area[k];
+  }
+  if (!(tot > 0) || !(uvTot > 1e-12 * tot)) return null;   // the UVs cover nothing: the maps are not read through them
+  // the area-weighted median of val over the triangles ks — what the surface "normally" has
+  const wmed = (val, ks, all) => { const o = ks.filter((k) => area[k] > 0).sort((x, y) => val[x] - val[y]); let acc = 0; for (const k of o) { acc += area[k]; if (acc >= all / 2) return val[k]; } return 0; };
+  const allK = [...area.keys()], medA = wmed(ani, allK, tot);
+  // UV islands: triangles joined through shared EDGES (both ends in the same place AND with the same UV) — one
+  // continuous textured surface (a sphere, a lathe, a polar disc). A box's faces or a cylinder's caps are islands of
+  // their own (a corner they happen to share with the same UV does not join them): each is mapped on its own, so it
+  // is compared only with itself (a texture converging or pulled out inside one surface is the glitch; a different
+  // density on another face is a separate question — uvsmear)
+  const eps = 1e-5 * L, key = (i) => `${Math.round(m.W[i * 3] / eps)},${Math.round(m.W[i * 3 + 1] / eps)},${Math.round(m.W[i * 3 + 2] / eps)},${Math.round(uv.getX(i) * 1e5)},${Math.round(uv.getY(i) * 1e5)}`;
+  const ids = new Map(), vid = (i) => { const k = key(i); let v = ids.get(k); if (v === undefined) { v = ids.size; ids.set(k, v); } return v; };
+  const up = Int32Array.from({ length: T }, (_, k) => k), root = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+  const edges = new Map();
+  for (let k = 0; k < T; k++) {
+    const c = [0, 1, 2].map((j) => vid(m.idx ? m.idx[k * 3 + j] : k * 3 + j));
+    for (let j = 0; j < 3; j++) {
+      const a = c[j], b = c[(j + 1) % 3], e = a < b ? a * 4294967296 + b : b * 4294967296 + a, o = edges.get(e);
+      if (o === undefined) edges.set(e, k); else up[root(k)] = root(o);
+    }
+  }
+  const islands = new Map(); for (let k = 0; k < T; k++) { const r = root(k); let l = islands.get(r); if (!l) islands.set(r, (l = [])); l.push(k); }
+  let sq = 0, st = 0, sm = 0, nBad = 0, maxSq = 1, maxSt = 1, maxSm = 1, worst = -1, worstV = 0;
+  for (const ks of islands.values()) {
+    if (ks.length < UV_ISLAND) continue;   // a face or two: mapped evenly on its own
+    let isl = 0; for (const k of ks) isl += area[k];
+    const med = wmed(rho, ks, isl), mA = wmed(ani, ks, isl); if (!(med > 0)) continue;
+    for (const k of ks) {
+      const A = area[k]; if (!(A > 0)) continue;
+      const r = rho[k] / med, sA = ani[k] / Math.max(1, mA);
+      let bad = 0;
+      if (r > UV_DENSE) { sq += A; maxSq = Math.max(maxSq, r); bad = r; }
+      else if (r < 1 / UV_DENSE) { st += A; maxSt = Math.max(maxSt, r > 0 ? 1 / r : Infinity); bad = r > 0 ? 1 / r : 1e9; }
+      else if (sA > UV_ANISO) { sm += A; maxSm = Math.max(maxSm, sA); bad = sA; }
+      if (bad) { nBad++; if (bad * A > worstV) { worstV = bad * A; worst = k; } }
+    }
+  }
+  const pc = (x) => (x / tot * 100).toFixed(x / tot < 0.1 ? 1 : 0) + ' %', x = (v) => (v === Infinity ? '∞' : v.toFixed(v < 10 ? 1 : 0));
+  let local = null, at = null;
+  if (sq + st + sm >= UV_AREA * tot && nBad >= 3) {
+    const parts = [];
+    if (sq) parts.push(`squeezed on ${pc(sq)} of the surface (up to ×${x(maxSq)} denser)`);
+    if (st) parts.push(`stretched on ${pc(st)} (up to ×${x(maxSt)} sparser)`);
+    if (sm) parts.push(`smeared one way on ${pc(sm)} (×${x(maxSm)} more than the rest)`);
+    if (worst >= 0) { const i0 = m.idx ? m.idx[worst * 3] : worst * 3; at = [m.W[i0 * 3], m.W[i0 * 3 + 1], m.W[i0 * 3 + 2]].map((v) => +v.toFixed(3)); }
+    local = `texture ${parts.join(', ')} — ${nBad} of ${T} triangles` + (at ? `, worst near (${at.join(', ')})` : '');
+  }
+  const smear = medA > UV_ANISO ? `the whole piece's texture is stretched one way ×${x(medA)} (UVs not in metres)` : null;
+  return local || smear ? { local, smear, extra: { at, squeezed: sq / tot, stretched: st / tot, smeared: sm / tot, smearAll: medA } } : null;
 }
 // signed volume in the geometry's own space (three.js corrects mirrored objects itself, not mirrored geometry)
 function signedVolume(g) {
@@ -281,6 +385,9 @@ export function examine(root, opts = {}) {
   const lap = (k, t) => { time[k] = Math.round(performance.now() - t); };
 
   if (run.has('nan')) meshes.filter((m) => m.nan).forEach((m) => add('nan', [m], 'positions that are not numbers'));
+  // siatka z liczbami, które nie są liczbami, ma w W zera zamiast tych wierzchołków: pozostałe kontrole jej nie biorą
+  // (zgłoszona wyżej jako błąd), żeby zniekształcone trójkąty nie dawały fałszywych wyników
+  for (let i = meshes.length - 1; i >= 0; i--) if (meshes[i].nan) meshes.splice(i, 1);
 
   let t = performance.now();
   if (run.has('inverted')) meshes.forEach((m) => {
@@ -300,6 +407,7 @@ export function examine(root, opts = {}) {
       const objs = solidAll.map((m) => m.o), saved = new Map();
       objs.forEach((o) => matsOf(o).forEach((x) => { if (!saved.has(x)) saved.set(x, x.side); x.side = THREE.DoubleSide; }));
       const ray = new THREE.Raycaster(), c = new THREE.Vector3(), nn = new THREE.Vector3(), o = new THREE.Vector3();
+      const nmat = new THREE.Matrix3().getNormalMatrix(root.matrixWorld);   // wierzchołki w układzie korzenia, promienie w świecie
       const gy = opts.ground, hits = (from, dir) => { ray.set(from, dir); ray.far = L * 2; return ray.intersectObjects(objs, false).length + (gy != null && dir.y < -1e-6 && from.y >= gy - 1e-4 ? 1 : 0); };   // the ground stops a ray going down
       for (const m of cand) {
         const step = Math.max(1, Math.floor(m.tris / 48));
@@ -307,7 +415,7 @@ export function examine(root, opts = {}) {
         for (let k = 0; k < m.tris; k += step) {
           triVerts(m, k, v0, v1, v2);
           nn.crossVectors(e1.subVectors(v1, v0), e2.subVectors(v2, v0)); if (nn.lengthSq() < 1e-12 * L * L) continue;
-          nn.normalize(); c.copy(v0).add(v1).add(v2).divideScalar(3).applyMatrix4(root.matrixWorld);
+          nn.applyMatrix3(nmat).normalize(); c.copy(v0).add(v1).add(v2).divideScalar(3).applyMatrix4(root.matrixWorld);
           // rays start just off the face: 0.2 % of the model, at most 1 cm — a thin part (a kerb on a 40 m street) must not be
           // stepped over
           const off = Math.min(0.002 * L, 0.01), front = hits(o.copy(c).addScaledVector(nn, off), nn), back = hits(o.copy(c).addScaledVector(nn, -off), nn.clone().negate());
@@ -327,7 +435,7 @@ export function examine(root, opts = {}) {
     const ray = new THREE.Raycaster(), ctr = all.getCenter(new THREE.Vector3()).applyMatrix4(root.matrixWorld), dir = new THREE.Vector3(), from = new THREE.Vector3(), nw = new THREE.Vector3();
     const dirs = [];
     for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) dirs.push(new THREE.Vector3(x, y, z).normalize());
-    const back = new Map(), front = new Map(), sides = new Map();
+    const back = new Map(), front = new Map(), sides = new Map(), normalMats = new Map();
     objs.forEach((o) => matsOf(o).forEach((x) => { if (!sides.has(x)) sides.set(x, x.side); x.side = THREE.DoubleSide; }));   // so backs are hit too
     // the first hit, the same as intersectObjects(objs)[0] (both sides of every face, as the check sets them), found
     // through a bounding-volume tree of each piece's triangles in world space instead of testing every triangle
@@ -365,7 +473,10 @@ export function examine(root, opts = {}) {
       if (!h || !h.face) continue;
       const mats = matsOf(h.object), mat = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex || 0] : h.object.material;
       if (!mats.length || sides.get(mat) !== THREE.FrontSide) continue;
-      nw.copy(h.face.normal).transformDirection(h.object.matrixWorld);   // (already the drawn side for a mirrored piece: the face normal goes through the mirror too)
+      // the normal matrix (inverse transpose), not the matrix itself: under a non-uniform scale the matrix tilts a
+      // normal off its face; for a mirrored piece this is already the drawn side (the face normal goes through the mirror too)
+      let nm = normalMats.get(h.object); if (!nm) normalMats.set(h.object, nm = new THREE.Matrix3().getNormalMatrix(h.object.matrixWorld));
+      nw.copy(h.face.normal).applyMatrix3(nm).normalize();
       const map = nw.dot(dir) > 0.05 ? back : front;
       map.set(h.object, (map.get(h.object) || 0) + 1);
       }
@@ -431,6 +542,8 @@ export function examine(root, opts = {}) {
         n.crossVectors(e1.subVectors(v1, v0), e2.subVectors(v2, v0));
         const area2 = n.length(); if (area2 < 1e-12 * L * L) continue;
         n.divideScalar(area2);
+        // a face lying on the ground and facing it (the underside of something standing there) is never seen
+        if (opts.ground != null && n.y < -0.999 && Math.abs(v0.y - opts.ground) <= eps) continue;
         const d = n.dot(v0), key = keyOf(n.x, n.y, n.z, d);
         let b = buckets.get(key); if (!b) buckets.set(key, b = []);
         if (b.length < 600) b.push({ mi, t: k, nx: n.x, ny: n.y, nz: n.z });
@@ -461,6 +574,7 @@ export function examine(root, opts = {}) {
         if (p.mi === qq.mi) continue;
         const ma = meshes[p.mi].o.material, mb = meshes[qq.mi].o.material;
         if (ma === mb && !ma.map) continue;              // same untextured material: identical pixels, the fight is invisible
+        if (noDepth(meshes[p.mi].o) && noDepth(meshes[qq.mi].o)) continue;   // neither writes depth: no depth fight, the drawing order decides
         const key = Math.min(p.mi, qq.mi) + ':' + Math.max(p.mi, qq.mi);
         if ((pairs.get(key) || 0) > 50) continue;
         nn.set(p.nx, p.ny, p.nz);
@@ -495,12 +609,23 @@ export function examine(root, opts = {}) {
     // what they touch: their instance boxes join the sweep and are never reported
     const ibox = [];
     root.traverse((o) => {
-      if (!o.isInstancedMesh || !visibleInTree(o) || !o.count || o.userData.doctorSkip) return;   // doctorSkip: kształt z shadera (włosy) — macierze kopii nic nie mówią
+      if (!o.isInstancedMesh || !visibleInTree(o) || !o.count || o.userData.doctorSkip) return;   // doctorSkip: macierze kopii nic nie mówią
       o.geometry.computeBoundingBox(); const m = new THREE.Matrix4();
       for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); m.premultiply(o.matrixWorld); ibox.push(o.geometry.boundingBox.clone().applyMatrix4(m)); }
     });
+    // see-through solids hold what touches them (a cap on a cut-away housing, a contact under a clear cover) — like
+    // instances they join the sweep and are never reported. Only closed shapes that are things: not rod-like (a beam,
+    // a jet: middle size under 1/8 of the longest), not additive glows, not faint volumes (opacity under 0.2)
+    root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o) || isSolid(o) || !o.geometry || !o.geometry.attributes.position) return;
+      if (!closedShape(o.geometry) || matsOf(o).some((x) => !x || x.visible === false || x.blending === THREE.AdditiveBlending || (x.transparent && x.opacity < 0.2))) return;
+      o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld)), s = bb.getSize(v0).toArray().sort((a, b) => a - b);
+      if (s[1] < s[2] / 8) return;
+      ibox.push(bb);
+    });
     const boxes = meshes.map((m) => m.box).concat(ibox), grown = boxes.map((b) => b.clone().expandByScalar(tol));
-    const comp = boxes.map((_, i) => i), find = (i) => { while (comp[i] !== i) { comp[i] = comp[comp[i]]; i = comp[i]; } return i; };   // pętla (skracanie ścieżki) — tysiące kopii o tym samym pudełku nie przepełniają stosu
+    const comp = boxes.map((_, i) => i), find = (i) => { while (comp[i] !== i) { comp[i] = comp[comp[i]]; i = comp[i]; } return i; };   // pętla ze skracaniem ścieżki — tysiące kopii o tym samym pudełku nie przepełniają stosu (z Tornado.io)
     const order = boxes.map((_, i) => i).sort((a, b) => boxes[a].min.x - boxes[b].min.x);   // sweep along x
     for (let ii = 0; ii < order.length; ii++) {
       const i = order[ii];
@@ -516,14 +641,86 @@ export function examine(root, opts = {}) {
     const itris = new Map(); ibox.forEach((_, k) => { const r = find(meshes.length + k); itris.set(r, (itris.get(r) || 0) + 1); });
     for (const [r, g] of groups) g.itris = itris.get(r) || 0;
     const sorted = [...groups.values()].sort((x, y) => (y.reduce((s, m) => s + m.tris, 0) + y.itris * 12) - (x.reduce((s, m) => s + m.tris, 0) + x.itris * 12));
-    sorted.slice(1).forEach((g) => {
+    // the main body: the largest group that is not declared separate (doctorOk = 'floating' on all its pieces — a second
+    // device standing beside the model is not what the model is measured against)
+    const separate = (g) => !opts.ignoreAllow && g.every((m) => allowed(m.o, 'floating'));
+    const main = sorted.find((g) => !separate(g)) || sorted[0];
+    sorted.filter((g) => g !== main).forEach((g) => {
       let gap = Infinity;
       const gb = new THREE.Box3(); g.forEach((m) => gb.union(m.box));
-      sorted[0].forEach((m) => { gap = Math.min(gap, gb.distanceToPoint(m.box.clampPoint(gb.getCenter(v0), v1))); });
+      main.forEach((m) => { gap = Math.min(gap, gb.distanceToPoint(m.box.clampPoint(gb.getCenter(v0), v1))); });
       add('floating', g, 'touches nothing of the main body (gap ≈ ' + (gap < 1 ? (gap * 100).toFixed(0) + ' cm' : gap.toFixed(2) + ' m') + ', ' + (gap / L * 100).toFixed(2) + ' % of the model)');
     });
   }
   lap('floating', t);
+
+  // dangling: slanted rods (cylinders at least 8× longer than thick, 10°…80° from the vertical) — braces, struts, logs.
+  // Points along the axis: one is held when another piece's surface (or the ground, opts.ground) is within the rod's
+  // radius plus the tolerance, or the point lies inside another closed piece. A rod held in one unbroken stretch from one
+  // end, shorter than half of it, and nowhere else is reported: a brace is meant to connect two things. Its body
+  // crossing another piece (logs leaning together) is a second hold. Only a free end LOWER than the held one is reported
+  // (it hangs); a free end up is a mast, a boom or an antenna. See-through pieces (glass) hold too. Instanced pieces
+  // are not seen (allow-list: doctorOk = 'dangling').
+  t = performance.now();
+  if (run.has('dangling')) {
+    const tri = new THREE.Triangle(), cp = new THREE.Vector3(), mw = new THREE.Matrix4(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), pr = new THREE.Vector3();
+    const dray = new THREE.Raycaster(), ddir = new THREE.Vector3(0.3113, 0.8271, 0.4679).normalize(), dw = new THREE.Vector3();
+    const inside = (pt, other) => {   // ray parity, the piece made two-sided for the cast
+      const mats = matsOf(other.o), sides = mats.map((x) => x.side);
+      mats.forEach((x) => { x.side = THREE.DoubleSide; });
+      dray.set(dw.copy(pt).applyMatrix4(root.matrixWorld), ddir);
+      let hits = 0, last = -1;
+      for (const h of dray.intersectObject(other.o, false)) { if (h.distance - last > 1e-5) hits++; last = h.distance; }
+      mats.forEach((x, i) => { x.side = sides[i]; });
+      return hits % 2 === 1;
+    };
+    const near = (pt, reach, other) => {
+      if (other.box.distanceToPoint(pt) > reach) return false;
+      if (closedShape(other.g) && other.box.containsPoint(pt) && inside(pt, other)) return true;
+      const r2 = reach * reach;
+      for (let k = 0; k < other.tris; k++) {
+        triVerts(other, k, v0, v1, v2); tri.set(v0, v1, v2); tri.closestPointToPoint(pt, cp);
+        if (cp.distanceToSquared(pt) <= r2) return true;
+      }
+      return false;
+    };
+    // see-through pieces (glass, a windscreen) hold too: a frame stands on its glass
+    const clear = [];
+    root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && visibleInTree(o) && !isSolid(o) && o.geometry && o.geometry.attributes.position) { const c = collect(o, 0, toRoot); if (c && c.tris) clear.push(c); } });
+    const N = 21;
+    for (const m of meshes) {
+      const p = m.g.parameters;
+      if (m.nan || m.g.type !== 'CylinderGeometry' || !p) continue;
+      mw.multiplyMatrices(toRoot, m.o.matrixWorld);
+      // oś walca: y z parametrów, chyba że geometrię obrócono po zbudowaniu (rotateX / rotateZ w geometrii) — wtedy oś to
+      // ta, wzdłuż której obrys geometrii ma długość walca (środek obrysu — środek walca)
+      if (!m.g.boundingBox) m.g.computeBoundingBox();
+      const gb = m.g.boundingBox, ext = [gb.max.x - gb.min.x, gb.max.y - gb.min.y, gb.max.z - gb.min.z], gc = gb.getCenter(new THREE.Vector3());
+      let ax = 1; if (Math.abs(ext[1] - p.height) > 0.01 * p.height) { const k = ext.findIndex((e) => Math.abs(e - p.height) <= 0.01 * p.height); if (k >= 0) ax = k; }
+      const h2 = [0, 0, 0]; h2[ax] = p.height / 2;
+      pa.set(gc.x - h2[0], gc.y - h2[1], gc.z - h2[2]).applyMatrix4(mw); pb.set(gc.x + h2[0], gc.y + h2[1], gc.z + h2[2]).applyMatrix4(mw);
+      const len = pa.distanceTo(pb), rad = Math.max(p.radiusTop, p.radiusBottom) * new THREE.Vector3().setFromMatrixColumn(mw, 0).length();
+      if (!(len > 8 * rad) || len < 4 * tol) continue;
+      const tilt = Math.acos(Math.min(1, Math.abs(pb.y - pa.y) / len)) * 180 / Math.PI;
+      if (tilt < 10 || tilt > 80) continue;
+      const reach = rad + tol, others = meshes.concat(clear).filter((x) => x !== m && !x.nan && x.box.distanceToPoint(pa) <= len + reach);
+      const held = [];
+      for (let i = 0; i < N; i++) {
+        pr.lerpVectors(pa, pb, i / (N - 1));
+        held.push((opts.ground != null && pr.y <= opts.ground + reach) || others.some((x) => near(pr, reach, x)));
+      }
+      const at = held.map((h, i) => (h ? i : -1)).filter((i) => i >= 0);
+      if (!at.length) continue;                                     // held nowhere: that is "floating"
+      // one unbroken run of held points from one end, shorter than half the rod, the other end free
+      const end = N - 1, run1 = at[at.length - 1] - at[0] === at.length - 1;
+      const oneEnd = run1 && at.length - 1 < end / 2 && (at[0] === 0 || at[at.length - 1] === end);
+      if (!oneEnd) continue;
+      const freeEnd = at[0] === 0 ? pb : pa, heldEnd = at[0] === 0 ? pa : pb;
+      if (freeEnd.y >= heldEnd.y) continue;                         // the free end up: a mast, a boom, an antenna
+      add('dangling', [m], `slanted rod (${tilt.toFixed(0)}° from vertical, ${len.toFixed(2)} m) held at one end only; the other end hangs free at ${freeEnd.x.toFixed(2)}, ${freeEnd.y.toFixed(2)}, ${freeEnd.z.toFixed(2)}`);
+    }
+  }
+  lap('dangling', t);
 
   // waterline: pieces that are not part of the underwater body but reach below y = 0
   if (run.has('waterline') && opts.waterline) meshes.forEach((m) => {
@@ -635,12 +832,12 @@ export function examine(root, opts = {}) {
     const boxes = new Map(list.map((x) => [x.m, wb(x.m)]));
     const nameOf = (c) => c.name || (c.userData && c.userData.part) || 'model';
     // userData.clashWith = ['.j', 'crank'] on a part (or an ancestor): it may enter only models whose name ends with one
-    // of these — e.g. a crank pin in the rods' bushings; a clash with any other model is still reported
-    const fitsInto = (o, comp) => { const n = nameOf(comp); for (let p = o; p && p !== comp; p = p.parent) { const w = p.userData && p.userData.clashWith; if (w && w.some((s) => n.endsWith(s))) return true; } return false; };
+    // of these — e.g. a crank pin in the rods' bushings; a clash with any other model is still reported (Tornado.io)
+    const fitsInto = (o, comp) => { const n = nameOf(comp); for (let p = o; p && p !== comp; p = p.parent) { const w = p.userData && p.userData.clashWith; if (Array.isArray(w) && w.some((x) => typeof x === 'string' && n.endsWith(x))) return true; } return false; };
     const seen = new Set();
     for (const A of list) for (const B of list) {
       if (A.c === B.c || !closedShape(B.m.g)) continue;
-      if (!opts.ignoreAllow && (allowed(A.m.o, 'clash') || allowed(B.m.o, 'clash'))) continue;   // pasowanie zgłoszone na części (trzpień w otworze)
+      if (!opts.ignoreAllow && (allowed(A.m.o, 'clash') || allowed(B.m.o, 'clash'))) continue;   // a fit declared on the piece (bolt shank in its hole)
       const ba = boxes.get(A.m), bb = boxes.get(B.m);
       if (!ba.clone().expandByScalar(-depth).intersectsBox(bb)) continue;
       if (opts.clashOk && opts.clashOk(A.c, B.c)) continue;
@@ -663,7 +860,8 @@ export function examine(root, opts = {}) {
   t = performance.now();
   if (run.has('hidden')) {
     const ray = new THREE.Raycaster(), dir = new THREE.Vector3(0.3113, 0.8271, 0.4679).normalize(), p = new THREE.Vector3();   // an odd direction: rays through a shared edge are rare
-    const closed = meshes.filter((m) => closedShape(m.g) && !m.nan);
+    // a see-through piece hides nothing: what is inside it shows through (a scale inside a thermometer's glass)
+    const closed = meshes.filter((m) => closedShape(m.g) && !m.nan && !clearPiece(m.o));
     const inside = (pt, other) => {
       const mats = matsOf(other.o), sides = mats.map((x) => x.side);
       mats.forEach((x) => { x.side = THREE.DoubleSide; });
@@ -699,10 +897,19 @@ export function examine(root, opts = {}) {
     if (bad > Math.max(4, m.tris * 0.05)) add('sliver', [m], bad + ' of ' + m.tris + ' triangles are needles');
   });
 
+  t = performance.now();
+  if (run.has('uvstretch') || run.has('uvsmear')) meshes.forEach((m) => {
+    if (m.box.getSize(v0).length() < 0.01 * L) return;   // a piece under 1 % of the model: its texture is not seen
+    const r = uvStretch(m, L); if (!r) return;
+    if (r.local && run.has('uvstretch')) add('uvstretch', [m], r.local, r.extra);
+    if (r.smear && run.has('uvsmear')) add('uvsmear', [m], r.smear, r.extra);
+  });
+  lap('uvstretch', t);
+
   // the same mistake repeated (one finding per copy of a part): one finding with "×n"
   const groups = new Map();
   for (const f of findings) {
-    const key = f.check + '|' + f.parts.join(';') + '|' + f.src.join(';') + '|' + (['zfight', 'sliver', 'speck', 'facing', 'seethrough'].includes(f.check) ? '' : f.detail);
+    const key = f.check + '|' + f.parts.join(';') + '|' + f.src.join(';') + '|' + (['zfight', 'sliver', 'speck', 'facing', 'seethrough', 'uvstretch', 'uvsmear'].includes(f.check) ? '' : f.detail);
     const g = groups.get(key);
     if (g) { g.n++; g.meshes.push(...f.meshes); } else groups.set(key, Object.assign(f, { n: 1 }));
   }
