@@ -1,7 +1,7 @@
 # Zmiany
 
-## 0.107.2 — 2026-12-21
-- Kuźnia 0.1.2: prawy przycisk myszy też uderza młotem (prośba właściciela); rozglądanie — środkowy przycisk.
+## 0.107.3 — 2026-12-21
+- Kuźnia 0.1.3: cofnięte uderzanie prawym przyciskiem (właściciel zmienił zdanie) — prawy przycisk znów do rozglądania.
 
 ## 0.107.1 — 2026-12-21
 - Kuźnia 0.1.1 (uwagi właściciela):

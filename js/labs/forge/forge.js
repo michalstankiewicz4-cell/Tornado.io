@@ -377,9 +377,7 @@ cv.addEventListener('pointermove', (e) => {
   const r = cv.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   if (look2) { cam.lx -= (e.clientX - look2.x) * 0.004; cam.ly = clamp(cam.ly - (e.clientY - look2.y) * 0.004, -0.7, 0.7); look2.x = e.clientX; look2.y = e.clientY; }
 });
-// lewy i prawy przycisk — uderzenie (prośba właściciela), środkowy (kółko wciśnięte) — rozglądanie
-cv.addEventListener('pointerdown', (e) => { if (e.button === 1) { e.preventDefault(); look2 = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } else if (e.button === 0 || e.button === 2) startSwing(); });
-cv.addEventListener('auxclick', (e) => e.preventDefault());
+cv.addEventListener('pointerdown', (e) => { if (e.button === 2) { look2 = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } else if (e.button === 0) startSwing(); });
 cv.addEventListener('pointerup', () => { look2 = null; });
 cv.addEventListener('dblclick', () => { cam.lx = cam.ly = 0; });
 cv.addEventListener('wheel', (e) => {
