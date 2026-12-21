@@ -43,3 +43,5 @@ Dopasowanie:
 ## Kuźnia (`labs/forge.html`, opis `docs/labs/forge.md`)
 
 - **Rączka maczety** (właściciel, 2026-12-21: „rączkę zrobimy potem”) — do maczety wykutej na rogu i zeszlifowanej.
+- **Prawdziwa, „fizyczna” szlifierka** (właściciel, 2026-12-21: „innym razem”) — zamiast szlifu płaszczyzną od razu:
+  taśma i docisk, zbieranie materiału w czasie, grzanie stali od szlifowania.

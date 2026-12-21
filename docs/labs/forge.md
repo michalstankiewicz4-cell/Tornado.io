@@ -76,6 +76,16 @@ Q·σ·V·ln(H₀/H₁) była równa ηE; Q = 1,15 (płaski stan odkształcenia)
 Objętość zostaje: ściśnięta kolumna poszerza się w poprzek, a przekroje wydłużają się wzdłuż kęsa (sprawdzane
 objętością siatki: zmiana poniżej 0,1 % na dziesiątki uderzeń).
 
+Wygięcie z nierównego wydłużenia (właściciel, 2026-12-21): przekrój zostaje płaski (teoria belek z odkształceniem
+własnym), więc wydłużenie a1·e, różne w poprzek kęsa, dzieli się na średnie (wydłużenie) i krzywiznę
+κ = Σ A·ε·(l − l̄) / Σ A·(l − l̄)² (A — wysokość materiału w przegródce, l̄ — środek pola rzędu). Oś ugina się: v'' = −κ,
+przekrój obraca się: Δx = −(l − l̄)·v'. Strona wydłużona bardziej staje się wypukła — kucie skosu przy krawędzi wygina
+głownię w stronę grzbietu (łuk maczety z samego kucia ostrza), uderzenia z boku pręta wyginają go w bok. Test: 45 uderzeń
+1 kg przy krawędzi głowni 40 × 5 mm (1100 °C) — łuk ok. 20°, promień ok. 57 cm; uderzenia środkiem — bez wygięcia.
+
+Objętość kolumn liczona wprost z komórek siatki (sześcian na 6 czworościanów, po ćwierci do czterech kolumn) — dokładna
+dla kęsa prostego, skręconego, zgiętego i złożonego. Środek przekroju to środek ciężkości jego pola (nie średnia węzłów).
+
 Ciepło: kolumny przez grubość (liczba Biota ok. 0,1), przewodzenie między kolumnami, schemat niejawny rozwiązywany
 gradientami sprzężonymi; piec — gaz i ściany w temperaturze pieca, powietrze — konwekcja i promieniowanie, kowadło —
 styk spodu.
@@ -152,6 +162,13 @@ niż 0,6 grubości głowni. Miejsce odchyłek — w mm od sztychu.
 - Zgrzanie styków: pełne przy ok. 20 % zgniotu w oknie zgrzewania; bez boraksu 4 razy wolniej.
 - Kucie za zimno: stal wysokowęglowa poniżej Ac1 − 50 °C (każda poniżej 600 °C) pęka; skręcanie poniżej 850 °C — pęka.
 - Austenityzacja ze stałą czasową 3 s.
+- Skręcanie: kęs w kleszczach i w imadle, każdy uchwyt trzyma 20 % długości (najwyżej 3 cm). Skręt ograniczony
+  ścinaniem na powierzchni γ = r·dθ/dx ≤ 10 (rząd odkształceń do zerwania przy skręcaniu na gorąco — bez źródła) i ok. 30°
+  między sąsiednimi przekrojami siatki; ciaśniejszy skręt jest zmniejszony do granicy (komunikat).
+- Składanie: części dłuższe niż połowa wysokości stosu (krótszych nie da się równo ułożyć i zgrzać — najpierw wyciąganie).
+  Części skręconego kęsa układane środkiem szerokości na części najniższej; przekrój skręcony najpierw przebudowany
+  w pionowe kolumny (skrajne kolumny odsunięte od ostrych wierzchołków do 20 % największej wysokości), objętość po
+  złożeniu i po przebudowie zachowana skalowaniem wysokości.
 - Gięcie na rogu: długość przegubu plastycznego ≈ wysokość przekroju; najwyżej ok. 30° na uderzenie (resztę energii
   przejmuje ręka z kleszczami); styk kęsa z rogiem w cieple pominięty (linia).
 - Prędkość obucha przy pełnym zamachu (0,5 m): młotek 1 kg — 5 m/s, 1,5 kg — 4,6 m/s, dwuręczny 3,6 kg — 6 m/s;

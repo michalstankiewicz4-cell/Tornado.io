@@ -1,5 +1,19 @@
 # Zmiany
 
+## 0.109.0 — 2026-12-21
+- Kuźnia 0.3.0 (prośby właściciela):
+  - Łuk z kucia ostrza: nierówne wydłużenie w poprzek kęsa wygina go (teoria belek, przekrój płaski) — kucie skosu
+    przy krawędzi wygina głownię w stronę grzbietu, uderzenia z boku pręta wyginają go w bok.
+  - Naprawa: po złożeniu kęs bywał krótszy niż 6 cm, a skręcanie (stałe uchwyty 3 cm) odwracało odcinek — cały skręt
+    szedł skokowo między dwoma przekrojami i ściany wywijały się do środka. Uchwyty 20 % długości (do 3 cm), skręt
+    ograniczony (ścinanie na powierzchni ≤ 10, ok. 30° między przekrojami) z komunikatem.
+  - Naprawa: składanie skręconego kęsa — przekrój najpierw w pionowe kolumny (bez kolumn zerowej wysokości), każdy wiersz
+    w tej samej części we wszystkich kolumnach, węzły części po wysokości, części układane środkiem; składać można,
+    gdy części są dłuższe niż połowa wysokości stosu.
+  - Objętość z komórek siatki (dokładna dla każdego kształtu), środki przekrojów ze środka pola, skręcanie wokół środka
+    pola, przebudowa przekroju bez szlifu zachowuje objętość.
+  - Doktor: stany „twist-stack” (trzy rundy skręcania i składania) i „twist-many” — bez błędów.
+
 ## 0.108.0 — 2026-12-21
 - Kuźnia 0.2.0 (prośby właściciela):
   - Sterowanie przy kowadle: W / S — przesuw kęsa po kowadle, Q / E — słabiej / mocniej (wysokość zamachu).

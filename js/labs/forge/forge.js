@@ -559,12 +559,19 @@ const ui = {
           el('p', { className: 'note', textContent: T('Kęs leży w poprzek rogu. Uderzenie nad rogiem (żółty pierścień) — wyciąganie: styk z rogiem jest wąski, stal płynie wzdłuż kęsa. Uderzenie obok rogu (niebieski) — gięcie wokół rogu: na płask zgina się w grubości, na krawędzi (R) — w płaszczyźnie głowni (łuk maczety).', 'The billet lies across the horn. A blow over the horn (yellow ring) draws out: the contact with the horn is narrow, so the steel flows along the billet. A blow beside the horn (blue) bends it around the horn: flat, it bends through the thickness; on edge (R), in the plane of the blade (the curve of a machete).') }));
       }
       out.push(el('h3', { textContent: T('Młot', 'Hammer') }), hs, fs);
-      for (const k of [2, 3, 4]) btn(T(`Przetnij i złóż ×${k}`, `Cut and stack ×${k}`), () => { if (billet.stats().Tmax < 750) { cutMsg = '!' + T('Kęs tnie się na gorąco (przecinak na kowadle) — najpierw nagrzej.', 'The billet is cut hot (hot cut on the anvil) — heat it first.'); } else { billet.stackCut(k); cutMsg = T('Złożone. Przed zgrzaniem: boraks i temperatura zgrzewania.', 'Stacked. To weld: borax and welding heat.'); } ui.billet(); });
+      for (const k of [2, 3, 4]) btn(T(`Przetnij i złóż ×${k}`, `Cut and stack ×${k}`), () => { if (billet.stats().Tmax < 750) { cutMsg = '!' + T('Kęs tnie się na gorąco (przecinak na kowadle) — najpierw nagrzej.', 'The billet is cut hot (hot cut on the anvil) — heat it first.'); } else { const r = billet.stackCut(k); cutMsg = r.ok ? T('Złożone. Przed zgrzaniem: boraks i temperatura zgrzewania.', 'Stacked. To weld: borax and welding heat.') : '!' + T(`Części byłyby krótsze niż połowa wysokości stosu — najpierw wyciągnij kęs.`, `The pieces would be shorter than half the stack height — draw the billet out first.`); } ui.billet(); });
       out.push(acts);
       const acts2 = el('div', { className: 'acts' });
       out.push(ri(T('Skręcenie', 'Twist'), 'twist', 0.5, 10, 0.5, T('obr.', 'turns')));
       const tb = el('button', { type: 'button', textContent: T('Skręć (imadło i klucz)', 'Twist (vise and wrench)') });
-      tb.onclick = () => { const L = billet.stats().L, r = billet.twist(-L / 2 + 0.03, L / 2 - 0.03, S.twist); cutMsg = r.cold ? '!' + T('Za zimno — krawędzie pękają przy skręcaniu.', 'Too cold — the edges crack while twisting.') : T('Skręcone. Skuj na płasko i zeszlifuj, żeby zobaczyć wzór.', 'Twisted. Forge it flat and grind to see the pattern.'); ui.billet(); };
+      tb.onclick = () => {
+        const r = twistBillet(S.twist);
+        cutMsg = !r.ok ? '!' + T('Kęs za krótki albo za gruby na skręcenie (stal by się rwała) — najpierw go wyciągnij.', 'The billet is too short or too thick to twist (the steel would tear) — draw it out first.')
+          : r.cold ? '!' + T('Za zimno — krawędzie pękają przy skręcaniu.', 'Too cold — the edges crack while twisting.')
+          : r.limited ? '!' + T(`Skręcone tylko o ${num(r.turns, 1)} obr. — ciaśniej stal by się rwała (ścinanie na powierzchni ponad 10). Wyciągnij kęs, żeby skręcić mocniej.`, `Twisted only ${num(r.turns, 1)} turns — tighter, the steel would tear (surface shear above 10). Draw the billet out to twist more.`)
+          : T('Skręcone. Skuj na płasko i zeszlifuj, żeby zobaczyć wzór.', 'Twisted. Forge it flat and grind to see the pattern.');
+        ui.billet();
+      };
       acts2.append(tb); out.push(acts2);
     } else if (st === 'quench') {
       const ms = el('div', { className: 'acts' }); for (const [id, pl, en] of [['oil', 'Olej (50 °C)', 'Oil (50 °C)'], ['water', 'Woda (20 °C)', 'Water (20 °C)']]) { const b = el('button', { type: 'button', textContent: T(pl, en), className: S.medium === id ? 'on' : '' }); b.onclick = () => { S.medium = id; save(); ui.billet(); }; ms.append(b); }
@@ -608,6 +615,12 @@ const ui = {
     box.replaceChildren(...out); ui.live();
   },
 };
+// skręcanie: kęs w kleszczach i w imadle, każdy uchwyt trzyma 20 % długości (najwyżej 3 cm) — po złożeniu kęs bywa
+// krótszy niż 6 cm, a stałe 3 cm odwracały odcinek skręcania (cały skręt szedł skokowo, ściany wywijały się do środka)
+function twistBillet(turns) {
+  const L = billet.stats().L, g = Math.min(0.03, 0.2 * L);
+  return billet.twist(-L / 2 + g, L / 2 - g, turns);
+}
 // miejsce na kowadle: gładź albo róg (kęs w poprzek rogu, na rogu leży miejsce 4 cm od dalszego końca)
 function setPlace(id) {
   if (id === BL.place) return;
@@ -720,7 +733,7 @@ window.ForgeApi = {
   },
   set(o = {}) { for (const k of Object.keys(o)) if (k in S) S[k] = o[k]; save(); ui.steel(); ui.billet(); return { ...S }; },
   rotate() { BL.rot = (BL.rot + 1) % 4; return BL.rot; },
-  stack: (k) => billet.stackCut(k), twist: (turns) => { const s = billet.stats(); return billet.twist(-s.L / 2 + 0.03, s.L / 2 - 0.03, turns); },
+  stack: (k) => billet.stackCut(k), twist: (turns) => twistBillet(turns),
   grind: (t) => billet.grind(t), etch: (m) => billet.etch(m),
   place: (id) => { if (id === 'face' || id === 'horn') { setPlace(id); BL.fade = 1; } return BL.place; },
   hornD: (d) => { if (Number.isFinite(d) && d >= 16 && d <= 52) S.hornD = d; return S.hornD; }, slide: (d) => { if (Number.isFinite(d)) slideBillet(d); return BL.place === 'horn' ? BL.hx : BL.slide; },

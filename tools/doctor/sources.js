@@ -185,10 +185,14 @@ function forgeBillet(step) {
   if (step === 'horn-bent') for (let r = 0; r < 6; r++) b.bend({ x: 0.045, xc: 0.01 + r * 0.004, R: 0.015, up: 0, v: 5, m: 1 });
   if (step === 'machete') { for (let r = 0; r < 20; r++) b.bend({ x: 0.045, xc: -0.02 + r * 0.003, R: 0.015, up: 1, v: 5, m: 1 }); b.col.T.fill(20); b.grindFace('top', 0.0003); b.grindBevel({ side: 1, angle: 15, te: 0.0005 }); }
   if (step === 'ground-sides') { b.col.T.fill(20); b.grindSide(-1, 0.002); b.grindEnd(1, 0.005); b.grindBevel({ side: 1, angle: 25, te: 0.0004, faces: 'top' }); }
+  // wielokrotne skręcanie i składanie (zgłoszenie właściciela: „za częste skręcanie i łamanie psuje figurę”)
+  const tw = (n) => { const L = b.stats().L, g = Math.min(0.03, 0.2 * L); return b.twist(-L / 2 + g, L / 2 - g, n); };   // jak przycisk w kuźni
+  if (step === 'twist-stack') for (let r = 0; r < 3; r++) { tw(1.5); b.stackCut(2); blows(1); }
+  if (step === 'twist-many') { for (let r = 0; r < 4; r++) b.twist(-0.03, 0.03, 1.5); blows(2); }
   const v = createBilletMesh(b); v.update(true); v.mesh.name = 'billet';
   return done(G(v.mesh), { planeEps: 0.0002 });
 }
-for (const st of ['fresh', 'forged', 'stacked', 'edge', 'twisted', 'twisted-forged', 'twisted-ground', 'horn-drawn', 'horn-bent', 'machete', 'ground-sides']) models.push({ id: `forge/billet-${st}`, label: `Kęs (${st})`, family: 'forge', build: () => forgeBillet(st) });
+for (const st of ['fresh', 'forged', 'stacked', 'edge', 'twisted', 'twisted-forged', 'twisted-ground', 'horn-drawn', 'horn-bent', 'machete', 'ground-sides', 'twist-stack', 'twist-many']) models.push({ id: `forge/billet-${st}`, label: `Kęs (${st})`, family: 'forge', build: () => forgeBillet(st) });
 
 // laboratorium biologiczne: dąb GrowKit (js/models/plants/growkit/) na kilku etapach rozwoju — siewka, młode drzewo,
 // drzewo w sile wieku, stare; lato (z liśćmi) i zima (bez); dwa osobniki (ziarna) i drzewo po cięciach (skrócenie,
