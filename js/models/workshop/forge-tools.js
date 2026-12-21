@@ -2,7 +2,8 @@
 // stół z szlifierką taśmową, piekarnikiem do odpuszczania i kuwetą do trawienia. Prawdziwe wymiary w metrach.
 // Układ każdego modelu: y w górę, początek na podłodze (kowadło, piec, zbiorniki, stół) albo w chwycie (młot, kleszcze).
 //
-//   makeAnvil(mats)   → { group, faceY, face: { x0, x1, z0, z1 }, mass }       kowadło londyńskie 50 kg na pniu dębowym
+//   makeAnvil(mats)   → { group, faceY, face: { x0, x1, z0, z1 }, horn, mass }  kowadło londyńskie 50 kg na pniu dębowym
+//     horn: { tip, base, r(x), axisY(x), top(x), xOfR(r) } — róg w układzie kowadła (do kucia na rogu)
 //   makeHammer(mats, { kind }) → { group, head, faceAt, mass, handle }         'cross' 1 kg, 'cross15' 1,5 kg, 'sledge' 3,6 kg
 //   makeTongs(mats)   → { group, jaw }                                         kleszcze płaskie 45 cm
 //   makeGasForge(mats) → { group, lining, mouth, chamber: { c, r, len } }       piec gazowy dwupalnikowy, komora Ø 15 cm
@@ -59,7 +60,12 @@ export function makeAnvil(m0) {
   // otwory w piętce (ciemne wnęki)
   add(group, new THREE.BoxGeometry(0.025, 0.002, 0.025), m.black, 'hardyHole', 0.115, faceY + 0.0006, 0);
   add(group, new THREE.CylinderGeometry(0.006, 0.006, 0.002, 16), m.black, 'pritchelHole', 0.08, faceY + 0.0006, 0);
-  return { group, faceY, face: { x0: -0.15, x1: 0.15, z0: -0.0475, z1: 0.0475 }, mass: 50 };
+  // róg w układzie kowadła: oś wzdłuż x od czubka (x = −0,336, r = 4 mm) do nasady (x = −0,146, r = 38 mm), oś opada
+  // ku czubkowi o 12 mm·(1 − t)² — te same liczby co bryła wyżej
+  const tip = -0.15 - 0.19 + 0.004, base = tip + 0.19;
+  const tOf = (x) => Math.min(1, Math.max(0, (x - tip) / 0.19)), r = (x) => 0.004 + 0.034 * tOf(x), axisY = (x) => faceY - 0.034 - 0.012 * (1 - tOf(x)) ** 2;
+  const hornInfo = { tip, base, r, axisY, top: (x) => axisY(x) + r(x), xOfR: (rr) => tip + (rr - 0.004) / 0.034 * 0.19 };
+  return { group, faceY, face: { x0: -0.15, x1: 0.15, z0: -0.0475, z1: 0.0475 }, horn: hornInfo, mass: 50 };
 }
 
 /* ---------------- młotki ---------------- */

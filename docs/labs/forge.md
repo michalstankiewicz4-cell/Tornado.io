@@ -11,24 +11,27 @@ w prawdziwej kuźni: pakiet warstw, zgrzewanie z boraksem, cięcie i składanie,
 |---|---|
 | celowanie młotem | myszka — pierścień (obuch) albo pasek (klin) pokazuje miejsce uderzenia; czerwony — poza kowadłem |
 | uderzenie | klik albo Spacja (z wysokości zamachu) |
-| góra / dół | W / S: przy kowadle — wysokość zamachu (prędkość obucha), w piecu — W wsuwa, S wysuwa, przy zbiorniku — W wynurza, S zanurza |
+| przesuw kęsa po kowadle | W / S (W — od siebie, kęs przesuwa się w stronę dalszego końca); też Shift + kółko |
+| siła uderzenia | Q / E — słabiej / mocniej (wysokość zamachu → prędkość obucha) |
+| góra / dół | W / S: w piecu — W wsuwa, S wysuwa, przy zbiorniku — W wynurza, S zanurza |
 | stanowiska | A / D: obrót o ćwierć w lewo / w prawo, w kółko (kowadło, hartowanie, stół, piec) |
 | obrót kęsa o 90° | R (kucie na krawędzi) |
 | przybliżenie | kółko myszy |
-| przesuw kęsa | Shift + kółko |
 | rozglądanie | prawy przycisk i przeciągnięcie, dwuklik — powrót |
 
 Okna: **Stal i pakiet** (stal A i B: gatunki, tablica okresowa, zawartość pierwiastka; liczba i grubość warstw, wymiary
 pakietu, „Nowy pakiet”) i **Kęs i stanowisko** (stan kęsa na żywo i czynności stanowiska: zawór gazu i boraks przy
-piecu; młot, obuch lub klin, cięcie i składanie, skręcanie przy kowadle; olej lub woda przy zbiornikach; szlif,
-trawienie i piekarnik przy stole). Pasek: pauza, tempo czasu ×1 / ×5 / ×20 (nagrzewanie i stygnięcie), dźwięk.
+piecu; miejsce na kowadle — gładź albo róg, młot, obuch lub klin, cięcie i składanie, skręcanie przy kowadle; olej
+lub woda przy zbiornikach; szlifierka taśmowa, ostrze w przyrządzie kątowym, ocena wyrobu, trawienie i piekarnik przy
+stole). Pasek: pauza, tempo czasu ×1 / ×5 / ×20 (nagrzewanie i stygnięcie), dźwięk.
 
 ## Pliki
 
 - `js/behaviors/forge/steel.js` — stal: skład, przemiany, płynięcie na gorąco, ciepło, hartowanie, odpuszczanie,
   zgorzelina, barwy nalotowe (bez Three.js — testy w node).
 - `js/behaviors/forge/billet.js` — kęs: siatka materiału NX × NY × NZ (96 × 9 × 7), ciepło i struktura w kolumnach przez
-  grubość, uderzenie młotem, cięcie i składanie, skręcanie, szlif, trawienie, topnik.
+  grubość, uderzenie młotem (na gładzi i na rogu), gięcie na rogu, cięcie i składanie, skręcanie, szlif (płaszczyzny
+  w układzie przekroju: strony, boki, końce, skos ostrza), ocena wyrobu, trawienie, topnik.
 - `js/render/forge/optics.js` — barwa żaru (prawo Plancka × funkcje CIE 1931) i barwy cienkiej warstwy (wzory Airy'ego).
 - `js/render/forge/billet-mesh.js` — obraz kęsa: powierzchnia siatki wygładzona Catmull–Romem, żar, zgorzelina, szlif,
   wzór damastu, linie niezgrzanych styków, barwy nalotowe.
@@ -77,6 +80,69 @@ Ciepło: kolumny przez grubość (liczba Biota ok. 0,1), przewodzenie między ko
 gradientami sprzężonymi; piec — gaz i ściany w temperaturze pieca, powietrze — konwekcja i promieniowanie, kowadło —
 styk spodu.
 
+## Róg kowadła (właściciel, 2026-12-21)
+
+Przy kowadle okno ma przełącznik **Gładź | Róg**. Na rogu kęs leży w poprzek rogu (kleszcze przy kowalu, kowal stoi krok
+w lewo), suwak wybiera miejsce na rogu jego średnicą pod kęsem (16–52 mm). Róg w modelu kowadła: stożek od 8 mm
+(czubek) do 76 mm (nasada), oś opada ku czubkowi.
+
+- **Uderzenie nad rogiem** (obuch nad osią rogu, żółty pierścień) — wyciąganie. Spód kęsa dociskany jest do walca
+  o promieniu rogu w tym miejscu (oś poprzecznie do kęsa). Kolumna pod obuchem: wierzch idzie do obucha, spód tam, gdzie
+  róg — B′ = max(róg, wierzch − wysokość). Gdzie róg jest pod spodem, kolumna jest ściskana między obuchem a rogiem (praca
+  jak na gładzi), gdzie róg opada — tylko dociskana w dół (owija się wokół rogu). Styk wzdłuż kęsa jest krótki, więc ta
+  sama reguła krótszego wymiaru styku kieruje materiał wzdłuż kęsa: 10 uderzeń 1 kg w 1100 °C wydłużają kęs
+  100 × 38 × 5 mm o 1,7 mm na rogu Ø 30 mm i o 1,0 mm na gładzi (test w node). Wymiar styku w czynniku tarcia — nie
+  więcej niż promień rogu (szacunek).
+- **Uderzenie obok rogu** (niebieski pierścień) — gięcie wokół rogu, przegub plastyczny (nośność graniczna przekroju
+  prostokątnego): Mp = σ·b·h²/4, praca zgięcia W = Mp·Δθ, więc Δθ = ηE/Mp (η jak przy uderzeniu). σ ze Shidy
+  w temperaturze przekroju na rogu, ε̇ ≈ v/2h. h — wymiar przekroju w płaszczyźnie gięcia, b — wzdłuż osi rogu, liczone
+  w układzie przekroju (styczna, oś rogu), także dla kęsa już zgiętego. Kęs na płask zgina się w grubości (hak), na
+  krawędzi (R) — w płaszczyźnie głowni (łuk maczety): Mp rośnie z kwadratem wysokości, więc na krawędzi gnie się dużo
+  wolniej (1084, 1100 °C, 40 × 5 mm, 1 kg przy 5 m/s: na płask ok. 19°, na krawędzi ok. 3,5° na uderzenie).
+- Zgięcie idzie przez łańcuch przekrojów (kolejność w materiale): przekroje za przegubem obracają się wokół środka
+  przekroju przegubu (oś obojętna — długość i objętość zostają). Δθ rozkłada się na długość przegubu lp ≈ h (założenie),
+  a krzywizna nie przekracza 1/ρ, ρ = R + h/2 (materiał leży wtedy na rogu, reszta zgięcia przechodzi dalej). Kolejne
+  uderzenia w to samo miejsce zaginają mocniej; przesuwając kęs (W / S) między uderzeniami, kowal rozkłada łuk.
+  40 uderzeń na krawędzi z przesuwem 4 mm: łuk 63°, promień grzbietu ok. 12 cm, odchyłka od gładkiej krzywej 0,004 mm.
+- Gięcie na zimno (te same progi co przy kuciu) — pęknięcia; ciepło z pracy Mp·Δθ w strefie zgięcia.
+
+## Szlifierka taśmowa i ostrze (właściciel, 2026-12-21)
+
+Każdy szlif to płaszczyzna w układzie przekroju (u — w poprzek głowni, v — wysokość, kęs leży na płask); materiał po jej
+drugiej stronie znika, przekroje są przebudowane. Nowa siatka przekroju zachowuje cały brzeg przyciętego wielokąta: jego
+cztery boki stają się bokami siatki, węzły rozłożone po długości boku, ostre załamania (krawędź skosu, czubek) dostają
+własny węzeł, środek — płat Coonsa. Płaszczyzny szlifu są więc odwzorowane dokładnie, a nieszlifowane ściany (ślady
+młota) zostają. Szlif zdejmuje zgorzelinę i barwy nalotowe tylko na szlifowanych ścianach (każda ściana kęsa ma swój
+znacznik szlifu — wzór damastu po trawieniu widać też na skosie i bokach).
+
+- **Obie strony płasko do grubości** — jak dotąd (pas wokół mediany środków kolumn).
+- **Jedna strona**: wierzch, spód (płaszczyzna równoległa do głowni, d od mediany poziomu ściany — szacunek: kęs dociśnięty
+  całą głownią do podpory; grube miejsca szlifują się bardziej, wgłębienia mniej albo wcale), bok bliższy, bok dalszy
+  (na kółku kontaktowym — płaszczyzna w każdym przekroju od jego krawędzi, więc szlif idzie po łuku profilu), sztych,
+  koniec przy kleszczach (prostopadle do osi, przekroje rozłożone na nowo po długości).
+- **Ostrze w przyrządzie kątowym** — kąty na stronę z listy: 10; 12,5; 15; 17,5; 20; 22,5; 25; 30° (od płaszczyzny
+  środkowej głowni; kąt zawarty 2α), krawędź bliższa albo dalsza, obie strony albo jedna, grubość krawędzi te.
+  W przekroju: wierzch v − vc ≤ te/2 + (uE − u)·tg α, spód vc − v ≤ te/2 + (uE − u)·tg α (uE — krawędź przekroju,
+  vc — środek grubości). Wysokość skosu wynika z grubości: (g − te)/(2·tg α); gdy jest większa od szerokości — szlif płaski
+  na całą szerokość. Test: skos 15° i 20° mierzony z siatki — 15,000° i 20,000°, te 0,500 mm.
+
+## Ocena wyrobu (właściciel, 2026-12-21)
+
+Przycisk przy stole. Pomiary z geometrii siatki (głownia leży na płask), progi — jawne założenia (norm tolerancji
+dla ręcznie kutej głowni nie ma; progi w `forge.js`, `LIMITS_Q`):
+
+| Co | Pomiar | Próg (założenie) |
+|---|---|---|
+| łuk (grzbiet i krawędź w rzucie) | w każdym węźle parabola dopasowana metodą najmniejszych kwadratów do sąsiadów w oknie ±10 mm po łuku (bez węzła), odchyłka węzła od paraboli; najmniejszy promień krzywizny z paraboli | 0,3 mm |
+| boki proste | płaszczyzna dopasowana do środków przekrojów — największa odchyłka (wygięcie); skręt — rozrzut pochylenia przekroju wzdłuż głowni | 0,5 mm; 1° |
+| miejscowe zagłębienia | na wierzchu i spodzie: powierzchnia kwadratowa dopasowana do sąsiadów w promieniu 8 mm, najgłębszy węzeł poniżej niej | 0,15 mm |
+| kąt skosu | brzeg przekroju od czubka w obie strony, dopóki kierunek nie odchyli się o 2° (koniec skosu) — kąt każdej strony; rozrzut wzdłuż ostrza (bez 5 mm przy końcach) i różnica stron | 1°; 1° |
+| grubość krawędzi | odstęp prostych obu stron skosu w miejscu czubka | do 1 mm, rozrzut 0,2 mm |
+| pęknięcia, twardość | stan kolumn przy krawędzi (pęknięcia z kucia za zimno); twardość — informacja | pęknięcie < 0,3 |
+
+Krawędź to cieńszy bok głowni. Skos jest uznany, gdy obie strony są pochylone o więcej niż 2° i krawędź jest cieńsza
+niż 0,6 grubości głowni. Miejsce odchyłek — w mm od sztychu.
+
 ## Założenia (do sprawdzenia, gdy znajdą się pomiary)
 
 - Przejście od perlitu do martenzytu: 10 % M przy Vc90/3, 90 % przy Vc90 (szerokość z wykresu CTPc stali
@@ -86,6 +152,8 @@ styk spodu.
 - Zgrzanie styków: pełne przy ok. 20 % zgniotu w oknie zgrzewania; bez boraksu 4 razy wolniej.
 - Kucie za zimno: stal wysokowęglowa poniżej Ac1 − 50 °C (każda poniżej 600 °C) pęka; skręcanie poniżej 850 °C — pęka.
 - Austenityzacja ze stałą czasową 3 s.
+- Gięcie na rogu: długość przegubu plastycznego ≈ wysokość przekroju; najwyżej ok. 30° na uderzenie (resztę energii
+  przejmuje ręka z kleszczami); styk kęsa z rogiem w cieple pominięty (linia).
 - Prędkość obucha przy pełnym zamachu (0,5 m): młotek 1 kg — 5 m/s, 1,5 kg — 4,6 m/s, dwuręczny 3,6 kg — 6 m/s;
   mniejszy zamach — v ∝ √h. Obuch wypukły (promień 12 cm), klin zaokrąglony (4 mm); płynięcie pod klinem 85 %
   w poprzek klina.
@@ -105,9 +173,18 @@ styk spodu.
 - Skręcona siatka zostaje skręcona (dokładnie); szlif i składanie po skręceniu przebudowują przekroje — przy przebudowie
   całego przekroju skręconego objętość spada o kilka procent.
 - Kęs nie pęka geometrycznie — pęknięcia i przepalenie są stanem (ostrzeżenia, iskry).
+- Gięcie nie zmienia przekroju: włókna wewnętrzne skracają się, zewnętrzne wydłużają, ale przekrój nie pogrubia się od
+  wewnątrz (przy ciasnym zgięciu na krawędzi w rzeczywistości krawędź wewnętrzna się spęcza).
+- Uderzenie na kęsie już wygiętym przesuwa materiał wzdłuż osi x kęsa (wydłużenie), nie wzdłuż łuku — przy łagodnym łuku
+  maczety różnica jest mała, przy haku wyraźna.
+- Szlif i ocena zakładają głownię leżącą na płask: przy kęsie zgiętym w grubości (hak) przekroje są pochylone i kąt
+  skosu wychodzi nierówny (ocena pokazuje wtedy też wygięcie).
+- Na rogu kęs opiera się o najwyższy punkt stożka (obraz), a w obliczeniu uderzenia róg jest walcem o promieniu ze środka
+  styku (pochylenie stożka pominięte).
 
 ## ForgeApi
 
-`state()`, `go(stanowisko)`, `advance(s)`, `blowAt(x, l, zamach)`, `rotate()`, `stack(k)`, `twist(obroty)`,
-`grind(grubość)`, `etch(min)`, `flux()`, `temper(min)`, `dip(m)`, `depth(m)`, `set({...})`, `newBillet()`,
+`state()`, `go(stanowisko)`, `advance(s)`, `blowAt(x, l, zamach)`, `rotate()`, `place('face' | 'horn')`, `hornD(mm)`,
+`slide(m)`, `stack(k)`, `twist(obroty)`, `grind(grubość)`, `grindFace('top' | 'bottom', m)`, `grindSide(±1, m)`,
+`grindEnd(±1, m)`, `grindBevel({ side, angle, te, faces })`, `inspect()`, `etch(min)`, `flux()`, `temper(min)`, `dip(m)`, `depth(m)`, `set({...})`, `newBillet()`,
 `pause(true)`, `frame(dt)`, `objects()`.

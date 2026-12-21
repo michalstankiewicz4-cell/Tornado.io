@@ -164,7 +164,8 @@ for (const k of ['oil', 'water']) models.push({ id: `workshop/quench-${k}`, labe
 models.push({ id: 'workshop/forge-bench', label: 'Stół kowala (szlifierka, piekarnik, trawienie)', family: 'workshop', build: () => done(makeBench().group, { ground: 0, planeEps: 0.0004 }) });
 
 // kęs z kuźni (js/behaviors/forge/billet.js + js/render/forge/billet-mesh.js): świeży pakiet, po kuciu, po złożeniu,
-// skręcony i skręcony po szlifie — powierzchnia siatki materiału (czy ściany patrzą na zewnątrz po każdej zmianie)
+// skręcony i skręcony po szlifie, kuty i gięty na rogu, szlifowany (skos, bok, koniec) — powierzchnia siatki materiału
+// (czy ściany patrzą na zewnątrz po każdej zmianie)
 import { createBillet } from '../../js/behaviors/forge/billet.js';
 import { createBilletMesh } from '../../js/render/forge/billet-mesh.js';
 import { STEELS as FORGE_STEELS } from '../../js/behaviors/forge/steel.js';
@@ -179,10 +180,15 @@ function forgeBillet(step) {
   if (step === 'twisted' || step === 'twisted-ground' || step === 'twisted-forged') b.twist(-0.03, 0.03, 1.5);
   if (step === 'twisted-forged') blows(2);
   if (step === 'twisted-ground') b.grind(b.stats().H * 0.5);
+  // róg kowadła: wyciąganie nad rogiem (walec R = 15 mm), gięcie na płask i na krawędzi; szlifierka: skos, bok, koniec
+  if (step === 'horn-drawn') for (let x = -0.03; x <= 0.03; x += 0.006) b.blow({ x, l: 0, up: 0, face: 'flat', v: 6, m: 1.5, R: 0.021, support: { x, R: 0.015 } });
+  if (step === 'horn-bent') for (let r = 0; r < 6; r++) b.bend({ x: 0.045, xc: 0.01 + r * 0.004, R: 0.015, up: 0, v: 5, m: 1 });
+  if (step === 'machete') { for (let r = 0; r < 20; r++) b.bend({ x: 0.045, xc: -0.02 + r * 0.003, R: 0.015, up: 1, v: 5, m: 1 }); b.col.T.fill(20); b.grindFace('top', 0.0003); b.grindBevel({ side: 1, angle: 15, te: 0.0005 }); }
+  if (step === 'ground-sides') { b.col.T.fill(20); b.grindSide(-1, 0.002); b.grindEnd(1, 0.005); b.grindBevel({ side: 1, angle: 25, te: 0.0004, faces: 'top' }); }
   const v = createBilletMesh(b); v.update(true); v.mesh.name = 'billet';
   return done(G(v.mesh), { planeEps: 0.0002 });
 }
-for (const st of ['fresh', 'forged', 'stacked', 'edge', 'twisted', 'twisted-forged', 'twisted-ground']) models.push({ id: `forge/billet-${st}`, label: `Kęs (${st})`, family: 'forge', build: () => forgeBillet(st) });
+for (const st of ['fresh', 'forged', 'stacked', 'edge', 'twisted', 'twisted-forged', 'twisted-ground', 'horn-drawn', 'horn-bent', 'machete', 'ground-sides']) models.push({ id: `forge/billet-${st}`, label: `Kęs (${st})`, family: 'forge', build: () => forgeBillet(st) });
 
 // laboratorium biologiczne: dąb GrowKit (js/models/plants/growkit/) na kilku etapach rozwoju — siewka, młode drzewo,
 // drzewo w sile wieku, stare; lato (z liśćmi) i zima (bez); dwa osobniki (ziarna) i drzewo po cięciach (skrócenie,

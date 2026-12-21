@@ -1,5 +1,20 @@
 # Zmiany
 
+## 0.108.0 — 2026-12-21
+- Kuźnia 0.2.0 (prośby właściciela):
+  - Sterowanie przy kowadle: W / S — przesuw kęsa po kowadle, Q / E — słabiej / mocniej (wysokość zamachu).
+  - Róg kowadła (przełącznik Gładź | Róg, średnica rogu pod kęsem): uderzenie nad rogiem wyciąga (spód dociskany do walca
+    rogu, materiał płynie wzdłuż), uderzenie obok — gięcie wokół rogu z przegubu plastycznego (Mp = σ·b·h²/4,
+    Δθ = ηE/Mp), na płask w grubości, na krawędzi — łuk głowni (maczeta). Przy rogu kowal stoi krok w lewo.
+  - Szlifierka taśmowa: każda strona (wierzch, spód, oba boki po łuku profilu, oba końce) o zadaną grubość; ostrze
+    w przyrządzie kątowym — kąt na stronę z listy (10–30°), obie strony albo jedna, grubość krawędzi.
+  - Ocena wyrobu: gładkość łuku grzbietu i krawędzi, proste boki (wygięcie, skręt), miejscowe zagłębienia, kąt skosu
+    i jego równość, grubość krawędzi, pęknięcia — z liczbami i jawnymi progami.
+  - Przebudowa przekroju przy szlifie zachowuje cały brzeg (płat Coonsa z boków przyciętego wielokąta) — szlif jednej
+    ściany nie wyrównuje pozostałych; znacznik szlifu dla każdej ściany kęsa (wzór damastu też na skosie i bokach).
+  - Objętość kolumn liczona z przekrojów wzdłuż stycznej (poprawna także dla kęsa zgiętego).
+  - Doktor: nowe stany kęsa (wyciągany i gięty na rogu, maczeta, szlif boków i końca).
+
 ## 0.107.5 — 2026-12-21
 - Kuźnia 0.1.5: światło pieca 1 cm w głąb otworu — czoło pieca (w płaszczyźnie otworu) nie jest już prześwietlone na biało.
 

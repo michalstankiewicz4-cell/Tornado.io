@@ -2,8 +2,10 @@
 // Stal z pierwiastków (js/behaviors/forge/steel.js), kęs z warstw (js/behaviors/forge/billet.js), obraz kęsa z żarem,
 // zgorzeliną, wzorem damastu i barwami nalotowymi (js/render/forge/billet-mesh.js), narzędzia
 // (js/models/workshop/forge-tools.js), ręce z przegubami (js/models/human/fps-hands.js).
-// Sterowanie (właściciel, 2026-12-21): myszka prowadzi młot i pokazuje miejsce uderzenia, W / S — góra / dół (młot nad
-// kowadłem, kęs w piecu, kęs w zbiorniku), A / D — przejście piec / kowadło / hartowanie / stół.
+// Sterowanie (właściciel, 2026-12-21): myszka prowadzi młot i pokazuje miejsce uderzenia, A / D — obrót między piecem,
+// kowadłem, hartowaniem i stołem; przy kowadle W / S — przesuw kęsa po kowadle, Q / E — słabiej / mocniej (zamach);
+// w piecu i przy zbiorniku W / S — góra / dół (głębiej / płycej, wynurz / zanurz). Kucie na rogu kowadła (gięcie,
+// wyciąganie), szlifierka taśmowa ze skosem ostrza pod zadanym kątem i ocena wyrobu (właściciel, 2026-12-21).
 // Jednostki: metry, kilogramy, sekundy, °C. Światła sceny w luksach × 0,01; żar w cd/m² × 0,01 (te same jednostki).
 // Dla AI: ForgeApi.
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -29,13 +31,17 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const num = (v, d = 0) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', T(',', '.')));
 const KEY = 'tornado.forge.v1';
+const BEVELS = [10, 12.5, 15, 17.5, 20, 22.5, 25, 30];   // kąty przyrządu do szlifu skosu (na stronę), stopnie
 const compOk = (v) => v && typeof v === 'object' && ALLOY.every((k) => v[k] === undefined || (typeof v[k] === 'number' && v[k] >= LIMITS[k][0] && v[k] <= LIMITS[k][1]));
 const S = loadState(KEY, {
   compA: { ...STEELS['1084'].comp }, compB: { ...STEELS['15N20'].comp }, nameA: '1084', nameB: '15N20', layers: 15, tA: 2.5, tB: 1.2, width: 38, length: 100, single: false,
   hammer: 'cross', face: 'flat', valve: 0.85, medium: 'oil', speed: 1, sound: true, grindT: 0, etchMin: 10, ovenT: 200, ovenMin: 60, twist: 3,
+  hornD: 30, gSide: 'top', gd: 0.5, bevelSide: 1, bevelAngle: 20, bevelTe: 0.5, bevelFaces: 'both',
 }, { compA: compOk, compB: compOk, layers: (v) => Number.isInteger(v) && v >= 3 && v <= 41, tA: (v) => v >= 0.5 && v <= 6, tB: (v) => v >= 0.3 && v <= 6, width: (v) => v >= 15 && v <= 60, length: (v) => v >= 50 && v <= 200,
   hammer: Object.keys(HAMMERS), face: ['flat', 'peen', 'peenAlong'], valve: (v) => v >= 0 && v <= 1, medium: ['oil', 'water'], speed: [1, 5, 20], sound: (v) => typeof v === 'boolean',
-  grindT: (v) => v >= 0 && v <= 30, etchMin: (v) => v >= 1 && v <= 60, ovenT: (v) => v >= 100 && v <= 650, ovenMin: (v) => v >= 5 && v <= 240, twist: (v) => v >= 0.5 && v <= 10 });
+  grindT: (v) => v >= 0 && v <= 30, etchMin: (v) => v >= 1 && v <= 60, ovenT: (v) => v >= 100 && v <= 650, ovenMin: (v) => v >= 5 && v <= 240, twist: (v) => v >= 0.5 && v <= 10,
+  hornD: (v) => v >= 16 && v <= 52, gSide: ['top', 'bottom', 'near', 'far', 'tip', 'tang'], gd: (v) => v >= 0.1 && v <= 5, bevelSide: [1, -1],
+  bevelAngle: (v) => BEVELS.includes(v), bevelTe: (v) => v >= 0.1 && v <= 1.5, bevelFaces: ['both', 'top', 'bottom'] });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 translateDom();
 
@@ -79,9 +85,13 @@ const bulb = new THREE.PointLight(0xffd9a8, 60 * LUX * 10, 0, 2); bulb.position.
 
 /* ---------------- stanowiska ---------------- */
 // kowal stoi w jednym miejscu i obraca się: piec z lewej, kowadło przed sobą, zbiorniki z prawej, stół z tyłu
-const EYE = new THREE.Vector3(0, 1.62, 0.52);
+const EYE = new THREE.Vector3(0, 1.62, 0.52);   // x zmienia się przy pracy na rogu (placeCamera)
 const anvil = makeAnvil(MATS); anvil.group.position.set(0, 0, -0.05); scene.add(anvil.group);
 const FACE_Y = anvil.faceY;
+// róg kowadła (oś wzdłuż x świata): miejsce kęsa na rogu wybiera się średnicą rogu w tym miejscu
+const HORN = anvil.horn, AZ = anvil.group.position.z;
+const hornX = () => HORN.xOfR(S.hornD / 2000);
+const hornSurf = (wx, dz) => { const r = HORN.r(wx); return Math.abs(dz) < r ? HORN.axisY(wx) + Math.sqrt(r * r - dz * dz) : -Infinity; };
 const forge = makeGasForge(MATS); forge.group.rotation.y = Math.PI / 2; forge.group.position.set(-0.78, 0, 0.5); scene.add(forge.group);
 const oil = makeQuench(MATS, 'oil'), water = makeQuench(MATS, 'water');
 const stand = new THREE.Mesh(worldUV(new THREE.BoxGeometry(0.75, 0.45, 0.4), 0.4), MATS.paint); stand.position.set(0.82, 0.225, 0.52); stand.castShadow = stand.receiveShadow = true; scene.add(stand);
@@ -104,8 +114,8 @@ function forgeLook() {
 }
 
 /* ---------------- kęs ---------------- */
-let billet = null, view = null, lastBlow = null, cutMsg = '';
-const BL = { station: 'anvil', from: null, fade: 1, rot: 0, slide: 0.03, depth: 0.12, dip: 0, M: new THREE.Matrix4() };
+let billet = null, view = null, lastBlow = null, cutMsg = '', inspection = null;
+const BL = { station: 'anvil', place: 'face', hx: 0, from: null, fade: 1, rot: 0, slide: 0.03, depth: 0.12, dip: 0, M: new THREE.Matrix4() };
 function newBillet() {
   const steels = [{ name: S.nameA, comp: fullComp(S.compA) }, { name: S.nameB, comp: fullComp(S.compB) }];
   const stack = [];
@@ -116,7 +126,7 @@ function newBillet() {
   billet = createBillet({ steels, stack, L: S.length / 1000, W: S.width / 1000 });
   view = createBilletMesh(billet, { glowK: LUX });
   scene.add(view.mesh); view.mesh.matrixAutoUpdate = false;
-  lastBlow = null; cutMsg = ''; BL.rot = 0; BL.slide = 0.03; BL.depth = 0.12; BL.dip = 0; BL.station = 'anvil'; BL.fade = 1; SIM.t = 0;
+  lastBlow = null; cutMsg = ''; inspection = null; BL.rot = 0; BL.slide = 0.03; BL.place = 'face'; BL.depth = 0.12; BL.dip = 0; BL.station = 'anvil'; BL.fade = 1; SIM.t = 0;
   ui.billet(); ui.steel();
 }
 
@@ -126,7 +136,9 @@ function poseOf(st) {
   const P = billet.P, N = billet.N, M = new THREE.Matrix4(), rx = new THREE.Matrix4().makeRotationX(BL.rot * Math.PI / 2);
   // podstawa: x kęsa → oś, z kęsa → góra
   let X, Z;
-  if (st === 'anvil') { X = new THREE.Vector3(1, 0, 0); Z = new THREE.Vector3(0, 1, 0); }
+  const onHorn = st === 'anvil' && BL.place === 'horn';
+  if (onHorn) { X = new THREE.Vector3(0, 0, -1); Z = new THREE.Vector3(0, 1, 0); }   // w poprzek rogu, kleszcze przy kowalu
+  else if (st === 'anvil') { X = new THREE.Vector3(1, 0, 0); Z = new THREE.Vector3(0, 1, 0); }
   else if (st === 'forge') { X = new THREE.Vector3(-1, 0, 0); Z = new THREE.Vector3(0, 1, 0); }
   else if (st === 'quench') { X = new THREE.Vector3(0, -1, 0); Z = new THREE.Vector3(1, 0, 0); }
   else { X = new THREE.Vector3(-1, 0, 0); Z = new THREE.Vector3(0, 1, 0); }
@@ -137,7 +149,14 @@ function poseOf(st) {
   for (let n = 0; n < N; n += 3) { _v.set(P[n * 3], P[n * 3 + 1], P[n * 3 + 2]).applyMatrix4(M); mn.min(_v); mx.max(_v); xmin = Math.min(xmin, P[n * 3]); xmax = Math.max(xmax, P[n * 3]); }
   const c = mn.clone().add(mx).multiplyScalar(0.5), L = xmax - xmin;
   let at;
-  if (st === 'anvil') at = new THREE.Vector3(BL.slide - c.x, FACE_Y + 0.0002 - mn.y, -0.05 - c.z);
+  if (onHorn) {
+    // przekrój x = BL.hx nad osią rogu; kęs opiera się o róg (najwyższy punkt styku z powierzchnią stożka)
+    BL.hx = clamp(BL.hx, xmin + 0.004, xmax - 0.004);
+    const Tz = AZ + BL.hx, Tx = hornX() - c.x; let Ty = -Infinity;
+    for (let n = 0; n < N; n++) { _v.set(P[n * 3], P[n * 3 + 1], P[n * 3 + 2]).applyMatrix4(M); const sf = hornSurf(_v.x + Tx, _v.z + Tz - AZ); if (sf > -Infinity) Ty = Math.max(Ty, sf - _v.y); }
+    if (!(Ty > -Infinity)) Ty = HORN.top(hornX()) - mn.y;
+    at = new THREE.Vector3(Tx, Ty + 0.0002, Tz);
+  } else if (st === 'anvil') at = new THREE.Vector3(BL.slide - c.x, FACE_Y + 0.0002 - mn.y, -0.05 - c.z);
   else if (st === 'forge') { const mouthX = forge.group.position.x + forge.chamber.len / 2; at = new THREE.Vector3(mouthX - BL.depth + L / 2 - c.x, forge.y - c.y, forge.group.position.z - c.z); }
   else if (st === 'quench') { const tank = S.medium === 'oil' ? oil : water, top = tank.group.position.y + tank.level; at = new THREE.Vector3(tank.group.position.x - c.x, top + 0.06 - BL.dip - mn.y, tank.group.position.z - c.z); }
   else at = new THREE.Vector3(0.02 - c.x, bench.top + 0.0002 - mn.y, 0.86 - c.z);
@@ -178,6 +197,7 @@ function envFn() {
     v.set(geo.cx[c], geo.cy[c], geo.cz[c]).applyMatrix4(M);
     if (st === 'forge') { const q = v.clone().applyMatrix4(inv), r = Math.hypot(q.x, q.y - forge.y); if (r < forge.chamber.r && Math.abs(q.z) < forge.chamber.len / 2) return { Tg: FG.T, h: 30, Trad: FG.T }; return AIR; }
     if (st === 'quench') { if (v.y < top) return { Tg: QUENCH[S.medium].T, h: QUENCH[S.medium].h, Trad: QUENCH[S.medium].T }; return AIR; }
+    if (st === 'anvil' && BL.place === 'horn') return AIR;   // styk z rogiem to linia — pominięty
     if (st === 'anvil') { const zb = geo.zb[c]; const lift = v.y - FACE_Y - (geo.cz[c] - zb); const on = BL.rot === 0 && lift < 0.0015 && Math.abs(v.x) < 0.15; return on ? { Tg: 20, h: 10, Trad: 20, contact: 500, Tc: 20 } : AIR; }
     return AIR;
   };
@@ -257,16 +277,19 @@ function updateAim() {
   const h = hits.find((q) => q.face && new THREE.Vector3().copy(q.face.normal).transformDirection(view.mesh.matrixWorld).y > 0.15);
   if (!h) return;
   aim.hit = true; aim.p.copy(h.point); aim.n.set(0, 1, 0);
-  const onAnvil = Math.abs(h.point.x - anvil.group.position.x) < 0.15 && Math.abs(h.point.z - anvil.group.position.z) < 0.0475 + 0.01;
-  aim.onAnvil = onAnvil;
   const R = HAMMERS[S.hammer].face / 2;
-  marker.material.color.set(onAnvil ? 0xffe08a : 0xe0645a); peenMarker.material.color.set(onAnvil ? 0xffe08a : 0xe0645a);
-  if (S.face === 'flat') { marker.visible = true; marker.position.copy(h.point).add(new THREE.Vector3(0, 0.0008, 0)); marker.rotation.set(-Math.PI / 2, 0, 0); marker.scale.setScalar(R); }
+  // na rogu: nad rogiem (obuch nad osią) — wyciąganie (żółty), obok — gięcie wokół rogu (niebieski)
+  aim.bend = BL.place === 'horn' && Math.abs(h.point.z - AZ) >= R;
+  const onAnvil = BL.place === 'horn' || (Math.abs(h.point.x - anvil.group.position.x) < 0.15 && Math.abs(h.point.z - anvil.group.position.z) < 0.0475 + 0.01);
+  aim.onAnvil = onAnvil;
+  const mc = !onAnvil ? 0xe0645a : aim.bend ? 0x8ad4ff : 0xffe08a;
+  marker.material.color.set(mc); peenMarker.material.color.set(mc);
+  if (S.face === 'flat' || aim.bend) { marker.visible = true; marker.position.copy(h.point).add(new THREE.Vector3(0, 0.0008, 0)); marker.rotation.set(-Math.PI / 2, 0, 0); marker.scale.setScalar(R); }
   else { peenMarker.visible = true; peenMarker.position.copy(h.point).add(new THREE.Vector3(0, 0.0008, 0)); peenMarker.rotation.set(-Math.PI / 2, 0, 0); peenMarker.scale.set(S.face === 'peen' ? 0.006 : 0.05, S.face === 'peen' ? 0.05 : 0.006, 1); }
 }
 function startSwing() {
   if (swing || BL.station !== 'anvil' || !aim.hit) return;
-  if (!aim.onAnvil) { cutMsg = '!' + T('Poza kowadłem — przesuń kęs kółkiem myszy.', 'Off the anvil — slide the billet with the mouse wheel.'); return; }
+  if (!aim.onAnvil) { cutMsg = '!' + T('Poza kowadłem — przesuń kęs (W / S).', 'Off the anvil — slide the billet (W / S).'); return; }
   swing = { t: 0, dur: 0.12 + hammerUp * 0.25, from: hammerUp, at: aim.p.clone() };
 }
 // prędkość obucha z wysokości zamachu: przy pełnym zamachu (0,5 m) — prędkość typowa dla młota (HAMMERS.v, szacunek:
@@ -277,13 +300,18 @@ function strike() {
   const upL = new THREE.Vector3(0, 1, 0).transformDirection(inv);
   const up = Math.abs(upL.z) > Math.abs(upL.y) ? (upL.z > 0 ? 0 : 2) : (upL.y > 0 ? 1 : 3);
   const Lt = [[0, 1, 0], [0, 0, -1], [0, -1, 0], [0, 0, 1]][up];
-  const r = billet.blow({ x: p.x, l: p.x * Lt[0] + p.y * Lt[1] + p.z * Lt[2], up, face: S.face, v, m: K.m, R: K.face / 2, anvilM: anvil.mass });
+  let r;
+  if (BL.place === 'horn') {
+    const hx = hornX(), cp = new THREE.Vector3(hx, HORN.top(hx), AZ).applyMatrix4(inv), R = HORN.r(hx);
+    if (Math.abs(swing.at.z - AZ) < K.face / 2) r = billet.blow({ x: p.x, l: p.x * Lt[0] + p.y * Lt[1] + p.z * Lt[2], up, face: S.face, v, m: K.m, R: K.face / 2, anvilM: anvil.mass, support: { x: cp.x, R } });
+    else { const ax = new THREE.Vector3(1, 0, 0).transformDirection(inv); r = billet.bend({ x: p.x, xc: cp.x, p: [p.x, p.y, p.z], cp: [cp.x, cp.y, cp.z], axis: [ax.x, ax.y, ax.z], R, up, v, m: K.m, anvilM: anvil.mass }); }
+  } else r = billet.blow({ x: p.x, l: p.x * Lt[0] + p.y * Lt[1] + p.z * Lt[2], up, face: S.face, v, m: K.m, R: K.face / 2, anvilM: anvil.mass });
   lastBlow = { ...r, v };
   if (r.ok) {
     const Tm = r.T;
     if (audioOn()) sfxPlay({ sound: 'impact', params: { material: 0, strength: clamp(0.25 + v / 10, 0.2, 1) * (Tm > 700 ? 0.7 : 1) } }, { at: [swing.at.x, swing.at.y, swing.at.z], ref: 3, gain: 0.9 });
     // zgorzelina odpryskuje spod młota (gorące płatki)
-    if (Tm > 600) for (let k = 0; k < 18; k++) spawn(swing.at, new THREE.Vector3((Math.random() - 0.5) * 2.4, 0.6 + Math.random() * 1.6, (Math.random() - 0.5) * 2.4), Tm - 80 * Math.random(), 'flake');
+    if (Tm > 600 && r.type !== 'bend') for (let k = 0; k < 18; k++) spawn(swing.at, new THREE.Vector3((Math.random() - 0.5) * 2.4, 0.6 + Math.random() * 1.6, (Math.random() - 0.5) * 2.4), Tm - 80 * Math.random(), 'flake');
     cutMsg = r.warn.includes('cold') ? '!' + T('Za zimno — stal pęka! Wróć do pieca.', 'Too cold — the steel cracks! Back to the forge.') : r.warn.includes('burn') ? '!' + T('Przepalenie — stal się sypie.', 'Burning — the steel crumbles.') : '';
   }
   ui.billet();
@@ -358,11 +386,13 @@ function lightFromBillet() {
 const cam = { yaw: 0, yawTo: 0, lx: 0, ly: 0, fov: 60 };
 function placeCamera(dt) {
   cam.yaw += (cam.yawTo - cam.yaw) * (1 - Math.exp(-dt * 5));
+  // przy rogu kowal stoi krok w lewo — róg przed nim (oczy, ręce i kleszcze idą razem)
+  const ex = BL.station === 'anvil' && BL.place === 'horn' ? hornX() + 0.06 : 0; EYE.x += (ex - EYE.x) * (1 - Math.exp(-dt * 5));
   // przybliżenie kółkiem myszy
   const fov = cam.fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 8)); camera.updateProjectionMatrix(); }
   camera.position.copy(EYE);
   const fwd = new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
-  const focus = BL.station === 'anvil' ? new THREE.Vector3(0.02, FACE_Y, -0.05) : BL.station === 'forge' ? new THREE.Vector3(forge.group.position.x + 0.1, forge.y - 0.05, forge.group.position.z) : BL.station === 'quench' ? new THREE.Vector3(0.82, 0.95, 0.52) : new THREE.Vector3(0.02, bench.top, 0.86);
+  const focus = BL.station === 'anvil' ? (BL.place === 'horn' ? new THREE.Vector3(hornX(), HORN.top(hornX()), AZ) : new THREE.Vector3(0.02, FACE_Y, -0.05)) : BL.station === 'forge' ? new THREE.Vector3(forge.group.position.x + 0.1, forge.y - 0.05, forge.group.position.z) : BL.station === 'quench' ? new THREE.Vector3(0.82, 0.95, 0.52) : new THREE.Vector3(0.02, bench.top, 0.86);
   const flat = focus.clone().sub(EYE); flat.y = 0; const dist = flat.length(), pitch = Math.atan2(focus.y - EYE.y, dist);
   const dir = fwd.clone().multiplyScalar(Math.cos(pitch)).add(new THREE.Vector3(0, Math.sin(pitch), 0));
   camera.lookAt(camera.position.clone().add(dir));
@@ -383,7 +413,7 @@ cv.addEventListener('dblclick', () => { cam.lx = cam.ly = 0; });
 cv.addEventListener('wheel', (e) => {
   e.preventDefault();
   // kółko — przybliżenie; Shift + kółko — przesuw kęsa w kleszczach po kowadle
-  if (e.shiftKey && BL.station === 'anvil') BL.slide = clamp(BL.slide + Math.sign(e.deltaY || e.deltaX) * 0.006, -0.25, 0.3);
+  if (e.shiftKey && BL.station === 'anvil') slideBillet(Math.sign(e.deltaY || e.deltaX) * 0.006);
   else cam.fov = clamp(cam.fov * (e.deltaY > 0 ? 1.12 : 1 / 1.12), 12, 60);
 }, { passive: false });
 addEventListener('keydown', (e) => {
@@ -396,10 +426,16 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
-// W / S — góra / dół: młot nad kowadłem (wysokość zamachu), kęs w piecu (głębiej / płycej), kęs w zbiorniku (zanurzanie)
+// przy kowadle W / S — przesuw kęsa w kleszczach (W — od siebie, w stronę dalszego końca), Q / E — zamach (siła);
+// w piecu i przy zbiorniku W / S — góra / dół (głębiej / płycej, wynurz / zanurz)
+function slideBillet(d) {
+  if (BL.place === 'horn') BL.hx -= d;   // kęs w poprzek rogu: W odsuwa go od kowala, na rogu leży miejsce bliżej kleszczy
+  else BL.slide = clamp(BL.slide + d, -0.25, 0.3);
+}
 function controls(dt) {
+  if (BL.station === 'anvil') { const f = (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0); if (f && !swing) hammerUp = clamp(hammerUp + f * dt * 0.6, 0.03, 0.5); }
   const dir = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0); if (!dir) return;
-  if (BL.station === 'anvil' && !swing) hammerUp = clamp(hammerUp + dir * dt * 0.6, 0.03, 0.5);
+  if (BL.station === 'anvil') slideBillet(dir * dt * 0.08);
   else if (BL.station === 'forge') BL.depth = clamp(BL.depth + dir * dt * 0.15, 0, 0.35);   // W — wsuń do pieca, S — wysuń
   else if (BL.station === 'quench') { const was = BL.dip; BL.dip = clamp(BL.dip - dir * dt * 0.4, 0, 0.3); if (was === 0 && BL.dip > 0 && audioOn()) sfxPlay({ sound: 'splash', params: { size: 0.4 } }, { at: [0.82, 0.8, 0.5], ref: 2 }); }
 }
@@ -490,11 +526,12 @@ const ui = {
     if (s.weld < 0.99 && s.Tmax >= cr.weld[0]) warn.push(billet.fluxOn ? T('Temperatura zgrzewania — uderzaj, żeby zgrzać warstwy.', 'Welding heat — strike to weld the layers.') : T('Temperatura zgrzewania, ale bez boraksu zgorzelina przeszkadza.', 'Welding heat, but without borax the scale gets in the way.'));
     for (const w of warn) out.push(el('p', { className: 'warn', textContent: w }));
     if (cutMsg) out.push(el('p', { className: cutMsg.startsWith('!') ? 'warn' : 'note', textContent: cutMsg.replace(/^!/, '') }));
-    if (lastBlow && lastBlow.ok) out.push(el('p', { className: 'note', textContent: T(`Ostatnie uderzenie: v = ${num(lastBlow.v, 1)} m/s, energia ${num(lastBlow.E, 1)} J, zgniot do ${num(lastBlow.eps * 100, 1)} %, σ = ${num(lastBlow.sigma)} MPa w ${num(lastBlow.T)} °C.`, `Last blow: v = ${num(lastBlow.v, 1)} m/s, energy ${num(lastBlow.E, 1)} J, reduction up to ${num(lastBlow.eps * 100, 1)} %, σ = ${num(lastBlow.sigma)} MPa at ${num(lastBlow.T)} °C.`) }));
+    if (lastBlow && lastBlow.ok && lastBlow.type === 'bend') out.push(el('p', { className: 'note', textContent: T(`Ostatnie uderzenie: gięcie na rogu o ${num(lastBlow.angle, 1)}° (moment plastyczny ${num(lastBlow.Mp)} N·m, σ = ${num(lastBlow.sigma)} MPa w ${num(lastBlow.T)} °C, promień gięcia ${num(lastBlow.rho * 1000)} mm).`, `Last blow: bent on the horn by ${num(lastBlow.angle, 1)}° (plastic moment ${num(lastBlow.Mp)} N·m, σ = ${num(lastBlow.sigma)} MPa at ${num(lastBlow.T)} °C, bend radius ${num(lastBlow.rho * 1000)} mm).`) }));
+    else if (lastBlow && lastBlow.ok) out.push(el('p', { className: 'note', textContent: T(`Ostatnie uderzenie: v = ${num(lastBlow.v, 1)} m/s, energia ${num(lastBlow.E, 1)} J, zgniot do ${num(lastBlow.eps * 100, 1)} %, σ = ${num(lastBlow.sigma)} MPa w ${num(lastBlow.T)} °C.`, `Last blow: v = ${num(lastBlow.v, 1)} m/s, energy ${num(lastBlow.E, 1)} J, reduction up to ${num(lastBlow.eps * 100, 1)} %, σ = ${num(lastBlow.sigma)} MPa at ${num(lastBlow.T)} °C.`) }));
     // stan stanowiska (zmienia się co chwila — tu, nie w kontrolkach)
     const st = BL.station;
     if (st === 'forge') out.push(el('p', { className: 'note', textContent: T(`Piec: ${num(FG.T)} °C (dąży do ${num(FG.set)} °C). W / S — kęs głębiej / płycej (${num(BL.depth * 100)} cm w komorze).`, `Forge: ${num(FG.T)} °C (heading for ${num(FG.set)} °C). W / S — billet deeper / shallower (${num(BL.depth * 100)} cm in the chamber).`) }));
-    if (st === 'anvil') out.push(el('p', { className: 'note', textContent: T(`Zamach: ${num(hammerUp * 100)} cm (W / S) → ${num(HAMMERS[S.hammer].v * Math.sqrt(hammerUp / 0.5), 1)} m/s. Kęs: obrót ${BL.rot * 90}° (R).`, `Swing: ${num(hammerUp * 100)} cm (W / S) → ${num(HAMMERS[S.hammer].v * Math.sqrt(hammerUp / 0.5), 1)} m/s. Billet turned ${BL.rot * 90}° (R).`) }));
+    if (st === 'anvil') out.push(el('p', { className: 'note', textContent: T(`Zamach: ${num(hammerUp * 100)} cm (Q / E) → ${num(HAMMERS[S.hammer].v * Math.sqrt(hammerUp / 0.5), 1)} m/s. W / S — przesuw kęsa. Kęs: obrót ${BL.rot * 90}° (R).${BL.place === 'horn' ? ` Róg: Ø ${num(S.hornD)} mm.` : ''}`, `Swing: ${num(hammerUp * 100)} cm (Q / E) → ${num(HAMMERS[S.hammer].v * Math.sqrt(hammerUp / 0.5), 1)} m/s. W / S — slide the billet. Billet turned ${BL.rot * 90}° (R).${BL.place === 'horn' ? ` Horn: Ø ${num(S.hornD)} mm.` : ''}`) }));
     if (st === 'quench') { let rq = 0, nq = 0; for (let c = 0; c < billet.NC; c++) if (billet.col.rateQ[c] > 0) { rq += billet.col.rateQ[c]; nq++; }
       if (nq) out.push(el('p', { className: 'note', textContent: T(`Chłodzenie 700 → 500 °C: ${num(rq / nq)} °C/s (na 90 % martenzytu potrzeba ${num(cr.Vc90)} °C/s).`, `Cooling 700 → 500 °C: ${num(rq / nq)} °C/s (90 % martensite needs ${num(cr.Vc90)} °C/s).`) })); }
     if (st === 'quench') out.push(el('p', { className: 'note', textContent: T(`W / S — wynurz / zanurz (${num(BL.dip * 100)} cm). Hartuje się stal nagrzana powyżej ${num(cr.upper)} °C. Woda chłodzi ok. 3 razy szybciej niż olej (Grossmann H = 1 i 0,3).`, `W / S — lift / dip (${num(BL.dip * 100)} cm). Steel hardens from above ${num(cr.upper)} °C. Water cools about 3 times faster than oil (Grossmann H = 1 and 0.3).`) }));
@@ -514,7 +551,14 @@ const ui = {
     } else if (st === 'anvil') {
       const hs = el('div', { className: 'acts' }); for (const [id, K] of Object.entries(HAMMERS)) { const b = el('button', { type: 'button', textContent: T(...K.name), className: S.hammer === id ? 'on' : '' }); b.onclick = () => { S.hammer = id; save(); buildHammer(); ui.billet(); }; hs.append(b); }
       const fs = el('div', { className: 'acts' }); for (const [id, pl, en] of [['flat', 'Obuch', 'Face'], ['peen', 'Klin w poprzek', 'Peen across'], ['peenAlong', 'Klin wzdłuż', 'Peen along']]) { const b = el('button', { type: 'button', textContent: T(pl, en), className: S.face === id ? 'on' : '' }); b.onclick = () => { S.face = id; save(); ui.billet(); }; fs.append(b); }
-      out.push(hs, fs);
+      const pl = el('div', { className: 'acts' });
+      for (const [id, pl1, en] of [['face', 'Gładź', 'Face'], ['horn', 'Róg', 'Horn']]) { const b = el('button', { type: 'button', textContent: T(pl1, en), className: BL.place === id ? 'on' : '' }); b.onclick = () => setPlace(id); pl.append(b); }
+      out.push(el('h3', { textContent: T('Miejsce na kowadle', 'Place on the anvil') }), pl);
+      if (BL.place === 'horn') {
+        out.push(ri(T('Średnica rogu pod kęsem', 'Horn diameter under the billet'), 'hornD', 16, 52, 1, 'mm', null, () => {}),
+          el('p', { className: 'note', textContent: T('Kęs leży w poprzek rogu. Uderzenie nad rogiem (żółty pierścień) — wyciąganie: styk z rogiem jest wąski, stal płynie wzdłuż kęsa. Uderzenie obok rogu (niebieski) — gięcie wokół rogu: na płask zgina się w grubości, na krawędzi (R) — w płaszczyźnie głowni (łuk maczety).', 'The billet lies across the horn. A blow over the horn (yellow ring) draws out: the contact with the horn is narrow, so the steel flows along the billet. A blow beside the horn (blue) bends it around the horn: flat, it bends through the thickness; on edge (R), in the plane of the blade (the curve of a machete).') }));
+      }
+      out.push(el('h3', { textContent: T('Młot', 'Hammer') }), hs, fs);
       for (const k of [2, 3, 4]) btn(T(`Przetnij i złóż ×${k}`, `Cut and stack ×${k}`), () => { if (billet.stats().Tmax < 750) { cutMsg = '!' + T('Kęs tnie się na gorąco (przecinak na kowadle) — najpierw nagrzej.', 'The billet is cut hot (hot cut on the anvil) — heat it first.'); } else { billet.stackCut(k); cutMsg = T('Złożone. Przed zgrzaniem: boraks i temperatura zgrzewania.', 'Stacked. To weld: borax and welding heat.'); } ui.billet(); });
       out.push(acts);
       const acts2 = el('div', { className: 'acts' });
@@ -527,17 +571,80 @@ const ui = {
       out.push(ms);
       if (S.medium === 'water' && billet.comp.C >= 0.6) out.push(el('p', { className: 'warn', textContent: T('Stal wysokowęglowa w wodzie często pęka od naprężeń hartowniczych.', 'High-carbon steel often cracks in water from quench stresses.') }));
     } else {
+      const hot = () => { if (billet.stats().Tmax > 100) { cutMsg = '!' + T('Kęs jest gorący — najpierw ostudź.', 'The billet is hot — cool it first.'); ui.billet(); return true; } return false; };
+      const pick = (key, list) => { const d = el('div', { className: 'acts' }); for (const [id, pl1, en] of list) { const b = el('button', { type: 'button', textContent: T(pl1, en), className: S[key] === id ? 'on' : '' }); b.onclick = () => { S[key] = id; save(); ui.billet(); }; d.append(b); } return d; };
+      out.push(el('h3', { textContent: T('Szlifierka taśmowa', 'Belt grinder') }));
       out.push(ri(T('Szlif do grubości (0 — 80 %)', 'Grind to (0 — 80 %)'), 'grindT', 0, 30, 0.5, 'mm'));
-      btn(T('Szlifuj obie strony płasko', 'Grind both sides flat'), () => { if (billet.stats().Tmax > 100) { cutMsg = '!' + T('Kęs jest gorący — najpierw ostudź.', 'The billet is hot — cool it first.'); ui.billet(); return; } const t = S.grindT > 0 ? S.grindT / 1000 : billet.stats().Hmed * 0.8; /* 0 — 80 % typowej grubości kęsa */ billet.grind(t); cutMsg = T(`Zeszlifowane do ${num(t * 1000, 1)} mm.`, `Ground to ${num(t * 1000, 1)} mm.`); ui.billet(); });
+      btn(T('Szlifuj obie strony płasko', 'Grind both sides flat'), () => { if (hot()) return; const t = S.grindT > 0 ? S.grindT / 1000 : billet.stats().Hmed * 0.8; /* 0 — 80 % typowej grubości kęsa */ billet.grind(t); cutMsg = T(`Zeszlifowane do ${num(t * 1000, 1)} mm.`, `Ground to ${num(t * 1000, 1)} mm.`); ui.billet(); });
       out.push(acts);
-      out.push(ri(T('Trawienie FeCl₃', 'FeCl₃ etch'), 'etchMin', 1, 60, 1, 'min'));
-      const a2 = el('div', { className: 'acts' }); const eb = el('button', { type: 'button', textContent: T('Trawić', 'Etch') }); eb.onclick = () => { if (!billet.col.ground[0]) { cutMsg = '!' + T('Wzór widać dopiero na szlifie.', 'The pattern only shows on a ground face.'); } else billet.etch(S.etchMin); ui.billet(); }; a2.append(eb); out.push(a2);
+      out.push(el('p', { className: 'note', textContent: T('Jedna strona: bliższy i dalszy bok — tak, jak kęs leży na stole; sztych — koniec dalej od kleszczy.', 'One side: near and far edge as the billet lies on the bench; tip — the end away from the tongs.') }),
+        pick('gSide', [['top', 'Wierzch', 'Top'], ['bottom', 'Spód', 'Bottom'], ['near', 'Bok bliższy', 'Near edge'], ['far', 'Bok dalszy', 'Far edge'], ['tip', 'Sztych', 'Tip end'], ['tang', 'Koniec przy kleszczach', 'Tong end']]),
+        ri(T('Zdejmij', 'Remove'), 'gd', 0.1, 5, 0.1, 'mm'));
+      const a1 = el('div', { className: 'acts' }); const g1 = el('button', { type: 'button', textContent: T('Szlifuj tę stronę', 'Grind this side') });
+      g1.onclick = () => { if (hot()) return; const d = S.gd / 1000, sd = S.gSide; if (sd === 'top' || sd === 'bottom') billet.grindFace(sd, d); else if (sd === 'near' || sd === 'far') billet.grindSide(sd === 'far' ? 1 : -1, d); else billet.grindEnd(sd === 'tip' ? 1 : -1, d); cutMsg = T(`Zeszlifowane ${num(S.gd, 1)} mm.`, `Ground off ${num(S.gd, 1)} mm.`); ui.billet(); };
+      a1.append(g1); out.push(a1);
+      // ostrze w przyrządzie kątowym
+      out.push(el('h3', { textContent: T('Ostrze (przyrząd kątowy)', 'Edge bevel (angle jig)') }),
+        pick('bevelSide', [[-1, 'Krawędź bliższa', 'Near edge'], [1, 'Krawędź dalsza', 'Far edge']]));
+      const ang = el('div', { className: 'acts' }); for (const a of BEVELS) { const b = el('button', { type: 'button', textContent: `${num(a, a % 1 ? 1 : 0)}°`, className: S.bevelAngle === a ? 'on' : '' }); b.onclick = () => { S.bevelAngle = a; save(); ui.billet(); }; ang.append(b); }
+      out.push(el('p', { className: 'note', textContent: T('Kąt na stronę (od płaszczyzny środkowej głowni):', 'Angle per side (from the centre plane of the blade):') }), ang,
+        pick('bevelFaces', [['both', 'Obie strony', 'Both sides'], ['top', 'Tylko wierzch', 'Top only'], ['bottom', 'Tylko spód', 'Bottom only']]),
+        ri(T('Grubość krawędzi', 'Edge thickness'), 'bevelTe', 0.1, 1.5, 0.05, 'mm'));
+      { const g = s.Hmed, ta = Math.tan(S.bevelAngle * Math.PI / 180), te = S.bevelTe / 1000, k = S.bevelFaces === 'both' ? 2 : 1, hb = Math.max(0, g - te) / (k * ta);
+        out.push(el('p', { className: 'note', textContent: T(`Kąt zawarty ${num(S.bevelAngle * (S.bevelFaces === 'both' ? 2 : 1), 1)}°. Przy grubości ${num(g * 1000, 1)} mm wysokość skosu ≈ ${num(hb * 1000, 1)} mm${hb > s.W ? ' — więcej niż szerokość: szlif płaski na całą szerokość' : ''}.`, `Included angle ${num(S.bevelAngle * (S.bevelFaces === 'both' ? 2 : 1), 1)}°. At ${num(g * 1000, 1)} mm thickness the bevel is ≈ ${num(hb * 1000, 1)} mm high${hb > s.W ? ' — more than the width: a full flat grind' : ''}.`) })); }
+      const a4 = el('div', { className: 'acts' }); const gb = el('button', { type: 'button', textContent: T('Szlifuj skos', 'Grind the bevel') });
+      gb.onclick = () => { if (hot()) return; const r = billet.grindBevel({ side: S.bevelSide, angle: S.bevelAngle, te: S.bevelTe / 1000, faces: S.bevelFaces }); cutMsg = T(`Skos ${num(S.bevelAngle, 1)}° na stronę, krawędź ${num(S.bevelTe, 2)} mm, wysokość skosu ok. ${num(r.height * 1000, 1)} mm.`, `Bevel ${num(S.bevelAngle, 1)}° per side, edge ${num(S.bevelTe, 2)} mm, bevel about ${num(r.height * 1000, 1)} mm high.`); ui.billet(); };
+      a4.append(gb); out.push(a4);
+      // ocena wyrobu
+      out.push(el('h3', { textContent: T('Ocena wyrobu', 'Inspection') }));
+      const a5 = el('div', { className: 'acts' }); const ib = el('button', { type: 'button', textContent: T('Oceń wyrób', 'Inspect the piece') });
+      ib.onclick = () => { inspection = { rev: billet.rev, r: billet.inspect() }; ui.billet(); }; a5.append(ib); out.push(a5);
+      if (inspection) out.push(...inspectView(inspection));
+      out.push(el('h3', { textContent: T('Trawienie i odpuszczanie', 'Etching and tempering') }), ri(T('Trawienie FeCl₃', 'FeCl₃ etch'), 'etchMin', 1, 60, 1, 'min'));
+      const a2 = el('div', { className: 'acts' }); const eb = el('button', { type: 'button', textContent: T('Trawić', 'Etch') }); eb.onclick = () => { if (!billet.col.ground.some((g) => g)) { cutMsg = '!' + T('Wzór widać dopiero na szlifie.', 'The pattern only shows on a ground face.'); } else billet.etch(S.etchMin); ui.billet(); }; a2.append(eb); out.push(a2);
       out.push(ri(T('Piekarnik', 'Oven'), 'ovenT', 100, 650, 10, '°C'), ri(T('Czas', 'Time'), 'ovenMin', 5, 240, 5, 'min'));
       const a3 = el('div', { className: 'acts' }); const ob = el('button', { type: 'button', textContent: T('Odpuszczaj w piekarniku', 'Temper in the oven') }); ob.onclick = () => temper(S.ovenMin); a3.append(ob); out.push(a3);
     }
     box.replaceChildren(...out); ui.live();
   },
 };
+// miejsce na kowadle: gładź albo róg (kęs w poprzek rogu, na rogu leży miejsce 4 cm od dalszego końca)
+function setPlace(id) {
+  if (id === BL.place) return;
+  BL.from = BL.M.clone(); BL.fade = 0; BL.place = id;
+  if (id === 'horn') { const s = billet.stats(); BL.hx = s.L / 2 - 0.04; }
+  ui.billet();
+}
+// Ocena wyrobu: pomiary z billet.inspect(), progi — jawne założenia (docs/labs/forge.md → „Ocena wyrobu”); kowalskich
+// norm tolerancji dla ręcznie kutej głowni nie ma
+const LIMITS_Q = { arc: 0.3e-3, bow: 0.5e-3, twist: 1, dent: 0.15e-3, angSpread: 1, angSides: 1, te: 1.0e-3, teSpread: 0.2e-3, crack: 0.3 };
+function inspectView(I) {
+  const r = I.r, Q = LIMITS_Q, out = [], mm = (v, d = 2) => `${num(v * 1000, d)} mm`;
+  if (I.rev !== billet.rev) out.push(el('p', { className: 'note', textContent: T('Wyrób zmienił się od oceny — oceń ponownie.', 'The piece has changed since — inspect again.') }));
+  const line = (ok, pl, en) => out.push(el('p', { className: ok ? 'note' : 'warn', textContent: (ok ? '✓ ' : '✗ ') + T(pl, en) }));
+  const where = (at) => T(`${num(at * 1000)} mm od sztychu`, `${num(at * 1000)} mm from the tip`);
+  const R = (x) => (Number.isFinite(x) ? mm(x, 0) : '∞');
+  line(r.arc.edge.dev <= Q.arc && r.arc.spine.dev <= Q.arc, `Łuk: krawędź — odchyłka od gładkiej krzywej ${mm(r.arc.edge.dev)} (${where(r.arc.edge.at)}), najmniejszy promień ${R(r.arc.edge.Rmin)}; grzbiet — ${mm(r.arc.spine.dev)}, promień ${R(r.arc.spine.Rmin)} (dopuszczalne ${mm(Q.arc, 1)}).`,
+    `Curve: edge — deviation from a smooth curve ${mm(r.arc.edge.dev)} (${where(r.arc.edge.at)}), smallest radius ${R(r.arc.edge.Rmin)}; spine — ${mm(r.arc.spine.dev)}, radius ${R(r.arc.spine.Rmin)} (limit ${mm(Q.arc, 1)}).`);
+  line(r.flat.bow <= Q.bow && r.flat.twist <= Q.twist, `Boki proste: wygięcie poza płaszczyznę ${mm(r.flat.bow)} (${where(r.flat.at)}), skręt ${num(r.flat.twist, 1)}° (dopuszczalne ${mm(Q.bow, 1)} i ${num(Q.twist)}°).`,
+    `Straight sides: bow out of plane ${mm(r.flat.bow)} (${where(r.flat.at)}), twist ${num(r.flat.twist, 1)}° (limits ${mm(Q.bow, 1)} and ${num(Q.twist)}°).`);
+  const face = r.dents.face === 'top' ? T('wierzch', 'top') : T('spód', 'bottom');
+  line(r.dents.depth <= Q.dent, `Miejscowe zagłębienia: najgłębsze ${mm(r.dents.depth)} (${face}, ${where(r.dents.at)}; dopuszczalne ${mm(Q.dent)}).`,
+    `Local dents: deepest ${mm(r.dents.depth)} (${face}, ${where(r.dents.at)}; limit ${mm(Q.dent)}).`);
+  // skos: obie ściany pochylone o więcej niż 2° i krawędź wyraźnie cieńsza od głowni (bez szlifu „ściany skosu” to wierzch i spód)
+  const b = r.blade, hasBevel = b.top && b.bottom && Math.min(b.top.mean, b.bottom.mean) > 2 && Math.max(b.top.mean, b.bottom.mean) < 60 && b.te.mean < 0.6 * b.thick;
+  if (!hasBevel) line(false, 'Ostrze: brak skosu na krawędzi (szlifierka → Ostrze).', 'Edge: no bevel on the edge (grinder → Edge bevel).');
+  else {
+    const spread = Math.max(b.top.max - b.top.min, b.bottom.max - b.bottom.min), sides = Math.abs(b.top.mean - b.bottom.mean), teS = b.te.max - b.te.min;
+    line(spread <= Q.angSpread && sides <= Q.angSides, `Kąt skosu: wierzch ${num(b.top.mean, 1)}°, spód ${num(b.bottom.mean, 1)}° (kąt zawarty ${num(b.top.mean + b.bottom.mean, 1)}°), rozrzut wzdłuż ostrza ${num(spread, 1)}°, różnica stron ${num(sides, 1)}° (dopuszczalne ${num(Q.angSpread)}° i ${num(Q.angSides)}°).`,
+      `Bevel angle: top ${num(b.top.mean, 1)}°, bottom ${num(b.bottom.mean, 1)}° (included ${num(b.top.mean + b.bottom.mean, 1)}°), spread along the edge ${num(spread, 1)}°, sides differ by ${num(sides, 1)}° (limits ${num(Q.angSpread)}° and ${num(Q.angSides)}°).`);
+    line(b.te.max <= Q.te && teS <= Q.teSpread, `Grubość krawędzi: ${mm(b.te.mean)} (${mm(b.te.min)}–${mm(b.te.max)}; dopuszczalne do ${mm(Q.te, 1)}, rozrzut ${mm(Q.teSpread, 1)}).`,
+      `Edge thickness: ${mm(b.te.mean)} (${mm(b.te.min)}–${mm(b.te.max)}; limit ${mm(Q.te, 1)}, spread ${mm(Q.teSpread, 1)}).`);
+    line(b.crack < Q.crack, b.crack < Q.crack ? 'Krawędź bez pęknięć.' : 'Krawędź pęknięta (kucie za zimno).', b.crack < Q.crack ? 'No cracks at the edge.' : 'The edge is cracked (forged too cold).');
+    out.push(el('p', { className: 'note', textContent: T(`Twardość przy krawędzi: ${b.hrc >= 20 ? `${num(b.hrc)} HRC` : `${num(b.hv)} HV`}.`, `Hardness at the edge: ${b.hrc >= 20 ? `${num(b.hrc)} HRC` : `${num(b.hv)} HV`}.`) }));
+  }
+  return out;
+}
 // odpuszczanie: piekarnik nagrzany do ustawionej temperatury, kęs w środku przez zadany czas, potem stygnie na powietrzu
 function temper(minutes) {
   if (billet.stats().Tmax > 100) { cutMsg = '!' + T('Kęs jest gorący — najpierw ostudź (odpuszcza się stal zahartowaną do temperatury pokojowej).', 'The billet is hot — cool it first (temper steel quenched to room temperature).'); ui.billet(); return; }
@@ -593,14 +700,18 @@ window.ForgeApi = {
   blowAt(x = 0, l = 0, h = 0.3) {
     if (BL.station !== 'anvil') return null;
     placeBillet(1); view.update(); view.mesh.updateMatrixWorld(true);
-    const from = new THREE.Vector3(x, l, 0).applyMatrix4(BL.M); from.y = FACE_Y + 0.3;
+    const from = new THREE.Vector3(x, l, billet.stats().Hmed / 2).applyMatrix4(BL.M); from.y = FACE_Y + 0.3;   // środek grubości (kęs na krawędzi też)
     ray.set(from, new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObject(view.mesh, false)[0]; if (!hit) return null;
     swing = { t: 0, dur: 0, from: h, at: hit.point.clone() }; strike(); swing = null; view.update(); return lastBlow;
   },
   set(o = {}) { for (const k of Object.keys(o)) if (k in S) S[k] = o[k]; save(); ui.steel(); ui.billet(); return { ...S }; },
   rotate() { BL.rot = (BL.rot + 1) % 4; return BL.rot; },
   stack: (k) => billet.stackCut(k), twist: (turns) => { const s = billet.stats(); return billet.twist(-s.L / 2 + 0.03, s.L / 2 - 0.03, turns); },
-  grind: (t) => billet.grind(t), etch: (m) => billet.etch(m), flux: () => billet.flux(), temper: (m) => temper(m),
+  grind: (t) => billet.grind(t), etch: (m) => billet.etch(m),
+  place: (id) => { if (id === 'face' || id === 'horn') { setPlace(id); BL.fade = 1; } return BL.place; },
+  hornD: (d) => { if (Number.isFinite(d) && d >= 16 && d <= 52) S.hornD = d; return S.hornD; }, slide: (d) => { if (Number.isFinite(d)) slideBillet(d); return BL.place === 'horn' ? BL.hx : BL.slide; },
+  grindFace: (side, d) => billet.grindFace(side, d), grindSide: (side, d) => billet.grindSide(side, d), grindEnd: (end, d) => billet.grindEnd(end, d),
+  grindBevel: (o) => billet.grindBevel(o), inspect: () => billet.inspect(), flux: () => billet.flux(), temper: (m) => temper(m),
   dip: (d) => { BL.dip = d; }, depth: (d) => { BL.depth = d; }, newBillet: () => newBillet(),
   pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
   objects: () => ({ scene, camera, billet, view, anvil, forge, hammer, tongs, arms, renderOnce: (cam) => look.render(scene, cam || camera) }),

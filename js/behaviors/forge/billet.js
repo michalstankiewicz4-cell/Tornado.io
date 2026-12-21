@@ -64,7 +64,8 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
 
   /* ---------------- geometria kolumn ---------------- */
   const geo = { cx: new Float64Array(NC), cy: new Float64Array(NC), cz: new Float64Array(NC), zb: new Float64Array(NC), zt: new Float64Array(NC), H: new Float64Array(NC),
-    dx: new Float64Array(NC), dy: new Float64Array(NC), A: new Float64Array(NC), V: new Float64Array(NC), As: new Float64Array(NC) };
+    dx: new Float64Array(NC), dy: new Float64Array(NC), A: new Float64Array(NC), V: new Float64Array(NC), As: new Float64Array(NC),
+    sc: new Float64Array(NX * 3), st: new Float64Array(NX * 3) };   // środki i styczne przekrojów
   const pt = (n, a) => P[n * 3 + a];
   function measure() {
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
@@ -80,18 +81,26 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       geo.dy[c] = ((j > 0 ? d(c, cid(i, j - 1)) : 0) + (j < NY - 1 ? d(c, cid(i, j + 1)) : 0)) / 2;
       geo.A[c] = geo.dx[c] * geo.dy[c];
     }
-    // objętość kolumny: pole jej części przekroju (połówki czworokątów siatki przekroju po obu stronach, wzór Gaussa)
-    // razy połowa odległości do sąsiednich przekrojów — poprawne też dla przekroju skręconego (romb) i po szlifie
-    const xs = new Float64Array(NX); for (let i = 0; i < NX; i++) { let sx = 0; for (let j = 0; j < NY; j++) sx += geo.cx[cid(i, j)]; xs[i] = sx / NY; }
+    // objętość kolumny: pole jej części przekroju razy połowa odległości do sąsiednich przekrojów. Przekrój i: środek
+    // (średnia węzłów), styczna (kierunek od przekroju i − 1 do i + 1); pole czworokąta siatki przekroju — rzut jego
+    // wektora pola (½·przekątna × przekątna) na styczną. Poprawne dla kęsa prostego, skręconego (romb), po szlifie
+    // i zgiętego (przekroje obrócone na łuku).
+    const sc = geo.sc, st = geo.st;
+    for (let i = 0; i < NX; i++) { let x = 0, y = 0, z = 0; for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) { const n = id(i, j, k); x += pt(n, 0); y += pt(n, 1); z += pt(n, 2); } const q = NY * NZ; sc[i * 3] = x / q; sc[i * 3 + 1] = y / q; sc[i * 3 + 2] = z / q; }
+    const seg = (i) => Math.hypot(sc[i * 3 + 3] - sc[i * 3], sc[i * 3 + 4] - sc[i * 3 + 1], sc[i * 3 + 5] - sc[i * 3 + 2]);
     for (let i = 0; i < NX; i++) {
-      const dxs = ((i > 0 ? xs[i] - xs[i - 1] : 0) + (i < NX - 1 ? xs[i + 1] - xs[i] : 0)) / 2;
+      const a = Math.max(0, i - 1), b = Math.min(NX - 1, i + 1);
+      let tx = sc[b * 3] - sc[a * 3], ty = sc[b * 3 + 1] - sc[a * 3 + 1], tz = sc[b * 3 + 2] - sc[a * 3 + 2]; const tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl; st[i * 3] = tx; st[i * 3 + 1] = ty; st[i * 3 + 2] = tz;
+      const ds = ((i > 0 ? seg(i - 1) : 0) + (i < NX - 1 ? seg(i) : 0)) / 2;
       for (let j = 0; j < NY; j++) geo.As[cid(i, j)] = 0;
       for (let j = 0; j < NY - 1; j++) for (let k = 0; k < NZ - 1; k++) {
-        const a = id(i, j, k), b = id(i, j + 1, k), c2 = id(i, j + 1, k + 1), d = id(i, j, k + 1);
-        const q = [a, b, c2, d]; let ar = 0; for (let t = 0; t < 4; t++) { const u = q[t], v = q[(t + 1) % 4]; ar += pt(u, 1) * pt(v, 2) - pt(v, 1) * pt(u, 2); }
-        ar = Math.abs(ar) / 2; geo.As[cid(i, j)] += ar / 2; geo.As[cid(i, j + 1)] += ar / 2;
+        const n0 = id(i, j, k), n1 = id(i, j + 1, k), n2 = id(i, j + 1, k + 1), n3 = id(i, j, k + 1);
+        const p = [pt(n2, 0) - pt(n0, 0), pt(n2, 1) - pt(n0, 1), pt(n2, 2) - pt(n0, 2)], q = [pt(n3, 0) - pt(n1, 0), pt(n3, 1) - pt(n1, 1), pt(n3, 2) - pt(n1, 2)];
+        const ar = Math.abs((p[1] * q[2] - p[2] * q[1]) * tx + (p[2] * q[0] - p[0] * q[2]) * ty + (p[0] * q[1] - p[1] * q[0]) * tz) / 2;
+        geo.As[cid(i, j)] += ar / 2; geo.As[cid(i, j + 1)] += ar / 2;
       }
-      for (let j = 0; j < NY; j++) { const c = cid(i, j); geo.V[c] = geo.As[c] * Math.abs(dxs); }
+      for (let j = 0; j < NY; j++) { const c = cid(i, j); geo.V[c] = geo.As[c] * ds; }
     }
   }
   measure();
@@ -195,7 +204,13 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   // Przegródka: najwyższy i najniższy węzeł, temperatura i umocnienie kolumn, z których są węzły. Węzeł ściskany jest
   // do kowadła o ściśnięcie swojej przegródki; poszerzenie i wydłużenie — przemieszczenia narastające od miejsca
   // uderzenia (odwzorowanie monotoniczne — materiał się nie przenika).
+  // Róg kowadła (hit.support = { h, x, R }): kęs leży w poprzek rogu; spód ściskany jest do walca rogu o promieniu R
+  // (oś rogu poprzecznie do kęsa, szczyt w miejscu x na wysokości h w układzie uderzenia). Kolumna pod obuchem: wierzch
+  // do obucha, spód — tam, gdzie jest róg (B' = max(róg, wierzch − wysokość)): gdzie róg jest pod spodem, kolumna jest
+  // ściskana między obuchem a rogiem, gdzie róg opada — kolumna jest tylko dociskana w dół (owija się wokół rogu).
+  // Styk wzdłuż kęsa jest krótki, więc materiał płynie głównie wzdłuż (ta sama reguła krótszego wymiaru styku).
   B.blow = function (hit) {
+    const sup = hit.support && hit.support.R > 0 && Number.isFinite(hit.support.R) ? { ...hit.support } : null;
     const up = hit.up | 0, v = hit.v || 5, mh = hit.m || 1, R = hit.R || 0.019, M = hit.anvilM || 50;
     const eta = M / (M + mh) * (1 - 0.3 * 0.3), E = 0.5 * mh * v * v * eta;
     // osie: U — do góry (w układzie kęsa), Lt — druga oś pozioma (poprzeczna)
@@ -208,6 +223,8 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
     const reg = []; let lmin = Infinity, lmax = -Infinity, anvil = Infinity;
     for (let n = 0; n < N; n++) { const x = P[n * 3]; if (Math.abs(x - hit.x) > reach) continue; reg.push(n); const l = lOf(n), h = hOf(n); lmin = Math.min(lmin, l); lmax = Math.max(lmax, l); anvil = Math.min(anvil, h); }
     if (!reg.length) return { ok: false, why: 'miss' };
+    // szczyt rogu bez podanej wysokości: spód kęsa w miejscu styku (kęs leży na rogu)
+    if (sup && !Number.isFinite(sup.h)) { let m = Infinity; for (const n of reg) if (Math.abs(P[n * 3] - sup.x) < 0.003) m = Math.min(m, hOf(n)); sup.h = Number.isFinite(m) ? m : anvil; }
     const xb = Math.max(5e-4, (xmax - xmin) / (NX - 1)), lb = Math.max(1e-3, (lmax - lmin) / ((up % 2 === 0 ? NY : NZ) - 1));
     const NXB = Math.ceil(2 * reach / xb) + 1, NLB = Math.max(1, Math.ceil((lmax - lmin) / lb) + 1), l0 = lmin - lb / 2;
     const NB = NXB * NLB, top = new Float64Array(NB).fill(-Infinity), bot = new Float64Array(NB).fill(Infinity), Ts = new Float64Array(NB), Es = new Float64Array(NB), cnt = new Int32Array(NB);
@@ -217,7 +234,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       binOf[q] = b; top[b] = Math.max(top[b], h); bot[b] = Math.min(bot[b], h); Ts[b] += col.T[c]; Es[b] += col.eps[c]; cnt[b]++;
     });
     let V0 = 0; for (let c = 0; c < NC; c++) V0 += geo.V[c];
-    const C = comp.C, span = hit.face === 'flat' ? 2 * R * 0.6 : 0.006;   // wymiar styku w kierunku płynięcia (obuch wypukły: część średnicy)
+    const C = comp.C, span = Math.min(hit.face === 'flat' ? 2 * R * 0.6 : 0.006, sup ? sup.R : 1);   // wymiar styku w kierunku płynięcia (obuch wypukły: część średnicy; na rogu nie więcej niż promień rogu — szacunek)
     const cand = [];
     for (let b = 0; b < NB; b++) {
       if (!cnt[b]) continue;
@@ -229,13 +246,26 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       // obuch lekko wypukły (promień krzywizny ok. 12 cm — założenie: obuch jest zaokrąglony, żeby nie zostawiał krawędzi),
       // klin (peen) zaokrąglony promieniem ok. 4 mm: miejsce dalej od środka styka się później
       const off = hit.face === 'peen' ? dx * dx / 0.008 : hit.face === 'peenAlong' ? dl * dl / 0.008 : (dx * dx + dl * dl) / 0.24;
-      if (wt > 0.01) cand.push({ b, wt, off, top: top[b], H: top[b] - anvil, Hm: Math.max(1e-4, top[b] - bot[b]), T: Ts[b] / cnt[b], eps0: Es[b] / cnt[b] });
+      let Bd = -Infinity; if (sup) { const d = xc - sup.x; if (Math.abs(d) < sup.R) Bd = sup.h - (sup.R - Math.sqrt(sup.R * sup.R - d * d)); }
+      if (wt > 0.01) cand.push({ b, wt, off, top: top[b], H: top[b] - anvil, Hm: Math.max(1e-4, top[b] - bot[b]), T: Ts[b] / cnt[b], eps0: Es[b] / cnt[b], Bd, B: bot[b] });
     }
     if (!cand.length) return { ok: false, why: 'miss' };
     // praca: nacisk = Q·σ — 1,15 (płaski stan odkształcenia) × (1 + μ·b/2H) (tarcie, model warstwowy Sachsa, μ = 0,3 —
     // gorąca stal ze zgorzeliną, szacunek); σ ze Shidy dla temperatury przegródki i ε̇ ≈ v/2H
     const work = (hf, apply) => {
       let Wsum = 0;
+      if (sup) {
+        for (const q of cand) {
+          const Td = hf + q.off; if (apply) { q.e = 0; q.sh = 0; }
+          if (q.top <= Td) continue;
+          const B1 = Math.max(q.Bd, Td - q.Hm), H1 = Math.max(2e-4, Td - B1);
+          if (apply) q.sh = (B1 - q.B) * q.wt;
+          if (H1 >= q.Hm) continue;
+          const e = Math.log(q.Hm / H1) * q.wt, rate = v / (2 * q.Hm), Qf = 1.15 * (1 + 0.3 * span / (2 * H1)), sg = Qf * flowStress(C, q.T, q.eps0 + e / 2, rate);
+          Wsum += sg * 1e6 * xb * lb * q.Hm * e; if (apply) { q.e = e; q.s = sg; }
+        }
+        return Wsum;
+      }
       for (const q of cand) {
         const H1 = Math.max(2e-4, hf + q.off - anvil); if (q.H <= H1) { if (apply) q.e = 0; continue; }
         const e = Math.log(q.H / H1) * q.wt, rate = v / (2 * q.H), Qf = 1.15 * (1 + 0.3 * span / (2 * H1)), sg = Qf * flowStress(C, q.T, q.eps0 + e / 2, rate);
@@ -243,7 +273,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       }
       return Wsum;
     };
-    let lo = anvil + 2e-4, hi = Math.max(...cand.map((q) => q.top - q.off));
+    let lo = sup ? Math.min(...cand.map((q) => (Number.isFinite(q.Bd) ? q.Bd : q.B) - q.off)) + 2e-4 : anvil + 2e-4, hi = Math.max(...cand.map((q) => q.top - q.off));
     if (work(lo) < E) hi = lo; else for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2; if (work(mid) > E) lo = mid; else hi = mid; }
     const hf = hi, Wdone = work(hf, true);
     const used = cand.filter((q) => q.e > 1e-5);
@@ -255,7 +285,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       const ax = (Math.max(...bxs) - Math.min(...bxs) + 1) * xb, bl = (Math.max(...bls) - Math.min(...bls) + 1) * lb;
       return bl / (ax + bl);
     })(), a2 = 1 - a1;
-    const eB = new Float64Array(NB); for (const q of used) eB[q.b] = q.e;
+    const eB = new Float64Array(NB), shB = new Float64Array(NB); for (const q of used) eB[q.b] = q.e; if (sup) for (const q of cand) shB[q.b] = q.sh || 0;
     // poszerzenie w każdym rzędzie x: przemieszczenie w poprzek narasta od środka materiału w rzędzie
     const Dl = new Float64Array(NB);
     for (let bx = 0; bx < NXB; bx++) {
@@ -277,7 +307,8 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
     const eCol = new Float64Array(NC), inReg = new Uint8Array(N);
     reg.forEach((n, q) => {
       inReg[n] = 1;
-      const b = binOf[q], bx = (b / NLB) | 0, e = eB[b], h = hOf(n), dh = e > 0 ? (anvil + (h - anvil) * Math.exp(-e)) - h : 0, x = P[n * 3];
+      const b = binOf[q], bx = (b / NLB) | 0, e = eB[b], h = hOf(n), x = P[n * 3];
+      const dh = sup ? (bot[b] + shB[b]) + (h - bot[b]) * Math.exp(-e) - h : e > 0 ? (anvil + (h - anvil) * Math.exp(-e)) - h : 0;
       const ux = (x - x0) / xb - 0.5, t = clamp(ux - Math.floor(ux), 0, 1), bx0 = clamp(Math.floor(ux), 0, NXB - 1), bx1 = clamp(bx0 + 1, 0, NXB - 1);
       const dl = dlAt(bx0, lOf(n)) * (1 - t) + dlAt(bx1, lOf(n)) * t; void bx;
       const ddx = dxAt(x);
@@ -312,68 +343,258 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
     return { ok: true, E, W: Wdone, eps: eMax, sigma: sAvg, T: Tavg, hFace: hf - anvil, warn, cols: used.length };
   };
 
+  /* ---------------- gięcie na rogu ---------------- */
+  // hit: { x — miejsce uderzenia (oś kęsa), xc — przekrój leżący na szczycie rogu, R — promień rogu w tym miejscu,
+  //        p, cp — te miejsca jako punkty [x, y, z] układu kęsa (dla kęsa już zgiętego), axis — oś rogu w układzie kęsa,
+  //        up — jak w blow, v, m, anvilM }
+  // Uderzenie w część wystającą poza róg zgina ją wokół rogu. Przegub plastyczny (teoria nośności granicznej, przekrój
+  // prostokątny): moment Mp = σ·b·h²/4, praca zgięcia o kąt Δθ: W = Mp·Δθ; Δθ = ηE/Mp (η jak w blow). σ ze Shidy dla
+  // temperatury przekroju, ε̇ ≈ v/2h (jak w blow — szacunek). Zgięcie owija materiał wokół rogu: oś obojętna (środek
+  // grubości) na łuku o promieniu ρ = R + h/2 (nie ciaśniej niż róg), długość łuku ℓ = ρ·Δθ; włókna oddalone o z od osi
+  // obojętnej — na promieniu ρ + z (przekroje płaskie zostają płaskie). Długość osi obojętnej się nie zmienia, więc
+  // objętość też (reguła Pappusa). Część za łukiem obraca się w całości. Kęs na płask — zgięcie w grubości (hak),
+  // na krawędzi (obrót R) — zgięcie w płaszczyźnie głowni (łuk maczety).
+  B.bend = function (hit) {
+    const up = hit.up | 0, v = hit.v || 5, mh = hit.m || 1, M = hit.anvilM || 50, R = Math.max(0.002, hit.R || 0.02);
+    const eta = M / (M + mh) * (1 - 0.3 * 0.3), E = 0.5 * mh * v * v * eta;
+    const U = [[0, 0, 1], [0, 1, 0], [0, 0, -1], [0, -1, 0]][up], Lt = [[0, 1, 0], [0, 0, -1], [0, -1, 0], [0, 0, 1]][up];
+    // przekrój na rogu i przekrój uderzony: najbliższe środkiem (punkty w układzie kęsa: hit.cp, hit.p; bez nich — po x)
+    const near = (p3, x) => { let ib = 0, bd = Infinity; for (let i = 0; i < NX; i++) { const d = p3 ? Math.hypot(geo.sc[i * 3] - p3[0], geo.sc[i * 3 + 1] - p3[1], geo.sc[i * 3 + 2] - p3[2]) : Math.abs(geo.sc[i * 3] - x); if (d < bd) { bd = d; ib = i; } } return ib; };
+    const ic = near(hit.cp, hit.xc), ih = near(hit.p, hit.x), s = Math.sign(ih - ic) || Math.sign(hit.x - hit.xc) || 1;
+    const C3 = (i) => [geo.sc[i * 3], geo.sc[i * 3 + 1], geo.sc[i * 3 + 2]];
+    const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], len = (p) => Math.hypot(p[0], p[1], p[2]), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+    // przekroje od rogu na zewnątrz (po indeksie — kolejność w materiale, nie po położeniu)
+    const idx = []; for (let i = ic; i >= 0 && i < NX; i += s) idx.push(i);
+    if (idx.length < 3) return { ok: false, why: 'end' };
+    // oś gięcia: oś rogu (hit.axis w układzie kęsa; bez niej — poprzeczna Lt), zwrot taki, żeby część wystająca szła w dół
+    const t0 = sub(C3(idx[1]), C3(idx[0])); let ax = hit.axis ? hit.axis.slice() : Lt.slice(); { const al = len(ax) || 1; ax = ax.map((v2) => v2 / al); }
+    { const sgx = Math.sign(dot(cross(t0, [-U[0], -U[1], -U[2]]), ax)) || 1; ax = ax.map((v2) => v2 * sgx); }
+    // wymiary przekroju na rogu w jego własnym układzie: h — w płaszczyźnie gięcia (prostopadle do stycznej i osi),
+    // b — wzdłuż osi gięcia
+    const tl = len(t0) || 1, tt = t0.map((v2) => v2 / tl), nn = cross(ax, tt);
+    let hmin = Infinity, hmax = -Infinity, lmin = Infinity, lmax = -Infinity, Tsum = 0, esum = 0;
+    for (let j = 0; j < NY; j++) { for (let k = 0; k < NZ; k++) { const n = id(ic, j, k), q = [P[n * 3], P[n * 3 + 1], P[n * 3 + 2]], hh = dot(q, nn), l = dot(q, ax); hmin = Math.min(hmin, hh); hmax = Math.max(hmax, hh); lmin = Math.min(lmin, l); lmax = Math.max(lmax, l); } Tsum += col.T[cid(ic, j)]; esum += col.eps[cid(ic, j)]; }
+    const h = Math.max(2e-4, hmax - hmin), b = Math.max(2e-4, lmax - lmin), Tc = Tsum / NY, C = comp.C;
+    const sigma = flowStress(C, Tc, esum / NY + 0.05, v / (2 * h)), Mp = sigma * 1e6 * b * h * h / 4;
+    const dth = Math.min(0.5, E / Mp);   // najwyżej ok. 30° na uderzenie (resztę energii przejmuje ręka z kleszczami — założenie)
+    const rho = R + h / 2;
+    const zone = new Uint8Array(NC); let bent = 0;
+    {
+      // dotychczasowe zgięcie (w dół) w każdym przegubie: krzywizna κ = kąt między odcinkami / średni odcinek
+      const kap = new Float64Array(idx.length), sgl = new Float64Array(idx.length);
+      for (let q = 1; q < idx.length - 1; q++) {
+        const A = sub(C3(idx[q]), C3(idx[q - 1])), Bv = sub(C3(idx[q + 1]), C3(idx[q])), la = len(A), lb = len(Bv);
+        kap[q] = Math.atan2(dot(cross(A, Bv), ax) / (la * lb), dot(A, Bv) / (la * lb)) / ((la + lb) / 2); sgl[q] = (la + lb) / 2;
+      }
+      // przegub plastyczny ma długość ok. wysokości przekroju lp ≈ h (założenie — typowe przybliżenie długości przegubu
+      // 0,5–1·h), zgięcie Δθ rozkłada się na lp: przyrost krzywizny Δκ = Δθ/max(lp, ρΔθ). Krzywizna nie przekracza 1/ρ
+      // (materiał leży wtedy na rogu) — reszta zgięcia przechodzi na następne przekroje (kęs odchodzi od rogu dalej).
+      // Kolejne uderzenia w to samo miejsce zginają coraz mocniej; przesuwając kęs, kowal rozkłada łuk.
+      let left = dth; const dk = dth / Math.max(h, rho * dth);
+      const rot = (q, ang) => {
+        const c = C3(idx[q]), cs = Math.cos(ang), sn = Math.sin(ang);
+        for (let r = q + 1; r < idx.length; r++) for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) {
+          const n = id(idx[r], j, k), v0 = [P[n * 3] - c[0], P[n * 3 + 1] - c[1], P[n * 3 + 2] - c[2]], kd = dot(ax, v0), kx = cross(ax, v0);
+          for (let a2 = 0; a2 < 3; a2++) P[n * 3 + a2] = c[a2] + v0[a2] * cs + kx[a2] * sn + ax[a2] * kd * (1 - cs);
+        }
+        // środki przekrojów za przegubem (do następnych przegubów) — obrót tych samych punktów
+        for (let r = q + 1; r < idx.length; r++) { const i = idx[r], v0 = [geo.sc[i * 3] - c[0], geo.sc[i * 3 + 1] - c[1], geo.sc[i * 3 + 2] - c[2]], kd = dot(ax, v0), kx = cross(ax, v0); for (let a2 = 0; a2 < 3; a2++) geo.sc[i * 3 + a2] = c[a2] + v0[a2] * cs + kx[a2] * sn + ax[a2] * kd * (1 - cs); }
+      };
+      for (let q = 1; q < idx.length - 1 && left > 1e-9; q++) {
+        const room = Math.max(0, 1 / rho - kap[q]) * sgl[q], d = Math.min(left, dk * sgl[q], room);
+        if (d <= 1e-12) continue;
+        rot(q, d); left -= d; for (let j = 0; j < NY; j++) zone[cid(idx[q], j)] = 1;
+      }
+      bent = dth - left;
+    }
+    // stan w strefie zgięcia: odkształcenie włókien skrajnych (h/2)/ρ, ciepło z pracy Mp·Δθ, pęknięcia na zimno
+    const epsF = h / 2 * Math.min(1 / rho, dth / Math.max(h, rho * dth)); let Vz = 0; for (let c = 0; c < NC; c++) if (zone[c]) Vz += geo.V[c];
+    const warn = [], cold = Tc < 600 || (C >= 0.5 && Tc < cr.Ac1 - 50);
+    for (let c = 0; c < NC; c++) {
+      if (!zone[c]) continue;
+      if (Vz > 0) col.T[c] += Mp * bent / (RHO * Vz * cpSteel(col.T[c]));
+      col.eps[c] += epsF;
+      if (cold) col.crack[c] = Math.min(1, col.crack[c] + epsF / 0.15);
+    }
+    if (cold) warn.push('cold');
+    measure(); B.rev++;
+    return { ok: true, type: 'bend', E, Mp, sigma, T: Tc, angle: bent * 180 / Math.PI, rho, h, b, eps: epsF, warn };
+  };
+
   /* ---------------- przekroje: przebudowa siatki (po skręceniu i przy szlifie) ---------------- */
-  // Każdy przekrój i dostaje nową siatkę NY × NZ: wiersze k równo w grubości (z) między dolną i górną krawędzią
-  // przekroju (albo płaszczyznami szlifu), w wierszu węzły równo między lewą i prawą krawędzią; w — z odwróconej
-  // interpolacji dwuliniowej w starym przekroju (to samo miejsce materiału). Wzór damastu zostaje w materiale.
-  function regrid(band) {
-    const P2 = new Float64Array(N * 3), W2 = new Float32Array(N), map = new Int32Array(NC);
+  // Każdy przekrój i dostaje nową siatkę NY × NZ w swoim układzie: v — wysokość (z kęsa, kęs leży na płask), u — w poprzek
+  // (poziomo, prostopadle do stycznej przekroju), t — wzdłuż stycznej. Brzeg przekroju (wielokąt w u, v) przycinany jest
+  // półpłaszczyznami a·u + b·v ≤ c (płaszczyzny szlifu — clip(info, i) daje ich listę dla przekroju). Nowa siatka
+  // zachowuje cały brzeg przyciętego wielokąta: jego cztery boki (narożniki — punkty najdalej w kierunkach przekątnych)
+  // stają się bokami siatki, węzły rozłożone po długości boku, ostre załamania (krawędź skosu, czubek ostrza) dostają
+  // własny węzeł; środek — płat Coonsa z czterech boków. Płaszczyzny szlifu są więc odwzorowane dokładnie, a nieszlifowane
+  // ściany (ślady młota, wgłębienia) zostają. rows: true — wiersze poziome (przed złożeniem skręconego kęsa: warstwy w z).
+  // w i przesunięcie wzdłuż stycznej — z odwróconej interpolacji dwuliniowej w starym przekroju (to samo miejsce materiału).
+  // Węzły brzegu, które leżą na płaszczyźnie szlifu, oznaczają swoją ścianę kolumny jako szlif (bity w col.ground:
+  // 1 wierzch, 2 spód, 4 bok j = 0, 8 bok j = NY − 1, 16 koniec i = 0, 32 koniec i = NX − 1).
+  const GB = { top: 1, bottom: 2, side0: 4, side1: 8, end0: 16, end1: 32 };
+  B.GB = GB;
+  function frame(i) {
+    let tx = geo.st[i * 3], ty = geo.st[i * 3 + 1]; const tl = Math.hypot(tx, ty); if (tl < 1e-9) { tx = 1; ty = 0; } else { tx /= tl; ty /= tl; }
+    return { cx: geo.sc[i * 3], cy: geo.sc[i * 3 + 1], tx, ty, ux: -ty, uy: tx };
+  }
+  B.frame = frame;
+  function clipPoly(poly, hp) {
+    let out = poly;
+    for (const [a, b, c] of hp) {
+      const inp = out; out = []; if (!inp.length) break;
+      for (let q = 0; q < inp.length; q++) {
+        const A = inp[q], Bp = inp[(q + 1) % inp.length], fa = a * A[0] + b * A[1] - c, fb = a * Bp[0] + b * Bp[1] - c;
+        if (fa <= 0) out.push(A);
+        if ((fa <= 0) !== (fb <= 0)) { const t = fa / (fa - fb); out.push([A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t]); }
+      }
+    }
+    return out;
+  }
+  const polyArea = (p) => { let a = 0; for (let q = 0; q < p.length; q++) { const A = p[q], Bp = p[(q + 1) % p.length]; a += A[0] * Bp[1] - Bp[0] * A[1]; } return Math.abs(a) / 2; };
+  // stary przekrój i w układzie przekroju: u, v, t każdego węzła (j, k)
+  function sectionLocal(i, F) {
+    const Uu = new Float64Array(NY * NZ), Vv = new Float64Array(NY * NZ), Tt = new Float64Array(NY * NZ), Ww = new Float64Array(NY * NZ);
+    for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) {
+      const n = id(i, j, k), dx = pt(n, 0) - F.cx, dy = pt(n, 1) - F.cy, q = k * NY + j;
+      Uu[q] = dx * F.ux + dy * F.uy; Vv[q] = pt(n, 2); Tt[q] = dx * F.tx + dy * F.ty; Ww[q] = Wm[n];
+    }
+    return { Uu, Vv, Tt, W: Ww };
+  }
+  // boki wielokąta (przeciwnie do wskazówek zegara, od dołu): narożniki najdalej w kierunkach przekątnych (u/W ± v/H)
+  function polySides(cp0) {
+    let sa = 0; for (let q = 0; q < cp0.length; q++) { const A = cp0[q], Bp = cp0[(q + 1) % cp0.length]; sa += A[0] * Bp[1] - Bp[0] * A[1]; }
+    const cp = sa < 0 ? cp0.slice().reverse() : cp0;   // przeciwnie do wskazówek zegara
+    let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity;
+    for (const [u, v] of cp) { umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v); }
+    const W = Math.max(1e-9, umax - umin), H = Math.max(1e-9, vmax - vmin);
+    const arg = (fu, fv) => { let b = 0, bs = -Infinity; cp.forEach(([u, v], q) => { const sc = fu * (u - umin) / W + fv * (v - vmin) / H; if (sc > bs + 1e-12) { bs = sc; b = q; } }); return b; };
+    const c00 = arg(-1, -1), c10 = arg(1, -1), c11 = arg(1, 1), c01 = arg(-1, 1), n = cp.length;
+    const walk = (a, b) => { const out = [cp[a]]; for (let q = a; q !== b;) { q = (q + 1) % n; out.push(cp[q]); } return out; };
+    const d = (a, b) => (b - a + n) % n;
+    // kolejność narożników wokół wielokąta musi być 00 → 10 → 11 → 01
+    if (new Set([c00, c10, c11, c01]).size < 4 || d(c00, c10) + d(c10, c11) + d(c11, c01) + d(c01, c00) !== n) return null;
+    return { b: walk(c00, c10), r: walk(c10, c11), t: walk(c11, c01).reverse(), l: walk(c01, c00).reverse() };
+  }
+  // n punktów na łamanej: równo po długości, ostre załamania (> 8°) — na węzłach
+  function distribute(pl, n) {
+    const S = [0]; for (let q = 1; q < pl.length; q++) S.push(S[q - 1] + Math.hypot(pl[q][0] - pl[q - 1][0], pl[q][1] - pl[q - 1][1]));
+    const L = S[S.length - 1], s = []; for (let m = 0; m < n; m++) s.push(L * m / (n - 1));
+    if (L > 0) {
+      const sharp = [];
+      for (let q = 1; q < pl.length - 1; q++) {
+        const ax = pl[q][0] - pl[q - 1][0], ay = pl[q][1] - pl[q - 1][1], bx = pl[q + 1][0] - pl[q][0], by = pl[q + 1][1] - pl[q][1];
+        const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by); if (la < 1e-9 || lb < 1e-9) continue;
+        const ang = Math.acos(clamp((ax * bx + ay * by) / (la * lb), -1, 1)); if (ang > 8 * Math.PI / 180) sharp.push({ s: S[q], ang });
+      }
+      sharp.sort((p, q) => q.ang - p.ang);
+      const fixed = new Uint8Array(n); fixed[0] = fixed[n - 1] = 1;
+      for (const v of sharp) {
+        let best = -1, bd = Infinity; for (let m = 1; m < n - 1; m++) { if (fixed[m]) continue; const d = Math.abs(s[m] - v.s); if (d < bd) { bd = d; best = m; } }
+        if (best < 0) break;
+        // kolejność: między sąsiednimi stałymi węzłami
+        let lo = best - 1; while (!fixed[lo]) lo--; let hi = best + 1; while (!fixed[hi]) hi++;
+        if (!(v.s > s[lo] && v.s < s[hi])) continue;
+        s[best] = v.s; fixed[best] = 1;
+        for (const [a, b] of [[lo, best], [best, hi]]) for (let m = a + 1; m < b; m++) s[m] = s[a] + (s[b] - s[a]) * (m - a) / (b - a);
+      }
+    }
+    return s.map((x) => { let q = 1; while (q < pl.length - 1 && S[q] < x) q++; const t = clamp((x - S[q - 1]) / Math.max(1e-15, S[q] - S[q - 1]), 0, 1); return [pl[q - 1][0] + (pl[q][0] - pl[q - 1][0]) * t, pl[q - 1][1] + (pl[q][1] - pl[q - 1][1]) * t]; });
+  }
+  // płat Coonsa: siatka NY × NZ z czterech boków (b, t — po j; l, r — po k)
+  function coons(sd) {
+    const B2 = distribute(sd.b, NY), T2 = distribute(sd.t, NY), L2 = distribute(sd.l, NZ), R2 = distribute(sd.r, NZ), g = [];
+    const P00 = B2[0], P10 = B2[NY - 1], P01 = T2[0], P11 = T2[NY - 1];
+    for (let k = 0; k < NZ; k++) for (let j = 0; j < NY; j++) {
+      const a = j / (NY - 1), b = k / (NZ - 1), q = [0, 0];
+      if (k === 0) { g.push(B2[j]); continue; } if (k === NZ - 1) { g.push(T2[j]); continue; } if (j === 0) { g.push(L2[k]); continue; } if (j === NY - 1) { g.push(R2[k]); continue; }
+      for (let c = 0; c < 2; c++) q[c] = (1 - b) * B2[j][c] + b * T2[j][c] + (1 - a) * L2[k][c] + a * R2[k][c] - ((1 - a) * (1 - b) * P00[c] + a * (1 - b) * P10[c] + (1 - a) * b * P01[c] + a * b * P11[c]);
+      g.push(q);
+    }
+    return g;   // indeks k·NY + j
+  }
+  function regrid(clip, { rows = false } = {}) {
+    const P2 = new Float64Array(N * 3), W2 = new Float32Array(N), map = new Int32Array(NC), gnd = new Uint8Array(NC);
+    let kept = 0;
     for (let i = 0; i < NX; i++) {
-      // wielokąt brzegu przekroju (y, z)
+      const F = frame(i), L = sectionLocal(i, F), at = (j, k) => k * NY + j;
+      // wielokąt brzegu przekroju (u, v)
       const poly = [];
-      for (let j = 0; j < NY; j++) poly.push(id(i, j, 0));
-      for (let k = 1; k < NZ; k++) poly.push(id(i, NY - 1, k));
-      for (let j = NY - 2; j >= 0; j--) poly.push(id(i, j, NZ - 1));
-      for (let k = NZ - 2; k >= 1; k--) poly.push(id(i, 0, k));
-      let zmin = Infinity, zmax = -Infinity, xsum = 0;
-      for (const n of poly) { zmin = Math.min(zmin, pt(n, 2)); zmax = Math.max(zmax, pt(n, 2)); xsum += pt(n, 0); }
-      const xi = xsum / poly.length;
-      let z0 = zmin, z1 = zmax; if (band) { z0 = Math.max(zmin, band[0]); z1 = Math.min(zmax, band[1]); if (z1 - z0 < 3e-4) { const zc = (z0 + z1) / 2; z0 = zc - 1.5e-4; z1 = zc + 1.5e-4; } }
-      const span = (z) => {   // przecięcie poziomej prostej z wielokątem: najmniejsze i największe y
+      for (let j = 0; j < NY; j++) poly.push([L.Uu[at(j, 0)], L.Vv[at(j, 0)]]);
+      for (let k = 1; k < NZ; k++) poly.push([L.Uu[at(NY - 1, k)], L.Vv[at(NY - 1, k)]]);
+      for (let j = NY - 2; j >= 0; j--) poly.push([L.Uu[at(j, NZ - 1)], L.Vv[at(j, NZ - 1)]]);
+      for (let k = NZ - 2; k >= 1; k--) poly.push([L.Uu[at(0, k)], L.Vv[at(0, k)]]);
+      let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity;
+      for (const [u, v] of poly) { umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v); }
+      const hp = clip ? clip({ umin, umax, vmin, vmax }, i) : [];
+      let cp = hp.length ? clipPoly(poly, hp) : poly;
+      if (cp.length < 3 || polyArea(cp) < 2e-8) { cp = poly; kept++; }   // płaszczyzna zabrałaby cały przekrój — przekrój zostaje (szlif go omija)
+      const usedHp = cp === poly ? [] : hp;
+      let z0 = Infinity, z1 = -Infinity; for (const [, v] of cp) { z0 = Math.min(z0, v); z1 = Math.max(z1, v); }
+      const span = (z) => {   // przecięcie poziomej prostej z wielokątem: najmniejsze i największe u
         let a = Infinity, b = -Infinity;
-        for (let q = 0; q < poly.length; q++) {
-          const n0 = poly[q], n1 = poly[(q + 1) % poly.length], za = pt(n0, 2), zb = pt(n1, 2);
-          if ((z - za) * (z - zb) > 0 || za === zb) { if (za === zb && Math.abs(z - za) < 1e-9) { a = Math.min(a, pt(n0, 1), pt(n1, 1)); b = Math.max(b, pt(n0, 1), pt(n1, 1)); } continue; }
-          const y = pt(n0, 1) + (pt(n1, 1) - pt(n0, 1)) * (z - za) / (zb - za); a = Math.min(a, y); b = Math.max(b, y);
+        for (let q = 0; q < cp.length; q++) {
+          const A = cp[q], Bp = cp[(q + 1) % cp.length], za = A[1], zb = Bp[1];
+          if (za === zb) { if (Math.abs(z - za) < 1e-12) { a = Math.min(a, A[0], Bp[0]); b = Math.max(b, A[0], Bp[0]); } continue; }
+          if ((z - za) * (z - zb) > 0) continue;
+          const u = A[0] + (Bp[0] - A[0]) * (z - za) / (zb - za); a = Math.min(a, u); b = Math.max(b, u);
         }
         return a <= b ? [a, b] : null;
       };
-      for (let k = 0; k < NZ; k++) {
-        const z = z0 + (z1 - z0) * k / (NZ - 1) * (1 - 2e-6) + (z1 - z0) * 1e-6, s = span(z) || span((z0 + z1) / 2) || [-0.001, 0.001];
-        for (let j = 0; j < NY; j++) {
-          const y = s[0] + (s[1] - s[0]) * j / (NY - 1), n = id(i, j, k);
-          const inv = invSection(i, y, z);
-          P2[n * 3] = xi; P2[n * 3 + 1] = y; P2[n * 3 + 2] = z; W2[n] = inv.w;
-          if (k === ((NZ / 2) | 0)) map[cid(i, j)] = cid(i, inv.j);
+      // nowa siatka przekroju: płat Coonsa z boków przyciętego wielokąta albo (rows, albo gdy boków nie da się wyznaczyć)
+      // wiersze poziome
+      let grid = null;
+      if (!rows) { const sd = polySides(cp); if (sd && sd.b.length > 1 && sd.t.length > 1 && sd.l.length > 1 && sd.r.length > 1) grid = coons(sd); }
+      if (!grid) {
+        grid = [];
+        for (let k = 0; k < NZ; k++) {
+          const z = z0 + (z1 - z0) * k / (NZ - 1) * (1 - 2e-6) + (z1 - z0) * 1e-6, sp = span(z) || span((z0 + z1) / 2) || [-0.001, 0.001];
+          for (let j = 0; j < NY; j++) grid.push([sp[0] + (sp[1] - sp[0]) * j / (NY - 1), z]);
+        }
+      }
+      for (let k = 0; k < NZ; k++) for (let j = 0; j < NY; j++) {
+        const [u, z] = grid[k * NY + j], n = id(i, j, k);
+        const inv = invSection(L, u, z);
+        P2[n * 3] = F.cx + F.ux * u + F.tx * inv.t; P2[n * 3 + 1] = F.cy + F.uy * u + F.ty * inv.t; P2[n * 3 + 2] = z; W2[n] = inv.w;
+        if (k === ((NZ / 2) | 0)) map[cid(i, j)] = cid(i, inv.j);
+        // ściana na płaszczyźnie szlifu
+        const edge = k === 0 || k === NZ - 1 || j === 0 || j === NY - 1;
+        if (edge && usedHp.length && usedHp.some(([a, b, c]) => Math.abs(a * u + b * z - c) < 2e-6 * Math.hypot(a, b))) {
+          const c = cid(i, j); if (k === NZ - 1) gnd[c] |= GB.top; if (k === 0) gnd[c] |= GB.bottom; if (j === 0) gnd[c] |= GB.side0; if (j === NY - 1) gnd[c] |= GB.side1;
         }
       }
     }
     // stan kolumn z najbliższej starej kolumny
     const remap = (arr) => { const o = arr.slice(); for (let c = 0; c < NC; c++) arr[c] = o[map[c]]; };
     for (const k of Object.keys(col)) remap(col[k]);
+    for (let c = 0; c < NC; c++) if (gnd[c]) { col.ground[c] |= gnd[c]; col.mO[c] = 1e-5; col.film[c] = 0; }
     P.set(P2); Wm.set(W2); measure(); B.rev++;
+    return { kept, ground: gnd };
   }
-  // odwrócona interpolacja dwuliniowa w przekroju i: punkt (y, z) → w i najbliższe j
-  function invSection(i, y, z) {
+  // odwrócona interpolacja dwuliniowa w przekroju (układ przekroju L): punkt (u, v) → w, przesunięcie t i najbliższe j
+  function invSection(L, y, z) {
+    const { Uu, Vv, Tt } = L, at = (j, k) => k * NY + j;
     let best = null, bd = Infinity;
     for (let j = 0; j < NY - 1; j++) for (let k = 0; k < NZ - 1; k++) {
-      const n00 = id(i, j, k), n10 = id(i, j + 1, k), n01 = id(i, j, k + 1), n11 = id(i, j + 1, k + 1);
+      const q00 = at(j, k), q10 = at(j + 1, k), q01 = at(j, k + 1), q11 = at(j + 1, k + 1);
       // Newton dla (u, v) w komórce
       let u = 0.5, v = 0.5;
       for (let it = 0; it < 8; it++) {
-        const py = (1 - u) * (1 - v) * pt(n00, 1) + u * (1 - v) * pt(n10, 1) + (1 - u) * v * pt(n01, 1) + u * v * pt(n11, 1);
-        const pz = (1 - u) * (1 - v) * pt(n00, 2) + u * (1 - v) * pt(n10, 2) + (1 - u) * v * pt(n01, 2) + u * v * pt(n11, 2);
-        const dyu = (1 - v) * (pt(n10, 1) - pt(n00, 1)) + v * (pt(n11, 1) - pt(n01, 1)), dyv = (1 - u) * (pt(n01, 1) - pt(n00, 1)) + u * (pt(n11, 1) - pt(n10, 1));
-        const dzu = (1 - v) * (pt(n10, 2) - pt(n00, 2)) + v * (pt(n11, 2) - pt(n01, 2)), dzv = (1 - u) * (pt(n01, 2) - pt(n00, 2)) + u * (pt(n11, 2) - pt(n10, 2));
+        const py = (1 - u) * (1 - v) * Uu[q00] + u * (1 - v) * Uu[q10] + (1 - u) * v * Uu[q01] + u * v * Uu[q11];
+        const pz = (1 - u) * (1 - v) * Vv[q00] + u * (1 - v) * Vv[q10] + (1 - u) * v * Vv[q01] + u * v * Vv[q11];
+        const dyu = (1 - v) * (Uu[q10] - Uu[q00]) + v * (Uu[q11] - Uu[q01]), dyv = (1 - u) * (Uu[q01] - Uu[q00]) + u * (Uu[q11] - Uu[q10]);
+        const dzu = (1 - v) * (Vv[q10] - Vv[q00]) + v * (Vv[q11] - Vv[q01]), dzv = (1 - u) * (Vv[q01] - Vv[q00]) + u * (Vv[q11] - Vv[q10]);
         const det = dyu * dzv - dyv * dzu; if (Math.abs(det) < 1e-14) break;
         const ey = y - py, ez = z - pz; u += (ey * dzv - ez * dyv) / det; v += (dyu * ez - dzu * ey) / det;
       }
       const d = Math.max(0, -u, u - 1) + Math.max(0, -v, v - 1);
-      if (d < bd) { bd = d; best = { j: u < 0.5 ? j : j + 1, w: (1 - u) * (1 - v) * Wm[n00] + u * (1 - v) * Wm[n10] + (1 - u) * v * Wm[n01] + u * v * Wm[n11], uu: clamp(u, 0, 1), vv: clamp(v, 0, 1), n: [n00, n10, n01, n11] }; }
+      if (d < bd) { bd = d; best = { j: u < 0.5 ? j : j + 1, uu: clamp(u, 0, 1), vv: clamp(v, 0, 1), q: [q00, q10, q01, q11] }; }
       if (d === 0) break;
     }
-    if (bd > 0) { const [n00, n10, n01, n11] = best.n, u = best.uu, v = best.vv; best.w = (1 - u) * (1 - v) * Wm[n00] + u * (1 - v) * Wm[n10] + (1 - u) * v * Wm[n01] + u * v * Wm[n11]; }
-    best.w = clamp(best.w, 0, 0.999999);
+    const [q00, q10, q01, q11] = best.q, u = best.uu, v = best.vv, w4 = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v];
+    best.t = w4[0] * Tt[q00] + w4[1] * Tt[q10] + w4[2] * Tt[q01] + w4[3] * Tt[q11];
+    best.w = clamp(w4[0] * L.W[q00] + w4[1] * L.W[q10] + w4[2] * L.W[q01] + w4[3] * L.W[q11], 0, 0.999999);
     return best;
   }
 
@@ -402,7 +623,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   // niezgrzane; stan kolumn — średnia z części (temperatura ważona pojemnością).
   B.stackCut = function (kk) {
     kk = Math.max(2, kk | 0);
-    if (B.twisted) { regrid(null); B.twisted = false; }   // części układa się warstwami w z — najpierw siatka znów w wierszach z
+    if (B.twisted) { regrid(null, { rows: true }); B.twisted = false; }   // części układa się warstwami w z — najpierw siatka znów w wierszach z
     const xs = new Float64Array(NX); for (let i = 0; i < NX; i++) xs[i] = P[id(i, 0, 0) * 3];
     const x0 = xs[0], Lx = xs[NX - 1] - x0;
     // indeks ułamkowy dla zadanego x
@@ -455,17 +676,176 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   };
 
   /* ---------------- szlif, trawienie, topnik ---------------- */
-  // Szlif płaski obu stron do grubości t (wokół środka grubości kęsa): materiał poza pasem usunięty, siatka przekrojów
-  // przebudowana (w — z miejsca materiału). Zgorzelina i barwy nalotowe znikają, szlifowane strony są gładkie.
-  // Środek pasa: mediana środków kolumn (grube, nieprzekute końce nie przesuwają go), szlif obu stron równolegle.
+  // Szlifierka taśmowa: płaska podpora (platen) albo kółko kontaktowe, kęs zimny. Każdy szlif to płaszczyzna (albo kilka)
+  // w układzie przekroju: materiał po drugiej stronie znika, siatka przekrojów przebudowana (regrid). Zgorzelina i barwy
+  // nalotowe znikają tylko na szlifowanych ścianach.
+  const median = (arr) => { const a = arr.slice().sort((p, q) => p - q); return a[a.length >> 1]; };
+  const secV = () => { const top = [], bot = []; for (let i = 0; i < NX; i++) { let a = -Infinity, b = Infinity; for (let j = 0; j < NY; j++) { a = Math.max(a, pt(id(i, j, NZ - 1), 2)); b = Math.min(b, pt(id(i, j, 0), 2)); } top.push(a); bot.push(b); } return { top, bot }; };
+  const after = (r) => { B.twisted = false; B.etchMin = 0; return r; };
+  // obie strony płasko do grubości t; środek pasa: mediana środków kolumn (grube, nieprzekute końce nie przesuwają go)
   B.grind = function (t) {
     const mids = [], hs = []; for (let c = 0; c < NC; c++) { mids.push((geo.zb[c] + geo.zt[c]) / 2); hs.push(geo.zt[c] - geo.zb[c]); }
-    mids.sort((a, b) => a - b); hs.sort((a, b) => a - b);
-    const zc = mids[mids.length >> 1], tt = Math.max(5e-4, Math.min(t, hs[hs.length - 1]));
-    regrid([zc - tt / 2, zc + tt / 2]); B.twisted = false;
+    const zc = median(mids), tt = Math.max(5e-4, Math.min(t, Math.max(...hs)));
+    const r = regrid(() => [[0, 1, zc + tt / 2], [0, -1, -(zc - tt / 2)]]);
     let z0 = Infinity; for (let n = 0; n < N; n++) z0 = Math.min(z0, pt(n, 2)); for (let n = 0; n < N; n++) P[n * 3 + 2] -= z0;
-    col.mO.fill(1e-5); col.film.fill(0); col.ground.fill(1); B.etchMin = 0; measure(); B.rev++;
-    return { t: tt };
+    measure(); B.rev++;
+    return after({ t: tt, kept: r.kept });
+  };
+  // jedna strona płasko: zdejmij d z wierzchu albo spodu. Płaszczyzna podpory równoległa do głowni, d od typowego
+  // poziomu ściany (mediana przekrojów — szacunek: kęs dociśnięty do podpory całą głownią); wyższe miejsca szlifują się
+  // bardziej, wgłębienia mniej albo wcale.
+  B.grindFace = function (side, d) {
+    const v = secV(), r = side === 'bottom' ? regrid(() => [[0, -1, -(median(v.bot) + d)]]) : regrid(() => [[0, 1, median(v.top) - d]]);
+    return after({ d, kept: r.kept });
+  };
+  // bok (krawędź głowni): zdejmij d z boku +u (side > 0, ściana j = NY − 1) albo −u; na kółku kontaktowym — szlif idzie
+  // po łuku profilu (płaszczyzna liczona w każdym przekroju od jego krawędzi)
+  B.grindSide = function (side, d) {
+    const r = regrid((s) => (side > 0 ? [[1, 0, s.umax - d]] : [[-1, 0, -(s.umin + d)]]));
+    return after({ d, kept: r.kept });
+  };
+  // ostrze (skos) w przyrządzie kątowym: kąt α na stronę względem płaszczyzny środkowej głowni, grubość krawędzi te.
+  // W każdym przekroju: wierzch v − vc ≤ te/2 + (uE − u)·tg α, spód vc − v ≤ te/2 + (uE − u)·tg α (u liczone w stronę
+  // krawędzi side), vc — środek grubości przekroju, uE — krawędź przekroju. Wysokość skosu wynika z grubości:
+  // (g − te)/(2·tg α); kąt zawarty 2α. faces: 'both' | 'top' | 'bottom' (szlif jednostronny).
+  B.grindBevel = function ({ side = 1, angle = 20, te = 5e-4, faces = 'both' } = {}) {
+    const ta = Math.tan(clamp(angle, 3, 45) * Math.PI / 180), sg = side > 0 ? 1 : -1; let hsum = 0, nh = 0;
+    const r = regrid((s) => {
+      const uE = sg > 0 ? s.umax : -s.umin, vc = (s.vmin + s.vmax) / 2, hp = [];
+      if (faces !== 'bottom') hp.push([sg * ta, 1, vc + te / 2 + uE * ta]);
+      if (faces !== 'top') hp.push([sg * ta, -1, -vc + te / 2 + uE * ta]);
+      const g = faces === 'both' ? (s.vmax - s.vmin - te) / 2 : (s.vmax - s.vmin - te); hsum += Math.min(s.umax - s.umin, Math.max(0, g) / ta); nh++;
+      return hp;
+    });
+    return after({ angle, te, faces, height: nh ? hsum / nh : 0, kept: r.kept });
+  };
+  // koniec: zdejmij d z końca (end > 0 — koniec i = NX − 1, czyli sztych; end < 0 — koniec przy kleszczach) prostopadle
+  // do osi; przekroje rozłożone na nowo równo po długości osi (środki przekrojów)
+  B.grindEnd = function (end, d) {
+    const S = [0]; for (let i = 1; i < NX; i++) S.push(S[i - 1] + Math.hypot(geo.sc[i * 3] - geo.sc[i * 3 - 3], geo.sc[i * 3 + 1] - geo.sc[i * 3 - 2], geo.sc[i * 3 + 2] - geo.sc[i * 3 - 1]));
+    const Lt = S[NX - 1], dd = clamp(d, 0, Lt - 0.02), a = end > 0 ? 0 : dd, b = end > 0 ? Lt - dd : Lt;
+    const P2 = new Float64Array(N * 3), W2 = new Float32Array(N), near = new Int32Array(NX);
+    for (let i = 0; i < NX; i++) {
+      const sx = a + (b - a) * i / (NX - 1); let q = 0; while (q < NX - 2 && S[q + 1] < sx) q++;
+      const f = clamp((sx - S[q]) / Math.max(1e-12, S[q + 1] - S[q]), 0, 1); near[i] = f < 0.5 ? q : q + 1;
+      for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) {
+        const n = id(i, j, k), n0 = id(q, j, k), n1 = id(q + 1, j, k);
+        for (let ax = 0; ax < 3; ax++) P2[n * 3 + ax] = pt(n0, ax) * (1 - f) + pt(n1, ax) * f;
+        W2[n] = Wm[n0] * (1 - f) + Wm[n1] * f;
+      }
+    }
+    for (const k of Object.keys(col)) { const o = col[k].slice(); for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) col[k][cid(i, j)] = o[cid(near[i], j)]; }
+    const ie = end > 0 ? NX - 1 : 0; for (let j = 0; j < NY; j++) { const c = cid(ie, j); col.ground[c] |= end > 0 ? GB.end1 : GB.end0; col.mO[c] = 1e-5; col.film[c] = 0; }
+    P.set(P2); Wm.set(W2); measure(); B.rev++;
+    return after({ d: dd });
+  };
+  /* ---------------- ocena wyrobu ---------------- */
+  // Pomiary z geometrii siatki (głownia leży na płask: grubość w z kęsa). Progi oceny są w forge.js (jawne założenia,
+  // opis w docs/labs/forge.md) — tu tylko liczby.
+  //   arc   — gładkość linii grzbietu i krawędzi w rzucie: w każdym węźle parabola dopasowana (najmniejsze kwadraty) do
+  //           sąsiadów w oknie ±10 mm po łuku (bez węzła), odchyłka węzła od paraboli; promień krzywizny z paraboli
+  //   flat  — płaskość: płaszczyzna dopasowana do środków przekrojów, największa odchyłka; skręt — rozrzut pochylenia
+  //           przekroju (od grzbietu do krawędzi) wzdłuż głowni
+  //   dents — miejscowe wgłębienia na obu stronach: powierzchnia kwadratowa dopasowana do sąsiadów w promieniu 8 mm
+  //   blade — ostrze: kąt skosu każdej strony (prosta przez węzły boku nad i pod ostrzem), grubość krawędzi (odstęp
+  //           tych prostych w miejscu krawędzi), wzdłuż głowni bez 5 mm przy końcach
+  function lsq(rows, nP) {   // rozwiązanie normalnych równań (Gauss z wyborem elementu)
+    const A = Array.from({ length: nP }, () => new Float64Array(nP + 1));
+    for (const [f, y] of rows) for (let a = 0; a < nP; a++) { for (let b = 0; b < nP; b++) A[a][b] += f[a] * f[b]; A[a][nP] += f[a] * y; }
+    for (let c = 0; c < nP; c++) {
+      let p = c; for (let r = c + 1; r < nP; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      [A[c], A[p]] = [A[p], A[c]]; if (Math.abs(A[c][c]) < 1e-30) return null;
+      for (let r = 0; r < nP; r++) if (r !== c) { const k = A[r][c] / A[c][c]; for (let q = c; q <= nP; q++) A[r][q] -= k * A[c][q]; }
+    }
+    return A.map((r, c) => r[nP] / r[c]);
+  }
+  function lineSmooth(pts, win = 0.01) {
+    const S = [0]; for (let q = 1; q < pts.length; q++) S.push(S[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
+    let dev = 0, at = 0, kmax = 0;
+    for (let q = 0; q < pts.length; q++) {
+      const a = Math.max(0, q - 1), b = Math.min(pts.length - 1, q + 1), tl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;
+      const tx = (pts[b][0] - pts[a][0]) / tl, ty = (pts[b][1] - pts[a][1]) / tl, rows = [];
+      for (let r = 0; r < pts.length; r++) { if (r === q || Math.abs(S[r] - S[q]) > win) continue; const dx = pts[r][0] - pts[q][0], dy = pts[r][1] - pts[q][1], u = dx * tx + dy * ty, v = -dx * ty + dy * tx; rows.push([[1, u, u * u], v]); }
+      if (rows.length < 5) continue;
+      const c = lsq(rows, 3); if (!c) continue;
+      if (Math.abs(c[0]) > dev) { dev = Math.abs(c[0]); at = S[S.length - 1] - S[q]; }
+      if (S[q] > win && S[S.length - 1] - S[q] > win) kmax = Math.max(kmax, Math.abs(2 * c[2]));
+    }
+    return { dev, at, Rmin: kmax > 0 ? 1 / kmax : Infinity, len: S[S.length - 1] };
+  }
+  B.inspect = function () {
+    measure();
+    const km = NZ >> 1;
+    // która strona jest krawędzią: cieńsza (średnia grubość skrajnych kolumn)
+    let h0 = 0, h1 = 0; for (let i = 0; i < NX; i++) { h0 += geo.zt[cid(i, 0)] - geo.zb[cid(i, 0)]; h1 += geo.zt[cid(i, NY - 1)] - geo.zb[cid(i, NY - 1)]; }
+    const edgeJ = h1 <= h0 ? NY - 1 : 0, spineJ = NY - 1 - edgeJ;
+    const line = (j) => { const p = []; for (let i = 0; i < NX; i++) { const n = id(i, j, km); p.push([pt(n, 0), pt(n, 1)]); } return p; };
+    // od sztychu (koniec i = NX − 1): odległość w mm po łuku
+    const arc = { spine: lineSmooth(line(spineJ)), edge: lineSmooth(line(edgeJ)) };
+    // płaskość
+    const rows = []; for (let i = 0; i < NX; i++) rows.push([[1, geo.sc[i * 3], geo.sc[i * 3 + 1]], geo.sc[i * 3 + 2]]);
+    const pl = lsq(rows, 3) || [0, 0, 0]; let bow = 0, bowAt = 0, tmin = Infinity, tmax = -Infinity;
+    for (let i = 0; i < NX; i++) {
+      const d = Math.abs(geo.sc[i * 3 + 2] - (pl[0] + pl[1] * geo.sc[i * 3] + pl[2] * geo.sc[i * 3 + 1])); if (d > bow) { bow = d; bowAt = i; }
+      const a = id(i, 0, km), b = id(i, NY - 1, km), tilt = Math.atan2(pt(b, 2) - pt(a, 2), Math.hypot(pt(b, 0) - pt(a, 0), pt(b, 1) - pt(a, 1))) * 180 / Math.PI;
+      if (i > 3 && i < NX - 4) { tmin = Math.min(tmin, tilt); tmax = Math.max(tmax, tilt); }
+    }
+    const Sx = []; { let s = 0; Sx.push(0); for (let i = 1; i < NX; i++) { s += Math.hypot(geo.sc[i * 3] - geo.sc[i * 3 - 3], geo.sc[i * 3 + 1] - geo.sc[i * 3 - 2]); Sx.push(s); } }
+    const fromTip = (i) => Sx[NX - 1] - Sx[i];
+    // wgłębienia
+    let dent = 0, dentAt = 0, dentFace = 'top';
+    for (const [k, sgn, face] of [[NZ - 1, 1, 'top'], [0, -1, 'bottom']]) {
+      const ns = []; for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) ns.push([id(i, j, k), i]);
+      for (const [n, i] of ns) {
+        if (i < 2 || i > NX - 3) continue;
+        const r6 = [];
+        for (const [m] of ns) { if (m === n) continue; const dx = pt(m, 0) - pt(n, 0), dy = pt(m, 1) - pt(n, 1); if (dx * dx + dy * dy > 0.008 * 0.008) continue; r6.push([[1, dx, dy, dx * dx, dx * dy, dy * dy], pt(m, 2)]); }
+        if (r6.length < 9) continue;
+        const c = lsq(r6, 6); if (!c) continue;
+        const d = (c[0] - pt(n, 2)) * sgn;   // dodatnie = materiał poniżej gładkiej powierzchni (wgłębienie)
+        if (d > dent) { dent = d; dentAt = fromTip(i); dentFace = face; }
+      }
+    }
+    // ostrze
+    const aT = [], aB = [], te = []; let crack = 0, hv = 0, nh = 0;
+    const s0 = Math.max(2, Math.round(0.005 / Math.max(1e-4, Sx[NX - 1] / (NX - 1))));
+    for (let i = s0; i < NX - s0; i++) {
+      // brzeg przekroju (u w stronę krawędzi, v); od czubka (największe u) w obie strony wzdłuż płaszczyzny skosu: punkty,
+      // dopóki kierunek brzegu nie odchyli się o więcej niż 2° (koniec skosu); płaski czubek (grubość krawędzi) pominięty
+      const F = frame(i), sg = edgeJ === NY - 1 ? 1 : -1, poly = [];
+      const add = (j, k) => { const n = id(i, j, k), dx = pt(n, 0) - F.cx, dy = pt(n, 1) - F.cy; poly.push([sg * (dx * F.ux + dy * F.uy), pt(n, 2)]); };
+      for (let j = 0; j < NY; j++) add(j, 0); for (let k = 1; k < NZ; k++) add(NY - 1, k); for (let j = NY - 2; j >= 0; j--) add(j, NZ - 1); for (let k = NZ - 2; k >= 1; k--) add(0, k);
+      const np = poly.length; let ia = 0; for (let q = 1; q < np; q++) if (poly[q][0] > poly[ia][0] + 1e-9) ia = q;
+      const umax = poly[ia][0], vmid = (Math.min(...poly.map((q) => q[1])) + Math.max(...poly.map((q) => q[1]))) / 2;
+      const facet = (dir) => {
+        const pts = []; let prev = null, sl0 = null;
+        for (let st = 0; st < np; st++) {
+          const P = poly[(ia + dir * st + np * 4) % np];
+          if (umax - P[0] < 5e-5) { prev = P; continue; }   // płaski czubek
+          if (!prev) { prev = P; continue; }
+          const sl = Math.atan2(P[1] - prev[1], P[0] - prev[0]);
+          if (sl0 === null) { sl0 = sl; pts.push(prev, P); prev = P; continue; }
+          let dd = Math.abs(sl - sl0); if (dd > Math.PI) dd = 2 * Math.PI - dd; if (dd > 2 * Math.PI / 180) break;
+          pts.push(P); prev = P;
+        }
+        return pts.length >= 2 ? pts : null;
+      };
+      const f1 = facet(1), f2 = facet(-1); if (!f1 || !f2) continue;
+      // która ściana skosu jest górna
+      const mv = (f) => f.reduce((p, q) => p + q[1], 0) / f.length, [ft, fb] = mv(f1) >= mv(f2) ? [f1, f2] : [f2, f1]; void vmid;
+      const line = (f) => { const A = f[0], Bq = f[f.length - 1], du = A[0] - Bq[0], dv = A[1] - Bq[1]; return { ang: Math.atan2(Math.abs(dv), Math.abs(du)) * 180 / Math.PI, at: (u) => A[1] + (Math.abs(du) > 1e-12 ? dv / du * (u - A[0]) : 0) }; };
+      const lt = line(ft), lb = line(fb);
+      aT.push(lt.ang); aB.push(lb.ang); te.push(Math.abs(lt.at(umax) - lb.at(umax)));
+      const c = cid(i, edgeJ); crack = Math.max(crack, col.crack[c]); hv += B.hardness(c); nh++;
+    }
+    const st3 = (a) => (a.length ? { mean: a.reduce((p, q) => p + q, 0) / a.length, min: Math.min(...a), max: Math.max(...a) } : null);
+    return {
+      length: Sx[NX - 1], edgeSide: edgeJ === NY - 1 ? 1 : -1,
+      arc: { spine: { ...arc.spine }, edge: { ...arc.edge } },
+      flat: { bow, at: fromTip(bowAt), twist: tmax > tmin ? tmax - tmin : 0 },
+      dents: { depth: dent, at: dentAt, face: dentFace },
+      blade: { top: st3(aT), bottom: st3(aB), te: st3(te), crack, hrc: nh ? hv2hrc(hv / nh) : null, hv: nh ? hv / nh : null, thick: median(Array.from({ length: NC }, (_, c) => geo.zt[c] - geo.zb[c])) },
+    };
   };
   B.etch = function (minutes) { B.etchMin += minutes; B.rev++; };
   B.flux = function () { B.fluxOn = true; };

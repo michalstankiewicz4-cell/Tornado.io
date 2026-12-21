@@ -125,9 +125,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   stal z pierwiastków `js/behaviors/forge/steel.js` (wzory z literatury, założenia opisane w docs), kęs jako siatka
   materiału `js/behaviors/forge/billet.js` (współrzędna w = miejsce w stosie warstw; kucie, skręcanie i szlif zmieniają
   tylko położenia), obraz `js/render/forge/` (żar z prawa Plancka, barwy nalotowe z optyki cienkiej warstwy), modele
-  `js/models/workshop/forge-tools.js`. Sterowanie (właściciel): myszka — młot i miejsce uderzenia, W / S — góra / dół,
-  A / D — piec / kowadło / hartowanie / stół. Nowe zjawisko dopisywać jako wzór z liczbami ze źródła albo jawne założenie
-  w docs, nie dobierać pod efekt.
+  `js/models/workshop/forge-tools.js`. Sterowanie (właściciel): myszka — młot i miejsce uderzenia, A / D — piec /
+  kowadło / hartowanie / stół; przy kowadle W / S — przesuw kęsa, Q / E — siła; w piecu i przy zbiornikach W / S — góra
+  / dół. Róg kowadła (wyciąganie, gięcie — `billet.bend`), szlifierka (płaszczyzny w układzie przekroju, przebudowa
+  przekroju zachowuje brzeg), ocena wyrobu (`billet.inspect`, progi `LIMITS_Q` w `forge.js` — jawne założenia).
+  Nowe zjawisko dopisywać jako wzór z liczbami ze źródła albo jawne założenie w docs, nie dobierać pod efekt.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

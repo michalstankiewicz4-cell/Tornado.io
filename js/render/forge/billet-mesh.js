@@ -26,14 +26,14 @@ export function etchShade(comp, minutes) {
 
 export function createBilletMesh(B, { glowK = 0.01, sub = 3 } = {}) {
   const { NX, NY, NZ, id, cid } = B;
-  // ściany: siatki węzłów (wiersze × kolumny) i kolumna cieplna każdego węzła
+  // ściany: siatki węzłów (wiersze × kolumny), kolumna cieplna każdego węzła i bit szlifu ściany (col.ground)
   const faces = [
-    { R: NY, C: NX, n: (r, c) => id(c, r, NZ - 1), col: (r, c) => cid(c, r), top: 1 },
-    { R: NY, C: NX, n: (r, c) => id(c, r, 0), col: (r, c) => cid(c, r), top: 1 },
-    { R: NZ, C: NX, n: (r, c) => id(c, 0, r), col: (r, c) => cid(c, 0), top: 0 },
-    { R: NZ, C: NX, n: (r, c) => id(c, NY - 1, r), col: (r, c) => cid(c, NY - 1), top: 0 },
-    { R: NZ, C: NY, n: (r, c) => id(0, c, r), col: (r, c) => cid(0, c), top: 0 },
-    { R: NZ, C: NY, n: (r, c) => id(NX - 1, c, r), col: (r, c) => cid(NX - 1, c), top: 0 },
+    { R: NY, C: NX, n: (r, c) => id(c, r, NZ - 1), col: (r, c) => cid(c, r), bit: 1 },
+    { R: NY, C: NX, n: (r, c) => id(c, r, 0), col: (r, c) => cid(c, r), bit: 2 },
+    { R: NZ, C: NX, n: (r, c) => id(c, 0, r), col: (r, c) => cid(c, 0), bit: 4 },
+    { R: NZ, C: NX, n: (r, c) => id(c, NY - 1, r), col: (r, c) => cid(c, NY - 1), bit: 8 },
+    { R: NZ, C: NY, n: (r, c) => id(0, c, r), col: (r, c) => cid(0, c), bit: 16 },
+    { R: NZ, C: NY, n: (r, c) => id(NX - 1, c, r), col: (r, c) => cid(NX - 1, c), bit: 32 },
   ];
   let nv = 0, ni = 0;
   for (const f of faces) { f.r = (f.R - 1) * sub + 1; f.c = (f.C - 1) * sub + 1; f.v0 = nv; f.i0 = ni; nv += f.r * f.c; ni += (f.r - 1) * (f.c - 1) * 6; }
@@ -94,8 +94,8 @@ export function createBilletMesh(B, { glowK = 0.01, sub = 3 } = {}) {
   function state() {
     for (const f of faces) for (let q = 0; q < f.lin.length; q++) {
       const l = f.lin[q], v = f.v0 + q; let T = 0, S = 0, F = 0, G = 0, Wd = 0;
-      for (let k = 0; k < 8; k += 2) { const c = l[k], g = l[k + 1]; T += col.T[c] * g; S += scaleThick(col.mO[c]) * g; F += col.film[c] * g; G += col.ground[c] * g; Wd += col.weld[c] * g; }
-      aT[v] = T; aS[v] = S * 1e6; aF[v] = F; aG[v] = f.top ? G : 0; aWd[v] = Wd;
+      for (let k = 0; k < 8; k += 2) { const c = l[k], g = l[k + 1]; T += col.T[c] * g; S += scaleThick(col.mO[c]) * g; F += col.film[c] * g; G += (col.ground[c] & f.bit ? 1 : 0) * g; Wd += col.weld[c] * g; }
+      aT[v] = T; aS[v] = S * 1e6; aF[v] = F; aG[v] = G; aWd[v] = Wd;
     }
     for (const nm of ['aT', 'aS', 'aF', 'aG', 'aWd']) geo.attributes[nm].needsUpdate = true;
   }

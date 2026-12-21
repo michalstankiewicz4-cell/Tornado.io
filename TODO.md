@@ -39,3 +39,7 @@ Dopasowanie:
 - Galeria zapisanych DNA.
 - Więcej genów: osobno barwy liścia jesienią i osobno wielkość liścia (dziś w genie liścia razem z kształtem).
 - Grzyby jako gatunek w DNA, gdy powstaną (nowa litera w `CODE`, allele w `GENES`).
+
+## Kuźnia (`labs/forge.html`, opis `docs/labs/forge.md`)
+
+- **Rączka maczety** (właściciel, 2026-12-21: „rączkę zrobimy potem”) — do maczety wykutej na rogu i zeszlifowanej.
