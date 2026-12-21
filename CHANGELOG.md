@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.107.1 — 2026-12-21
+- Kuźnia 0.1.1 (uwagi właściciela):
+  - Skręcony kęs da się kuć na całej długości: uderzenie liczy pole przemieszczeń w przegródkach przestrzeni, nie
+    w kolumnach siatki (siatka po skręceniu ma pochylone kolumny), a celownik przyjmuje pochylone ściany. Objętość
+    stała co do ułamka promila na uderzenie.
+  - Żar: emisyjność kierunkowa zgorzeliny (Fresnel, n ≈ 2,4) — ściany z ukosa świecą słabiej, kęs wygląda wypukło;
+    tone mapping ACES zamiast AgX (jasny żar pomarańczowo-żółty, nie różowy).
+  - Sterowanie: W wsuwa kęs do pieca, S wysuwa; kółko — przybliżenie, Shift + kółko — przesuw kęsa; A / D obraca
+    w lewo / w prawo o ćwierć, w kółko (bez pełnego obrotu przy przejściu ze zbiorników do stołu).
+  - Wanna z olejem obrócona — otwarta pokrywa od ściany, nie zasłania.
+  - Doktor: 7 stanów kęsa (świeży, kuty, złożony, kuty na krawędzi, skręcony, skręcony i kuty, skręcony po szlifie) —
+    czyste; cały doktor: 429 modeli, 0 błędów.
+
 ## 0.107.0 — 2026-12-21
 - Nowe **laboratorium kuźni** 0.1.0 (`labs/forge.html`), z widoku pierwszej osoby:
   - Stal z tablicy okresowej: żelazo z C, Mn, Si, Ni, Cr, Mo, V; gatunki 1084, 15N20, 1095, 1075, 80CrV2, 52100, 1018.

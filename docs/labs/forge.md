@@ -11,10 +11,11 @@ w prawdziwej kuźni: pakiet warstw, zgrzewanie z boraksem, cięcie i składanie,
 |---|---|
 | celowanie młotem | myszka — pierścień (obuch) albo pasek (klin) pokazuje miejsce uderzenia; czerwony — poza kowadłem |
 | uderzenie | klik albo Spacja (z wysokości zamachu) |
-| góra / dół | W / S: przy kowadle — wysokość zamachu (prędkość obucha), w piecu — kęs głębiej / płycej, przy zbiorniku — zanurzanie |
-| stanowiska | A / D: piec ← kowadło → hartowanie → stół |
+| góra / dół | W / S: przy kowadle — wysokość zamachu (prędkość obucha), w piecu — W wsuwa, S wysuwa, przy zbiorniku — W wynurza, S zanurza |
+| stanowiska | A / D: obrót o ćwierć w lewo / w prawo, w kółko (kowadło, hartowanie, stół, piec) |
 | obrót kęsa o 90° | R (kucie na krawędzi) |
-| przesuw kęsa | kółko myszy (przy stole — przybliżenie) |
+| przybliżenie | kółko myszy |
+| przesuw kęsa | Shift + kółko |
 | rozglądanie | prawy przycisk i przeciągnięcie, dwuklik — powrót |
 
 Okna: **Stal i pakiet** (stal A i B: gatunki, tablica okresowa, zawartość pierwiastka; liczba i grubość warstw, wymiary
@@ -62,10 +63,11 @@ mangan i chrom zostają w swoich warstwach — od nich zależy kontrast po trawi
 | ciepło właściwe, przewodność | wzory dla stali węglowej, emisyjność 0,7 | EN 1993-1-2 |
 | chłodzenie w zbiorniku | h = 2 k H: olej H ≈ 0,3 in⁻¹ → 590 W/(m²K), woda H ≈ 1 → 1970 W/(m²K) | Grossmann; olej mineralny ok. 590 W/(m²K) |
 | zgorzelina | (Δm)² = kp t, kp = 6,1 exp(−169 kJ·mol⁻¹/RT) g²·cm⁻⁴·s⁻¹ (powyżej 570 °C) | Païdassi (wartość jak cytowana w literaturze) |
-| barwa żaru | L = 683·ε·∫B(λ, T) ȳ(λ) dλ, barwa z X, Y, Z → sRGB | prawo Plancka, CIE 1931 (przybliżenie Wymana i in. 2013) |
+| barwa żaru | L = 683·ε·∫B(λ, T) ȳ(λ) dλ, barwa z X, Y, Z → sRGB; emisyjność kierunkowa ε(θ) = 1 − R(θ) (Fresnel–Schlick, zgorzelina n ≈ 2,4 — szacunek) | prawo Plancka, CIE 1931 (przybliżenie Wymana i in. 2013) |
 | barwy nalotowe | odbicie od żelaza (n 2,9, k 3,0) pod tlenkiem (n 2,6, k 0,15), wzory Airy'ego | Johnson i Christy 1974 (żelazo); Peet i Bhadeshia (interferencja) |
 
-Uderzenie: energia ½ m v² trafia w pracę odkształcenia z wydajnością η = M/(m + M)·(1 − e²) (kowadło 50 kg, odbicie
+Uderzenie: pole przemieszczeń liczone w przegródkach przestrzeni (x × l, rozstaw jak węzły), nie w kolumnach siatki —
+tak samo dla kęsa prostego, na krawędzi i skręconego. Energia ½ m v² trafia w pracę odkształcenia z wydajnością η = M/(m + M)·(1 − e²) (kowadło 50 kg, odbicie
 e = 0,3). Kolumny pod obuchem ściskane są do położenia obucha, które dobiera bisekcja tak, żeby suma prac
 Q·σ·V·ln(H₀/H₁) była równa ηE; Q = 1,15 (płaski stan odkształcenia) × (1 + μ·b/2H) (tarcie, model warstwowy, μ = 0,3).
 Objętość zostaje: ściśnięta kolumna poszerza się w poprzek, a przekroje wydłużają się wzdłuż kęsa (sprawdzane

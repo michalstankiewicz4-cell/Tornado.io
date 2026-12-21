@@ -167,7 +167,13 @@ export function createBilletMesh(B, { glowK = 0.01, sub = 3 } = {}) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = fgRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = fgMetal;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (vT > ${GLOW_T0}.0) totalEmissiveRadiance += texture2D(uGlow, vec2((vT - ${GLOW_T0}.0) / ${GLOW_T1 - GLOW_T0}.0, 0.5)).rgb;`);
+      if (vT > ${GLOW_T0}.0) {
+        // emisyjność kierunkowa: zgorzelina to dielektryk (n ≈ 2,4), ε(θ) = 1 − R(θ) (Fresnel, przybliżenie Schlicka) —
+        // ściana widziana z ukosa świeci słabiej niż widziana na wprost, dlatego gorący kęs wygląda wypukło
+        float mu = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), R0 = 0.17;
+        float epsDir = (1.0 - (R0 + (1.0 - R0) * pow(1.0 - mu, 5.0))) / (1.0 - R0);
+        totalEmissiveRadiance += texture2D(uGlow, vec2((vT - ${GLOW_T0}.0) / ${GLOW_T1 - GLOW_T0}.0, 0.5)).rgb * epsDir;
+      }`);
   };
   mat.customProgramCacheKey = () => 'forgeBillet';
   const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'billet'; mesh.frustumCulled = false; mesh.userData.uniforms = U;

@@ -46,7 +46,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'h
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.02, 30);
-const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.1, bloom: 0.35, vignette: 0.45, grain: 0.05 });
+const look = new LookPipeline(renderer);   // ACES (tone 0): jasny żar zostaje pomarańczowo-żółty (AgX przesuwa nasycone czerwienie w róż)
+ look.set({ ...LOOK_PRESETS.clean, tone: 0, exposure: 1.1, bloom: 0.35, vignette: 0.45, grain: 0.05 });
 scene.background = new THREE.Color(0x0d0d0e);
 const mat = (key, over = {}) => makeMaterial({ ...PRESETS[key], ...over }).material;
 const MATS = {
@@ -84,11 +85,11 @@ const FACE_Y = anvil.faceY;
 const forge = makeGasForge(MATS); forge.group.rotation.y = Math.PI / 2; forge.group.position.set(-0.78, 0, 0.5); scene.add(forge.group);
 const oil = makeQuench(MATS, 'oil'), water = makeQuench(MATS, 'water');
 const stand = new THREE.Mesh(worldUV(new THREE.BoxGeometry(0.75, 0.45, 0.4), 0.4), MATS.paint); stand.position.set(0.82, 0.225, 0.52); stand.castShadow = stand.receiveShadow = true; scene.add(stand);
-oil.group.position.set(0.82, 0.45, 0.42); oil.group.rotation.y = Math.PI / 2; scene.add(oil.group);
+oil.group.position.set(0.82, 0.45, 0.42); oil.group.rotation.y = -Math.PI / 2;   // pokrywa na zawiasie od strony ściany, nie od kowala scene.add(oil.group);
 water.group.position.set(0.82, 0.45, 0.85); scene.add(water.group);
 const bench = makeBench(MATS); bench.group.position.set(0, 0, 1.08); bench.group.rotation.y = Math.PI; scene.add(bench.group);
 for (const g of [anvil.group, forge.group, oil.group, water.group, bench.group]) g.traverse((o) => { if (o.isMesh && o.name !== 'forgeLining') { o.castShadow = true; o.receiveShadow = true; } });
-const STATIONS = ['forge', 'anvil', 'quench', 'bench'];
+const STATIONS = ['anvil', 'quench', 'bench', 'forge'];   // w kółko: D — obrót w prawo (o 90°), A — w lewo
 const YAW = { forge: Math.PI / 2, anvil: 0, quench: -Math.PI / 2, bench: Math.PI };
 const SNAME = { forge: ['Piec', 'Forge'], anvil: ['Kowadło', 'Anvil'], quench: ['Hartowanie', 'Quench'], bench: ['Stół', 'Bench'] };
 
@@ -150,10 +151,15 @@ function placeBillet(dt) {
   else BL.M.copy(target);
   view.mesh.matrix.copy(BL.M); view.mesh.matrixWorldNeedsUpdate = true;
 }
-function goStation(st) {
+function goStation(st, turn = 0) {
   if (st === BL.station || !STATIONS.includes(st)) return;
-  BL.from = BL.M.clone(); BL.fade = 0; BL.station = st; cam.yawTo = YAW[st]; hammerUp = 0.12; ui.billet();
+  BL.from = BL.M.clone(); BL.fade = 0; BL.station = st; hammerUp = 0.12;
+  // obrót zawsze o ćwierć w stronę klawisza (A — w lewo, D — w prawo), bez zawracania przez pełny obrót
+  if (turn) cam.yawTo += turn * Math.PI / 2;
+  else { let d = YAW[st] - cam.yawTo; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.yawTo += d; }
+  ui.billet();
 }
+const turnStation = (dir) => { const i = STATIONS.indexOf(BL.station), n = STATIONS.length; goStation(STATIONS[(i - dir + n) % n], dir); };
 
 /* ---------------- otoczenie kolumn kęsa (ciepło) ---------------- */
 // piec: gaz i ściany w temperaturze pieca (h = 30 W/(m²K), szacunek dla płomienia w piecu gazowym); powietrze:
@@ -247,7 +253,8 @@ function updateAim() {
   if (BL.station !== 'anvil' || BL.fade < 1) return;
   ray.setFromCamera(mouse, camera);
   const hits = ray.intersectObject(view.mesh, false);
-  const h = hits.find((q) => q.face && new THREE.Vector3().copy(q.face.normal).transformDirection(view.mesh.matrixWorld).y > 0.5);
+  // pierwsze trafienie od góry (także pochylona ściana skręconego kęsa) — młot uderza z góry
+  const h = hits.find((q) => q.face && new THREE.Vector3().copy(q.face.normal).transformDirection(view.mesh.matrixWorld).y > 0.15);
   if (!h) return;
   aim.hit = true; aim.p.copy(h.point); aim.n.set(0, 1, 0);
   const onAnvil = Math.abs(h.point.x - anvil.group.position.x) < 0.15 && Math.abs(h.point.z - anvil.group.position.z) < 0.0475 + 0.01;
@@ -351,8 +358,8 @@ function lightFromBillet() {
 const cam = { yaw: 0, yawTo: 0, lx: 0, ly: 0, fov: 60 };
 function placeCamera(dt) {
   cam.yaw += (cam.yawTo - cam.yaw) * (1 - Math.exp(-dt * 5));
-  // przybliżenie (kółko przy stole — oglądanie wzoru); na innych stanowiskach zwykły kąt widzenia
-  const fov = BL.station === 'bench' ? cam.fov : 60; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 8)); camera.updateProjectionMatrix(); }
+  // przybliżenie kółkiem myszy
+  const fov = cam.fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 8)); camera.updateProjectionMatrix(); }
   camera.position.copy(EYE);
   const fwd = new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
   const focus = BL.station === 'anvil' ? new THREE.Vector3(0.02, FACE_Y, -0.05) : BL.station === 'forge' ? new THREE.Vector3(forge.group.position.x + 0.1, forge.y - 0.05, forge.group.position.z) : BL.station === 'quench' ? new THREE.Vector3(0.82, 0.95, 0.52) : new THREE.Vector3(0.02, bench.top, 0.86);
@@ -373,12 +380,17 @@ cv.addEventListener('pointermove', (e) => {
 cv.addEventListener('pointerdown', (e) => { if (e.button === 2) { look2 = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } else if (e.button === 0) startSwing(); });
 cv.addEventListener('pointerup', () => { look2 = null; });
 cv.addEventListener('dblclick', () => { cam.lx = cam.ly = 0; });
-cv.addEventListener('wheel', (e) => { e.preventDefault(); if (BL.station === 'anvil') BL.slide = clamp(BL.slide + Math.sign(e.deltaY) * 0.006, -0.25, 0.3); else if (BL.station === 'forge') BL.depth = clamp(BL.depth + Math.sign(e.deltaY) * 0.01, 0, 0.35); else if (BL.station === 'bench') { cam.fov = clamp(cam.fov * (e.deltaY > 0 ? 1.12 : 1 / 1.12), 12, 60); } }, { passive: false });
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  // kółko — przybliżenie; Shift + kółko — przesuw kęsa w kleszczach po kowadle
+  if (e.shiftKey && BL.station === 'anvil') BL.slide = clamp(BL.slide + Math.sign(e.deltaY || e.deltaX) * 0.006, -0.25, 0.3);
+  else cam.fov = clamp(cam.fov * (e.deltaY > 0 ? 1.12 : 1 / 1.12), 12, 60);
+}, { passive: false });
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input,select,textarea')) return;
   keys.add(e.code);
-  if (e.code === 'KeyA') goStation(STATIONS[Math.max(0, STATIONS.indexOf(BL.station) - 1)]);
-  else if (e.code === 'KeyD') goStation(STATIONS[Math.min(STATIONS.length - 1, STATIONS.indexOf(BL.station) + 1)]);
+  if (e.code === 'KeyA') turnStation(1);
+  else if (e.code === 'KeyD') turnStation(-1);
   else if (e.code === 'Space') { e.preventDefault(); startSwing(); }
   else if (e.code === 'KeyR' && BL.station === 'anvil') { BL.rot = (BL.rot + 1) % 4; }
 });
@@ -388,7 +400,7 @@ addEventListener('blur', () => keys.clear());
 function controls(dt) {
   const dir = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0); if (!dir) return;
   if (BL.station === 'anvil' && !swing) hammerUp = clamp(hammerUp + dir * dt * 0.6, 0.03, 0.5);
-  else if (BL.station === 'forge') BL.depth = clamp(BL.depth - dir * dt * 0.15, 0, 0.35);
+  else if (BL.station === 'forge') BL.depth = clamp(BL.depth + dir * dt * 0.15, 0, 0.35);   // W — wsuń do pieca, S — wysuń
   else if (BL.station === 'quench') { const was = BL.dip; BL.dip = clamp(BL.dip - dir * dt * 0.4, 0, 0.3); if (was === 0 && BL.dip > 0 && audioOn()) sfxPlay({ sound: 'splash', params: { size: 0.4 } }, { at: [0.82, 0.8, 0.5], ref: 2 }); }
 }
 
@@ -591,7 +603,7 @@ window.ForgeApi = {
   grind: (t) => billet.grind(t), etch: (m) => billet.etch(m), flux: () => billet.flux(), temper: (m) => temper(m),
   dip: (d) => { BL.dip = d; }, depth: (d) => { BL.depth = d; }, newBillet: () => newBillet(),
   pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
-  objects: () => ({ scene, camera, billet, view, anvil, forge, hammer, tongs, arms }),
+  objects: () => ({ scene, camera, billet, view, anvil, forge, hammer, tongs, arms, renderOnce: (cam) => look.render(scene, cam || camera) }),
 };
 
 buildHammer(); newBillet(); bar(); ui.steel();
