@@ -10,13 +10,13 @@ w prawdziwej kuźni: pakiet warstw, zgrzewanie z boraksem, cięcie i składanie,
 | Co | Jak |
 |---|---|
 | celowanie młotem | myszka — pierścień (obuch) albo pasek (klin) pokazuje miejsce uderzenia; czerwony — poza kowadłem |
-| uderzenie | klik albo Spacja (z wysokości zamachu) |
+| uderzenie | lewy albo prawy przycisk myszy, Spacja (z wysokości zamachu) |
 | góra / dół | W / S: przy kowadle — wysokość zamachu (prędkość obucha), w piecu — W wsuwa, S wysuwa, przy zbiorniku — W wynurza, S zanurza |
 | stanowiska | A / D: obrót o ćwierć w lewo / w prawo, w kółko (kowadło, hartowanie, stół, piec) |
 | obrót kęsa o 90° | R (kucie na krawędzi) |
 | przybliżenie | kółko myszy |
 | przesuw kęsa | Shift + kółko |
-| rozglądanie | prawy przycisk i przeciągnięcie, dwuklik — powrót |
+| rozglądanie | środkowy przycisk (kółko) i przeciągnięcie, dwuklik — powrót |
 
 Okna: **Stal i pakiet** (stal A i B: gatunki, tablica okresowa, zawartość pierwiastka; liczba i grubość warstw, wymiary
 pakietu, „Nowy pakiet”) i **Kęs i stanowisko** (stan kęsa na żywo i czynności stanowiska: zawór gazu i boraks przy

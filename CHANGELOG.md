@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.107.2 — 2026-12-21
+- Kuźnia 0.1.2: prawy przycisk myszy też uderza młotem (prośba właściciela); rozglądanie — środkowy przycisk.
+
 ## 0.107.1 — 2026-12-21
 - Kuźnia 0.1.1 (uwagi właściciela):
   - Skręcony kęs da się kuć na całej długości: uderzenie liczy pole przemieszczeń w przegródkach przestrzeni, nie
