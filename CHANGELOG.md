@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.112.1 — 2026-12-22
+- Terrarium 0.3.1: nocą szkło nie świeci odbiciem okna (odbicia pokoju jasne jak pokój — w południe przy oknie
+  północnym 1, nocą prawie zero); ekspozycja dopasowuje się do ok. 2 lx w nocy, a w półmroku obraz traci barwy
+  i chłodnieje (widzenie pręcikowe — przybliżenie).
+
 ## 0.112.0 — 2026-12-22
 - Terrarium 0.3.0 (prośby właściciela):
   - Dżdżownice kompostowe (*Eisenia fetida*) i ślimaki (wstężyk gajowy, *Cepaea nemoralis*) — para, różna z wyglądu

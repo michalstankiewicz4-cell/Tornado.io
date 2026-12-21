@@ -143,8 +143,15 @@ function lights(real) {
   const dayK = kind === 'lamp' ? sky / 150 : clamp(L.I / Math.max(1, S.ppfd), 0, 1);
   windowPane.material.color.setRGB(0.05 + 2.5 * dayK, 0.06 + 2.7 * dayK, 0.09 + 3.0 * dayK);
   lampFace.material.color.setScalar(kind === 'lamp' && L.I > 0 ? 6 : 0.05);
-  const target = clamp(1.1 * Math.pow(250 / Math.max(lux, 1), 0.75), 0.08, 9);
-  expo += (target - expo) * clamp(real * 2, 0, 1); look.set({ exposure: expo });
+  // odbicia pokoju (mapa otoczenia) jasne jak pokój: w południe przy oknie północnym (ok. 6500 lx) — 1; nocą prawie
+  // zero (inaczej po dopasowaniu ekspozycji szkło świeci odbiciem okna, którego w nocy nie ma)
+  const roomLux = kind === 'lamp' ? sky + night : lux;
+  scene.environmentIntensity = clamp(roomLux / 6500, 0.0005, 3);
+  const target = clamp(1.1 * Math.pow(250 / Math.max(lux, 1), 0.75), 0.08, 25);
+  expo += (target - expo) * clamp(real * 2, 0, 1);
+  // widzenie w półmroku (pręciki): mniej barw i chłodniej poniżej ok. 10 lx (przybliżenie — założenie)
+  const scot = 1 - clamp((Math.log10(Math.max(lux, 0.1)) - 0) / 1.5, 0, 1);
+  look.set({ exposure: expo, saturation: 1 - 0.6 * scot, temperature: -0.12 * scot });
   // krople: odblask z kierunku głównego światła, jasność jak oświetlenie szkła
   view.setLight(kind === 'lamp' ? new THREE.Vector3(0, 0.9, 0.4) : new THREE.Vector3(-0.6, 0.5, 0.6), lux * LUX / Math.PI * 0.35);
 }

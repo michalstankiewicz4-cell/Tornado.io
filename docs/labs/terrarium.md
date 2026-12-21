@@ -72,7 +72,9 @@ ok. 0,03 g na 168 g po roku).
   - Moc: LED ok. 4,6 µmol/J; słońce 4,57 µmol/J PAR, przy PAR ok. 45 % promieniowania.
   - Mgła na szkle zabiera 10 % światła (założenie).
 - **Obraz**: natężenie światła na słoiku ok. 54 lx na µmol/m²/s dla światła dziennego i 70 dla LED (szacunki).
-  Ekspozycja dopasowuje się jak wzrok.
+  Ekspozycja dopasowuje się jak wzrok (do ×25 nocą). Odbicia pokoju na szkle są jasne jak pokój (w południe przy oknie
+  północnym 1, nocą prawie zero). Poniżej ok. 10 lx obraz traci barwy i chłodnieje (widzenie pręcikowe — przybliżenie,
+  założenie).
 
 ### Węgiel: fotosynteza i oddychanie
 
