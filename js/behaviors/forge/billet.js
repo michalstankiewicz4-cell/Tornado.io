@@ -821,7 +821,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   const after = (r) => { B.twisted = false; B.etchMin = 0; return r; };
   // obie strony płasko do grubości t; środek pasa: mediana środków kolumn (grube, nieprzekute końce nie przesuwają go)
   B.grind = function (t) {
-    const mids = [], hs = []; for (let c = 0; c < NC; c++) { mids.push((geo.zb[c] + geo.zt[c]) / 2); hs.push(geo.zt[c] - geo.zb[c]); }
+    const mids = [], hs = []; for (let c = 0; c < NC; c++) { mids.push((geo.zb[c] + geo.zt[c]) / 2); hs.push(geo.H[c]); }
     const zc = median(mids), tt = Math.max(5e-4, Math.min(t, Math.max(...hs)));
     const r = regrid(() => [[0, 1, zc + tt / 2], [0, -1, -(zc - tt / 2)]]);
     let z0 = Infinity; for (let n = 0; n < N; n++) z0 = Math.min(z0, pt(n, 2)); for (let n = 0; n < N; n++) P[n * 3 + 2] -= z0;
@@ -1045,7 +1045,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       outline,
       flat: { bow, at: fromTip(bowAt), twist: tmax > tmin ? tmax - tmin : 0 },
       dents: { depth: dent, at: dentAt, face: dentFace },
-      blade: { top: st3(aT), bottom: st3(aB), te: st3(te), crack, hrc: nh ? hv2hrc(hv / nh) : null, hv: nh ? hv / nh : null, thick: median(Array.from({ length: NC }, (_, c) => geo.zt[c] - geo.zb[c])) },
+      blade: { top: st3(aT), bottom: st3(aB), te: st3(te), crack, hrc: nh ? hv2hrc(hv / nh) : null, hv: nh ? hv / nh : null, thick: median(Array.from({ length: NC }, (_, c) => geo.H[c])) },
     };
   };
   B.etch = function (minutes) { B.etchMin += minutes; B.rev++; };
@@ -1070,7 +1070,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       const h = B.hardness(c); hv += h * v; hvMin = Math.min(hvMin, h); hvMax = Math.max(hvMax, h);
     }
     const mass = V * RHO;
-    const hs = []; for (let c = 0; c < NC; c++) hs.push(geo.zt[c] - geo.zb[c]); hs.sort((a, b) => a - b);
+    const hs = []; for (let c = 0; c < NC; c++) hs.push(geo.H[c]); hs.sort((a, b) => a - b);   // długość kolumny (dodatnia także dla kęsa skręconego o pół obrotu)
     return { L: xmax - xmin, W: ymax - ymin, H: zmax - zmin, Hmed: hs[hs.length >> 1], V, mass, loss, Tavg: Tsum / V, Tmin, Tmax, a: a / V, m: m / V, p: p / V, weld: w / V, crack, burnt, layers: B.layers,
       hv: hv / V, hvMin, hvMax, hrc: hv2hrc(hv / V), hrcMax: hv2hrc(hvMax), hrcMin: hv2hrc(hvMin), scale: scaleThick(mO / V), ops: B.ops.map((o) => o.k), weldOld: B.ops.slice(0, -1).map((o) => o.weld) };
   };
