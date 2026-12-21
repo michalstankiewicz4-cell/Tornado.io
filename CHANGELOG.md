@@ -8,7 +8,7 @@
     Δθ = ηE/Mp), na płask w grubości, na krawędzi — łuk głowni (maczeta). Przy rogu kowal stoi krok w lewo.
   - Szlifierka taśmowa: każda strona (wierzch, spód, oba boki po łuku profilu, oba końce) o zadaną grubość; ostrze
     w przyrządzie kątowym — kąt na stronę z listy (10–30°), obie strony albo jedna, grubość krawędzi.
-  - Ocena wyrobu: gładkość łuku grzbietu i krawędzi, proste boki (wygięcie, skręt), miejscowe zagłębienia, kąt skosu
+  - Ocena wyrobu: obrys w rzucie (pomysł właściciela) — grzbiet i krawędź podzielone na proste i łuki (prosty, łuk, dwa łuki, kilka łuków, ząbki — z kątami, promieniami i miejscem), nierówności jako odchyłki od tych prostych i łuków, proste boki (wygięcie, skręt), miejscowe zagłębienia, kąt skosu
     i jego równość, grubość krawędzi, pęknięcia — z liczbami i jawnymi progami.
   - Przebudowa przekroju przy szlifie zachowuje cały brzeg (płat Coonsa z boków przyciętego wielokąta) — szlif jednej
     ściany nie wyrównuje pozostałych; znacznik szlifu dla każdej ściany kęsa (wzór damastu też na skosie i bokach).

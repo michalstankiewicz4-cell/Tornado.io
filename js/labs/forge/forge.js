@@ -617,15 +617,29 @@ function setPlace(id) {
 }
 // Ocena wyrobu: pomiary z billet.inspect(), progi — jawne założenia (docs/labs/forge.md → „Ocena wyrobu”); kowalskich
 // norm tolerancji dla ręcznie kutej głowni nie ma
-const LIMITS_Q = { arc: 0.3e-3, bow: 0.5e-3, twist: 1, dent: 0.15e-3, angSpread: 1, angSides: 1, te: 1.0e-3, teSpread: 0.2e-3, crack: 0.3 };
+const LIMITS_Q = { outline: 0.3e-3, bow: 0.5e-3, twist: 1, dent: 0.15e-3, angSpread: 1, angSides: 1, te: 1.0e-3, teSpread: 0.2e-3, crack: 0.3 };
 function inspectView(I) {
   const r = I.r, Q = LIMITS_Q, out = [], mm = (v, d = 2) => `${num(v * 1000, d)} mm`;
   if (I.rev !== billet.rev) out.push(el('p', { className: 'note', textContent: T('Wyrób zmienił się od oceny — oceń ponownie.', 'The piece has changed since — inspect again.') }));
   const line = (ok, pl, en) => out.push(el('p', { className: ok ? 'note' : 'warn', textContent: (ok ? '✓ ' : '✗ ') + T(pl, en) }));
   const where = (at) => T(`${num(at * 1000)} mm od sztychu`, `${num(at * 1000)} mm from the tip`);
-  const R = (x) => (Number.isFinite(x) ? mm(x, 0) : '∞');
-  line(r.arc.edge.dev <= Q.arc && r.arc.spine.dev <= Q.arc, `Łuk: krawędź — odchyłka od gładkiej krzywej ${mm(r.arc.edge.dev)} (${where(r.arc.edge.at)}), najmniejszy promień ${R(r.arc.edge.Rmin)}; grzbiet — ${mm(r.arc.spine.dev)}, promień ${R(r.arc.spine.Rmin)} (dopuszczalne ${mm(Q.arc, 1)}).`,
-    `Curve: edge — deviation from a smooth curve ${mm(r.arc.edge.dev)} (${where(r.arc.edge.at)}), smallest radius ${R(r.arc.edge.Rmin)}; spine — ${mm(r.arc.spine.dev)}, radius ${R(r.arc.spine.Rmin)} (limit ${mm(Q.arc, 1)}).`);
+  // obrys w rzucie (właściciel, 2026-12-21): każdy bok podzielony na proste i łuki, odchyłki od nich
+  const segTxt = (g) => (g.type === 'arc'
+    ? T(`łuk ${num(g.turn)}° (promień średni ${num(g.R * 1000)} mm${g.pieces > 1 ? `, najmniejszy ${num(g.Rmin * 1000)} mm` : ''}, `, `curve ${num(g.turn)}° (mean radius ${num(g.R * 1000)} mm${g.pieces > 1 ? `, smallest ${num(g.Rmin * 1000)} mm` : ''}, `)
+    : T(`prosta ${num(g.len * 1000)} mm (`, `straight ${num(g.len * 1000)} mm (`)) + T(`${num(g.to * 1000)}–${num(g.from * 1000)} mm od sztychu, odchyłka ${mm(g.dev)})`, `${num(g.to * 1000)}–${num(g.from * 1000)} mm from the tip, deviation ${mm(g.dev)})`);
+  const sideTxt = (o) => {
+    if (o.kind === 'teeth') return T(`ząbki (${o.teeth}, głębokość do ${num(o.toothDepth * 1000, 1)} mm)`, `teeth (${o.teeth}, up to ${num(o.toothDepth * 1000, 1)} mm deep)`);
+    const names = { straight: ['prosty', 'straight'], arc: ['łuk', 'one curve'], arcs2: ['dwa łuki', 'two curves'], arcsN: [`${o.arcs.length} łuki`, `${o.arcs.length} curves`] }[o.kind];
+    const same = o.arcs.every((a) => a.sign === o.arcs[0].sign), dir = o.arcs.length > 1 ? T(same ? ' w tę samą stronę' : ' w przeciwne strony (esowato)', same ? ' in the same direction' : ' in opposite directions (S-shaped)') : '';
+    return T(names[0], names[1]) + dir + ' — ' + o.segs.map(segTxt).join('; ');
+  };
+  out.push(el('p', { className: 'note', textContent: T(`Grzbiet: ${sideTxt(r.outline.spine)}.`, `Spine: ${sideTxt(r.outline.spine)}.`) }),
+    el('p', { className: 'note', textContent: T(`Krawędź: ${sideTxt(r.outline.edge)}.`, `Edge: ${sideTxt(r.outline.edge)}.`) }));
+  if (r.outline.spine.kind !== 'teeth' && r.outline.edge.kind !== 'teeth') {
+    const od = r.outline.spine.dev >= r.outline.edge.dev ? { v: r.outline.spine.dev, at: r.outline.spine.devAt, s: T('grzbiet', 'spine') } : { v: r.outline.edge.dev, at: r.outline.edge.devAt, s: T('krawędź', 'edge') };
+    line(od.v <= Q.outline, `Nierówności obrysu: największa odchyłka od prostych i łuków ${mm(od.v)} (${od.s}, ${where(od.at)}; dopuszczalne ${mm(Q.outline, 1)}).`,
+      `Outline unevenness: largest deviation from the straights and curves ${mm(od.v)} (${od.s}, ${where(od.at)}; limit ${mm(Q.outline, 1)}).`);
+  }
   line(r.flat.bow <= Q.bow && r.flat.twist <= Q.twist, `Boki proste: wygięcie poza płaszczyznę ${mm(r.flat.bow)} (${where(r.flat.at)}), skręt ${num(r.flat.twist, 1)}° (dopuszczalne ${mm(Q.bow, 1)} i ${num(Q.twist)}°).`,
     `Straight sides: bow out of plane ${mm(r.flat.bow)} (${where(r.flat.at)}), twist ${num(r.flat.twist, 1)}° (limits ${mm(Q.bow, 1)} and ${num(Q.twist)}°).`);
   const face = r.dents.face === 'top' ? T('wierzch', 'top') : T('spód', 'bottom');
