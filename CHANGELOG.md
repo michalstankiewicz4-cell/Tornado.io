@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.113.0 — 2026-12-22
+- Terrarium 0.4.0 (prośba właściciela: „dodaj nakarm”): przycisk **Nakarm** — 20 / 50 / 100 / 200 mg suszonych
+  opadłych liści na ziemię (pokarm dżdżownic, ślimaków, równonogów; pleśń też z nich korzysta), bilans węgla liczy
+  dodany węgiel, w pomiarach „Dokarmiono (razem)”.
+- Ślimak w ruchu: muszla leży nisko na nodze (noga wychodzi z otworu), nie unosi się nad nią (zgłoszenie właściciela).
+- Tlen ogranicza oddychanie (ziemia, rozkład liści, pleśń, zwierzęta, rośliny nocą) — czynnik Michaelisa–Menten jak
+  w modelu DAMM (Davidson i in. 2012), K = 2 % O₂ (założenie); zwierzęta poniżej 2 % O₂ giną. Wcześniej przy dużym
+  rozkładzie tlen mógł spaść do zera, a CO₂ dalej rosło.
+
 ## 0.112.2 — 2026-12-22
 - Terrarium 0.3.2 (właściciel: „nie ma samca i samicy — po dwa identyczne z drobnymi naturalnymi różnicami”): ślimaki
   w słoiku z jednej odmiany muszli (barwa, pasy, warga), różnią się masą (±10 %) i odcieniem ciała; dżdżownice masą.

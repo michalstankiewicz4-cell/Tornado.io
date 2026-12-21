@@ -33,6 +33,11 @@ i fitonię (*Fittonia albivenis*). Rosiczkę pominięto: potrzebuje innego podł
 - **Podlej** (właściciel, 2026-12-21): 5, 10, 20 albo 50 ml wody na ziemię (`waterTerrarium` w symulacji). Nadmiar
   ponad pojemność polową ścieka do drenażu w kolejnych krokach. Bilans wody liczy dolaną wodę; w pomiarach widać
   „Dolano (razem)”.
+- **Nakarm** (właściciel, 2026-12-22): 20, 50, 100 albo 200 mg (sucha masa) suszonych opadłych liści na ziemię
+  (`feedTerrarium`) — naturalny pokarm dżdżownic, ślimaków i równonogów (martwe szczątki roślin), korzysta z nich też
+  pleśń. Bilans węgla liczy dodany węgiel; w pomiarach „Dokarmiono (razem)”. Wynik modelu: w szczelnym słoiku węgiel
+  z pokarmu zostaje w środku — przy 100 mg na tydzień CO₂ dochodzi do ok. 20 %, tlen spada do kilku procent
+  i dżdżownice giną od CO₂; ślimaki przybierają na wadze. Zdjęta zakrętka wyrównuje CO₂ z pokojem w ok. pół godziny.
 
 ## Model
 
@@ -77,6 +82,12 @@ ok. 0,03 g na 168 g po roku).
   założenie).
 
 ### Węgiel: fotosynteza i oddychanie
+
+- **Tlen**: oddychanie tlenowe (ziemia, rozkład opadłych liści, pleśń, zwierzęta, ciemne oddychanie roślin) ograniczone
+  czynnikiem Michaelisa–Menten jak w modelu DAMM (Davidson i in. 2012): O₂ / (O₂ + K), unormowanym do 1 przy 20,95 %.
+  K = 2 % O₂ w powietrzu słoika (założenie — wartości do zacytowania nie znalazłem). Rozkład beztlenowy (fermentacja,
+  metan) nie jest liczony. Zwierzęta poniżej 2 % O₂: połowa ginie w ciągu 2 dni (założenie; ślimaki z rodzaju *Helix*
+  znoszą 24–48 h bez tlenu, obniżając metabolizm).
 
 - **Liście paproci i fitonii**: A = Amax·I/(I + Ik)·fCO₂·fT − Rd.
   - Rośliny cienia: Amax 0,6–5,2 µmol/m²/s, punkt kompensacji świetlnej 4–6,5 µmol/m²/s (Zotz, Winter 2001).
@@ -236,6 +247,7 @@ są w bilansach słoika; martwe ciało idzie do opadłych liści, woda z niego d
   - ciało od jasnoszarego do czarnego (Cain, Sheppard 1952);
   - kształt muszli: rurka na spirali logarytmicznej, promień 2× na skręt, rurka 0,92 promienia spirali, oś opada
     o 1,8 promienia, 4,75 skrętu (założenia, dobrane do wymiarów: wysokość ok. 0,7 szerokości);
+  - w ruchu muszla leży na nodze: brzeg otworu na 0,25 wysokości nogi, otwór nad środkiem nogi (noga wychodzi z otworu);
   - ciało: noga 1,4 szerokości muszli, górne czułki z oczami ok. 0,45, dolne 0,15 szerokości (założenia z proporcji);
   - ruch: 0,826 cm na dobę w terenie (ADW) — tylko nocą, gdy żeruje; za dnia i w uśpieniu ciało schowane w muszli
     (muszla leży otworem w dół);
@@ -250,8 +262,8 @@ są w bilansach słoika; martwe ciało idzie do opadłych liści, woda z niego d
   przez 14 h CO₂ trzyma się ok. 300–10 000 ppm. Relacje z doświadczeń mówią o CO₂ ponad 40 000 ppm i obumarłych
   roślinach w zamkniętym słoiku oraz o siewkach, które ginęły ponad 10 000 ppm. **Szkodliwość wysokiego CO₂ dla roślin
   nie jest liczona**: okno pomiarów tylko ostrzega ponad 10 000 ppm.
-- **O₂**: nie wpływa na fotosyntezę (fotooddychanie, zależność punktu kompensacji od O₂/CO₂ — Tolbert) ani na
-  oddychanie.
+- **O₂**: nie wpływa na fotosyntezę (fotooddychanie, zależność punktu kompensacji od O₂/CO₂ — Tolbert). Ogranicza
+  oddychanie (wyżej), ale bez rozkładu beztlenowego.
 - **Zwierzęta**:
   - Masa skoczogonków i równonogów nie jest liczona w bilansie węgla. Zjedzone przez nie wraca jako CO₂.
   - Dżdżownice i ślimaki się nie rozmnażają (właściciel: tylko para dla wyglądu).
@@ -304,6 +316,9 @@ są w bilansach słoika; martwe ciało idzie do opadłych liści, woda z niego d
 - De Smet W. H. O. (1982). Shell colour and banding polymorphism in *Cepaea nemoralis* from the Belgian coastal dune
   region. Biol. Jb. Dodonaea 50, 182–201.
 - Cain A. J., Sheppard P. M. (1950, 1952). Heredity — barwy i pasy muszli, barwa ciała.
+- Davidson E. A., Samanta S., Caramori S. S., Savage K. (2012). The Dual Arrhenius and Michaelis–Menten kinetics model
+  for decomposition of soil organic matter at hourly to seasonal time scales. Global Change Biology 18, 371–384.
+- Anoxic survival in *Helix aspersa* (University of Cambridge, 2007); Helix pomatia — hemolimfa w beztlenowości do 45 h.
 - Fountain M. T., Hopkin S. P. (2005). *Folsomia candida* (Collembola): a „standard” soil arthropod. Annu. Rev.
   Entomol. 50, 201–222.
 
@@ -317,4 +332,5 @@ są w bilansach słoika; martwe ciało idzie do opadłych liści, woda z niego d
 - `lid()`: zdejmuje albo zakłada zakrętkę.
 - W `state()`: `worms`, `snails` (masa, życie, stan), `food` (czynniki żerowania), `pH`.
 - `water(ml)`: podlewa.
+- `feed(mg)`: dokarmia suszonymi liśćmi.
 - `pause(on)`, `frame(dt)`, `objects()`.

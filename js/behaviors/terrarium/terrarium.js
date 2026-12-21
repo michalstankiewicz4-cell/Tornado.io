@@ -46,6 +46,12 @@ export const PLANTS = {
 export const crownR = (p) => (PLANTS[p.kind].crown || 0) * Math.cbrt(Math.max(0, p.B) / 1e-3);
 const GAMMA = 50e-6, KC = 400e-6, Q10 = 2, YG = 0.75, CDRY = 12 / 0.45;   // CDRY: g suchej masy na mol C (45 % węgla)
 const CO2_FIX = (C) => Math.max(0, C - GAMMA) / (C - GAMMA + KC) / ((400e-6 - GAMMA) / (400e-6 - GAMMA + KC));
+// tlen: oddychanie tlenowe (ziemia, rozkład liści, pleśń, zwierzęta, ciemne oddychanie roślin) ograniczone czynnikiem
+// Michaelisa–Menten jak w modelu DAMM (Davidson i in. 2012): O₂ / (O₂ + K), unormowane do 1 przy 20,95 %; K = 2 % O₂
+// w powietrzu słoika (założenie — wartości do zacytowania nie znalazłem). Bez tlenu rozkład beztlenowy (fermentacja,
+// metan) nie jest liczony.
+export const KO2 = 0.02;
+export const fO2 = (x) => (Math.max(0, x) / (Math.max(0, x) + KO2)) / (0.2095 / (0.2095 + KO2));
 const fTph = (T) => Math.exp(-(((T - 22) / 12) ** 2));   // optimum ok. 22 °C (założenie)
 const q10 = (T, ref = 20) => Q10 ** ((T - ref) / 10);
 // skropliny: kropla zjeżdża po pionowym szkle, gdy m·g > w·γ·(cos θr − cos θa) (Furmidge 1962); θa 40°, θr 15° (szkło,
@@ -132,6 +138,10 @@ export function createTerrarium(o = {}) {
 // podlewanie (właściciel, 2026-12-21): woda z konewki wsiąka w ziemię (nadmiar ponad pojemność polową ścieka do drenażu
 // w kolejnych krokach); bilans wody liczy dolaną wodę (W0)
 export function waterTerrarium(T, kg) { const w = Math.max(0, kg); T.Wsoil += w; T.W0 += w; T.watered = (T.watered || 0) + w; return w; }
+
+// dokarmianie (właściciel, 2026-12-22: „dodaj nakarm”): suszone opadłe liście na ziemię — naturalny pokarm dżdżownic,
+// ślimaków i równonogów (martwe szczątki roślin), podłoże dla pleśni; masa sucha [kg]; bilans węgla liczy dodany węgiel
+export function feedTerrarium(T, kg) { const m = Math.max(0, kg); T.litter += m; T.Cair0 += m * 1000 / CDRY; T.fed = (T.fed || 0) + m; return m; }
 
 // bilanse (do sprawdzania): węgiel [mol], woda [kg]
 export function carbon(T) {
@@ -221,7 +231,7 @@ function step(T, h) {
   const Pabs = L.W * fog * 0.88 * A0 * 0.85, Ploss = U * (Awall + Alid) * (T.Ts - T.Troom) + 5 * A0 * (T.Ts - T.Troom), Plat = (V.soil + V.leaf) * LV;
   T.Ts += (Pabs - Ploss - Plat) * h / Cs;
   // gazy: fotosynteza i oddychanie roślin
-  const nAir = P0 * T.Vair / (RG * (T.Ts + 273.15)), Ca = T.nCO2 / nAir, fC = CO2_FIX(Ca), fT = fTph(T.Ts), rT = q10(T.Ts);
+  const nAir = P0 * T.Vair / (RG * (T.Ts + 273.15)), Ca = T.nCO2 / nAir, fC = CO2_FIX(Ca), fT = fTph(T.Ts), rT = q10(T.Ts), fOx = fO2(T.nO2 / nAir);
   let dCO2 = 0;
   // korony: pokrycie dna fc i LAI pod koronami; światło z boku (przez szkło) dochodzi do dna przy ściance — przy oknie
   // ok. 60 % światła z boku, przy lampie nad słoikiem ok. 10 % (założenia)
@@ -238,11 +248,11 @@ function step(T, h) {
     if (P.moss) {
       const I = Iin * (side * 0.7 + (1 - side) * (1 - fcov + fcov * Math.exp(-0.7 * LAIc))), wM = clamp((T.rhoV / rhoSat(T.Ts) - 0.6) / 0.3, 0, 1);   // mech wysycha przy wilgotności < 90 % (założenie)
       gross = P.Pm * I / (I + P.Ik) * fC * fT * wM * p.B * 1000 / 44 / 1000 / 3600;   // mg CO₂/g/h → mol/s
-      resp = P.Rm * q10(T.Ts, 15) * p.B * 1000 / 44 / 1000 / 3600 * (0.3 + 0.7 * wM);
+      resp = P.Rm * q10(T.Ts, 15) * p.B * 1000 / 44 / 1000 / 3600 * (0.3 + 0.7 * wM) * fOx;
     } else {
       const la = P.fLeaf * p.B / P.LMA, L2 = Math.max(1e-6, LAIc), Iav = Iin * (1 - Math.exp(-0.7 * L2)) / (0.7 * L2);
       gross = P.Amax * Iav / (Iav + P.Ik) * fC * fT * wilt * la * 1e-6;
-      resp = P.Rd * rT * la * 1e-6 + P.maint * rT * (1 - P.fLeaf) * p.B * 1000 / CDRY / 86400;
+      resp = (P.Rd * rT * la * 1e-6 + P.maint * rT * (1 - P.fLeaf) * p.B * 1000 / CDRY / 86400) * fOx;
     }
     rates.push({ gross, resp }); uptake += Math.max(0, gross - resp) * crowd * YG;
   }
@@ -264,14 +274,14 @@ function step(T, h) {
   });
   // ziemia: rozkład węgla łatwego i powolny rozkład podłoża, wilgotność i temperatura (Q10 = 2)
   const fW = thetaS < S.fc ? clamp(thetaS / S.fc, 0, 1) : clamp(1 - 0.5 * (thetaS - S.fc) / Math.max(1e-6, S.por - S.fc), 0.5, 1);
-  const rLab = T.kLab * T.Clab * fW * rT, rSt = T.rStab * T.Msoil * fW * rT;   // kg C/s
+  const rLab = T.kLab * T.Clab * fW * rT * fOx, rSt = T.rStab * T.Msoil * fW * rT * fOx;   // kg C/s
   T.Clab = Math.max(0, T.Clab - rLab * h); T.CstabOut += rSt / 0.012 * h;
   dCO2 += (rLab + rSt) / 0.012 * h;
   // opadłe liście: rozkład bakteryjny (0,005 /dobę — założenie) i pleśń
   const RH = T.rhoV / rhoSat(T.Ts);
-  const dec = T.litter * 0.005 / 86400 * fW * rT * h; T.litter -= dec; dCO2 += dec * 1000 / CDRY;
+  const dec = T.litter * 0.005 / 86400 * fW * rT * fOx * h; T.litter -= dec; dCO2 += dec * 1000 / CDRY;
   // pleśń: rośnie na opadłych liściach przy wilgotności > 80 % (aw > 0,8 — założenie), 1,5 /dobę maks., wydajność 0,4
-  const fRH = clamp((RH - 0.8) / 0.15, 0, 1), mu = 1.5 / 86400 * fRH * rT * T.litter / (T.litter + 0.05e-3);
+  const fRH = clamp((RH - 0.8) / 0.15, 0, 1), mu = 1.5 / 86400 * fRH * rT * fOx * T.litter / (T.litter + 0.05e-3);
   const gMold = Math.min(T.litter * 0.4, T.mold * mu * h);
   T.mold += gMold; T.litter -= gMold / 0.4; dCO2 += gMold / 0.4 * 0.6 * 1000 / CDRY;
   { const dm = Math.min(T.mold - 1e-7, T.mold * 0.05 / 86400 * h); if (dm > 0) { T.mold -= dm; T.litter += dm; } }   // obumarła grzybnia wraca do szczątków (0,05 /dobę — założenie)
@@ -289,7 +299,7 @@ function step(T, h) {
   const eat = Math.min(T.litter, T.isopods * 50e-6 * 0.05 / 86400 * litFood * rT * h);
   T.litter -= eat; dCO2 += eat * 1000 / CDRY;   // masa równonogów pominięta
   T.isopods = Math.max(0, T.isopods * (1 + ((0.005 * litFood - 0.004 - 0.03 * (1 - litFood)) / 86400) * h));
-  dCO2 += animals(T, h, { RH, Iin, rT, fW, Ca });
+  dCO2 += animals(T, h, { RH, Iin, rT, fW, Ca, fOx, O2: T.nO2 / nAir });
   // CO₂ i O₂ (iloraz oddechowy i fotosyntetyczny 1); wymiana z pokojem przez zakrętkę
   T.nCO2 = Math.max(0, T.nCO2 + dCO2); T.nO2 = Math.max(0, T.nO2 - dCO2);
   // woda związana i uwalniana: 1 H₂O na 1 CO₂ (fotosynteza wiąże, oddychanie oddaje)
@@ -302,7 +312,7 @@ function step(T, h) {
 
 // dżdżownice i ślimaki: jedzenie (opadłe liście i pleśń; dżdżownice też łatwo rozkładalny węgiel ziemi, ślimaki ok. 9 %
 // świeżych roślin), przyswojenie, oddychanie, wzrost albo spalanie ciała; zwraca CO₂ [mol] w kroku h
-function animals(T, h, { RH, Iin, Ca }) {
+function animals(T, h, { RH, Iin, Ca, fOx, O2 }) {
   const S = T.S, Ts = T.Ts, mol = P0 * 1e-9 / (RG * (Ts + 273.15));   // mol gazu w 1 µl
   // wilgotność: 70–85 % wody w podłożu organicznym (Hartenstein) to stan bliski pojemności polowej — miarą jest θ / θ_fc
   // (0,5 → bez żerowania, 0,8 i więcej → pełne; założenie)
@@ -313,8 +323,8 @@ function animals(T, h, { RH, Iin, Ca }) {
   const fTs = 2 ** ((Math.min(Ts, 20) - 15) / 10);
   // zapotrzebowanie [kg suchej masy / s]
   const W = T.worms.filter((a) => a.alive), Sn = T.snails.filter((a) => a.alive);
-  const dW = W.map((a) => WORM.eat * a.m / 86400 * fTw * fM * fpH);
-  const dS = Sn.map((a) => (sState === 'active' ? 2 : 0) * SNAIL.eat * a.m * (1 - SNAIL.water) / 86400 * fTs);   // żer nocą: dobowa porcja w nocy (założenie: noc to połowa doby)
+  const dW = W.map((a) => WORM.eat * a.m / 86400 * fTw * fM * fpH * fOx);
+  const dS = Sn.map((a) => (sState === 'active' ? 2 : 0) * SNAIL.eat * a.m * (1 - SNAIL.water) / 86400 * fTs * fOx);   // żer nocą: dobowa porcja w nocy (założenie: noc to połowa doby)
   const litAvail = T.litter + Math.max(0, T.mold - 1e-7);
   const wantLit = (dW.reduce((s, v) => s + v, 0) + dS.reduce((s, v) => s + v, 0) * (1 - SNAIL.green)) * h;
   const fL = wantLit > 0 ? Math.min(1, litAvail / wantLit) : 1;
@@ -340,6 +350,9 @@ function animals(T, h, { RH, Iin, Ca }) {
   // CO₂: z dwóch LC50 (14 i 7 dni) — ryzyko rośnie wykładniczo; poniżej 10 % nie liczone (poza zakresem badań — założenie)
   const hzCO2 = Ca >= 0.1 ? Math.LN2 / (14 * 86400) * Math.exp(Math.LN2 / (0.2639 - 0.1778) * (Ca - 0.1778)) : 0;
   const hzPH = S.pH < WORM.pHlow ? Math.log(100) / (7 * 86400) : 0;
+  // niedotlenienie: poniżej 2 % O₂ połowa zwierząt ginie w ciągu 2 dni (założenie; ślimaki z rodzaju Helix znoszą
+  // beztlenowe 24–48 h, obniżając metabolizm)
+  const hzO2 = O2 < 0.02 ? Math.LN2 / (2 * 86400) : 0;
   W.forEach((a, i) => {
     const lit = dW[i] * fL * h; take(lit);
     // reszta głodu — samo podłoże: przyswajalna jest tylko część łatwo rozkładalna (C_lab / cały węgiel podłoża, ok. 45 %
@@ -349,10 +362,10 @@ function animals(T, h, { RH, Iin, Ca }) {
     const soilC = Math.min(T.Clab, soilIn * 0.45 * labF * WORM.AE); T.Clab -= soilC;
     const A = (lit * WORM.AE * 1000 / CDRY + soilC / 0.012) / h;
     T.Clab += lit * (1 - WORM.AE) * 0.45;   // odchody z liści (koprolity) — węgiel do ziemi
-    const R = qW * a.m * 1000 * mol / 3600;
+    const R = qW * a.m * 1000 * mol / 3600 * fOx;
     dCO2 += body(a, WORM.water, A - R, R, WORM.max);
     a.dist += 0.03 / 3600 * h * fM;   // ruch tylko na obrazie: ok. 3 cm/h (założenie)
-    if (a.m < 0.5 * a.mMax || T.rand() < 1 - Math.exp(-(hzCO2 + hzPH) * h)) die(a, WORM.water);
+    if (a.m < 0.5 * a.mMax || T.rand() < 1 - Math.exp(-(hzCO2 + hzPH + hzO2) * h)) die(a, WORM.water);
   });
   Sn.forEach((a, i) => {
     a.state = sState;
@@ -362,10 +375,10 @@ function animals(T, h, { RH, Iin, Ca }) {
     const A = (lit * SNAIL.AE + green * SNAIL.AEgreen) * 1000 / CDRY / h;
     T.Clab += (lit * (1 - SNAIL.AE) + green * (1 - SNAIL.AEgreen)) * 0.45;
     const q = sState === 'active' ? SNAIL.qAct : sState === 'rest' ? SNAIL.qRest : SNAIL.qDorm;
-    const R = q * 1000 * 2 ** ((Ts - 20) / 10) * a.m * 1000 * mol / 3600;   // cm³ → µl, na gram świeżej tkanki
+    const R = q * 1000 * 2 ** ((Ts - 20) / 10) * a.m * 1000 * mol / 3600 * fOx;   // cm³ → µl, na gram świeżej tkanki
     dCO2 += body(a, SNAIL.water, A - R, R, SNAIL.tissue * 1.2);
     if (sState === 'active') a.dist += SNAIL.speed * 2 * h;   // 0,826 cm na dobę w terenie (ADW) — ruch nocą
-    if (a.m < 0.5 * a.mMax) die(a, SNAIL.water);
+    if (a.m < 0.5 * a.mMax || T.rand() < 1 - Math.exp(-hzO2 * h)) die(a, SNAIL.water);
   });
   T.foodW = { fM, fpH, fTw, fL, sState };
   return dCO2;
@@ -382,7 +395,7 @@ export function terrariumStats(T) {
     theta, wet: theta / T.S.fc, pool: T.Wpool, soilW: T.Wsoil, glassW, slid: T.slid, film: Array.from(T.film), lidFilm: T.lidFilm,
     drop: dropRadius(Math.max(...T.film)), plants: T.plants.map((p) => ({ kind: p.kind, B: p.B, alive: p.alive, net: (p.gross || 0) - (p.resp || 0) })),
     litter: T.litter, mold: T.mold, springtails: T.springtails, isopods: T.isopods, Clab: T.Clab, dead: T.dead.slice(), flux: { ...T.flux },
-    carbon: carbon(T), water: water(T), watered: T.watered || 0, lid: T.o.lid,
+    carbon: carbon(T), water: water(T), watered: T.watered || 0, fed: T.fed || 0, lid: T.o.lid,
     worms: T.worms.map((a) => ({ m: a.m, alive: a.alive, adult: a.m >= WORM.mature })), snails: T.snails.map((a) => ({ m: a.m, alive: a.alive, state: a.state, colour: a.colour, bands: a.bands })), food: T.foodW || {}, pH: T.S.pH,
   };
 }

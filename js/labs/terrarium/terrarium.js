@@ -8,7 +8,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
 import { worldUV } from '../../models/workshop/stone-saw.js';
-import { JARS, SOILS, PLANTS, createTerrarium, stepTerrarium, terrariumStats, lightAt, waterTerrarium } from '../../behaviors/terrarium/terrarium.js';
+import { JARS, SOILS, PLANTS, createTerrarium, stepTerrarium, terrariumStats, lightAt, waterTerrarium, feedTerrarium } from '../../behaviors/terrarium/terrarium.js';
 import { createTerrariumMesh } from '../../models/terrarium/terrarium-mesh.js';
 import { loadState, pick } from '../shared/saved.js';
 import { T, translateDom } from '../building/lang.js';
@@ -27,14 +27,14 @@ const SPEEDS = [[1, T('1 s/s (zwykły czas)', '1 s/s (real time)')], [60, '1 min
 const DEF = {
   jar: 'jar1', drain: 25, water: 30, charcoal: 5, separator: true, soil: 'peat', soilH: 40, wet: 80,
   moss: 50, fern: 1, fittonia: 1, springtails: 20, isopods: 0, worms: 2, snails: 2, rocks: 2, lid: 'sealed',
-  light: 'north', ppfd: 120, hours: 12, Tday: 22, Tnight: 18, seed: 1, speed: 3600, pour: 10,
+  light: 'north', ppfd: 120, hours: 12, Tday: 22, Tnight: 18, seed: 1, speed: 3600, pour: 10, feed: 50,
 };
 const CH = {
   jar: Object.keys(JARS), soil: Object.keys(SOILS), lid: Object.keys(LIDS), light: Object.keys(LIGHTS), speed: SPEEDS.map((s) => s[0]),
   drain: (v) => v >= 0 && v <= 40, water: (v) => v >= 0 && v <= 300, charcoal: (v) => v >= 0 && v <= 15, soilH: (v) => v >= 15 && v <= 60, wet: (v) => v >= 20 && v <= 130,
   moss: (v) => v >= 0 && v <= 100, fern: (v) => Number.isInteger(v) && v >= 0 && v <= 3, fittonia: (v) => Number.isInteger(v) && v >= 0 && v <= 3, springtails: (v) => Number.isInteger(v) && v >= 0 && v <= 200,
   isopods: (v) => Number.isInteger(v) && v >= 0 && v <= 10, worms: (v) => Number.isInteger(v) && v >= 0 && v <= 4, snails: (v) => Number.isInteger(v) && v >= 0 && v <= 2, rocks: (v) => Number.isInteger(v) && v >= 0 && v <= 4, ppfd: (v) => v >= 10 && v <= 1500, hours: (v) => v >= 0 && v <= 24,
-  pour: [5, 10, 20, 50], Tday: (v) => v >= 5 && v <= 35, Tnight: (v) => v >= 0 && v <= 35, seed: (v) => Number.isInteger(v) && v > 0, separator: (v) => typeof v === 'boolean',
+  pour: [5, 10, 20, 50], feed: [20, 50, 100, 200], Tday: (v) => v >= 5 && v <= 35, Tnight: (v) => v >= 0 && v <= 35, seed: (v) => Number.isInteger(v) && v > 0, separator: (v) => typeof v === 'boolean',
 };
 const S = loadState(KEY, DEF, CH);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
@@ -240,7 +240,7 @@ const ui = {
         [T('Skoczogonki', 'Springtails'), `${big(st.springtails)}`], ...(S.isopods || st.isopods ? [[T('Równonogi', 'Isopods'), `${big(st.isopods)}`]] : []),
         ...st.worms.map((a, i) => [`${T('Dżdżownica', 'Worm')} ${i + 1}`, a.alive ? `${num(a.m * 1e6)} mg${a.adult ? T(' · dorosła (siodełko)', ' · adult (clitellum)') : T(' · młoda', ' · juvenile')}` : T('padła (do szczątków)', 'dead (to litter)')]),
         ...st.snails.map((a, i) => [`${T('Ślimak', 'Snail')} ${i + 1} (${T(...SHELL[a.colour])}, ${a.bands})`, a.alive ? `${num(a.m * 1e6)} mg ${T('ciała', 'body')} · ${T(...SSTATE[a.state] || SSTATE.rest)}` : T('padł — została muszla', 'dead — the shell remains')]),
-        [T('Opadłe liście', 'Leaf litter'), `${num(st.litter * 1e6)} mg`], [T('Pleśń', 'Mould'), `${num(st.mold * 1e6, 1)} mg`]]),
+        [T('Opadłe liście', 'Leaf litter'), `${num(st.litter * 1e6)} mg`], ...(st.fed ? [[T('Dokarmiono (razem)', 'Fed (total)'), `${num(st.fed * 1e6)} mg`]] : []), [T('Pleśń', 'Mould'), `${num(st.mold * 1e6, 1)} mg`]]),
     ];
     if (st.worms.some((a) => a.alive)) {
       if (st.pH < 5) out.push(el('p', { className: 'warn', textContent: T('Podłoże ma pH < 5 — dżdżownice giną w ciągu tygodnia.', 'Substrate pH < 5 — worms die within a week.') }));
@@ -294,6 +294,8 @@ function bar() {
   for (const [v, nm] of SPEEDS) { const b = el('button', { type: 'button', textContent: nm, title: T('Tempo czasu', 'Time pace'), className: v === S.speed ? 'on' : '' }); b.onclick = () => { S.speed = v; save(); bar(); }; sp.append(b); }
   $('play').textContent = SIM.playing ? T('Pauza', 'Pause') : T('Dalej', 'Play');
   if (sim) $('lid').textContent = sim.o.lid === 'open' ? T('Zamknij zakrętkę', 'Close the lid') : T('Otwórz zakrętkę', 'Open the lid');
+  const fs = $('feedSeg'); fs.replaceChildren();
+  for (const v of CH.feed) { const b = el('button', { type: 'button', textContent: `${v} mg`, title: T('Ile suszonych liści (sucha masa) przy dokarmianiu', 'How many dried leaves (dry mass) per feeding'), className: v === S.feed ? 'on' : '' }); b.onclick = () => { S.feed = v; save(); bar(); }; fs.append(b); }
   const ps = $('pourSeg'); ps.replaceChildren();
   for (const v of CH.pour) { const b = el('button', { type: 'button', textContent: `${v} ml`, title: T('Ile wody przy podlaniu', 'How much water per watering'), className: v === S.pour ? 'on' : '' }); b.onclick = () => { S.pour = v; save(); bar(); }; ps.append(b); }
 }
@@ -306,7 +308,10 @@ function toggleLid() { sim.o.lid = sim.o.lid === 'open' ? lidClosedKind() : 'ope
 function pourWater(ml = S.pour) { waterTerrarium(sim, ml / 1000); view.update(sim, sim.t); flash(T(`Podlano ${ml} ml`, `Watered ${ml} ml`)); ui.measure(); status(); return ml; }
 let flashMsg = '', flashT = 0;
 function flash(m) { flashMsg = m; flashT = 3; }
+// dokarmianie (właściciel, 2026-12-22): S.feed mg suszonych liści na ziemię
+function feed(mg = S.feed) { feedTerrarium(sim, mg * 1e-6); view.update(sim, sim.t); flash(T(`Dokarmiono: ${mg} mg suszonych liści`, `Fed: ${mg} mg of dried leaves`)); ui.measure(); status(); return mg; }
 $('lid').onclick = () => toggleLid();
+$('feed').onclick = () => feed();
 $('pour').onclick = () => pourWater();
 function status() {
   const st = terrariumStats(sim), hh = Math.floor(st.hour), mm = Math.floor((st.hour - hh) * 60);
@@ -338,7 +343,7 @@ window.TerrariumApi = {
   build() { build(); return terrariumStats(sim); },
   advance(sec) { advance(sec); view.update(sim, sim.t); ui.measure(); status(); return terrariumStats(sim); },
   camera(o = {}) { Object.assign(CAM, o); return { ...CAM }; },
-  lid: () => toggleLid(), water: (ml) => pourWater(Number.isFinite(ml) && ml > 0 && ml <= 200 ? ml : S.pour),
+  lid: () => toggleLid(), feed: (mg) => feed(Number.isFinite(mg) && mg > 0 && mg <= 2000 ? mg : S.feed), water: (ml) => pourWater(Number.isFinite(ml) && ml > 0 && ml <= 200 ? ml : S.pour),
   pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
   objects: () => ({ scene, camera, sim, view, renderOnce: (cam) => look.render(scene, cam || camera) }),
 };

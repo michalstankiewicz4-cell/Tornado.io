@@ -483,7 +483,9 @@ export function createTerrariumMesh(T) {
       const ap = e.shell.geometry.userData.aperture.dir, want = active ? new THREE.Vector3(1, -0.55, 0).normalize() : new THREE.Vector3(0.25, -1, 0).normalize();
       e.shell.quaternion.setFromUnitVectors(ap, want); e.shell.position.set(0, 0, 0); e.shell.updateMatrix();
       const bb = new THREE.Box3().setFromBufferAttribute(e.shell.geometry.attributes.position).applyMatrix4(e.shell.matrix);
-      e.shell.position.set(active ? -0.1 * e.W - (bb.min.x + bb.max.x) / 2 : -(bb.min.x + bb.max.x) / 2, (active ? e.Hh * 0.8 : 0.0005) - bb.min.y, -(bb.min.z + bb.max.z) / 2);
+      // w ruchu noga wychodzi z otworu muszli: muszla leży nisko na nodze (najniższy punkt — brzeg otworu — na 0,25 wysokości
+      // nogi), przesunięta do tyłu tak, by otwór był nad środkiem nogi
+      e.shell.position.set(active ? -0.18 * e.W - (bb.min.x + bb.max.x) / 2 : -(bb.min.x + bb.max.x) / 2, (active ? e.Hh * 0.25 : 0.0005) - bb.min.y, -(bb.min.z + bb.max.z) / 2);
     });
   }
   const cnt = { moss: 0, fern: 0, fittonia: 0, litter: 0, mold: 0, springtails: 0, isopods: 0 };
