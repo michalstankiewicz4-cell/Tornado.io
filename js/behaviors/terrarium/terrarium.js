@@ -104,6 +104,10 @@ export function createTerrarium(o = {}) {
   return T;
 }
 
+// podlewanie (właściciel, 2026-12-21): woda z konewki wsiąka w ziemię (nadmiar ponad pojemność polową ścieka do drenażu
+// w kolejnych krokach); bilans wody liczy dolaną wodę (W0)
+export function waterTerrarium(T, kg) { const w = Math.max(0, kg); T.Wsoil += w; T.W0 += w; T.watered = (T.watered || 0) + w; return w; }
+
 // bilanse (do sprawdzania): węgiel [mol], woda [kg]
 export function carbon(T) {
   // węgiel z wolnego rozkładu podłoża (CstabOut) przybywa z puli nieliczonej, wymiana z pokojem (Cleak) ubywa
@@ -279,6 +283,6 @@ export function terrariumStats(T) {
     theta, wet: theta / T.S.fc, pool: T.Wpool, soilW: T.Wsoil, glassW, slid: T.slid, film: Array.from(T.film), lidFilm: T.lidFilm,
     drop: dropRadius(Math.max(...T.film)), plants: T.plants.map((p) => ({ kind: p.kind, B: p.B, alive: p.alive, net: (p.gross || 0) - (p.resp || 0) })),
     litter: T.litter, mold: T.mold, springtails: T.springtails, isopods: T.isopods, Clab: T.Clab, dead: T.dead.slice(), flux: { ...T.flux },
-    carbon: carbon(T), water: water(T),
+    carbon: carbon(T), water: water(T), watered: T.watered || 0, lid: T.o.lid,
   };
 }

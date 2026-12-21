@@ -27,6 +27,12 @@ i fitonię (*Fittonia albivenis*). Rosiczkę pominięto: potrzebuje innego podł
   w ziemi, w drenażu, na szkle i ile spłynęło; masa roślin, liczba liści, skoczogonki, równonogi, opadłe liście,
   pleśń. Wykresy obejmują 2 doby, tydzień, 30 dni albo całość.
 - Pasek: pauza i tempo czasu (1 min/s … 1 tydzień/s).
+- **Otwórz / Zamknij zakrętkę** (właściciel, 2026-12-21): zakrętkę można zdjąć i założyć w trakcie. Zdjęta wymienia
+  powietrze z pokojem ze stałą czasową 30 minut. Po założeniu zakrętka jest zakręcona tak, jak w zawartości (szczelnie
+  albo nieszczelnie; jeśli w zawartości była zdjęta — szczelnie). Ustawienie w zawartości się nie zmienia.
+- **Podlej** (właściciel, 2026-12-21): 5, 10, 20 albo 50 ml wody na ziemię (`waterTerrarium` w symulacji). Nadmiar
+  ponad pojemność polową ścieka do drenażu w kolejnych krokach. Bilans wody liczy dolaną wodę; w pomiarach widać
+  „Dolano (razem)”.
 
 ## Model
 
@@ -176,4 +182,6 @@ ok. 0,03 g na 168 g po roku).
 - `build()`: zakłada terrarium od nowa.
 - `advance(s)`: symulacja bez rysowania.
 - `camera({ az, dist, yaw, pitch, fov })`.
+- `lid()`: zdejmuje albo zakłada zakrętkę.
+- `water(ml)`: podlewa.
 - `pause(on)`, `frame(dt)`, `objects()`.

@@ -53,3 +53,5 @@ Dopasowanie:
 
 - **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).
 - **Renowacja zardzewiałego narzędzia** (właściciel, 2026-12-21).
+- **Odlewanie metalu** (właściciel, 2026-12-21).
+- **Drukarka 3D** (właściciel, 2026-12-21).

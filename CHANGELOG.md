@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.111.0 — 2026-12-21
+- Terrarium 0.2.0 (prośby właściciela): „Otwórz / Zamknij zakrętkę” w trakcie (zakręcona z powrotem tak, jak
+  w zawartości) i „Podlej” (5 / 10 / 20 / 50 ml na ziemię; nadmiar ponad pojemność polową ścieka do drenażu; bilans
+  wody liczy dolaną wodę, w pomiarach „Dolano (razem)”).
+- TODO: odlewanie metalu, drukarka 3D (nowe laboratoria).
+
 ## 0.110.0 — 2026-12-21
 - Nowe laboratorium: zamknięte terrarium w słoiku (`labs/terrarium.html`, prośba właściciela) — wybór zawartości
   (słoik 0,5 / 1 / 3 l, keramzyt z wodą, węgiel, separator, podłoże, mech, zanokcica, fitonia, skoczogonki, równonogi,
