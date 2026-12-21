@@ -121,6 +121,13 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `data-mode="genetics"`), DNA `js/models/plants/growkit/dna.js` (geny = allele gatunków, `fromDNA` składa gatunek),
   opis `docs/labs/genetics.md`. Nic spoza repertuaru: gen bierze pola dawcy bez zmian, bez wartości pośrednich.
   Nowy gatunek w `species.js` — dopisać literę w `CODE` i sprawdzić allele genów (`GENES`).
+- Kuźnia (2026-12-21): `labs/forge.html` (`js/labs/forge/forge.js`, opis i źródła `docs/labs/forge.md`) — ForgeKit:
+  stal z pierwiastków `js/behaviors/forge/steel.js` (wzory z literatury, założenia opisane w docs), kęs jako siatka
+  materiału `js/behaviors/forge/billet.js` (współrzędna w = miejsce w stosie warstw; kucie, skręcanie i szlif zmieniają
+  tylko położenia), obraz `js/render/forge/` (żar z prawa Plancka, barwy nalotowe z optyki cienkiej warstwy), modele
+  `js/models/workshop/forge-tools.js`. Sterowanie (właściciel): myszka — młot i miejsce uderzenia, W / S — góra / dół,
+  A / D — piec / kowadło / hartowanie / stół. Nowe zjawisko dopisywać jako wzór z liczbami ze źródła albo jawne założenie
+  w docs, nie dobierać pod efekt.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

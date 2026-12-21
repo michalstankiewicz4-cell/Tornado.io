@@ -173,6 +173,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2a3442", "#0e1116"], "svg": "<rect x=\"40\" y=\"70\" width=\"120\" height=\"30\" fill=\"#2f5fa8\"/><circle cx=\"100\" cy=\"72\" r=\"30\" fill=\"#b9bec2\"/><circle cx=\"100\" cy=\"72\" r=\"8\" fill=\"#4a4c4f\"/><rect x=\"40\" y=\"66\" width=\"120\" height=\"6\" fill=\"#c9cdd1\"/><ellipse cx=\"122\" cy=\"58\" rx=\"14\" ry=\"11\" fill=\"#6b5d4e\"/><path d=\"M84 44q4-8 8 0M78 40q3-6 6 0\" stroke=\"#9fd0e6\" stroke-width=\"2\" fill=\"none\"/>" }
     },
     {
+      "file": "labs/forge.html",
+      "cat": "matter",
+      "name": "Forge",
+      "namePl": "Kuźnia",
+      "doc": "docs/labs/forge.md",
+      "desc": "First-person view in a forge: steel made of elements from the periodic table (iron with carbon, manganese, silicon, nickel, chromium, molybdenum, vanadium), a gas forge, an anvil, a hammer and tongs. The glow colour comes from Planck's law, the flow stress under the hammer from Shida's equation, the hardness from the cooling rate. Pattern-welded damascus: forge welding with borax, cut and stack, twisting, grinding and etching; quench in oil or water, temper in the oven with temper colours.",
+      "descPl": "Z widoku pierwszej osoby w kuźni: stal z pierwiastków z tablicy okresowej (żelazo z węglem, manganem, krzemem, niklem, chromem, molibdenem, wanadem), piec gazowy, kowadło, młot i kleszcze. Barwa żaru z prawa Plancka, opór pod młotem ze wzoru Shidy, twardość z szybkości chłodzenia. Damast: zgrzewanie z boraksem, cięcie i składanie, skręcanie, szlif i trawienie; hartowanie w oleju albo wodzie, odpuszczanie w piekarniku z barwami nalotowymi.",
+      "kind": "lab",
+      "kit": "ForgeKit, HandKit",
+      "phrases": ["kuźnia", "kowal", "młot", "kowadło", "stal", "damast", "hartowanie", "odpuszczanie", "żar", "pierwiastki"],
+      "saved": ["tornado.forge."],
+      "art": { "bg": ["#2a1a12", "#0e0a08"], "svg": "<path d=\"M50 86H150V96H50ZM70 74H140V86H70Z\" fill=\"#45494c\"/><path d=\"M40 74Q60 70 70 74\" stroke=\"#45494c\" stroke-width=\"8\" fill=\"none\"/><rect x=\"78\" y=\"66\" width=\"56\" height=\"8\" rx=\"2\" fill=\"#ff8a2a\"/><path d=\"M120 30L150 52\" stroke=\"#b98d5a\" stroke-width=\"5\"/><rect x=\"108\" y=\"36\" width=\"18\" height=\"28\" fill=\"#9da2a6\" transform=\"rotate(-35 117 50)\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

@@ -154,6 +154,15 @@ for (const p of Object.keys(HAND_POSES)) models.push({ id: `human/fps-hand-${p}`
 import { makeSawVise } from '../../js/models/workshop/saw-vise.js';
 for (const [nm, d] of [['open', 0.008], ['closed', -0.0012]]) models.push({ id: `workshop/saw-vise-${nm}`, label: `Imadło do piły (${nm})`, family: 'workshop', build: () => { const v = makeSawVise({ halfW: 0.045, cy: 0.04 }); v.setOpen(d); return done(v.group, { planeEps: 0.0004 }); } });
 
+// kuźnia (js/models/workshop/forge-tools.js): kowadło na pniu, młotki, kleszcze, piec gazowy, zbiorniki, stół
+import { makeAnvil, makeHammer, makeTongs, makeGasForge, makeQuench, makeBench, HAMMERS as FORGE_HAMMERS } from '../../js/models/workshop/forge-tools.js';
+models.push({ id: 'workshop/anvil', label: 'Kowadło 50 kg na pniu', family: 'workshop', build: () => done(makeAnvil().group, { ground: 0, planeEps: 0.0003 }) });
+for (const k of Object.keys(FORGE_HAMMERS)) models.push({ id: `workshop/hammer-${k}`, label: `Młot: ${FORGE_HAMMERS[k].name[0]}`, family: 'workshop', build: () => done(makeHammer(undefined, { kind: k }).group, { planeEps: 0.0002 }) });
+models.push({ id: 'workshop/tongs', label: 'Kleszcze kowalskie', family: 'workshop', build: () => done(makeTongs().group, { planeEps: 0.0002 }) });
+models.push({ id: 'workshop/gas-forge', label: 'Piec gazowy (dwa palniki)', family: 'workshop', build: () => done(makeGasForge().group, { ground: 0, planeEps: 0.0004 }) });
+for (const k of ['oil', 'water']) models.push({ id: `workshop/quench-${k}`, label: `Zbiornik do hartowania (${k})`, family: 'workshop', build: () => done(makeQuench(undefined, k).group, { ground: 0, planeEps: 0.0003 }) });
+models.push({ id: 'workshop/forge-bench', label: 'Stół kowala (szlifierka, piekarnik, trawienie)', family: 'workshop', build: () => done(makeBench().group, { ground: 0, planeEps: 0.0004 }) });
+
 // laboratorium biologiczne: dąb GrowKit (js/models/plants/growkit/) na kilku etapach rozwoju — siewka, młode drzewo,
 // drzewo w sile wieku, stare; lato (z liśćmi) i zima (bez); dwa osobniki (ziarna) i drzewo po cięciach (skrócenie,
 // usunięcie przy obrączce, na równo z pniem) w chwili, gdy odrosty już rosną, a rany jeszcze nie zarosły.

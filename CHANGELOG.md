@@ -1,5 +1,22 @@
 # Zmiany
 
+## 0.107.0 — 2026-12-21
+- Nowe **laboratorium kuźni** 0.1.0 (`labs/forge.html`), z widoku pierwszej osoby:
+  - Stal z tablicy okresowej: żelazo z C, Mn, Si, Ni, Cr, Mo, V; gatunki 1084, 15N20, 1095, 1075, 80CrV2, 52100, 1018.
+    Z danych i wzorów: Ac1, Ac3 / Acm (Andrews), Ms (van Bohemen), szybkość krytyczna (Ueno–Itoh), opór pod młotem
+    (Shida), okno zgrzewania i przepalenie.
+  - Piec gazowy z zaworem; barwa żaru z prawa Plancka, żar oświetla kuźnię.
+  - Kucie: myszka celuje (pierścień — miejsce uderzenia), klik uderza, W / S — wysokość zamachu, R — obrót kęsa;
+    młotki 1 kg, 1,5 kg, dwuręczny 3,6 kg; obuch, klin w poprzek i wzdłuż. Energia uderzenia → zgniot przy stałej
+    objętości, zgorzelina odpada.
+  - Damast: pakiet warstw, boraks i zgrzewanie, przetnij i złóż ×2 / ×3 / ×4, skręcanie, szlif, trawienie FeCl₃
+    (wzór z warstwic materiału, niezgrzane styki — ciemne linie).
+  - Hartowanie w oleju albo wodzie (Grossmann), martenzyt (Koistinen–Marburger), twardość HRC; odpuszczanie
+    w piekarniku (Hollomon–Jaffe), barwy nalotowe z interferencji w cienkiej warstwie.
+  - A / D — piec, kowadło, hartowanie, stół.
+  - ForgeKit: `js/behaviors/forge/`, `js/render/forge/`, modele `js/models/workshop/forge-tools.js`; doktor: 9 nowych
+    modeli czystych.
+
 ## 0.106.0 — 2026-12-16
 - Nowe **laboratorium genetyczne** 0.1.0 (`labs/genetics.html`): wszystkie rośliny mają jedno DNA.
   - Dziewięć genów: pokrój i wzrost, pędy od nasady, pędy zwisające, ulistnienie, liść, kora, kwiat i owoc, kolce,

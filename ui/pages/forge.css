@@ -1,0 +1,12 @@
+/* Kuźnia: okna Stal i pakiet, Kęs i stanowisko, podpowiedź klawiszy */
+#steelSet .row, #billetInfo .row { display: grid; grid-template-columns: 9em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; }
+#steelSet .row output, #billetInfo .row output { font-family: var(--mono); min-inline-size: 4.5em; text-align: end; }
+#steelSet canvas.ptable { display: block; inline-size: 100%; block-size: auto; margin-block: 6px; cursor: pointer; border-radius: 6px; background: var(--bg); }
+#steelSet .tabs, #steelSet .presets, #billetInfo .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-block-end: 8px; }
+#steelSet button.on, #billetInfo button.on, .bar .seg button.on { border-color: var(--accent); color: var(--accent); }
+#steelSet .comp { font-family: var(--mono); font-size: 12px; color: var(--head); margin-block: 4px 8px; }
+#steelSet .note, #billetInfo .note { font-size: 12px; color: var(--dim); margin-block: 4px; }
+#billetInfo .warn { color: #e0645a; font-size: 12.5px; margin-block: 4px; }
+#billetInfo .hot { display: inline-block; inline-size: 10px; block-size: 10px; border-radius: 2px; margin-inline-end: 6px; vertical-align: middle; }
+.keys { position: fixed; inset-inline-start: 50%; inset-block-end: 40px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; background: rgba(10, 12, 16, 0.7); color: var(--dim); font-size: 12px; pointer-events: none; white-space: nowrap; }
+.keys[hidden] { display: none; }
