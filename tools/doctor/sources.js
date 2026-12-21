@@ -247,3 +247,16 @@ for (const [t, what] of [[5.6, 'młoda, lato'], [10.3, 'kotki, wiosna'], [20.6, 
 for (const [sp, name, stages] of [['sunflower', 'Słonecznik', [[0.45, 'liście'], [0.58, 'kwitnie'], [0.68, 'dojrzewa']]], ['wheat', 'Pszenica', [[0.4, 'strzelanie w źdźbło'], [0.46, 'kłos'], [0.53, 'dojrzała']]],
   ['tulip', 'Tulipan', [[0.25, 'pąk'], [1.32, 'kwitnie'], [2.4, 'torebka']]], ['thistle', 'Oset', [[0.7, 'rozeta'], [1.56, 'kwitnie'], [1.66, 'puch']]], ['grass', 'Życica', [[0.6, 'kępa'], [2.44, 'kłosy']]]])
   for (const [t, what] of stages) models.push({ id: `plants/${sp}-1-${t}`, label: `${name} 1: ${what} (${t})`, family: 'plants', build: () => treeModel(1, t, [], sp) });
+
+// terrarium w słoiku (js/models/terrarium/terrarium-mesh.js) w stanach symulacji (js/behaviors/terrarium/terrarium.js):
+// świeżo założone, po 60 dniach, po roku, otwarte (zakrętka na stole), słoik 3 l z równonogami i bez separatora
+import { createTerrarium, stepTerrarium } from '../../js/behaviors/terrarium/terrarium.js';
+import { createTerrariumMesh } from '../../js/models/terrarium/terrarium-mesh.js';
+const TERR = {
+  fresh: [{}, 0], 'day60': [{}, 60], year: [{}, 365],
+  open: [{ lid: 'open' }, 20], 'jar3-isopods': [{ jar: 'jar3', isopods: 6, separator: false, plants: { moss: 0.7, fern: 2, fittonia: 2 }, rocks: 3 }, 90],
+};
+for (const [id, [o, days]] of Object.entries(TERR)) models.push({
+  id: `terrarium/${id}`, label: `Terrarium w słoiku (${id})`, family: 'terrarium',
+  build: () => { const T = createTerrarium(o); if (days) stepTerrarium(T, days * 86400); const m = createTerrariumMesh(T); return done(m.group, { ground: 0, planeEps: 0.0002 }); },
+});

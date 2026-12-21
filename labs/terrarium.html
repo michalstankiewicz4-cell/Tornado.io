@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Closed jar terrarium — water cycle, oxygen and CO₂ | Tornado.io">Zamknięte terrarium w słoiku — obieg wody, tlen i CO₂ | Tornado.io</title>
+<meta name="description" content="Tornado.io: zamknięte terrarium w słoiku na stole — wybierasz słoik, warstwy (keramzyt, węgiel, separator, podłoże), wodę, rośliny (mech, paproć, fitonia), skoczogonki i równonogi, zakrętkę i światło; obieg wody (parowanie, rosa na szkle, spływanie kropel), tlen i CO₂, wzrost i obumieranie w czasie — liczby ze źródeł.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/terrarium.css">
+</head>
+<!-- Terrarium (js/labs/terrarium/): symulacja js/behaviors/terrarium/terrarium.js, obraz js/models/terrarium/terrarium-mesh.js. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Setting up the jar…">Zakładanie słoika…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <button type="button" id="play" data-en="Pause">Pauza</button>
+  <span class="seg" id="speed"></span>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Closed jar terrarium">Zamknięte terrarium w słoiku</h2>
+  <p class="stdText" data-en="A jar on a table, seen from the height of the lid. Choose the contents (jar, layers, water, plants, animals, lid, light) and set it up — the inside is generated from them. In the jar the water circulates: soil and leaves evaporate, the glass, cooler at night, gathers dew, drops grow and slide down. Plants take up CO₂ in the light and give off oxygen; at night they, the soil and the animals breathe. Everything is computed from sources and stated assumptions (docs/labs/terrarium.md).">Słoik na stole, widziany z wysokości zakrętki. Wybierz zawartość (słoik, warstwy, wodę, rośliny, zwierzęta, zakrętkę, światło) i załóż terrarium — wnętrze generuje się z wyboru. W słoiku krąży woda: ziemia i liście parują, chłodniejsze nocą szkło zbiera rosę, krople rosną i spływają. Rośliny w świetle pobierają CO₂ i oddają tlen, nocą one, ziemia i zwierzęta oddychają. Wszystko liczone z danych ze źródeł i jawnych założeń (docs/labs/terrarium.md).</p>
+</aside>
+<aside class="panel" data-window="content" data-title="Contents" data-title-pl="Zawartość" data-side="left"><div id="contentSet"></div></aside>
+<aside class="panel" data-window="measure" data-title="Measurements" data-title-pl="Pomiary" data-side="right"><div id="measure"></div></aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<p class="keys" id="keys" data-en="drag — look around · A / D — walk around the jar · W / S — closer / farther · wheel — zoom">przeciągnij — rozglądanie · A / D — obejście słoika · W / S — bliżej / dalej · kółko — przybliżenie</p>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/terrarium/terrarium.js"></script>
+</body>
+</html>

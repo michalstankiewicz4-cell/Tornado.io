@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.110.0 — 2026-12-21
+- Nowe laboratorium: zamknięte terrarium w słoiku (`labs/terrarium.html`, prośba właściciela) — wybór zawartości
+  (słoik 0,5 / 1 / 3 l, keramzyt z wodą, węgiel, separator, podłoże, mech, zanokcica, fitonia, skoczogonki, równonogi,
+  kamienie, zakrętka, okno albo lampa, temperatura pokoju), wnętrze generowane z wyboru, widok z wysokości zakrętki.
+  - Symulacja (`js/behaviors/terrarium/terrarium.js`): para wodna ze stanu ustalonego strumieni (Magnus,
+    Chilton–Colburn), rosa na chłodniejszym nocą szkle, krople spływające według Furmidge'a, drenaż i podsiąkanie,
+    fotosynteza i oddychanie roślin cienia i mchu, oddychanie podłoża, opadłe liście, pleśń, skoczogonki, równonogi,
+    CO₂ i O₂, wymiana przez zakrętkę; bilans węgla i wody zamknięty.
+  - Obraz (`js/models/terrarium/terrarium-mesh.js`): słoik z gwintem, zakrętka, warstwy, rośliny z masy (liczba liści
+    z powierzchni liści), krople na szkle w shaderze z masy skroplin; światło w pokoju z godziny symulacji.
+  - Okna Zawartość i Pomiary (z wykresami CO₂/O₂, wilgotności i skroplin, masy roślin); opis i źródła
+    `docs/labs/terrarium.md`; doktor `terrarium/` — bez błędów.
+
 ## 0.109.0 — 2026-12-21
 - Kuźnia 0.3.0 (prośby właściciela):
   - Łuk z kucia ostrza: nierówne wydłużenie w poprzek kęsa wygina go (teoria belek, przekrój płaski) — kucie skosu

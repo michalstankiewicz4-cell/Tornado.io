@@ -187,6 +187,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2a1a12", "#0e0a08"], "svg": "<path d=\"M50 86H150V96H50ZM70 74H140V86H70Z\" fill=\"#45494c\"/><path d=\"M40 74Q60 70 70 74\" stroke=\"#45494c\" stroke-width=\"8\" fill=\"none\"/><rect x=\"78\" y=\"66\" width=\"56\" height=\"8\" rx=\"2\" fill=\"#ff8a2a\"/><path d=\"M120 30L150 52\" stroke=\"#b98d5a\" stroke-width=\"5\"/><rect x=\"108\" y=\"36\" width=\"18\" height=\"28\" fill=\"#9da2a6\" transform=\"rotate(-35 117 50)\"/>" }
     },
     {
+      "file": "labs/terrarium.html",
+      "cat": "life",
+      "name": "Closed jar terrarium",
+      "namePl": "Terrarium w słoiku",
+      "doc": "docs/labs/terrarium.md",
+      "desc": "A closed jar on a table, seen from the height of the lid: choose the jar, the layers (clay pebbles with a little water, charcoal, separator, substrate), the plants (cushion moss, spleenwort, fittonia), springtails and isopods, the lid and the light, and the inside is generated. The water circulates — evaporation, dew on the glass at night, drops that grow and slide down; plants take up CO₂ in the light and the soil breathes at night; plants grow, shed leaves, mould and springtails live on them. Numbers from sources or stated assumptions.",
+      "descPl": "Zamknięty słoik na stole, widziany z wysokości zakrętki: wybierasz słoik, warstwy (keramzyt z odrobiną wody, węgiel, separator, podłoże), rośliny (mech poduszkowy, zanokcica, fitonia), skoczogonki i równonogi, zakrętkę i światło — wnętrze generuje się z wyboru. Krąży woda: parowanie, nocą rosa na szkle, krople, które rosną i spływają; rośliny w świetle pobierają CO₂, nocą oddycha ziemia; rośliny rosną, gubią liście, żyją na nich pleśń i skoczogonki. Liczby ze źródeł albo jawne założenia.",
+      "kind": "lab",
+      "kit": "TerrariumKit",
+      "phrases": ["terrarium", "słoik", "las w słoiku", "ekosystem", "mech", "paproć", "fitonia", "skoczogonki", "rosa", "obieg wody", "CO₂", "tlen"],
+      "saved": ["tornado.terrarium."],
+      "art": { "bg": ["#1c2a20", "#0b100c"], "svg": "<rect x=\"62\" y=\"26\" width=\"76\" height=\"14\" rx=\"3\" fill=\"#c9a54a\"/><rect x=\"56\" y=\"40\" width=\"88\" height=\"86\" rx=\"12\" fill=\"#9fb8b0\" fill-opacity=\"0.25\" stroke=\"#cfe0da\" stroke-width=\"2\"/><rect x=\"58\" y=\"108\" width=\"84\" height=\"16\" fill=\"#8a5436\"/><rect x=\"58\" y=\"90\" width=\"84\" height=\"18\" fill=\"#3a2a1c\"/><ellipse cx=\"80\" cy=\"88\" rx=\"14\" ry=\"5\" fill=\"#5f8f3a\"/><path d=\"M110 90Q104 66 96 58M110 90Q116 66 126 60M110 90Q110 70 112 54\" stroke=\"#3f7a2a\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"74\" cy=\"52\" r=\"2\" fill=\"#e8f0ee\"/><circle cx=\"128\" cy=\"64\" r=\"2.5\" fill=\"#e8f0ee\"/><circle cx=\"66\" cy=\"70\" r=\"1.6\" fill=\"#e8f0ee\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

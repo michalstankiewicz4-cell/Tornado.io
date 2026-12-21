@@ -1,0 +1,284 @@
+// Zamknięte terrarium w słoiku — symulacja (bez Three.js, testy w node). Właściciel, 2026-12-21: wybierasz zawartość,
+// generuje się wnętrze, obieg wody, tlen i CO₂, życie w czasie, trochę wody.
+//
+// Przedziały: powietrze w słoiku (para wodna, O₂, CO₂), ziemia (woda, węgiel łatwo rozkładalny, ciepło), woda w drenażu
+// (żwir pod ziemią), skropliny na szkle (pasy ścianki od góry do dołu, spód zakrętki), rośliny (sucha masa), opadłe
+// liście, pleśń, skoczogonki, równonogi. Jednostki SI (kg, m, s, mol, °C). Wszystkie liczby ze źródeł albo jawne
+// założenia — opis i źródła: docs/labs/terrarium.md.
+//
+// Para wodna: powietrze w słoiku ma pojemność kilkunastu miligramów pary, a wymiana z powierzchniami trwa sekundy, więc
+// gęstość pary liczona jest jako stan quasi-ustalony: taka, przy której strumienie ze wszystkich powierzchni się
+// równoważą (ziemia i liście parują, chłodniejsze szkło zbiera rosę). Wymiana masy z analogii Chiltona–Colburna
+// (h_m = h / (ρ·c_p·Le^(2/3))), prężność nasycenia — wzór Magnusa (Alduchov, Eskridge 1996).
+
+export const RG = 8.314, P0 = 101325, LV = 2.45e6, MW = 0.018015;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// prężność pary nasyconej [Pa] i gęstość pary nasyconej [kg/m³]
+export const esat = (T) => 610.94 * Math.exp(17.625 * T / (T + 243.04));
+export const rhoSat = (T) => esat(T) * MW / (RG * (T + 273.15));
+export const dewPoint = (rho, T) => { const e = rho * RG * (T + 273.15) / MW, a = Math.log(Math.max(1e-6, e) / 610.94); return 243.04 * a / (17.625 - a); };
+
+// słoiki (wnętrze): promień i wysokość części walcowej, szyjka (promień, wysokość), grubość szkła
+export const JARS = {
+  jar05: { name: ['Słoik 0,5 l', '0.5 l jar'], R: 0.04, H: 0.1, Rn: 0.033, Hn: 0.015, t: 0.003 },
+  jar1: { name: ['Słoik 1 l', '1 l jar'], R: 0.05, H: 0.13, Rn: 0.04, Hn: 0.018, t: 0.003 },
+  jar3: { name: ['Słoik 3 l', '3 l jar'], R: 0.075, H: 0.17, Rn: 0.05, Hn: 0.02, t: 0.0035 },
+};
+// podłoża: gęstość nasypowa [kg/m³], porowatość, pojemność polowa i punkt więdnięcia (v/v), oddychanie na starcie
+// [kg C / kg suchej masy / doba] w 20 °C. Mieszanka torf + kokos: 46 mg C/kg/dobę (Grunert i in. 2016, PMC4835575:
+// torf irlandzki 16, torf darniowy 25, włókno kokosowe 83, mieszanka 46).
+export const SOILS = {
+  peat: { name: ['Torf z kokosem', 'Peat with coir'], rhoB: 150, por: 0.85, fc: 0.55, wp: 0.15, r0: 46e-6, color: [0.16, 0.11, 0.07] },
+  coir: { name: ['Włókno kokosowe', 'Coir'], rhoB: 90, por: 0.9, fc: 0.6, wp: 0.12, r0: 83e-6, color: [0.27, 0.17, 0.1] },
+  garden: { name: ['Ziemia ogrodowa', 'Garden soil'], rhoB: 1100, por: 0.5, fc: 0.35, wp: 0.12, r0: 20e-6, color: [0.2, 0.15, 0.1] },
+};
+// Rośliny. Fotosynteza liścia: A = Amax·I/(I + Ik)·fCO₂·fT − Rd (µmol CO₂/m²/s), Amax przy 400 ppm. Rośliny cienia:
+// Amax 0,6–5,2 µmol/m²/s, punkt kompensacji świetlnej 4–6,5 µmol/m²/s (Zotz i Winter, epifity cienia; Plant Biol. 2001).
+// Mech: na masę — fotosynteza netto 0,25–2,65 mg CO₂/g/h, oddychanie 0,24–0,57 mg CO₂/g/h w 15 °C (Skre i Oechel 1981),
+// kompensacja świetlna mchów 3–20 µmol/m²/s. LMA, udział liści, czas życia liścia, utrzymanie — założenia (docs).
+export const PLANTS = {
+  moss: { name: ['Mech poduszkowy', 'Cushion moss'], latin: 'Leucobryum glaucum', moss: true, Pm: 1.5, Rm: 0.25, Ik: 40, areaMass: 0.25, life: 730, B0: 0, cover0: 0.5 },
+  fern: { name: ['Paproć (zanokcica)', 'Fern (spleenwort)'], latin: 'Asplenium', Amax: 2.5, Ik: 60, Rd: 0.25, LMA: 0.035, fLeaf: 0.5, life: 365, B0: 1.0e-3, maint: 0.006, crown: 0.045 },
+  fittonia: { name: ['Fitonia', 'Fittonia'], latin: 'Fittonia albivenis', Amax: 3.0, Ik: 80, Rd: 0.3, LMA: 0.025, fLeaf: 0.6, life: 180, B0: 0.6e-3, maint: 0.008, crown: 0.04 },
+};
+// CO₂: punkt kompensacji C₃ ok. 50 ppm przy 21 % O₂ (Tolbert i in. 1995); półnasycenie Kc ponad punkt — założenie
+// korona rośliny: promień r = crown·(B / 1 g)^(1/3) (założenie, allometria), pod koroną cień liści (Beer, k = 0,7)
+export const crownR = (p) => (PLANTS[p.kind].crown || 0) * Math.cbrt(Math.max(0, p.B) / 1e-3);
+const GAMMA = 50e-6, KC = 400e-6, Q10 = 2, YG = 0.75, CDRY = 12 / 0.45;   // CDRY: g suchej masy na mol C (45 % węgla)
+const CO2_FIX = (C) => Math.max(0, C - GAMMA) / (C - GAMMA + KC) / ((400e-6 - GAMMA) / (400e-6 - GAMMA + KC));
+const fTph = (T) => Math.exp(-(((T - 22) / 12) ** 2));   // optimum ok. 22 °C (założenie)
+const q10 = (T, ref = 20) => Q10 ** ((T - ref) / 10);
+// skropliny: kropla zjeżdża po pionowym szkle, gdy m·g > w·γ·(cos θr − cos θa) (Furmidge 1962); θa 40°, θr 15° (szkło,
+// założenie) — promień krytyczny ok. 2,7 mm; pokrycie kropel ok. 55 % (kondensacja kroplowa, Beysens) → masa na m², przy
+// której krople spływają
+const THA = 40 * Math.PI / 180, THR = 15 * Math.PI / 180, GAM = 0.072, COVER = 0.55;
+const fCap = (th) => (2 - 3 * Math.cos(th) + Math.cos(th) ** 3) / Math.sin(th) ** 3;
+const TH = (THA + THR) / 2, FTH = fCap(TH);
+export const R_SLIDE = Math.sqrt(6 * GAM * (Math.cos(THR) - Math.cos(THA)) / (Math.PI * 1000 * 9.81 * FTH));
+export const HOLD = COVER * 1000 * FTH * R_SLIDE / 3;   // kg/m²
+export const dropRadius = (mA) => 3 * mA / (COVER * 1000 * FTH);   // średni promień kropli [m] przy masie mA [kg/m²]
+
+const HI = 3, HO = 9, LE23 = 0.9, HM = HI / (1.2 * 1005 * LE23);   // W/(m²K), wymiana masy [m/s]
+
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// o: { jar, soil, drain (m), charcoal (m), soilH (m), water (kg — wlana do drenażu), wet (0–1 pojemności polowej),
+//      plants: { moss: pokrycie 0–1, fern: liczba, fittonia: liczba }, springtails, isopods, lid: 'sealed'|'closed'|'open',
+//      separator (true — siatka między drenażem a ziemią), light: { kind: 'north'|'south'|'lamp', ppfd, hours },
+//      Tday, Tnight, co2 (ppm w pokoju), seed }
+export function createTerrarium(o = {}) {
+  const J = JARS[o.jar] || JARS.jar1, S = SOILS[o.soil] || SOILS.peat, rnd = rng(o.seed ?? 1);
+  const A0 = Math.PI * J.R * J.R, drain = clamp(o.drain ?? 0.025, 0, J.H * 0.3), char = clamp(o.charcoal ?? 0.005, 0, 0.02), soilH = clamp(o.soilH ?? 0.04, 0.01, J.H * 0.5);
+  const Vjar = A0 * J.H + Math.PI * J.Rn * J.Rn * J.Hn, Vdrain = A0 * drain, Vsoil = A0 * soilH;
+  const T = {
+    o, J, S, t: 8 * 3600, A0, drain, char, soilH, Vjar, Vdrain, Vsoil,
+    Msoil: S.rhoB * Vsoil,
+    Wpool: clamp(o.water ?? 0.03, 0, Vdrain * 0.4 * 1000 + Vsoil * S.por * 1000),
+    Wsoil: S.fc * clamp(o.wet ?? 0.8, 0, 1.4) * Vsoil * 1000,
+    Clab: 0, CstabOut: 0, Cleak: 0, Wleak: 0,
+    Ts: (o.Tday ?? 22), Tg: (o.Tday ?? 22), Tlid: (o.Tday ?? 22), Troom: o.Tday ?? 22,
+    nb: 8, film: new Float64Array(8), lidFilm: 0, slid: 0,
+    rhoV: 0, nCO2: 0, nO2: 0, nAir: 0,
+    plants: [], litter: 0, mold: 1e-7, springtails: o.springtails ?? 20, isopods: o.isopods ?? 0,
+    flux: {}, hist: [], dead: [],
+  };
+  // drenaż: woda ponad pojemność porów żwiru wsiąka w ziemię
+  const poolMax = Vdrain * 0.4 * 1000; if (T.Wpool > poolMax) { T.Wsoil += T.Wpool - poolMax; T.Wpool = poolMax; }
+  // węgiel łatwo rozkładalny: oddychanie na starcie r0 = r_stab + k·C_lab, k = 0,02 /dobę (założenie: okres półtrwania
+  // ok. 35 dni), r_stab = 5 mg C/kg/dobę (powolny rozkład torfu — założenie)
+  T.kLab = 0.02 / 86400; T.rStab = Math.min(S.r0, 5e-6) / 86400; T.Clab = (S.r0 / 86400 - T.rStab) * T.Msoil / T.kLab;
+  // powietrze: objętość słoika bez warstw i roślin
+  T.Vair = Math.max(1e-5, Vjar - Vdrain - A0 * char - Vsoil * (1 - S.por * 0.3));
+  T.nAir = P0 * T.Vair / (RG * (T.Ts + 273.15)); T.nCO2 = T.nAir * (o.co2 ?? 450) * 1e-6; T.nO2 = T.nAir * 0.2095;
+  T.rhoV = rhoSat(T.Ts) * 0.6;
+  // rośliny: położenia na ziemi (r, kąt) z ziarna, masa na starcie
+  const pl = o.plants || { moss: 0.5, fern: 1, fittonia: 1 };
+  const spots = [];
+  const place = (minD) => { for (let k = 0; k < 60; k++) { const r = Math.sqrt(rnd()) * J.R * 0.75, a = rnd() * Math.PI * 2, x = r * Math.cos(a), z = r * Math.sin(a); if (spots.every((s) => Math.hypot(s[0] - x, s[1] - z) > minD)) { spots.push([x, z]); return [x, z]; } } return [0, 0]; };
+  for (let k = 0; k < (pl.fern | 0); k++) { const [x, z] = place(J.R * 0.5); T.plants.push({ kind: 'fern', B: PLANTS.fern.B0 * (0.8 + 0.4 * rnd()), x, z, seed: (rnd() * 1e9) | 0, alive: true, age: 0 }); }
+  for (let k = 0; k < (pl.fittonia | 0); k++) { const [x, z] = place(J.R * 0.45); T.plants.push({ kind: 'fittonia', B: PLANTS.fittonia.B0 * (0.8 + 0.4 * rnd()), x, z, seed: (rnd() * 1e9) | 0, alive: true, age: 0 }); }
+  if (pl.moss > 0) T.plants.push({ kind: 'moss', B: clamp(pl.moss, 0, 1) * A0 * PLANTS.moss.areaMass * 0.6, x: 0, z: 0, seed: (rnd() * 1e9) | 0, alive: true, age: 0, cover0: clamp(pl.moss, 0, 1) });
+  T.B0 = T.plants.map((p) => p.B);
+  T.rocks = []; for (let k = 0; k < (o.rocks ?? 2); k++) { const [x, z] = place(J.R * 0.3); T.rocks.push({ x, z, s: 0.008 + rnd() * 0.01, seed: (rnd() * 1e9) | 0 }); }
+  T.Cair0 = carbon(T); T.W0 = water(T);
+  return T;
+}
+
+// bilanse (do sprawdzania): węgiel [mol], woda [kg]
+export function carbon(T) {
+  // węgiel z wolnego rozkładu podłoża (CstabOut) przybywa z puli nieliczonej, wymiana z pokojem (Cleak) ubywa
+  let c = T.nCO2 + T.Clab / 0.012 + (T.litter + T.mold) * 1000 / CDRY - T.CstabOut + T.Cleak;
+  for (const p of T.plants) c += p.B * 1000 / CDRY;
+  return c;
+}
+export function water(T) { let w = T.Wpool + T.Wsoil + T.Wleak + T.rhoV * T.Vair + T.lidFilm * Math.PI * T.J.Rn * T.J.Rn; const Ab = 2 * Math.PI * T.J.R * T.J.H / T.nb; for (const f of T.film) w += f * Ab; return w; }
+
+// światło nad roślinami [µmol/m²/s] i moc pochłaniana [W/m²] o godzinie h (0–24)
+export function lightAt(T, tSec) {
+  const L = T.o.light || { kind: 'north', ppfd: 120, hours: 12 }, h = ((tSec / 3600) % 24 + 24) % 24, on = L.hours ?? 12, start = 12 - on / 2;
+  let I = 0;
+  if (h > start && h < start + on) I = L.kind === 'lamp' ? L.ppfd : L.ppfd * Math.sin(Math.PI * (h - start) / on);
+  const W = L.kind === 'lamp' ? I / 4.6 : I / (4.57 * 0.45);   // LED: ok. 4,6 µmol/J; słońce: 4,57 µmol/J PAR, PAR ok. 45 % promieniowania
+  return { I, W };
+}
+
+// gęstość pary, przy której strumienie się równoważą (bisekcja); zwraca strumienie [kg/s] (dodatnie — do powietrza)
+function vapourBalance(T, G) {
+  const flows = (rv) => {
+    let sum = 0; const f = {};
+    f.soil = G.soil * (rhoSat(T.Ts) - rv); if (T.Wsoil <= 0 && f.soil > 0) f.soil = 0; sum += f.soil;
+    f.leaf = Math.max(0, G.leaf * (rhoSat(T.Ts) - rv)); if (T.Wsoil <= 0) f.leaf = 0; sum += f.leaf;
+    f.glass = []; for (let b = 0; b < T.nb; b++) { let q = G.band * (rhoSat(T.Tg) - rv); if (q > 0 && T.film[b] <= 0) q = 0; f.glass.push(q); sum += q; }
+    f.lid = G.lid * (rhoSat(T.Tlid) - rv); if (f.lid > 0 && T.lidFilm <= 0) f.lid = 0; sum += f.lid;
+    f.leak = G.leak * (G.rhoRoom - rv); sum += f.leak;
+    return { sum, f };
+  };
+  let lo = 0, hi = rhoSat(Math.max(T.Ts, T.Tg, T.Troom) + 5);
+  for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (flows(m).sum > 0) lo = m; else hi = m; }
+  const rv = (lo + hi) / 2; return { rv, ...flows(rv).f };
+}
+
+// krok symulacji (dt [s], wewnętrznie kroki do 15 min)
+export function stepTerrarium(T, dt) {
+  const n = Math.max(1, Math.ceil(dt / 900)), h = dt / n;
+  for (let k = 0; k < n; k++) step(T, h);
+}
+function step(T, h) {
+  const o = T.o, J = T.J, S = T.S, A0 = T.A0, day = (T.t / 86400) % 1;
+  // pokój: temperatura dzień / noc (sinus, najcieplej o 15:00)
+  const Td = o.Tday ?? 22, Tn = o.Tnight ?? 18; T.Troom = (Td + Tn) / 2 + (Td - Tn) / 2 * Math.cos(2 * Math.PI * (day - 15 / 24));
+  const L = lightAt(T, T.t), fog = T.film.reduce((s, v) => s + v, 0) / T.nb > 0.002 ? 0.9 : 1, Iin = L.I * 0.88 * fog;
+  // ciepło: ziemia (z wodą i żwirem) — pochłonięte światło, straty przez szkło i dno, parowanie
+  const Awall = 2 * Math.PI * J.R * J.H, Alid = Math.PI * J.Rn * J.Rn, U = 1 / (1 / HI + 1 / HO);
+  const Cs = T.Msoil * 1900 + (T.Wsoil + T.Wpool) * 4186 + T.Vdrain * 0.6 * 2600 * 840 + 50;
+  const thetaS = T.Wsoil / 1000 / T.Vsoil, wetF = clamp(thetaS / S.fc, 0, 1);
+  // przewodności pary [m³/s]: ziemia, liście (aparaty szparkowe szeregowo z warstwą przyścienną), szkło, zakrętka, wyciek
+  let LA = 0; for (const p of T.plants) if (p.alive && !PLANTS[p.kind].moss) LA += PLANTS[p.kind].fLeaf * p.B * 1000 / (PLANTS[p.kind].LMA * 1000);
+  const gs = (0.01 + 0.14 * Iin / (Iin + 100)) * RG * (T.Ts + 273.15) / P0;   // mol/m²/s → m/s; 0,15 mol/m²/s w pełnym świetle (założenie)
+  const lidTau = o.lid === 'sealed' ? Infinity : o.lid === 'open' ? 1800 : 20 * 86400;   // wymiana powietrza z pokojem (założenia)
+  const G = { soil: HM * A0 * (0.15 + 0.85 * wetF), leaf: LA / (1 / HM + 1 / gs), band: HM * Awall / T.nb, lid: HM * Alid, leak: Number.isFinite(lidTau) ? T.Vair / lidTau : 0, rhoRoom: rhoSat(T.Troom) * 0.5 };
+  const V = vapourBalance(T, G);
+  // szkło i zakrętka: ustalona temperatura między wnętrzem a pokojem, z ciepłem skraplania (strumień z poprzedniego kroku)
+  const qg = -(V.glass.reduce((s, v) => s + v, 0)) * LV / Awall, ql = -V.lid * LV / Alid;
+  T.Tg = (HI * T.Ts + HO * T.Troom + Math.max(0, qg)) / (HI + HO);
+  T.Tlid = (HI * T.Ts + HO * T.Troom + Math.max(0, ql)) / (HI + HO);
+  // woda: parowanie z ziemi i liści, rosa na szkle, spływanie
+  const evS = V.soil * h, evL = V.leaf * h;
+  T.Wsoil -= evS + evL;
+  let toSoilEdge = 0;
+  const Ab = Awall / T.nb;
+  for (let b = 0; b < T.nb; b++) T.film[b] = Math.max(0, T.film[b] - V.glass[b] * h / Ab);
+  T.lidFilm = Math.max(0, T.lidFilm - V.lid * h / Alid);
+  // krople ponad HOLD zjeżdżają do pasa niżej; z najniższego — na brzeg ziemi
+  for (let b = 0; b < T.nb; b++) {
+    const ex = T.film[b] - HOLD; if (ex <= 0) continue;
+    T.film[b] = HOLD; if (b < T.nb - 1) T.film[b + 1] += ex; else toSoilEdge += ex * Ab;
+    T.slid += ex * Ab;
+  }
+  // zakrętka: krople kapią, gdy ich masa pokona napięcie powierzchniowe (spód poziomy — kapie wcześniej: połowa HOLD, założenie)
+  if (T.lidFilm > HOLD * 0.5) { const ex = (T.lidFilm - HOLD * 0.5) * Alid; T.lidFilm = HOLD * 0.5; T.Wsoil += ex; }
+  T.Wsoil += toSoilEdge;
+  T.rhoV = V.rv;
+  // drenaż: woda ponad pojemność polową spływa do żwiru; podsiąkanie z drenażu bez siatki (założenia: stałe czasowe)
+  const wFc = S.fc * T.Vsoil * 1000, wSat = S.por * T.Vsoil * 1000;
+  if (T.Wsoil > wFc) { const d = (T.Wsoil - wFc) * (1 - Math.exp(-h / 3600)); T.Wsoil -= d; T.Wpool += d; }
+  const poolMax = T.Vdrain * 0.4 * 1000;
+  if (T.Wpool > poolMax) { T.Wsoil += T.Wpool - poolMax; T.Wpool = poolMax; }   // drenaż pełny — woda stoi w ziemi
+  if (o.separator === false && T.Wsoil < wFc && T.Wpool > 0) { const d = Math.min(T.Wpool, (wFc - T.Wsoil) * (1 - Math.exp(-h / (2 * 86400)))); T.Wpool -= d; T.Wsoil += d; }
+  T.Wsoil = Math.min(T.Wsoil, wSat);
+  // ciepło ziemi: absorpcja ok. 85 % światła (założenie), straty U·A, ciepło parowania
+  const Pabs = L.W * fog * 0.88 * A0 * 0.85, Ploss = U * (Awall + Alid) * (T.Ts - T.Troom) + 5 * A0 * (T.Ts - T.Troom), Plat = (V.soil + V.leaf) * LV;
+  T.Ts += (Pabs - Ploss - Plat) * h / Cs;
+  // gazy: fotosynteza i oddychanie roślin
+  const nAir = P0 * T.Vair / (RG * (T.Ts + 273.15)), Ca = T.nCO2 / nAir, fC = CO2_FIX(Ca), fT = fTph(T.Ts), rT = q10(T.Ts);
+  let dCO2 = 0;
+  // korony: pokrycie dna fc i LAI pod koronami; światło z boku (przez szkło) dochodzi do dna przy ściance — przy oknie
+  // ok. 60 % światła z boku, przy lampie nad słoikiem ok. 10 % (założenia)
+  let crownA = 0, leafA = 0; for (const p of T.plants) if (p.alive && !PLANTS[p.kind].moss) { const r = Math.min(crownR(p), J.R); crownA += Math.PI * r * r; leafA += PLANTS[p.kind].fLeaf * p.B / PLANTS[p.kind].LMA; }
+  const fcov = clamp(crownA / A0, 0, 1), LAIc = crownA > 0 ? leafA / Math.max(crownA, A0 * 0.05) : 0, side = (o.light && o.light.kind === 'lamp') ? 0.1 : 0.6;
+  const wilt = clamp((thetaS - S.wp) / (0.5 * S.fc - S.wp), 0, 1);
+  const crowd = (() => { let B = 0; for (const p of T.plants) if (p.alive) B += p.B; return clamp(1 - B / (T.Vair * 25), 0, 1); })();   // ok. 25 kg suchej masy na m³ wnętrza — pełny słoik (założenie)
+  // pierwsze przejście: fotosynteza i oddychanie każdej rośliny
+  const rates = [];
+  let uptake = 0;
+  for (const p of T.plants) {
+    if (!p.alive) { rates.push(null); continue; }
+    const P = PLANTS[p.kind]; let gross, resp;
+    if (P.moss) {
+      const I = Iin * (side * 0.7 + (1 - side) * (1 - fcov + fcov * Math.exp(-0.7 * LAIc))), wM = clamp((T.rhoV / rhoSat(T.Ts) - 0.6) / 0.3, 0, 1);   // mech wysycha przy wilgotności < 90 % (założenie)
+      gross = P.Pm * I / (I + P.Ik) * fC * fT * wM * p.B * 1000 / 44 / 1000 / 3600;   // mg CO₂/g/h → mol/s
+      resp = P.Rm * q10(T.Ts, 15) * p.B * 1000 / 44 / 1000 / 3600 * (0.3 + 0.7 * wM);
+    } else {
+      const la = P.fLeaf * p.B / P.LMA, L2 = Math.max(1e-6, LAIc), Iav = Iin * (1 - Math.exp(-0.7 * L2)) / (0.7 * L2);
+      gross = P.Amax * Iav / (Iav + P.Ik) * fC * fT * wilt * la * 1e-6;
+      resp = P.Rd * rT * la * 1e-6 + P.maint * rT * (1 - P.fLeaf) * p.B * 1000 / CDRY / 86400;
+    }
+    rates.push({ gross, resp }); uptake += Math.max(0, gross - resp) * crowd * YG;
+  }
+  // CO₂ nie może spaść poniżej punktu kompensacji w jednym kroku — fotosynteza ograniczona tym, co jest w powietrzu
+  const avail = Math.max(0, T.nCO2 - GAMMA * nAir) * 0.9, lim = uptake * h > avail && uptake > 0 ? avail / (uptake * h) : 1;
+  T.plants.forEach((p, q) => {
+    const r = rates[q]; if (!r) return; const P = PLANTS[p.kind];
+    const gross = r.gross * lim, resp = r.resp;
+    // przyrost: zużyta asymilacja (w pełnym słoiku fotosynteza zwalnia — crowd), z niej YG = 0,75 w masę, reszta to
+    // oddychanie wzrostowe; strata (net < 0) spala zapasy
+    const net = gross - resp;
+    if (net > 0) { const g = net * crowd * YG; p.B += g * CDRY / 1000 * h; dCO2 -= g * h; }
+    else { p.B += net * CDRY / 1000 * h; dCO2 -= net * h; }
+    // starzenie liści: część masy co dobę do opadłych liści
+    const lost = p.B * h / (P.life * 86400) * (P.moss ? 1 : P.fLeaf);
+    p.B -= lost; T.litter += lost; p.age += h;
+    if (p.B < (P.moss ? 1e-5 : 0.15 * (P.B0 || 1e-3))) { p.alive = false; T.litter += Math.max(0, p.B); p.B = 0; T.dead.push({ kind: p.kind, t: T.t }); }
+    p.gross = gross; p.resp = resp;
+  });
+  // ziemia: rozkład węgla łatwego i powolny rozkład podłoża, wilgotność i temperatura (Q10 = 2)
+  const fW = thetaS < S.fc ? clamp(thetaS / S.fc, 0, 1) : clamp(1 - 0.5 * (thetaS - S.fc) / Math.max(1e-6, S.por - S.fc), 0.5, 1);
+  const rLab = T.kLab * T.Clab * fW * rT, rSt = T.rStab * T.Msoil * fW * rT;   // kg C/s
+  T.Clab = Math.max(0, T.Clab - rLab * h); T.CstabOut += rSt / 0.012 * h;
+  dCO2 += (rLab + rSt) / 0.012 * h;
+  // opadłe liście: rozkład bakteryjny (0,005 /dobę — założenie) i pleśń
+  const RH = T.rhoV / rhoSat(T.Ts);
+  const dec = T.litter * 0.005 / 86400 * fW * rT * h; T.litter -= dec; dCO2 += dec * 1000 / CDRY;
+  // pleśń: rośnie na opadłych liściach przy wilgotności > 80 % (aw > 0,8 — założenie), 1,5 /dobę maks., wydajność 0,4
+  const fRH = clamp((RH - 0.8) / 0.15, 0, 1), mu = 1.5 / 86400 * fRH * rT * T.litter / (T.litter + 0.05e-3);
+  const gMold = Math.min(T.litter * 0.4, T.mold * mu * h);
+  T.mold += gMold; T.litter -= gMold / 0.4; dCO2 += gMold / 0.4 * 0.6 * 1000 / CDRY;
+  { const dm = Math.min(T.mold - 1e-7, T.mold * 0.05 / 86400 * h); if (dm > 0) { T.mold -= dm; T.litter += dm; } }   // obumarła grzybnia wraca do szczątków (0,05 /dobę — założenie)
+  // skoczogonki (Folsomia candida): jedzą grzybnię; cykl jajo–jajo ok. 25 dni w 20 °C (Fountain i Hopkin 2005) → r maks.
+  // ok. 0,12 /dobę; rozród staje przy suchszej ziemi (−15 kPa — nieco poniżej pojemności polowej; tu 70 % pojemności,
+  // założenie; Holmstrup i in.); zjedzone
+  // 2 µg grzybni na osobnika na dobę (założenie)
+  const food = T.mold / (T.mold + 2e-6);
+  const graze = Math.min(T.mold - 1e-7, T.springtails * 2e-9 / 86400 * food * rT * h);
+  T.mold -= Math.max(0, graze); dCO2 += Math.max(0, graze) * 1000 / CDRY;   // masa skoczogonków pominięta — zjedzone wraca jako CO₂
+  const repro = thetaS >= 0.7 * S.fc ? 0.12 : 0, death = 0.02 + 0.08 * (1 - food);
+  T.springtails = Math.max(0, T.springtails * (1 + ((repro * food - death) / 86400) * rT * h));
+  // równonogi: jedzą opadłe liście, ok. 5 % masy ciała (50 mg) na dobę (założenie); bez jedzenia giną
+  const litFood = T.litter / (T.litter + 0.2e-3);
+  const eat = Math.min(T.litter, T.isopods * 50e-6 * 0.05 / 86400 * litFood * rT * h);
+  T.litter -= eat; dCO2 += eat * 1000 / CDRY;   // masa równonogów pominięta
+  T.isopods = Math.max(0, T.isopods * (1 + ((0.005 * litFood - 0.004 - 0.03 * (1 - litFood)) / 86400) * h));
+  // CO₂ i O₂ (iloraz oddechowy i fotosyntetyczny 1); wymiana z pokojem przez zakrętkę
+  T.nCO2 = Math.max(0, T.nCO2 + dCO2); T.nO2 = Math.max(0, T.nO2 - dCO2);
+  // woda związana i uwalniana: 1 H₂O na 1 CO₂ (fotosynteza wiąże, oddychanie oddaje)
+  T.Wsoil = Math.max(0, T.Wsoil + dCO2 * MW);
+  if (Number.isFinite(lidTau)) { const f = 1 - Math.exp(-h / lidTau), d = (nAir * (o.co2 ?? 450) * 1e-6 - T.nCO2) * f; T.nCO2 += d; T.Cleak -= d; T.nO2 += (nAir * 0.2095 - T.nO2) * f; T.Wleak += -V.leak * h; }
+  T.nAir = nAir;
+  T.flux = { evapSoil: V.soil, transp: V.leaf, glass: -V.glass.reduce((s, v) => s + v, 0), lid: -V.lid, I: Iin, Ca, RH };
+  T.t += h;
+}
+
+// stan do okien i obrazu
+export function terrariumStats(T) {
+  const nAir = T.nAir || 1, theta = T.Wsoil / 1000 / T.Vsoil, Ab = 2 * Math.PI * T.J.R * T.J.H / T.nb;
+  const glassW = T.film.reduce((s, v) => s + v * Ab, 0) + T.lidFilm * Math.PI * T.J.Rn * T.J.Rn;
+  const L = lightAt(T, T.t);
+  return {
+    t: T.t, day: Math.floor(T.t / 86400), hour: (T.t / 3600) % 24, light: L.I, Troom: T.Troom, Ts: T.Ts, Tg: T.Tg,
+    RH: T.rhoV / rhoSat(T.Ts), dew: dewPoint(T.rhoV, T.Ts), co2: T.nCO2 / nAir * 1e6, o2: T.nO2 / nAir * 100,
+    theta, wet: theta / T.S.fc, pool: T.Wpool, soilW: T.Wsoil, glassW, slid: T.slid, film: Array.from(T.film), lidFilm: T.lidFilm,
+    drop: dropRadius(Math.max(...T.film)), plants: T.plants.map((p) => ({ kind: p.kind, B: p.B, alive: p.alive, net: (p.gross || 0) - (p.resp || 0) })),
+    litter: T.litter, mold: T.mold, springtails: T.springtails, isopods: T.isopods, Clab: T.Clab, dead: T.dead.slice(), flux: { ...T.flux },
+    carbon: carbon(T), water: water(T),
+  };
+}
