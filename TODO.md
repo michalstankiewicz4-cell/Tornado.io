@@ -47,3 +47,9 @@ Dopasowanie:
   taśma i docisk, zbieranie materiału w czasie, grzanie stali od szlifowania.
 - **Tokarka** (właściciel, 2026-12-21: do pomysłu z fizyczną szlifierką).
 - **Chodzenie po kuźni** (właściciel, 2026-12-21) — zamiast samego obracania się między stanowiskami (A / D).
+- **Prasa hydrauliczna** (właściciel, 2026-12-21).
+
+## Nowe laboratoria — pomysły
+
+- **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).
+- **Renowacja zardzewiałego narzędzia** (właściciel, 2026-12-21).
