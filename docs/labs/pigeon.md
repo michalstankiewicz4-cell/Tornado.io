@@ -8,8 +8,8 @@
 - **Stoi / Dziobie / Idzie / Leci / Szybuje**. Suwak prędkości: chód 0,4–2,5 km/h, lot 22–72 km/h. Przejście z ziemi do
   lotu to start, z lotu na ziemię — lądowanie.
 - **Normalna / Izo**, **Szkielet** — jak u chomika. Kółko przybliża, przeciąganie obraca.
-- Okno Gołąb: numer osobnika (wielkość ±2,5 %, układ piór), światło.
-- Dla AI: `PigeonApi` — `act`, `set`, `state`, `cam`, `bones`, `view`, `advance`, `pause`, `frame`, `object`.
+- Okno Gołąb: tempo oglądania (1×, ¼×, ⅒×, 1/25× — zwalnia całą scenę; prędkość i częstości w oknach zostają prawdziwe), numer osobnika (wielkość ±2,5 %, układ piór), światło.
+- Dla AI: `PigeonApi` — `act`, `set`, `state`, `cam`, `bones`, `tempo`, `view`, `advance`, `pause`, `frame`, `object`.
 
 ## Liczby ze źródeł
 

@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.117.0 — 2026-12-22
+- Gołąb 0.2.0 (prośba właściciela): zwolnione tempo — 1×, ¼×, ⅒× i 1/25× w oknie Gołąb.
+
 ## 0.116.0 — 2026-12-22
 - Nowe laboratorium: **Gołąb** (`labs/pigeon.html` 0.1.0; prośba właściciela: „może teraz ptaka, chyba gołąb”) — dorosły
   gołąb skalny (*Columba livia*) z badań (`docs/labs/pigeon.md`): stoi, dziobie, idzie z kiwaniem głową, startuje, leci,

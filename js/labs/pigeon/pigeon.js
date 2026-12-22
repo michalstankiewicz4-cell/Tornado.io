@@ -16,9 +16,10 @@ const KEY = 'tornado.pigeon.v1';
 const LIGHTS = { day: ['Dzień', 'Day'], dusk: ['Zmierzch', 'Dusk'] };
 const WALK = [0.1, 0.7, 0.01], FLY = [6, 20, 0.5];   // zakresy prędkości (m/s): chód, lot
 const ACTS = { stand: {}, peck: {}, walk: { range: WALK, key: 'walk' }, fly: { range: FLY, key: 'fly' }, glide: { range: FLY, key: 'fly' } };
+const TEMPO = [[1, '1×'], [0.25, '¼×'], [0.1, '⅒×'], [0.04, '1/25×']];   // tempo oglądania: zwalnia cały czas sceny, liczby zostają prawdziwe
 const inR = (R) => (v) => v >= R[0] && v <= R[1];
-const S = loadState(KEY, { act: 'walk', walk: 0.3, fly: 11, seed: 1, light: 'day', cam: 'persp', bones: false },
-  { act: Object.keys(ACTS), walk: inR(WALK), fly: inR(FLY), seed: (v) => Number.isInteger(v) && v > 0, light: Object.keys(LIGHTS), cam: ['persp', 'iso'], bones: (v) => typeof v === 'boolean' });
+const S = loadState(KEY, { act: 'walk', walk: 0.3, fly: 11, seed: 1, light: 'day', cam: 'persp', bones: false, tempo: 1 },
+  { act: Object.keys(ACTS), walk: inR(WALK), fly: inR(FLY), seed: (v) => Number.isInteger(v) && v > 0, light: Object.keys(LIGHTS), cam: ['persp', 'iso'], bones: (v) => typeof v === 'boolean', tempo: TEMPO.map((t) => t[0]) });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const num = (v, d) => v.toLocaleString(T('pl', 'en'), { minimumFractionDigits: d, maximumFractionDigits: d });
 translateDom();
@@ -87,6 +88,7 @@ function step(dt) {
   // daleko od początku układu wracamy o pełne powtórzenia ziemi (0,5 m) — obraz się nie zmienia, liczby zostają małe
   if (Math.abs(walker.position.x) > 200) walker.position.x -= Math.sign(walker.position.x) * 200; if (Math.abs(walker.position.z) > 200) walker.position.z -= Math.sign(walker.position.z) * 200;
 }
+function setTempo(v) { S.tempo = v; save(); setUI(); }
 function setAct(a) { const was = flying(); S.act = a; save(); setUI(); if (was !== flying()) fit(); }
 
 /* ---------------- okna ---------------- */
@@ -95,7 +97,8 @@ function setUI() {
   const A = ACTS[S.act], sp = $('speed'), R = A.range || WALK; Object.assign(sp, { min: R[0], max: R[1], step: R[2], disabled: !A.range }); sp.value = A.range ? speed() : S.walk; $('speedOut').textContent = `${num(+sp.value * 3.6, 1)} km/h`;
   const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { S.seed = Math.max(1, Math.round(+seed.value || 1)); save(); build(); };
   const lseg = el('div', { className: 'seg', id: 'lightSeg' }); for (const [id, [pl, en]] of Object.entries(LIGHTS)) { const b = el('button', { type: 'button', textContent: T(pl, en), className: id === S.light ? 'tBtn on' : 'tBtn' }); b.dataset.l = id; b.onclick = () => setLight(id); lseg.append(b); }
-  $('pigSet').replaceChildren(el('div', { className: 'row' }, el('span', { textContent: T('Osobnik nr', 'Individual no.') }), seed, el('span')), el('h3', { textContent: T('Światło', 'Light') }), lseg);
+  const tseg = el('div', { className: 'seg', id: 'tempoSeg' }); for (const [v, name] of TEMPO) { const b = el('button', { type: 'button', textContent: name, className: v === S.tempo ? 'tBtn on' : 'tBtn' }); b.dataset.t = v; b.onclick = () => setTempo(v); tseg.append(b); }
+  $('pigSet').replaceChildren(el('h3', { textContent: T('Tempo', 'Playback speed') }), tseg, el('div', { className: 'row' }, el('span', { textContent: T('Osobnik nr', 'Individual no.') }), seed, el('span')), el('h3', { textContent: T('Światło', 'Light') }), lseg);
 }
 function info() {
   const i = bird.info, mm = (v, d = 0) => `${num(v * 1000, d)} mm`, rows = [[T('Długość dziób–ogon', 'Bill to tail'), mm(i.length)], [T('Rozpiętość skrzydeł', 'Wingspan'), mm(i.span)], [T('Masa', 'Mass'), `${num(i.mass * 1000, 0)} g`], [T('Złożone skrzydło', 'Folded wing'), mm(i.wing)], [T('Ogon', 'Tail'), mm(i.tail)], [T('Skok', 'Tarsus'), mm(i.tarsus)], [T('Dziób', 'Bill'), mm(i.bill)]];
@@ -147,14 +150,14 @@ function draw() {
   if (window.LabPerf) window.LabPerf.end(renderer);
 }
 const _sun = new THREE.Vector3(-0.75, 1.0, 0.65);
-function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); draw(); if (++tick % 12 === 0) status(); }
+function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt * S.tempo); draw(); if (++tick % 12 === 0) status(); }
 
 // PigeonApi: act(id, prędkość?), set({ seed, light }), state(), view(dist, yaw, pitch, up), cam('persp' | 'iso'),
-// bones(true) — szkielet, advance(sekundy), pause(true), frame() — jedna klatka, object() — model
+// bones(true) — szkielet, tempo(1 | 0.25 | 0.1 | 0.04), advance(sekundy), pause(true), frame() — jedna klatka, object() — model
 window.PigeonApi = {
   acts: () => Object.keys(ACTS), act(a, v) { setAct(a); if (v && ACTS[a].key) { S[ACTS[a].key] = v; setUI(); } }, set(o = {}) { if (o.seed) { S.seed = o.seed; save(); build(); } if (o.light) setLight(o.light); return this.state(); },
   state: () => { const q = bird.q; return { ...S, gait: q.gait, v: q.v, h: q.h, bank: q.bank, wf: q.wf, wp: q.wp, step: q.G, dist, info: bird.info }; },
-  view(d = 0.85, yaw = 0.9, pitch = 0.2, up = 0.1) { Object.assign(orbit, { dist: d, yaw, pitch, up }); }, advance(sec) { for (let t = 0; t < sec; t += 1 / 120) step(1 / 120); status(); }, pause(on) { running = !on; last = performance.now(); }, frame() { draw(); }, cam: setCam, bones: setBones, object: () => bird, walker,
+  view(d = 0.85, yaw = 0.9, pitch = 0.2, up = 0.1) { Object.assign(orbit, { dist: d, yaw, pitch, up }); }, advance(sec) { for (let t = 0; t < sec; t += 1 / 120) step(1 / 120); status(); }, pause(on) { running = !on; last = performance.now(); }, frame() { draw(); }, cam: setCam, bones: setBones, tempo: setTempo, object: () => bird, walker,
 };
 build(); setLight(S.light); setCam(S.cam); setBones(S.bones); step(0.001);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
