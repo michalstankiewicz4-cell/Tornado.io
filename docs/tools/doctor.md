@@ -49,6 +49,19 @@ podany czas, więc badane są prawdziwe pozy: chód, lot, odbicie, lądowanie. P
 Nowy gatunek — dopisać co najmniej spoczynek i ruch. Oczy mają zamierzone otwarte brzegi (tęczówka bez tyłu, źrenica na
 osobnej czaszy), zwolnione przez `userData.doctorOk`.
 
+## Rakieta modelarska (`rocket/…`)
+
+`python3 tools/doctor.py rocket/` — 10 modeli: rakiety z różnych projektów, sama głowica i tył po złamaniu, wyrzutnia, podpórki, hangar,
+złożony spadochron. Nowy rodzaj części — dopisać projekt, który go używa. Stan 2026-12-22: 0 błędów, 0 ostrzeżeń. Czasza w locie i dym
+nie są badane: ich kształt powstaje dopiero podczas lotu.
+
+## Silnik spalinowy (`engine/…`)
+
+`python3 tools/doctor.py engine/` — 26 modeli: każda z 22 części osobno i cały silnik w czterech położeniach wału. Doktor znalazł tu
+prawdziwe błędy: zaślepione otwory w odlewach (zły kierunek obiegu zarysu), sprężyny z siatką na lewą stronę, niezamknięte gwinty i profile
+toczone. Zamkniętych brył wymaga też przekrój w laboratorium (zaślepki z bufora szablonu), więc nowa część musi przejść bez `seethrough`.
+Pary części (popychacze, drążki, dźwigienki) dają ostrzeżenie `floating`, bo druga sztuka leży osobno — tak ma być.
+
 ## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
 
 - `userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników

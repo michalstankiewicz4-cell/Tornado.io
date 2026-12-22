@@ -61,6 +61,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2e2a22", "#121110"], "svg": "<circle cx=\"78\" cy=\"60\" r=\"26\" fill=\"#c09a4a\"/><circle cx=\"78\" cy=\"60\" r=\"8\" fill=\"#121110\"/><circle cx=\"124\" cy=\"60\" r=\"18\" fill=\"#8e959b\"/><circle cx=\"124\" cy=\"60\" r=\"6\" fill=\"#121110\"/>" }
     },
     {
+      "file": "labs/engine.html",
+      "cat": "mech",
+      "name": "Combustion engine",
+      "namePl": "Silnik spalinowy",
+      "doc": "docs/labs/engine.md",
+      "desc": "Build a single-cylinder four-stroke engine from 22 parts and start it with a rope: rigid-body crank, rod and piston, valves with springs, burning gas, heat and leaks. Adjustable section and X-ray planes show the inside while it runs; change the piston diameter, valve gaps, spark and load.",
+      "descPl": "Złóż jednocylindrowy silnik czterosuwowy z 22 części i uruchom go linką: wał, korbowód i tłok jako osobne bryły, zawory ze sprężynami, spalanie, ciepło i nieszczelności. Regulowany przekrój i prześwietlenie pokazują wnętrze w trakcie pracy; zmieniasz średnicę tłoka, luzy zaworów, zapłon i obciążenie.",
+      "kind": "lab",
+      "kit": "EngineKit",
+      "phrases": ["silnik", "silnik spalinowy", "czterosuw", "tłok", "wał korbowy", "zawory", "przekrój", "prześwietlenie", "engine"],
+      "saved": ["tornado.engine."],
+      "art": { "bg": ["#3a3f45", "#14171b"], "svg": "<rect x=\"72\" y=\"16\" width=\"56\" height=\"52\" rx=\"4\" fill=\"#a5140f\"/><rect x=\"82\" y=\"16\" width=\"36\" height=\"56\" fill=\"#1b1e22\"/><rect x=\"82\" y=\"30\" width=\"36\" height=\"22\" rx=\"2\" fill=\"#d4d5d4\"/><path d=\"M98 44L88 84H100L104 44Z\" fill=\"#9da2a6\"/><circle cx=\"100\" cy=\"92\" r=\"22\" fill=\"#7c7f82\"/><circle cx=\"94\" cy=\"84\" r=\"6\" fill=\"#c9ccd0\"/><circle cx=\"100\" cy=\"92\" r=\"6\" fill=\"#ffb454\"/>" }
+    },
+    {
       "file": "labs/rocket.html",
       "cat": "mech",
       "name": "Model rocket",

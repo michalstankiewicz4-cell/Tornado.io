@@ -1,0 +1,20 @@
+/* Silnik spalinowy: lista części, ustawienia, wykres pracy */
+#view canvas.pick { cursor: pointer; }
+.bar button.on, .panel .seg button.on { border-color: var(--accent); color: var(--accent); }
+.bar .cutL { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); }
+.bar .cutL input { inline-size: 84px; }
+.seg.wrap { flex-wrap: wrap; gap: 4px; margin-block-end: 10px; align-items: center; }
+#progress { white-space: nowrap; font-family: var(--mono); color: var(--accent); margin-inline-start: 6px; font-size: 12px; }
+#parts { display: grid; gap: 3px; }
+#say { position: absolute; inset-inline: 12px; inset-block-end: 14px; margin: 0 auto; inline-size: fit-content; max-inline-size: 46em; padding: 8px 14px; border-radius: 8px; background: rgba(12, 16, 22, 0.86); color: var(--text); font-size: 13px; text-align: center; pointer-events: none; z-index: 2; }
+#say[hidden] { display: none; }
+.bar #status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }
+.partBtn { background: transparent; border: 1px solid var(--line, #333); border-radius: 6px; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; text-align: start; font-size: 12px; padding: 4px 8px; }
+.partBtn i { font-style: normal; font-family: var(--mono); }
+.partBtn.on i { color: var(--accent); }
+.partBtn.no { opacity: 0.55; }
+#set .row { display: grid; grid-template-columns: 9.4em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; font-size: 12px; }
+#set .row output { font-family: var(--mono); min-inline-size: 6.4em; text-align: end; }
+#set .row input { inline-size: 100%; min-inline-size: 0; }
+.chart { inline-size: 100%; block-size: auto; border: 1px solid var(--line, #333); border-radius: 6px; margin-block: 6px; }
+.stats .bad { color: #ff8a6b; }

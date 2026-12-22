@@ -153,6 +153,12 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `js/models/rocket/`, dym `js/render/rocket/plume.js`. Siły liczone osobno dla głowicy, pasków korpusu i każdego statecznika — skutki
   uszkodzeń mają wynikać z sił, nie ze skryptu. Nowa część, materiał lub silnik = dane w `parts.js` (z polem w `DEFAULTS`, `RANGE` albo
   `CHOICE`). Po zmianie fizyki sprawdzić całki krzywych i lot domyślny (ok. 340 m na C6). Doktor `rocket/`.
+- Silnik spalinowy (2026-12-22): `labs/engine.html` (`js/labs/engine/engine.js`, opis i źródła `docs/labs/engine.md`) — EngineKit: fizyka
+  `js/behaviors/engine/` (bez Three.js; `createEngine()`, `pull()`, `advance(s)`), części `js/models/engine/` (mm w `solids.js`, metry na
+  wyjściu), powierzchnie i przekrój `js/render/engine/metal.js`. Każda bryła musi być zamknięta (zaślepki przekroju z bufora szablonu);
+  otwarte krawędzie wykrywa doktor `engine/`. Część = wpis `part(...)` z `needs` (musi już być) i `blocked` (nie może zasłaniać) — kolejność
+  składania wynika z nich. Materiał z polem `cut` jest przecinany i prześwietlany, bez niego (części ruchome) zostaje cały. Po zmianie fizyki
+  sprawdzić moment przy 2500 (dane 10,3 N·m) i moc przy 3600 obr/min (3,6 kW).
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

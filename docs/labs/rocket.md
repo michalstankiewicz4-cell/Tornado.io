@@ -66,6 +66,7 @@ rakietą.
 - Pomiar z pracy Niskanena [2]: rakieta 56 cm, ⌀29 mm. Masy nie podano, więc dobrałem ją do lotu na C6 (151,5 m; wyszło 118 g). Dla tej masy
   lot na silniku klasy B daje **53 m, a zmierzono 64 m** (OpenRocket 74 m, RockSim 79 m). To za mało danych, żeby uznać model za
   potwierdzony: nieznana masa, przyjęte stateczniki i trochę inny silnik.
+- Doktor modeli (2026-12-22): 10 modeli `rocket/`, 0 błędów, 0 ostrzeżeń (`docs/tools/doctor.md`).
 
 ## Założenia (bez źródła)
 

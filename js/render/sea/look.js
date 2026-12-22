@@ -143,12 +143,13 @@ export class LookPipeline {
   }
   set(params, which = 'A') { const u = (which === 'B' ? this.matB : this.mat).uniforms; for (const [k, v] of Object.entries(params)) if (u[k]) u[k].value = v; }
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.resize(this.w, this.h); } }
+  setStencil(on) { if (!!on !== !!this.stencil) { this.stencil = !!on; this.resize(this.w, this.h); } }   // bufor szablonu (przekroje: js/render/engine/metal.js)
   setAA(on) { if (on !== this.aa) { this.aa = on; this.resize(this.w, this.h); } }
   resize(w, h) {
     this.w = w; this.h = h;
     if (this.rt) this.rt.dispose();
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
-    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.aa ? 4 : 0, type: THREE.HalfFloatType, depthBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.aa ? 4 : 0, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: !!this.stencil });
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
   }

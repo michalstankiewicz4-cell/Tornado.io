@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.122.0 — 2026-12-22
+- Nowe laboratorium: **Silnik spalinowy** (`labs/engine.html` 0.1.0; prośby właściciela: „budowa prawdziwego silnika spalinowego z fizyką
+  bryłową i częściami”, „pbr i uv mapping czy lepsze nawet i inne technologie”). Jednocylindrowy czterosuw wzorowany na Hondzie GX160, 22 części
+  na stole, rozruch linką, tempo do 1/500, wykres ciśnienia. Opis, źródła i założenia: `docs/labs/engine.md`.
+- **Przekrój i prześwietlenie** w pionie i poziomie, regulowane, także podczas pracy silnika (prośba właściciela).
+- **Średnica tłoka** na suwaku (prośba właściciela): za duży luz — tłok przechyla się i uderza o ściankę, za mały — zaciera się na gorąco.
+- EngineKit: fizyka `js/behaviors/engine/`, części `js/models/engine/`, powierzchnie po obróbce liczone w shaderze bez tekstur i UV
+  `js/render/engine/`. LookPipeline: `setStencil(on)`.
+- Doktor modeli: 26 modeli `engine/`; do `rocket/` doszedł złożony spadochron (10 modeli, bez błędów i ostrzeżeń). Rozdziały o obu
+  w `docs/tools/doctor.md`.
+
 ## 0.121.0 — 2026-12-22
 - Rakieta modelarska 0.2.0 (prośba właściciela: „widok startu i kamery pokładowe lub widok z boku”): wybór kamery na pasku — za
   rakietą, **z ziemi** (widz przy wyrzutni, zoom jak w kamerze), **z boku** i **pokładowa** (na korpusie, patrzy w dół na stateczniki,
