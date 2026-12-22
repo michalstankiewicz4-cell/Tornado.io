@@ -90,6 +90,73 @@ function earGeometry(L, W, cup, th) {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
 
+// cień z całej sierści: jedna warstwa w połowie długości włosa, widoczna tylko dla światła
+function furDepth(uFur) {
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), W = { uFur };
+  d.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, W); sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aHair; attribute vec3 aFlow; uniform float uFur;").replace("#include <skinning_vertex>", `#include <skinning_vertex>
+{ vec3 nn = normal, ff = aFlow;
+#ifdef USE_SKINNING
+  mat4 sm = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW; nn = (sm * vec4(nn, 0.0)).xyz; ff = (sm * vec4(ff, 0.0)).xyz;
+#endif
+  transformed += (normalize(nn) * ${(LIFT * 0.6).toFixed(2)} + ff * 0.35) * uFur * aHair; }`); };
+  d.customProgramCacheKey = () => "mammal-fur-depth"; return d;
+}
+function skinMaterial() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.4 });
+  m.onBeforeCompile = (sh) => {   // pod długą sierścią ciemno, pod krótką widać jasną skórę
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aHair; varying float vHair;").replace("#include <begin_vertex>", "#include <begin_vertex>\n  vHair = aHair;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vHair;").replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb *= mix(vec3(0.85, 0.76, 0.72), vec3(0.18), smoothstep(0.2, 0.5, vHair));");
+  };
+  m.customProgramCacheKey = () => "mammal-skin"; return m;
+}
+// wspólne narzędzia części: materiał i siatka na kości
+function tools(D, mats, S, r) {
+  const phys = (key, o) => mats.own(key, false, () => new THREE.MeshPhysicalMaterial(o)), add = (parent, geo, mat, name, sh = true) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = sh; m.receiveShadow = true; parent.add(m); return m; };
+  return { D, mats, S, r, phys, add };
+}
+// głowa: oczy, uszy, nos, wąsy na kości head (hp — jej miejsce w spoczynku); ctx z tools()
+function headParts({ D, S, r, mats, phys, add }, head, hp) {
+  const eyeAt = D.eye.at, loc = (x, y, z) => new THREE.Vector3(S(x), S(y), S(z)).sub(hp);
+  const eyeM = phys("eye", { color: hex("#0a0706"), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }), noseM = phys("nose", { color: hex(D.nose.color), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  const dark = phys("nostril", { color: hex("#3a1d1b"), roughness: 0.7 }), earM = phys("ear", { color: hex(D.ear.color), roughness: 0.72, sheen: 0.6, sheenRoughness: 0.5, sheenColor: hex(D.ear.sheen) });
+  const whM = mats.own("whisker", false, () => new THREE.MeshStandardMaterial({ color: hex(D.whisker.color), roughness: 0.4 }));
+  const eyes = [], ears = [], whiskers = [];
+  for (const sg of [1, -1]) {
+    const e = add(head, new THREE.SphereGeometry(S(D.eye.r), 24, 18), eyeM, "eye"); e.position.copy(loc(sg * eyeAt[0], eyeAt[1], eyeAt[2])); eyes.push(e);
+    const ear = new THREE.Group(); ear.position.copy(loc(sg * D.ear.at[0], D.ear.at[1], D.ear.at[2])); add(ear, earGeometry(S(D.ear.L), S(D.ear.W), S(D.ear.cup), S(0.0007)), earM, "ear");
+    ear.userData.rest = [D.ear.rot[0], sg * D.ear.rot[1], -sg * D.ear.rot[2]]; ear.rotation.set(...ear.userData.rest); head.add(ear); ears.push(ear);
+    const wg = new THREE.Group(); wg.position.copy(loc(sg * D.whisker.at[0], D.whisker.at[1], D.whisker.at[2])); head.add(wg); whiskers.push(wg);
+    // wąsy wargowe: 5 rzędów × 5, długość rośnie wykładniczo ku tyłowi (jak u szczura), D.whisker.len (założenie)
+    const geos = [];
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
+      const len = S(D.whisker.len[0] * Math.pow(D.whisker.len[1] / D.whisker.len[0], b / 4)) * (0.9 + 0.2 * r()), th = 0.55 + 0.24 * b + 0.08 * r(), el = 0.45 - 0.27 * a + 0.08 * r();
+      const dir = new THREE.Vector3(sg * Math.sin(th) * Math.cos(el), Math.sin(el), Math.cos(th) * Math.cos(el)), o = new THREE.Vector3(sg * S(0.0012 - 0.0003 * Math.abs(a - 2) + 0.0005 * b), S(0.0030 - 0.0014 * a), -S(0.0016 * b));
+      const q1 = o.clone().addScaledVector(dir, len * 0.55), q2 = o.clone().addScaledVector(dir, len * 0.95).add(new THREE.Vector3(0, -len * 0.16, -len * 0.20));
+      const curve = new THREE.QuadraticBezierCurve3(o, q1, q2), tg = new THREE.TubeGeometry(curve, 8, S(0.00007), 4), tp = tg.attributes.position;
+      for (let v = 0; v < tp.count; v++) { const j = Math.floor(v / 5), cp = curve.getPointAt(j / 8), w = 1 - 0.85 * j / 8; tp.setXYZ(v, cp.x + (tp.getX(v) - cp.x) * w, cp.y + (tp.getY(v) - cp.y) * w, cp.z + (tp.getZ(v) - cp.z) * w); }
+      geos.push(U.plain(tg));
+    }
+    const wm = add(wg, U.merge(geos), whM, "whiskers", false); wm.userData.doctorOk = ["floating", "speck", "sliver", "seethrough", "openend"];
+  }
+  const ng = new THREE.SphereGeometry(1, 20, 14); ng.scale(S(D.nose.r[0]), S(D.nose.r[1]), S(D.nose.r[2])); add(head, ng, noseM, "nose").position.copy(loc(0, D.nose.at[0], D.nose.at[1]));
+  for (const sg of [1, -1]) { const h = new THREE.SphereGeometry(1, 10, 8); h.scale(S(0.0009), S(0.0006), S(0.0006)); add(head, h, dark, "nostril", false).position.copy(loc(sg * D.nose.r[0] * 0.48, D.nose.at[0] - 0.0004, D.nose.at[1] + D.nose.r[2] * 0.75)); }
+  return { eyes, ears, whiskers };
+}
+// stopa na kości F: przednie 4 palce, tylne 5; podeszwa naga; g: { front, ball, ank } w metrach
+function footParts({ D, S, phys, add }, F, g) {
+  const sole = phys("sole", { color: hex(D.sole), roughness: 0.6, sheen: 0.4, sheenColor: hex("#f0d0c4") }), claw = phys("claw", { color: hex(D.claw), roughness: 0.35 });
+  const FD = g.front ? D.fore.foot : D.hind.foot, u = FD.u || 1, toes = FD.toes, wid = S(FD.wid), gs = [], cl = [], tl = FD.tl;
+  // śródstopie od pięty do poduszek (tylna stopa: pięta → najdłuższy palec 18,7 mm)
+  const heel = -S(g.front ? 0.0012 : 0.0020), mid = (heel + g.ball) / 2, half = (g.ball - heel) / 2 + S(0.0006), pg = new THREE.SphereGeometry(1, 18, 12); pg.scale(wid / 2, S(0.0017 * u), half); pg.translate(0, -g.ank + S(0.0017 * u), mid); gs.push(U.plain(pg));
+  const an = new THREE.SphereGeometry(S((g.front ? 0.0021 : 0.0023) * u), 12, 10); an.scale(1, 1.25, 1); gs.push(U.plain(an));
+  for (let q = 0; q < toes; q++) {
+    const f = q / (toes - 1) * 2 - 1, edge = Math.abs(f) > 0.9, a = f * (g.front ? 0.60 : 0.42), len = S(tl) * (edge ? 0.68 : 1), tg = new THREE.CapsuleGeometry(S(0.00078 * u), len, 4, 10); tg.rotateX(Math.PI / 2);
+    const back = g.ball - S((edge ? 0.0022 : 0.0006) * u), ox = f * wid * 0.36; tg.translate(0, 0, len / 2); tg.rotateY(a); tg.translate(ox, -g.ank + S(0.0008 * u), back); gs.push(U.plain(tg));
+    const cg = new THREE.ConeGeometry(S(0.00042 * u), S(0.0019 * u), 8); cg.rotateX(Math.PI / 2 + 0.25); cg.translate(0, S(0.0003 * u), len + S(0.0013 * u)); cg.rotateY(a); cg.translate(ox, -g.ank + S(0.0008 * u), back); cl.push(U.plain(cg));
+  }
+  for (const [geos, mat, nm] of [[gs, sole, "foot"], [cl, claw, "claws"]]) add(F, U.merge(geos), mat, nm);
+}
+
 function build(D, P, opts) {
   const det = opts.detail || 1, r = U.rng(P.seed * 53 + 11), M = D.morphs[P.morph] || D.morphs[0];
   const s = 0.97 + 0.06 * r(), wide = 0.97 + 0.06 * r();   // osobnik dorosły: długość ±3 %, tusza ±3 %
@@ -143,71 +210,19 @@ function build(D, P, opts) {
     }
     geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setAttribute("aHair", new THREE.BufferAttribute(hair, 1)); geo.setAttribute("aTick", new THREE.BufferAttribute(tick, 1)); geo.setAttribute("aFlow", new THREE.BufferAttribute(flow, 3));
   });
-  const skin = mats.own("skin", true, () => {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.4 });
-    m.onBeforeCompile = (sh) => {   // pod długą sierścią ciemno, pod krótką widać jasną skórę
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aHair; varying float vHair;").replace("#include <begin_vertex>", "#include <begin_vertex>\n  vHair = aHair;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vHair;").replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb *= mix(vec3(0.85, 0.76, 0.72), vec3(0.18), smoothstep(0.2, 0.5, vHair));");
-    };
-    m.customProgramCacheKey = () => "mammal-skin"; return m; });
+  const skin = mats.own("skin", true, skinMaterial);
   const { meshes, skeleton } = U.skinned(group, skel, pieces.map((q) => ({ geo: q.geo, mat: skin }))); meshes[0].name = "skin";
   const fur = { uFur: { value: P.hair * s }, uCell: { value: 0.0004 }, uSlate: { value: hex(D.slate) } }, shells = [], n = P.shells | 0;
   for (let k = 0; k < n; k++) {
     const m = new THREE.SkinnedMesh(meshes[0].geometry, mats.own("fur" + k, true, () => furMaterial(k, n, fur)));
     m.name = "fur"; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; m.userData.doctorSkip = true; m.renderOrder = n - k; group.add(m); m.bind(skeleton, meshes[0].bindMatrix); shells.push(m);
   }
-  {   // cień z całej sierści: jedna warstwa w połowie długości włosa, widoczna tylko dla światła
-    const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), W = { uFur: fur.uFur };
-    d.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, W); sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aHair; attribute vec3 aFlow; uniform float uFur;").replace("#include <skinning_vertex>", `#include <skinning_vertex>
-  { vec3 nn = normal, ff = aFlow;
-  #ifdef USE_SKINNING
-    mat4 sm = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW; nn = (sm * vec4(nn, 0.0)).xyz; ff = (sm * vec4(ff, 0.0)).xyz;
-  #endif
-    transformed += (normalize(nn) * ${(LIFT * 0.6).toFixed(2)} + ff * 0.35) * uFur * aHair; }`); };
-    d.customProgramCacheKey = () => "mammal-fur-depth"; meshes[0].customDepthMaterial = d;
-  }
+  meshes[0].customDepthMaterial = furDepth(fur.uFur);
 
-  // ---------- głowa: oczy, uszy, nos, wąsy ----------
-  const head = B.head, hp = skel.abs.head, loc = (x, y, z) => new THREE.Vector3(S(x), S(y), S(z)).sub(hp);
-  const phys = (key, o) => mats.own(key, false, () => new THREE.MeshPhysicalMaterial(o));
-  const eyeM = phys("eye", { color: hex("#0a0706"), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }), noseM = phys("nose", { color: hex(D.nose.color), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
-  const dark = phys("nostril", { color: hex("#3a1d1b"), roughness: 0.7 }), earM = phys("ear", { color: hex(D.ear.color), roughness: 0.72, sheen: 0.6, sheenRoughness: 0.5, sheenColor: hex(D.ear.sheen) });
-  const whM = mats.own("whisker", false, () => new THREE.MeshStandardMaterial({ color: hex(D.whisker.color), roughness: 0.4 })), sole = phys("sole", { color: hex(D.sole), roughness: 0.6, sheen: 0.4, sheenColor: hex("#f0d0c4") }), claw = phys("claw", { color: hex(D.claw), roughness: 0.35 });
-  const add = (parent, geo, mat, name, sh = true) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = sh; m.receiveShadow = true; parent.add(m); return m; };
-  const eyes = [], ears = [], whiskers = [];
-  for (const sg of [1, -1]) {
-    const e = add(head, new THREE.SphereGeometry(S(D.eye.r), 24, 18), eyeM, "eye"); e.position.copy(loc(sg * eyeAt[0], eyeAt[1], eyeAt[2])); eyes.push(e);
-    const ear = new THREE.Group(); ear.position.copy(loc(sg * D.ear.at[0], D.ear.at[1], D.ear.at[2])); add(ear, earGeometry(S(D.ear.L), S(D.ear.W), S(D.ear.cup), S(0.0007)), earM, "ear");
-    ear.userData.rest = [D.ear.rot[0], sg * D.ear.rot[1], -sg * D.ear.rot[2]]; ear.rotation.set(...ear.userData.rest); head.add(ear); ears.push(ear);
-    const wg = new THREE.Group(); wg.position.copy(loc(sg * D.whisker.at[0], D.whisker.at[1], D.whisker.at[2])); head.add(wg); whiskers.push(wg);
-    // wąsy wargowe: 5 rzędów × 5, długość rośnie wykładniczo ku tyłowi (jak u szczura), D.whisker.len (założenie)
-    const geos = [];
-    for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
-      const len = S(D.whisker.len[0] * Math.pow(D.whisker.len[1] / D.whisker.len[0], b / 4)) * (0.9 + 0.2 * r()), th = 0.55 + 0.24 * b + 0.08 * r(), el = 0.45 - 0.27 * a + 0.08 * r();
-      const dir = new THREE.Vector3(sg * Math.sin(th) * Math.cos(el), Math.sin(el), Math.cos(th) * Math.cos(el)), o = new THREE.Vector3(sg * S(0.0012 - 0.0003 * Math.abs(a - 2) + 0.0005 * b), S(0.0030 - 0.0014 * a), -S(0.0016 * b));
-      const q1 = o.clone().addScaledVector(dir, len * 0.55), q2 = o.clone().addScaledVector(dir, len * 0.95).add(new THREE.Vector3(0, -len * 0.16, -len * 0.20));
-      const curve = new THREE.QuadraticBezierCurve3(o, q1, q2), tg = new THREE.TubeGeometry(curve, 8, S(0.00007), 4), tp = tg.attributes.position;
-      for (let v = 0; v < tp.count; v++) { const j = Math.floor(v / 5), cp = curve.getPointAt(j / 8), w = 1 - 0.85 * j / 8; tp.setXYZ(v, cp.x + (tp.getX(v) - cp.x) * w, cp.y + (tp.getY(v) - cp.y) * w, cp.z + (tp.getZ(v) - cp.z) * w); }
-      geos.push(U.plain(tg));
-    }
-    const wm = add(wg, U.merge(geos), whM, "whiskers", false); wm.userData.doctorOk = ["floating", "speck", "sliver", "seethrough", "openend"];
-  }
-  const ng = new THREE.SphereGeometry(1, 20, 14); ng.scale(S(D.nose.r[0]), S(D.nose.r[1]), S(D.nose.r[2])); add(head, ng, noseM, "nose").position.copy(loc(0, D.nose.at[0], D.nose.at[1]));
-  for (const sg of [1, -1]) { const h = new THREE.SphereGeometry(1, 10, 8); h.scale(S(0.0009), S(0.0006), S(0.0006)); add(head, h, dark, "nostril", false).position.copy(loc(sg * D.nose.r[0] * 0.48, D.nose.at[0] - 0.0004, D.nose.at[1] + D.nose.r[2] * 0.75)); }
-
-  // ---------- stopy: przednie 4 palce, tylne 5; podeszwy nagie ----------
-  LD.forEach((g, i) => {
-    const n = LN[i], F = B["foot" + n], FD = g.front ? D.fore.foot : D.hind.foot, u = FD.u || 1, toes = FD.toes, wid = S(FD.wid), gs = [], cl = [], tl = FD.tl;
-    // śródstopie od pięty do poduszek (tylna stopa: pięta → najdłuższy palec 18,7 mm)
-    const heel = -S(g.front ? 0.0012 : 0.0020), mid = (heel + g.ball) / 2, half = (g.ball - heel) / 2 + S(0.0006), pg = new THREE.SphereGeometry(1, 18, 12); pg.scale(wid / 2, S(0.0017 * u), half); pg.translate(0, -g.ank + S(0.0017 * u), mid); gs.push(U.plain(pg));
-    const an = new THREE.SphereGeometry(S((g.front ? 0.0021 : 0.0023) * u), 12, 10); an.scale(1, 1.25, 1); gs.push(U.plain(an));
-    for (let q = 0; q < toes; q++) {
-      const f = q / (toes - 1) * 2 - 1, edge = Math.abs(f) > 0.9, a = f * (g.front ? 0.60 : 0.42), len = S(tl) * (edge ? 0.68 : 1), tg = new THREE.CapsuleGeometry(S(0.00078 * u), len, 4, 10); tg.rotateX(Math.PI / 2);
-      const back = g.ball - S((edge ? 0.0022 : 0.0006) * u), ox = f * wid * 0.36; tg.translate(0, 0, len / 2); tg.rotateY(a); tg.translate(ox, -g.ank + S(0.0008 * u), back); gs.push(U.plain(tg));
-      const cg = new THREE.ConeGeometry(S(0.00042 * u), S(0.0019 * u), 8); cg.rotateX(Math.PI / 2 + 0.25); cg.translate(0, S(0.0003 * u), len + S(0.0013 * u)); cg.rotateY(a); cg.translate(ox, -g.ank + S(0.0008 * u), back); cl.push(U.plain(cg));
-    }
-    for (const [geos, mat, nm] of [[gs, sole, "foot"], [cl, claw, "claws"]]) add(F, U.merge(geos), mat, nm);
-  });
+  // ---------- głowa ----------
+  const ctx = tools(D, mats, S, r), { phys, add } = ctx, head = B.head, hp = skel.abs.head, { eyes, ears, whiskers } = headParts(ctx, head, hp);
+  // ---------- stopy ----------
+  LD.forEach((g, i) => footParts(ctx, B["foot" + LN[i]], g));
 
   if (D.extra) D.extra({ THREE, U, S, r, add, hex, head, ears, mats, phys });
 
@@ -225,6 +240,6 @@ function build(D, P, opts) {
   const cre = { group, rig, dims, mats, skeleton: skel, meshes: meshes.concat(shells), eyes, params: P, face, fur, shells, tips: [["head", 0, S(D.nose.at[0]) - hp.y, S(D.nose.at[1]) - hp.z], ...LD.map((g, i) => ["foot" + LN[i], 0, -g.ank, g.ball]), ["tail" + D.tail.bones.length, 0, S(D.tail.tip[0]) - skel.abs["tail" + D.tail.bones.length].y, S(D.tail.tip[1]) - skel.abs["tail" + D.tail.bones.length].z]], info: { mass, length: dims.length, morph: M, footLen: S(D.hind.foot.length), ear: S(D.ear.L), tail: S(D.tail.length || 0) } };
   return cre;
 }
-window.MammalKit = { register };
+window.MammalKit = { register, furMaterial, furDepth, skinMaterial, tools, headParts, footParts };
 })();
 export const MammalKit = window.MammalKit;

@@ -87,16 +87,110 @@ function contour(geo, seg, look, r, dirSign) {
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); A("skinWeight", sw, 4); g.setIndex(ix); return g;
 }
 
+// ---------- części: oczy, nogi, skrzydła, ogon ----------
+// bryły dzioba: q — przekrój, st — bryła z przekrojów
+function sticks(S) { const st = (K, o) => U.sweep(K, Object.assign({ seg: 18, steps: 5, front: [0, 1, 0], rigid: true, capStart: 1, capEnd: 1 }, o)), q = (z, y, rx, f, b, x) => ({ p: [S(x || 0), S(y), S(z)], rx: S(rx), f: S(f), b: S(b), n: 2 }); return { st, q }; }
+// oczy na kości głowy H
+function eyeParts({ D, S, add, phys }, H) {
+  const eyeAt = D.eye.at, irisM = phys("iris", { color: hex(D.eye.iris), roughness: 0.10, clearcoat: 1, clearcoatRoughness: 0.03 }), pupM = phys("pupil", { color: hex("#060505"), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }), ringM = phys("ering", { color: hex(D.eye.ring), roughness: 0.7 });
+  for (const sg of [1, -1]) {
+    const R = D.eye.r, e = new THREE.Group(); e.position.set(sg * S(eyeAt[0] - R * 0.444), S(eyeAt[1]), S(eyeAt[2])); e.rotation.set(0, sg * -0.22, -sg * (Math.PI / 2 - 0.06), "YXZ"); H.add(e);
+    add(e, new THREE.SphereGeometry(S(R), 24, 14, 0, Math.PI * 2, 0.46), irisM, "iris"); const pc = new THREE.SphereGeometry(S(R), 24, 6, 0, Math.PI * 2, 0, 0.46); add(e, pc, pupM, "pupil").userData.doctorOk = ["floating", "openend", "seethrough"];
+    const tr = new THREE.TorusGeometry(S(R * 0.917), S(R * 0.208), 10, 28); tr.rotateX(Math.PI / 2); add(e, tr, ringM, "eyering").position.y = S(R * 0.361);
+  }
+}
+const cap = (a, b, ra, rb) => { const d = new THREE.Vector3().subVectors(b, a), l = d.length(), g = new THREE.CylinderGeometry(rb, ra, l, 12, 5); g.translate(0, l / 2, 0); const e = new THREE.SphereGeometry(rb, 12, 8); e.translate(0, l, 0); const f = new THREE.SphereGeometry(ra, 12, 8); return [g, e, f].map((x) => U.plain(x.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(a.x, a.y, a.z))); };
+// skok (długość c, na kości ank) i palce (na kości toe): 3 do przodu, 1 do tyłu
+function footParts({ D, S, add, phys }, ank, toe, sg, c, mh) {
+  const red = phys("leg", { color: hex(D.foot.color), roughness: 0.62, clearcoat: 0.12 }), clawM = phys("claw", { color: hex(D.foot.claw), roughness: 0.4 }), V = (x, y, z) => new THREE.Vector3(S(x), S(y), S(z)), FR = D.foot.r;
+  add(ank, U.merge(cap(V(0, 0, 0), new THREE.Vector3(0, -c, 0), S(FR[0]), S(FR[1]))), red, "tarsus");
+  const T = toe, g = [], cl = [], y = -mh + 0.0018; for (const [a0, l, up = 0] of D.foot.toes) { const a = a0 * sg, d = [Math.sin(a), Math.cos(a)], m1 = V(d[0] * l * 0.5, y + 0.0014, d[1] * l * 0.5), e1 = V(d[0] * l, y - 0.0002 + up, d[1] * l); g.push(...cap(V(0, 0, 0), m1, S(FR[2]), S(FR[3])), ...cap(m1, e1, S(FR[3]), S(FR[4])));
+    const c = new THREE.ConeGeometry(S(0.0010), S(0.0062), 8); c.translate(0, S(0.0031), 0); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(d[0], -0.16, d[1]).normalize())); c.translate(e1.x, e1.y, e1.z); cl.push(U.plain(c)); }
+  if (D.foot.web) {   // błona pławna między palcami skierowanymi do przodu: wklęsły brzeg, spód osobną powierzchnią
+    const F3 = D.foot.toes.filter((q) => Math.abs(q[0]) < 1.2).sort((a, b) => a[0] - b[0]), pos = [], ix = [], uv = [], NA = 8, NR = 6;
+    for (let w = 0; w < F3.length - 1; w++) for (const side of [1, -1]) { const b0 = pos.length / 3; for (let i = 0; i <= NA; i++) for (let j = 0; j <= NR; j++) { const u = i / NA, a = lerp(F3[w][0], F3[w + 1][0], u) * sg, L = lerp(F3[w][1], F3[w + 1][1], u) * (0.93 - 0.22 * Math.sin(Math.PI * u)) * (0.06 + 0.94 * j / NR), v = V(Math.sin(a) * L, y + 0.0002 + side * 0.00025 + 0.0012 * (1 - j / NR), Math.cos(a) * L); pos.push(v.x, v.y, v.z); uv.push(v.x, v.z); }
+      for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const A = b0 + i * (NR + 1) + j, C = A + NR + 1; if (side * sg > 0) ix.push(A, A + 1, C, A + 1, C + 1, C); else ix.push(A, C, A + 1, A + 1, C, C + 1); } }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); wg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); wg.setIndex(ix); wg.computeVertexNormals(); add(T, wg, red, "web").userData.doctorOk = ["openend", "seethrough", "zfight", "floating"];
+  }
+  add(T, U.merge(g), red, "toes"); add(T, U.merge(cl), clawM, "claws");
+}
+const spread = [-20 * RAD, 15 * RAD, -15 * RAD], folded = [-100 * RAD, 72 * RAD, -78 * RAD], dir2 = (a) => [Math.cos(a), Math.sin(a)];
+// kości skrzydła (hum, uln, man, tip) dla skeleton(): at — bark w przestrzeni ptaka [x (dodatnie), y, z]
+function wingBones(ARM, at, parent, sides = [1, -1]) {
+  const spec = []; for (const sg of sides) { const n = sg > 0 ? "L" : "R"; let q = at; const pts = [q]; [ARM.h, ARM.u, ARM.m].forEach((l, i) => { const d = dir2(spread[i]); q = [q[0] + d[0] * l, q[1], q[2] + d[1] * l]; pts.push(q); });
+    ["hum", "uln", "man", "tip"].forEach((b, i) => spec.push({ name: b + n, parent: i ? ["hum", "uln", "man"][i - 1] + n : parent, at: [sg * pts[i][0], pts[i][1], pts[i][2]] })); } return spec;
+}
+// skrzydła: kości i pióra ustawiane z pozy. s — metry na jednostkę danych, parent — kość tułowia, D.SH — bark względem
+// niej, D.wing.wrap — bryła boku, który opływa złożone skrzydło; feaI — materiał piór. Zwraca { wing(poza), inst }
+function buildWings({ D, S, s, B, r, mats, add, phys, feaI, parent }) {
+  const ARM = Object.fromEntries(Object.entries(D.arm).map(([k, v]) => [k, S(v)])), SH = D.SH;
+  const armM = phys("arm", { color: hex(D.wing.cov), roughness: 0.85 });
+  for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R"; [["hum", ARM.h, 0.0052, 0.0040, 0], ["uln", ARM.u, 0.0044, 0.0032, 1], ["man", ARM.m, 0.0030, 0.0012, 2]].forEach(([b, l, ra, rb, i]) => { const d = dir2(spread[i]); add(B[b + n], U.merge(cap(new THREE.Vector3(), new THREE.Vector3(sg * d[0] * l, 0, d[1] * l), S(ra), S(rb))), armM, "arm-" + b); }); }
+  // spis piór lewego skrzydła: k rodzaj, len, w, kąt rozłożony / złożony (°), miejsce: na dłoni (hu) albo na przedramieniu (au, lead) i złożone (X w dół, Z w przód od barku), lift: warstwa
+  const F = [], WG = D.wing, covC = hex(WG.cov), handC = hex(WG.hand || WG.cov), gy = WG.gy || 1, gl = WG.covLen || 1, NP = WG.prim.length, NS = WG.sec[0], NT = WG.tert[0];
+  for (let i = 0; i < NP; i++) { const t = i / (NP - 1); F.push({ g: "prim", c: hex(WG.primC), len: WG.prim[i], w: lerp(WG.primW[0], WG.primW[1], t), a: [lerp(-70, -26, Math.pow(t, 0.9)), lerp(-88, -95, t)], hu: lerp(0.02, 0.94, t), hw: sm(-0.05, 0.35, t), lift: 0.4 - 0.32 * i }); }
+  for (let i = 0; i < NS; i++) { const t = i / (NS - 1); F.push({ g: "sec", c: hex(WG.secC || WG.cov), len: lerp(WG.sec[1], WG.sec[2], t), w: WG.sec[3], a: [lerp(-74, -88, t), lerp(-86, -93, t)], au: lerp(0.97, 0.10, t), lead: -0.001, fx: lerp(0.021, -0.006, t) * gy, fz: lerp(0.002, -0.022, t), lift: 0.8 + 0.38 * i }); }
+  for (let i = 0; i < NT; i++) { const t = i / (NT - 1); F.push({ g: "tert", c: hex(WG.tertC || WG.cov), len: lerp(WG.tert[1], WG.tert[2], t), w: WG.tert[3], a: [lerp(-90, -94, t), lerp(-94, -97, t)], hum: lerp(0.95, 0.35, t), lead: -0.002, fx: lerp(-0.010, -0.019, t) * gy, fz: lerp(-0.024, -0.026, t), lift: 4.6 + 0.4 * i }); }
+  const rowOf = (n, g, len, w, lead, fz, lift, a0, a1, xa, xb, c) => { for (let i = 0; i < n; i++) { const t = i / (n - 1); F.push({ g, c: c || covC, len: len * gl * (0.95 + 0.1 * r()), w: w * (0.5 + 0.5 * gy), a: [lerp(-72, -90, t) + a0, lerp(-84, -95, t) + a1], span: lerp(1.0, -0.62, t), lead, fx: lerp(xa, xb, t) * gy, fz: lerp(fz[0], fz[1], t) - 0.040 * (t - 0.35) ** 2, lift: lift + 0.12 * i }); } };
+  rowOf(13, "gcov", 0.050, 0.022, 0.002, [0.012, -0.006], 7.2, 0, 0, 0.021, -0.021);
+  rowOf(14, "cov", 0.036, 0.019, 0.006, [0.018, 0.002], 8.2, 2, 2, 0.021, -0.022);
+  rowOf(15, "cov", 0.027, 0.016, 0.011, [0.0215, 0.011], 9.8, 4, 3, 0.020, -0.022);
+  rowOf(15, "cov", 0.022, 0.014, 0.015, [0.0235, 0.018], 11.2, 6, 4, 0.018, -0.021);
+  rowOf(15, "cov", 0.017, 0.012, 0.018, [0.0245, 0.022], 12.4, 8, 5, 0.015, -0.019);
+  // pokrywy dłoni: na nasadach lotek
+  for (let i = 0; i < 10; i++) { const t = i / 9; F.push({ g: "cov", c: handC, len: lerp(0.036, 0.044, t), w: 0.017, a: [lerp(-68, -24, t) + 2, lerp(-88, -94, t)], hu: lerp(0.02, 0.92, t), hw: sm(-0.05, 0.35, t), lift: 1.7 - 0.2 * i }); }
+  for (let i = 0; i < 9; i++) { const t = i / 8; F.push({ g: "cov", c: covC, len: 0.021, w: 0.014, a: [lerp(-60, -20, t), lerp(-86, -92, t)], hu: lerp(0.0, 0.85, t), hw: sm(-0.05, 0.35, t), lead: 0.004, lift: 2.7 - 0.2 * i }); }
+  const GEO = { prim: ["prim", 0.45, 0.10, 0.05, KIND.prim], sec: ["sec", 0.18, 0.10, 0.05, KIND.sec], tert: ["sec", 0.08, 0.10, 0.05, KIND.tert], gcov: ["cov", 0.10, 0.10, 0.03, KIND.gcov], cov: ["cov", 0, 0.12, 0.03, KIND.cov] }, inst = {};
+  for (const id in GEO) for (const sg of [1, -1]) { const list = F.filter((f) => f.g === id), G = GEO[id], m = new THREE.InstancedMesh(featherGeometry(PROF[G[0]], G[1], G[2], G[3], G[4], sg > 0), feaI, list.length); m.name = `${id}-${sg > 0 ? "L" : "R"}`; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; list.forEach((f, i) => { m.setColorAt(i, new THREE.Color().copy(f.c).multiplyScalar(0.95 + 0.1 * r())); f["i" + (sg > 0 ? "L" : "R")] = i; }); parent.add(m); inst[id + sg] = m; }
+
+  const Q = () => new THREE.Quaternion(), W3 = () => new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler(), qa = Q(), qh = Q(), qf = Q(), qt = Q(), p0 = W3(), p1 = W3(), pw = W3(), nrm = W3(), al = W3(), sd = W3(), org = W3().set(S(SH[0]), S(SH[1]), S(SH[2])), Mx = new THREE.Matrix4(), hb = W3(), sc = W3();
+  // punkt płaski skrzydła (x na zewnątrz, z w przód, n nad płaszczyzną) → w układzie tułowia; złożone skrzydło opływa bok ciała
+  const WR = D.wing.wrap, wrap = (x, z, w) => { if (w < 1e-3) return 0; const zb = z / s + SH[2], yb = SH[1] - x / s, hw = zb > -0.066 ? WR.hw * Math.sqrt(Math.max(0.04, 1 - Math.pow((zb - WR.zc) / WR.zr, 2))) : WR.back, d = clamp((yb - WR.yc) / WR.yr, -1, 1); return w * S(hw * Math.sqrt(Math.max(0.05, 1 - d * d * 0.85)) - SH[0] + 0.0045); };
+  function wing(o) {
+    const w = 1 - sm(0, 1, o.open), fold = lerp(o.fold, 1, w), th = spread.map((a, i) => lerp(a, folded[i], fold)), cw = sm(0.45, 1, fold), aa = (a) => lerp(a[0], a[1], fold) * RAD;
+    const el = [ARM.h * Math.cos(th[0]), ARM.h * Math.sin(th[0])], wr = [el[0] + ARM.u * Math.cos(th[1]), el[1] + ARM.u * Math.sin(th[1])], ld = [-Math.sin(th[1]), Math.cos(th[1])], lm = [-Math.sin(th[2]), Math.cos(th[2])];
+    // ramię: machnięcie wokół osi ciała (złożone: w dół wzdłuż boku), skręt wokół osi skrzydła, odchylenie w przód
+    qa.setFromEuler(eu.set(o.pitch * (1 - w), -o.sweep * (1 - w), lerp(o.flap, -Math.PI / 2, w), "ZYX"));
+    // dłoń: ugięcie i odwrócenie w nadgarstku
+    al.set(Math.cos(th[2]), 0, Math.sin(th[2])); qh.copy(qt.setFromAxisAngle(al, o.twist * (1 - w))).premultiply(qf.setFromAxisAngle(Z, o.hand * (1 - w)));
+    const place = (x, z, n, hw, out) => { out.set(x, n, z); if (hw > 0) { pw.set(x - wr[0], n, z - wr[1]); qt.identity().slerp(qh, hw); pw.applyQuaternion(qt); out.set(wr[0] + pw.x, pw.y, wr[1] + pw.z); } out.y += wrap(out.x, out.z, w); return out.applyQuaternion(qa).add(org); };
+    for (const f of F) {
+      const a = aa(f.a), L = S(f.len), lead = S(f.lead || 0), n = S(0.00034) * f.lift * (0.55 + 0.85 * w); let x, z, hw = f.hw || 0;
+      if (f.hu != null) { x = wr[0] + Math.cos(th[2]) * ARM.m * f.hu + lm[0] * lead; z = wr[1] + Math.sin(th[2]) * ARM.m * f.hu + lm[1] * lead; }
+      else { let u = f.au, h = f.hum; if (f.span != null) { if (f.span >= 0) u = f.span; else h = 1 + f.span; }   // span: 1 nadgarstek … 0 łokieć … −1 bark
+        if (h != null) { x = el[0] * h; z = el[1] * h; } else { x = lerp(el[0], wr[0], u); z = lerp(el[1], wr[1], u); }
+        // rozłożone: wyżej ku krawędzi natarcia (błona między barkiem a nadgarstkiem)
+        x += (h != null ? 0 : ld[0]) * lead * 1; z += lead * (h != null ? 1.6 : ld[1]) + (f.span != null ? S(0.010) * (1 - Math.abs(f.span * 1.2 - 0.2)) * sm(0.004, 0.018, f.lead) : 0); x = lerp(x, S(f.fx), cw); z = lerp(z, S(f.fz), cw); }
+      const dx = Math.cos(a), dz = Math.sin(a), e = L * 0.55; place(x, z, n, hw, p0); place(x + dx * e, z + dz * e, n * 0.6, hw, p1); al.subVectors(p1, p0).normalize();
+      place(x + dx * e - dz * 0.004, z + dz * e + dx * 0.004, n * 0.6, hw, nrm); sd.subVectors(nrm, p1).normalize();   // w stronę krawędzi natarcia
+      for (const sg of [1, -1]) { const A = pw.copy(al), Sx = hb.copy(sd); A.x *= sg; Sx.x *= sg; const N = nrm.crossVectors(Sx, A).multiplyScalar(sg).normalize(); Sx.crossVectors(N, A).normalize();
+        Mx.makeBasis(Sx, N, A); Mx.scale(sc.set(S(f.w), L, L)); Mx.setPosition(p0.x * sg, p0.y, p0.z); inst[f.g + sg].setMatrixAt(f[sg > 0 ? "iL" : "iR"], Mx); }
+    }
+    for (const id in inst) inst[id].instanceMatrix.needsUpdate = true;
+    // kości: te same kąty (obrót wokół osi Y o −θ)
+    const sh = wrap(0, 0, w), ry = (i) => -(th[i] - spread[i]);
+    for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R", mir = (Qx) => { if (sg < 0) { Qx.y *= -1; Qx.z *= -1; } return Qx; }; p0.set(0, sh - S(0.010) * w, 0).applyQuaternion(qa).add(org); B["hum" + n].position.set(sg * p0.x, p0.y, p0.z);
+      B["hum" + n].quaternion.copy(mir(qf.copy(qa).multiply(qt.setFromAxisAngle(Y, ry(0))))); B["uln" + n].quaternion.copy(mir(qf.setFromAxisAngle(Y, ry(1) - ry(0)))); B["man" + n].quaternion.copy(mir(qf.setFromAxisAngle(Y, -ry(1)).multiply(qh).multiply(qt.setFromAxisAngle(Y, ry(2))))); }
+  }
+  return { wing, inst };
+}
+// ogon z piór: sterówki od środkowych (na wierzchu) do skrajnych; tent — skos boków w dół (dach u kury). Zwraca fan(kąt)
+function buildTail({ D, S, feaI, parent }) {
+  const nrm = new THREE.Vector3(), al = new THREE.Vector3(), sd = new THREE.Vector3(), p0 = new THREE.Vector3(), sc = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), Mx = new THREE.Matrix4();
+  const TL = D.tail, HT = TL.n / 2, inner = TL.outer ? HT - 1 : HT, tG = (k, mir) => featherGeometry(PROF[TL.prof || "sec"], 0.12, 0.08, TL.droop ?? 0.03, k, mir), tails = [[KIND.tail, inner], [KIND.tailOut, HT - inner]].filter((q) => q[1]).flatMap(([k, n]) => [1, -1].map((sg) => { const m = new THREE.InstancedMesh(tG(k, sg > 0), feaI, n); m.name = `tail${k}-${sg > 0 ? "L" : "R"}`; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < n; i++) m.setColorAt(i, hex(TL.color)); parent.add(m); return m; }));
+  const tent = TL.tent || 0;
+  function fan(a) { tails.forEach((m) => { const out = m.name.startsWith("tail6"), sg = m.name.endsWith("L") ? 1 : -1; for (let i = 0; i < m.count; i++) { const j = out ? inner : i, t = (j + 0.5) / (HT - 0.5), an = a * t + 0.02 * t, L = TL.len * (1 - (TL.grad || 0) * t); al.set(sg * Math.sin(an), -0.02 * t, -Math.cos(an)).normalize(); nrm.set(sg * 0.18 * t, 1, 0).normalize(); if (tent) { al.applyAxisAngle(Z, -sg * tent); nrm.applyAxisAngle(Z, -sg * tent); } sd.crossVectors(nrm, al).normalize(); nrm.crossVectors(al, sd); Mx.makeBasis(sd, nrm, al); Mx.scale(sc.set(S(TL.w), S(L), S(L))); p0.set(sg * S(0.0012 + 0.0055 * t), S(0.0015 - 0.0007 * j) + sg * S(0.0002), S(0.004)); if (tent) p0.set(sg * S(0.0010 + 0.0010 * j), S(0.002 - 0.0022 * j), S(0.004)); Mx.setPosition(p0.x, p0.y, p0.z); m.setMatrixAt(i, Mx); } m.instanceMatrix.needsUpdate = true; }); }
+  return fan;
+}
+
 function build(D, P, opts) {
   const det = opts.detail || 1, r = U.rng(P.seed * 71 + 5), s = (0.975 + 0.05 * r()) * D.u, S = (v) => v * s, mats = U.materials(), seg = Math.round(48 * det);
   const HIP = D.hip, RT = [0, S(HIP), 0], scl = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, S(v)]));
   const LEG = scl(D.leg), ARM = scl(D.arm), { nb, nk, nh, SH } = D;   // szyja: podstawa, środek, głowa (y, z od biodra); bark (x, y, z od biodra)
-  const spread = [-20 * RAD, 15 * RAD, -15 * RAD], folded = [-100 * RAD, 72 * RAD, -78 * RAD], dir2 = (a) => [Math.cos(a), Math.sin(a)];
   const spec = [{ name: "root", at: RT }, { name: "ribs", parent: "root", at: [0, S(HIP - 0.004), S(0.025)] }, { name: "neck1", parent: "root", at: [0, S(HIP + nb[0]), S(nb[1])] }, { name: "neck2", parent: "neck1", at: [0, S(HIP + nk[0]), S(nk[1])] }, { name: "head", parent: "neck2", at: [0, S(HIP + nh[0]), S(nh[1])] }, { name: "tail", parent: "root", at: [0, S(HIP + D.tail.at[0]), S(D.tail.at[1])] }];
   for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R", x = sg * LEG.hx, y = S(HIP);
     spec.push({ name: "hip" + n, parent: "root", at: [x, y, 0] }, { name: "knee" + n, parent: "hip" + n, at: [x, y - LEG.a, 0] }, { name: "ank" + n, parent: "knee" + n, at: [x, y - LEG.a - LEG.b, 0] }, { name: "toe" + n, parent: "ank" + n, at: [x, y - LEG.a - LEG.b - LEG.c, 0] });
-    let q = [S(SH[0]), S(HIP + SH[1]), S(SH[2])]; const pts = [q]; [ARM.h, ARM.u, ARM.m].forEach((l, i) => { const d = dir2(spread[i]); q = [q[0] + d[0] * l, q[1], q[2] + d[1] * l]; pts.push(q); });
-    ["hum", "uln", "man", "tip"].forEach((b, i) => spec.push({ name: b + n, parent: i ? ["hum", "uln", "man"][i - 1] + n : "root", at: [sg * pts[i][0], pts[i][1], pts[i][2]] })); }
+    spec.push(...wingBones(ARM, [S(SH[0]), S(HIP + SH[1]), S(SH[2])], "root", [sg])); }
   const skel = U.skeleton(spec), B = skel.byName, group = new THREE.Group(); group.name = D.id; group.add(skel.root);
 
   // ---------- bryła: tułów z szyją, głowa, golenie ----------
@@ -128,92 +222,25 @@ function build(D, P, opts) {
 
   // ---------- głowa: dziób z woskówką, oczy ----------
   const phys = (k, o) => mats.own(k, false, () => new THREE.MeshPhysicalMaterial(o)), add = (par, geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; par.add(m); return m; };
-  const irisM = phys("iris", { color: hex(D.eye.iris), roughness: 0.10, clearcoat: 1, clearcoatRoughness: 0.03 }), pupM = phys("pupil", { color: hex("#060505"), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }), ringM = phys("ering", { color: hex(D.eye.ring), roughness: 0.7 }), red = phys("leg", { color: hex(D.foot.color), roughness: 0.62, clearcoat: 0.12 }), clawM = phys("claw", { color: hex(D.foot.claw), roughness: 0.4 });
-  const H = B.head, st = (K, o) => U.sweep(K, Object.assign({ seg: 18, steps: 5, front: [0, 1, 0], rigid: true, capStart: 1, capEnd: 1 }, o)), q = (z, y, rx, f, b, x) => ({ p: [S(x || 0), S(y), S(z)], rx: S(rx), f: S(f), b: S(b), n: 2 });
+  const H = B.head, { st, q } = sticks(S);
   D.beak({ THREE, U, H, S, add, phys, hex, st, q });
-  for (const sg of [1, -1]) {
-    const R = D.eye.r, e = new THREE.Group(); e.position.set(sg * S(eyeAt[0] - R * 0.444), S(eyeAt[1]), S(eyeAt[2])); e.rotation.set(0, sg * -0.22, -sg * (Math.PI / 2 - 0.06), "YXZ"); H.add(e);
-    add(e, new THREE.SphereGeometry(S(R), 24, 14, 0, Math.PI * 2, 0.46), irisM, "iris"); const pc = new THREE.SphereGeometry(S(R), 24, 6, 0, Math.PI * 2, 0, 0.46); add(e, pc, pupM, "pupil").userData.doctorOk = ["floating", "openend", "seethrough"];
-    const tr = new THREE.TorusGeometry(S(R * 0.917), S(R * 0.208), 10, 28); tr.rotateX(Math.PI / 2); add(e, tr, ringM, "eyering").position.y = S(R * 0.361);
-  }
-  // ---------- skok i palce: 3 do przodu, 1 do tyłu ----------
-  const cap = (a, b, ra, rb) => { const d = new THREE.Vector3().subVectors(b, a), l = d.length(), g = new THREE.CylinderGeometry(rb, ra, l, 12, 5); g.translate(0, l / 2, 0); const e = new THREE.SphereGeometry(rb, 12, 8); e.translate(0, l, 0); const f = new THREE.SphereGeometry(ra, 12, 8); return [g, e, f].map((x) => U.plain(x.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(a.x, a.y, a.z))); }, V = (x, y, z) => new THREE.Vector3(S(x), S(y), S(z));
-  const FR = D.foot.r;
-  for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R";
-    add(B["ank" + n], U.merge(cap(V(0, 0, 0), new THREE.Vector3(0, -LEG.c, 0), S(FR[0]), S(FR[1]))), red, "tarsus");
-    const T = B["toe" + n], g = [], cl = [], y = -D.leg.mh + 0.0018; for (const [a0, l, up = 0] of D.foot.toes) { const a = a0 * sg, d = [Math.sin(a), Math.cos(a)], m1 = V(d[0] * l * 0.5, y + 0.0014, d[1] * l * 0.5), e1 = V(d[0] * l, y - 0.0002 + up, d[1] * l); g.push(...cap(V(0, 0, 0), m1, S(FR[2]), S(FR[3])), ...cap(m1, e1, S(FR[3]), S(FR[4])));
-      const c = new THREE.ConeGeometry(S(0.0010), S(0.0062), 8); c.translate(0, S(0.0031), 0); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(d[0], -0.16, d[1]).normalize())); c.translate(e1.x, e1.y, e1.z); cl.push(U.plain(c)); }
-    if (D.foot.web) {   // błona pławna między palcami skierowanymi do przodu: wklęsły brzeg, spód osobną powierzchnią
-      const F3 = D.foot.toes.filter((q) => Math.abs(q[0]) < 1.2).sort((a, b) => a[0] - b[0]), pos = [], ix = [], uv = [], NA = 8, NR = 6;
-      for (let w = 0; w < F3.length - 1; w++) for (const side of [1, -1]) { const b0 = pos.length / 3; for (let i = 0; i <= NA; i++) for (let j = 0; j <= NR; j++) { const u = i / NA, a = lerp(F3[w][0], F3[w + 1][0], u) * sg, L = lerp(F3[w][1], F3[w + 1][1], u) * (0.93 - 0.22 * Math.sin(Math.PI * u)) * (0.06 + 0.94 * j / NR), v = V(Math.sin(a) * L, y + 0.0002 + side * 0.00025 + 0.0012 * (1 - j / NR), Math.cos(a) * L); pos.push(v.x, v.y, v.z); uv.push(v.x, v.z); }
-        for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const A = b0 + i * (NR + 1) + j, C = A + NR + 1; if (side * sg > 0) ix.push(A, A + 1, C, A + 1, C + 1, C); else ix.push(A, C, A + 1, A + 1, C, C + 1); } }
-      const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); wg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); wg.setIndex(ix); wg.computeVertexNormals(); add(T, wg, red, "web").userData.doctorOk = ["openend", "seethrough", "zfight", "floating"];
-    }
-    add(T, U.merge(g), red, "toes"); add(T, U.merge(cl), clawM, "claws"); }
+  eyeParts({ D, S, add, phys }, H);
+  // ---------- skok i palce ----------
+  for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R"; footParts({ D, S, add, phys }, B["ank" + n], B["toe" + n], sg, LEG.c, D.leg.mh); }
 
-  // ---------- skrzydła: kości i pióra ustawiane z pozy ----------
-  const armM = phys("arm", { color: hex(D.wing.cov), roughness: 0.85 });
-  for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R"; [["hum", ARM.h, 0.0052, 0.0040, 0], ["uln", ARM.u, 0.0044, 0.0032, 1], ["man", ARM.m, 0.0030, 0.0012, 2]].forEach(([b, l, ra, rb, i]) => { const d = dir2(spread[i]); add(B[b + n], U.merge(cap(new THREE.Vector3(), new THREE.Vector3(sg * d[0] * l, 0, d[1] * l), S(ra), S(rb))), armM, "arm-" + b); }); }
-  // spis piór lewego skrzydła: k rodzaj, len, w, kąt rozłożony / złożony (°), miejsce: na dłoni (hu) albo na przedramieniu (au, lead) i złożone (X w dół, Z w przód od barku), lift: warstwa
-  const F = [], WG = D.wing, covC = hex(WG.cov), handC = hex(WG.hand || WG.cov), gy = WG.gy || 1, gl = WG.covLen || 1, NP = WG.prim.length, NS = WG.sec[0], NT = WG.tert[0];
-  for (let i = 0; i < NP; i++) { const t = i / (NP - 1); F.push({ g: "prim", c: hex(WG.primC), len: WG.prim[i], w: lerp(WG.primW[0], WG.primW[1], t), a: [lerp(-70, -26, Math.pow(t, 0.9)), lerp(-88, -95, t)], hu: lerp(0.02, 0.94, t), hw: sm(-0.05, 0.35, t), lift: 0.4 - 0.32 * i }); }
-  for (let i = 0; i < NS; i++) { const t = i / (NS - 1); F.push({ g: "sec", c: hex(WG.secC || WG.cov), len: lerp(WG.sec[1], WG.sec[2], t), w: WG.sec[3], a: [lerp(-74, -88, t), lerp(-86, -93, t)], au: lerp(0.97, 0.10, t), lead: -0.001, fx: lerp(0.021, -0.006, t) * gy, fz: lerp(0.002, -0.022, t), lift: 0.8 + 0.38 * i }); }
-  for (let i = 0; i < NT; i++) { const t = i / (NT - 1); F.push({ g: "tert", c: hex(WG.tertC || WG.cov), len: lerp(WG.tert[1], WG.tert[2], t), w: WG.tert[3], a: [lerp(-90, -94, t), lerp(-94, -97, t)], hum: lerp(0.95, 0.35, t), lead: -0.002, fx: lerp(-0.010, -0.019, t) * gy, fz: lerp(-0.024, -0.026, t), lift: 4.6 + 0.4 * i }); }
-  const rowOf = (n, g, len, w, lead, fz, lift, a0, a1, xa, xb, c) => { for (let i = 0; i < n; i++) { const t = i / (n - 1); F.push({ g, c: c || covC, len: len * gl * (0.95 + 0.1 * r()), w: w * (0.5 + 0.5 * gy), a: [lerp(-72, -90, t) + a0, lerp(-84, -95, t) + a1], span: lerp(1.0, -0.62, t), lead, fx: lerp(xa, xb, t) * gy, fz: lerp(fz[0], fz[1], t) - 0.040 * (t - 0.35) ** 2, lift: lift + 0.12 * i }); } };
-  rowOf(13, "gcov", 0.050, 0.022, 0.002, [0.012, -0.006], 7.2, 0, 0, 0.021, -0.021);
-  rowOf(14, "cov", 0.036, 0.019, 0.006, [0.018, 0.002], 8.2, 2, 2, 0.021, -0.022);
-  rowOf(15, "cov", 0.027, 0.016, 0.011, [0.0215, 0.011], 9.8, 4, 3, 0.020, -0.022);
-  rowOf(15, "cov", 0.022, 0.014, 0.015, [0.0235, 0.018], 11.2, 6, 4, 0.018, -0.021);
-  rowOf(15, "cov", 0.017, 0.012, 0.018, [0.0245, 0.022], 12.4, 8, 5, 0.015, -0.019);
-  // pokrywy dłoni: na nasadach lotek
-  for (let i = 0; i < 10; i++) { const t = i / 9; F.push({ g: "cov", c: handC, len: lerp(0.036, 0.044, t), w: 0.017, a: [lerp(-68, -24, t) + 2, lerp(-88, -94, t)], hu: lerp(0.02, 0.92, t), hw: sm(-0.05, 0.35, t), lift: 1.7 - 0.2 * i }); }
-  for (let i = 0; i < 9; i++) { const t = i / 8; F.push({ g: "cov", c: covC, len: 0.021, w: 0.014, a: [lerp(-60, -20, t), lerp(-86, -92, t)], hu: lerp(0.0, 0.85, t), hw: sm(-0.05, 0.35, t), lead: 0.004, lift: 2.7 - 0.2 * i }); }
-  const GEO = { prim: ["prim", 0.45, 0.10, 0.05, KIND.prim], sec: ["sec", 0.18, 0.10, 0.05, KIND.sec], tert: ["sec", 0.08, 0.10, 0.05, KIND.tert], gcov: ["cov", 0.10, 0.10, 0.03, KIND.gcov], cov: ["cov", 0, 0.12, 0.03, KIND.cov] }, feaI = mats.own("featherI", false, () => featherMaterial(D, true)), inst = {};
-  for (const id in GEO) for (const sg of [1, -1]) { const list = F.filter((f) => f.g === id), G = GEO[id], m = new THREE.InstancedMesh(featherGeometry(PROF[G[0]], G[1], G[2], G[3], G[4], sg > 0), feaI, list.length); m.name = `${id}-${sg > 0 ? "L" : "R"}`; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; list.forEach((f, i) => { m.setColorAt(i, new THREE.Color().copy(f.c).multiplyScalar(0.95 + 0.1 * r())); f["i" + (sg > 0 ? "L" : "R")] = i; }); B.root.add(m); inst[id + sg] = m; }
-
-  const Q = () => new THREE.Quaternion(), W3 = () => new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler(), qa = Q(), qh = Q(), qf = Q(), qt = Q(), p0 = W3(), p1 = W3(), pw = W3(), nrm = W3(), al = W3(), sd = W3(), org = W3().set(S(SH[0]), S(SH[1]), S(SH[2])), Mx = new THREE.Matrix4(), hb = W3(), sc = W3();
-  // punkt płaski skrzydła (x na zewnątrz, z w przód, n nad płaszczyzną) → w układzie tułowia; złożone skrzydło opływa bok ciała
-  const WR = D.wing.wrap, wrap = (x, z, w) => { if (w < 1e-3) return 0; const zb = z / s + SH[2], yb = SH[1] - x / s, hw = zb > -0.066 ? WR.hw * Math.sqrt(Math.max(0.04, 1 - Math.pow((zb - WR.zc) / WR.zr, 2))) : WR.back, d = clamp((yb - WR.yc) / WR.yr, -1, 1); return w * S(hw * Math.sqrt(Math.max(0.05, 1 - d * d * 0.85)) - SH[0] + 0.0045); };
-  function wing(o) {
-    const w = 1 - sm(0, 1, o.open), fold = lerp(o.fold, 1, w), th = spread.map((a, i) => lerp(a, folded[i], fold)), cw = sm(0.45, 1, fold), aa = (a) => lerp(a[0], a[1], fold) * RAD;
-    const el = [ARM.h * Math.cos(th[0]), ARM.h * Math.sin(th[0])], wr = [el[0] + ARM.u * Math.cos(th[1]), el[1] + ARM.u * Math.sin(th[1])], ld = [-Math.sin(th[1]), Math.cos(th[1])], lm = [-Math.sin(th[2]), Math.cos(th[2])];
-    // ramię: machnięcie wokół osi ciała (złożone: w dół wzdłuż boku), skręt wokół osi skrzydła, odchylenie w przód
-    qa.setFromEuler(eu.set(o.pitch * (1 - w), -o.sweep * (1 - w), lerp(o.flap, -Math.PI / 2, w), "ZYX"));
-    // dłoń: ugięcie i odwrócenie w nadgarstku
-    al.set(Math.cos(th[2]), 0, Math.sin(th[2])); qh.copy(qt.setFromAxisAngle(al, o.twist * (1 - w))).premultiply(qf.setFromAxisAngle(Z, o.hand * (1 - w)));
-    const place = (x, z, n, hw, out) => { out.set(x, n, z); if (hw > 0) { pw.set(x - wr[0], n, z - wr[1]); qt.identity().slerp(qh, hw); pw.applyQuaternion(qt); out.set(wr[0] + pw.x, pw.y, wr[1] + pw.z); } out.y += wrap(out.x, out.z, w); return out.applyQuaternion(qa).add(org); };
-    for (const f of F) {
-      const a = aa(f.a), L = S(f.len), lead = S(f.lead || 0), n = S(0.00034) * f.lift * (0.55 + 0.85 * w); let x, z, hw = f.hw || 0;
-      if (f.hu != null) { x = wr[0] + Math.cos(th[2]) * ARM.m * f.hu + lm[0] * lead; z = wr[1] + Math.sin(th[2]) * ARM.m * f.hu + lm[1] * lead; }
-      else { let u = f.au, h = f.hum; if (f.span != null) { if (f.span >= 0) u = f.span; else h = 1 + f.span; }   // span: 1 nadgarstek … 0 łokieć … −1 bark
-        if (h != null) { x = el[0] * h; z = el[1] * h; } else { x = lerp(el[0], wr[0], u); z = lerp(el[1], wr[1], u); }
-        // rozłożone: wyżej ku krawędzi natarcia (błona między barkiem a nadgarstkiem)
-        x += (h != null ? 0 : ld[0]) * lead * 1; z += lead * (h != null ? 1.6 : ld[1]) + (f.span != null ? S(0.010) * (1 - Math.abs(f.span * 1.2 - 0.2)) * sm(0.004, 0.018, f.lead) : 0); x = lerp(x, S(f.fx), cw); z = lerp(z, S(f.fz), cw); }
-      const dx = Math.cos(a), dz = Math.sin(a), e = L * 0.55; place(x, z, n, hw, p0); place(x + dx * e, z + dz * e, n * 0.6, hw, p1); al.subVectors(p1, p0).normalize();
-      place(x + dx * e - dz * 0.004, z + dz * e + dx * 0.004, n * 0.6, hw, nrm); sd.subVectors(nrm, p1).normalize();   // w stronę krawędzi natarcia
-      for (const sg of [1, -1]) { const A = pw.copy(al), Sx = hb.copy(sd); A.x *= sg; Sx.x *= sg; const N = nrm.crossVectors(Sx, A).multiplyScalar(sg).normalize(); Sx.crossVectors(N, A).normalize();
-        Mx.makeBasis(Sx, N, A); Mx.scale(sc.set(S(f.w), L, L)); Mx.setPosition(p0.x * sg, p0.y, p0.z); inst[f.g + sg].setMatrixAt(f[sg > 0 ? "iL" : "iR"], Mx); }
-    }
-    for (const id in inst) inst[id].instanceMatrix.needsUpdate = true;
-    // kości: te same kąty (obrót wokół osi Y o −θ)
-    const sh = wrap(0, 0, w), ry = (i) => -(th[i] - spread[i]);
-    for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R", mir = (Qx) => { if (sg < 0) { Qx.y *= -1; Qx.z *= -1; } return Qx; }; p0.set(0, sh - S(0.010) * w, 0).applyQuaternion(qa).add(org); B["hum" + n].position.set(sg * p0.x, p0.y, p0.z);
-      B["hum" + n].quaternion.copy(mir(qf.copy(qa).multiply(qt.setFromAxisAngle(Y, ry(0))))); B["uln" + n].quaternion.copy(mir(qf.setFromAxisAngle(Y, ry(1) - ry(0)))); B["man" + n].quaternion.copy(mir(qf.setFromAxisAngle(Y, -ry(1)).multiply(qh).multiply(qt.setFromAxisAngle(Y, ry(2))))); }
-  }
-  // ---------- ogon: sterówki od środkowych (na wierzchu) do skrajnych; tent — skos boków w dół (dach u kury) ----------
-  const TL = D.tail, HT = TL.n / 2, inner = TL.outer ? HT - 1 : HT, tG = (k, mir) => featherGeometry(PROF[TL.prof || "sec"], 0.12, 0.08, TL.droop ?? 0.03, k, mir), tails = [[KIND.tail, inner], [KIND.tailOut, HT - inner]].filter((q) => q[1]).flatMap(([k, n]) => [1, -1].map((sg) => { const m = new THREE.InstancedMesh(tG(k, sg > 0), feaI, n); m.name = `tail${k}-${sg > 0 ? "L" : "R"}`; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < n; i++) m.setColorAt(i, hex(TL.color)); B.tail.add(m); return m; }));
-  const tent = TL.tent || 0;
-  function fan(a) { tails.forEach((m) => { const out = m.name.startsWith("tail6"), sg = m.name.endsWith("L") ? 1 : -1; for (let i = 0; i < m.count; i++) { const j = out ? inner : i, t = (j + 0.5) / (HT - 0.5), an = a * t + 0.02 * t, L = TL.len * (1 - (TL.grad || 0) * t); al.set(sg * Math.sin(an), -0.02 * t, -Math.cos(an)).normalize(); nrm.set(sg * 0.18 * t, 1, 0).normalize(); if (tent) { al.applyAxisAngle(Z, -sg * tent); nrm.applyAxisAngle(Z, -sg * tent); } sd.crossVectors(nrm, al).normalize(); nrm.crossVectors(al, sd); Mx.makeBasis(sd, nrm, al); Mx.scale(sc.set(S(TL.w), S(L), S(L))); p0.set(sg * S(0.0012 + 0.0055 * t), S(0.0015 - 0.0007 * j) + sg * S(0.0002), S(0.004)); if (tent) p0.set(sg * S(0.0010 + 0.0010 * j), S(0.002 - 0.0022 * j), S(0.004)); Mx.setPosition(p0.x, p0.y, p0.z); m.setMatrixAt(i, Mx); } m.instanceMatrix.needsUpdate = true; }); }
+  // ---------- skrzydła ----------
+  const feaI = mats.own("featherI", false, () => featherMaterial(D, true)), { wing, inst } = buildWings({ D, S, s, B, r, mats, add, phys, feaI, parent: B.root });
+  const TL = D.tail, fan = buildTail({ D, S, feaI, parent: B.tail });
   if (D.extra) D.extra({ THREE, U, H, S, add, phys, hex, st, q, B, r, sm, lerp });
 
   const nA = Math.hypot(S(nk[0] - nb[0]), S(nk[1] - nb[1])), nB = Math.hypot(S(nh[0] - nk[0]), S(nh[1] - nk[1]));
   const rig = { root: B.root, ribs: B.ribs, neck: [B.neck1, B.neck2], head: B.head, tail: B.tail, nA, nB, nE1: Math.atan2(nk[0] - nb[0], nk[1] - nb[1]), nE2: Math.atan2(nh[0] - nk[0], nh[1] - nk[1]), wing, fan, legs: ["L", "R"].map((n, i) => ({ hip: B["hip" + n], knee: B["knee" + n], ank: B["ank" + n], toe: B["toe" + n], a: LEG.a, b: LEG.b, c: LEG.c, mh: LEG.mh, xN: (i ? -1 : 1) * LEG.xN })) };
   // rozpiętość z ustawienia: skrajny punkt lotek przy rozłożonym skrzydle
-  wing({ open: 1, flap: 0, fold: 0, pitch: 0, hand: 0, twist: 0, sweep: 0 }); let half = 0, wtip = 0; { const m = inst.prim1; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, Mx); p0.set(0, 0, 1).applyMatrix4(Mx); half = Math.max(half, p0.x); } }
+  wing({ open: 1, flap: 0, fold: 0, pitch: 0, hand: 0, twist: 0, sweep: 0 }); let half = 0; { const m = inst.prim1, Mx = new THREE.Matrix4(), p0 = new THREE.Vector3(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, Mx); p0.set(0, 0, 1).applyMatrix4(Mx); half = Math.max(half, p0.x); } }
   wing({ open: 0, flap: 0, fold: 1, pitch: 0, hand: 0, twist: 0, sweep: 0 }); fan(0.06);
   const len = S(D.billTip) + nA + nB + S(nb[1] - TL.at[1] + TL.len - 0.004), ty = -D.leg.mh + 0.0018, tt = Math.max(...D.foot.toes.filter((q) => Math.abs(q[0]) < 0.3).map((q) => q[1]));
-  return { group, rig, dims: { s, pose: D.pose || {}, gait: D.gait }, mats, skeleton: skel, meshes: meshes.concat(coat), params: P, tips: [["head", 0, S(-0.0010), S(D.billTip - 0.0005)], ["toeL", 0, S(ty), S(tt)], ["toeR", 0, S(ty), S(tt)], ["tail", 0, 0, S(-TL.len + 0.004)]], info: { mass, span: half * 2, length: len, tail: S(TL.len), tarsus: LEG.c, bill: S(D.billLen), wing: S(D.arm.m * 0.83 + Math.max(...WG.prim)), feathers: cards.reduce((a, g) => a + g.index.count / 24, 0) | 0 } };
+  return { group, rig, dims: { s, pose: D.pose || {}, gait: D.gait }, mats, skeleton: skel, meshes: meshes.concat(coat), params: P, tips: [["head", 0, S(-0.0010), S(D.billTip - 0.0005)], ["toeL", 0, S(ty), S(tt)], ["toeR", 0, S(ty), S(tt)], ["tail", 0, 0, S(-TL.len + 0.004)]], info: { mass, span: half * 2, length: len, tail: S(TL.len), tarsus: LEG.c, bill: S(D.billLen), wing: S(D.arm.m * 0.83 + Math.max(...D.wing.prim)), feathers: cards.reduce((a, g) => a + g.index.count / 24, 0) | 0 } };
 }
-window.BirdKit = { register };
+window.BirdKit = { register, featherMaterial, contour, sticks, eyeParts, footParts, wingBones, buildWings, buildTail };
 })();
 export const BirdKit = window.BirdKit;

@@ -85,6 +85,48 @@ ${D.glsl}`)
 
 function register(D) { LK.register({ id: D.id, name: D.name, group: "Reptiles and amphibians", media: ["land"], moves: ["herp"], blurb: D.blurb || "", params: [{ key: "seed", name: "Osobnik", seed: true, value: 1 }], build: (P, opts) => build(D, P, opts) }); }
 
+// palce w układzie stawu palców: map(x, y, z) — punkt stopy (+Z przód, +X lewa) w spoczynku, o — staw, bone — numer kości
+function toes({ skin, S, claws }, G, { map, o, tw, sg, part, bone }) {
+  const F = G.foot;
+  if (F.grip) {   // kameleon: dwa pęki palców obejmują gałąź z obu stron
+    const Rb = F.grip, cy = -Rb - (G.yN || 0);
+    for (const side of [1, -1]) { const n = side > 0 ? F.out : F.in; for (let k = 0; k < n; k++) { const zz = (k - (n - 1) / 2) * F.r * 1.55, pts = []; for (let i = 0; i <= 5; i++) { const an = side * sg * lerp(0.15, 1.75, i / 5) - (G.xN * sg) / Rb * 0, rr = Rb + F.r * 0.8; pts.push(map(Math.sin(an) * rr - sg * G.xN, cy + Math.cos(an) * rr, zz * (1 - 0.15 * i / 5))); } skin.tube(pts, [S(F.r * 1.05), S(F.r), S(F.r * 0.72)], 10, part, 12, tw); claws.push([pts[5], pts[5].clone().sub(pts[4]).normalize(), S(F.claw), bone, S(F.r * 0.42)]); } }
+  } else F.toes.forEach(([ang, len]) => {
+    const an = ang * sg, dx = Math.sin(an), dz = Math.cos(an), y0 = -(G.yT ?? F.r * 0.6), pts = [map(0, 0, 0), map(dx * len * 0.5, F.arch * len, dz * len * 0.5), map(dx * len, y0 + F.r * 0.3, dz * len)]; skin.tube(pts, [S(F.r * 1.1), S(F.r), S(F.r * 0.72)], 10, part, 12, tw);
+    if (F.disc) { const e = pts[2], p2 = map(dx * (len + F.disc * 0.9), y0 + F.r * 0.2, dz * (len + F.disc * 0.9)); skin.tube([e, e.clone().lerp(p2, 0.5), p2], [S(F.disc * 0.62), S(F.disc), S(F.disc * 0.8)], 12, part, 12, tw, 0.42); }
+    if (F.claw) claws.push([pts[2], map(dx, -0.35, dz).sub(o).normalize(), S(F.claw), bone, S(F.r * 0.5)]);
+  });
+  if (F.web) {   // błona między palcami
+    const Q = F.toes.slice().sort((p, k) => p[0] - k[0]);
+    for (let k = 0; k < Q.length - 1; k++) for (const side of [1, -1]) { const base = skin.count, NA = 6, NR = 5; for (let i = 0; i <= NA; i++) for (let j = 0; j <= NR; j++) { const u = i / NA, an = lerp(Q[k][0], Q[k + 1][0], u) * sg, L = lerp(Q[k][1], Q[k + 1][1], u) * (F.web - 0.22 * Math.sin(Math.PI * u)) * (j / NR), v = map(Math.sin(an) * L, -F.r * 0.2 + side * (j < NR && i > 0 && i < NA ? F.r * 0.06 : 0) + F.arch * 0.6 * L * (1 - j / NR), Math.cos(an) * L); skin.vert(v, V(0, side, 0), i, j, 3, tw); }
+      for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const A = base + i * (NR + 1) + j, C = A + NR + 1; if (side * sg > 0) skin.ix.push(A, A + 1, C, A + 1, C + 1, C); else skin.ix.push(A, C, A + 1, A + 1, C, C + 1); } }
+  }
+}
+// oczodół z tej samej skóry; at(strona) — środek oka w spoczynku
+function socket({ D, S, skin }, head, at) {
+  const Y = V(0, 1, 0);
+  const E = D.eye, R = E.r * 1.13 + (E.gap || 0.00006), op = E.open ?? 0.95; for (const sg of [1, -1]) {
+    const o = at(sg), up = E.up || 0, yw = sg * (Math.PI / 2 - (E.fwd || 0.2)), ax = V(Math.sin(yw) * Math.cos(up), Math.sin(up), Math.cos(yw) * Math.cos(up)), u = V().crossVectors(Y, ax).normalize(), v = V().crossVectors(ax, u), w = [[head, 1]], rg = [];
+    for (let i = 0; i <= 12; i++) { const th = lerp(2.6, op, i / 12); rg.push({ c: o.clone().addScaledVector(ax, S(R) * Math.cos(th)), u, v, ru: S(R) * Math.sin(th), vt: S(R) * Math.sin(th), vb: S(R) * Math.sin(th), w }); }
+    const e = rg[12]; rg.push({ ...e, c: e.c.clone().addScaledVector(ax, -S(R) * 0.05), ru: e.ru * 0.93, vt: e.vt * 0.93, vb: e.vb * 0.93 }, { ...e, c: e.c.clone().addScaledVector(ax, -S(R) * 0.25), ru: e.ru * 0.9, vt: e.vt * 0.9, vb: e.vb * 0.9 });
+    skin.loft(rg, 28, 0, Math.max(10, Math.round(D.skin.around * E.r / D.body.reduce((m, q) => Math.max(m, q[2]), 0) * 1.1)));
+  }
+}
+// oczy na kości głowy (hp — jej miejsce w spoczynku)
+function eyeParts({ D, S, phys, add, mats, uni }, head, hp) {
+  const eyes = [], E = D.eye, em = phys("iris", { color: hex(E.iris), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, metalness: E.metal || 0 }), pm = phys("pupil", { color: hex("#050505"), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 });
+  for (const sg of [1, -1]) {
+    const e = new THREE.Group(); e.position.set(sg * S(E.at[0]), S(E.at[1]), S(E.at[2])).sub(hp); e.rotation.order = "YXZ"; e.userData.rest = [E.up || 0, sg * (Math.PI / 2 - (E.fwd || 0.2)), 0]; e.rotation.set(-e.userData.rest[0], e.userData.rest[1], 0); head.add(e); eyes.push(e);
+    if (D.turret) D.turret({ THREE, V, S, e, sg, add, mats, uni, D, skinMaterial, phys, hex, em, pm });
+    else {
+      const R = S(E.r), hole = 0.52, g1 = new THREE.SphereGeometry(R, 28, 12, 0, Math.PI * 2, hole, 1.6 - hole); g1.rotateX(Math.PI / 2); add(e, g1, em, "iris").userData.doctorOk = ["openend", "seethrough", "floating"]; const g2 = new THREE.SphereGeometry(R, 28, 8, 0, Math.PI * 2, 0, hole); g2.rotateX(Math.PI / 2); add(e, g2, em, "iris-front").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
+      const g3 = new THREE.SphereGeometry(R * 1.04, 24, 8, 0, Math.PI * 2, 0, hole * 0.9); g3.rotateX(Math.PI / 2); { const q = g3.attributes.position, R1 = R * 1.04; for (let i = 0; i < q.count; i++) { const y = q.getY(i) * (E.slit || 1), x = q.getX(i); q.setXYZ(i, x, y, Math.sqrt(R1 * R1 - x * x - y * y)); } g3.computeVertexNormals(); }   // źrenica: elipsa na powierzchni oka
+      add(e, g3, pm, "pupil").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
+    }
+  }
+  return eyes;
+}
+
 function build(D, P, opts) {
   const det = opts.detail || 1, r = U.rng(P.seed * 97 + 3), s = 0.97 + 0.06 * r(), S = (v) => v * s, mats = U.materials(), seg = Math.round((D.seg || 44) * det);
   // ---------- szkielet ----------
@@ -120,27 +162,10 @@ function build(D, P, opts) {
     const o = q(a + b + c), tw = [[I("toe"), 1]], F = G.foot;
     // stopa w spoczynku leży w osi nogi: przód stopy (Z) → na zewnątrz (±X), lewa (X) → …; obrót osi w bok o ±90°
     const map = (vx, vy, vz) => V(o.x + g.sg * S(vz), o.y + S(vy), o.z - g.sg * S(vx));
-    if (F.grip) {   // kameleon: dwa pęki palców obejmują gałąź z obu stron
-      const Rb = F.grip, cy = -Rb - (G.yN || 0);
-      for (const side of [1, -1]) { const n = side > 0 ? F.out : F.in; for (let k = 0; k < n; k++) { const zz = (k - (n - 1) / 2) * F.r * 1.55, pts = []; for (let i = 0; i <= 5; i++) { const an = side * g.sg * lerp(0.15, 1.75, i / 5) - (G.xN * g.sg) / Rb * 0, rr = Rb + F.r * 0.8; pts.push(map(Math.sin(an) * rr - g.sg * G.xN, cy + Math.cos(an) * rr, zz * (1 - 0.15 * i / 5))); } skin.tube(pts, [S(F.r * 1.05), S(F.r), S(F.r * 0.72)], 10, g.front ? 1 : 2, 12, tw); claws.push([pts[5], pts[5].clone().sub(pts[4]).normalize(), S(F.claw), I("toe"), S(F.r * 0.42)]); } }
-    } else F.toes.forEach(([ang, len]) => {
-      const an = ang * g.sg, dx = Math.sin(an), dz = Math.cos(an), y0 = -(G.yT ?? F.r * 0.6), pts = [map(0, 0, 0), map(dx * len * 0.5, F.arch * len, dz * len * 0.5), map(dx * len, y0 + F.r * 0.3, dz * len)]; skin.tube(pts, [S(F.r * 1.1), S(F.r), S(F.r * 0.72)], 10, g.front ? 1 : 2, 12, tw);
-      if (F.disc) { const e = pts[2], p2 = map(dx * (len + F.disc * 0.9), y0 + F.r * 0.2, dz * (len + F.disc * 0.9)); skin.tube([e, e.clone().lerp(p2, 0.5), p2], [S(F.disc * 0.62), S(F.disc), S(F.disc * 0.8)], 12, g.front ? 1 : 2, 12, tw, 0.42); }
-      if (F.claw) claws.push([pts[2], map(dx, -0.35, dz).sub(o).normalize(), S(F.claw), I("toe"), S(F.r * 0.5)]);
-    });
-    if (F.web) {   // błona między palcami
-      const Q = F.toes.slice().sort((p, k) => p[0] - k[0]);
-      for (let k = 0; k < Q.length - 1; k++) for (const side of [1, -1]) { const base = skin.count, NA = 6, NR = 5; for (let i = 0; i <= NA; i++) for (let j = 0; j <= NR; j++) { const u = i / NA, an = lerp(Q[k][0], Q[k + 1][0], u) * g.sg, L = lerp(Q[k][1], Q[k + 1][1], u) * (F.web - 0.22 * Math.sin(Math.PI * u)) * (j / NR), v = map(Math.sin(an) * L, -F.r * 0.2 + side * (j < NR && i > 0 && i < NA ? F.r * 0.06 : 0) + F.arch * 0.6 * L * (1 - j / NR), Math.cos(an) * L); skin.vert(v, V(0, side, 0), i, j, 3, tw); }
-        for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const A = base + i * (NR + 1) + j, C = A + NR + 1; if (side * g.sg > 0) skin.ix.push(A, A + 1, C, A + 1, C + 1, C); else skin.ix.push(A, C, A + 1, A + 1, C, C + 1); } }
-    }
+    toes({ skin, S, r, claws }, G, { map, o, tw, sg: g.sg, part: g.front ? 1 : 2, bone: I("toe") });
   }
   // oczodół: wypukłość tej samej skóry wokół oka, otwarta na zewnątrz
-  if (!D.turret) { const E = D.eye, R = E.r * 1.13 + (E.gap || 0.00006), op = E.open ?? 0.95; for (const sg of [1, -1]) {
-    const o = V(sg * S(E.at[0]), S(E.at[1]), S(E.at[2])), up = E.up || 0, yw = sg * (Math.PI / 2 - (E.fwd || 0.2)), ax = V(Math.sin(yw) * Math.cos(up), Math.sin(up), Math.cos(yw) * Math.cos(up)), u = V().crossVectors(Y, ax).normalize(), v = V().crossVectors(ax, u), w = [[ix.head, 1]], rg = [];
-    for (let i = 0; i <= 12; i++) { const th = lerp(2.6, op, i / 12); rg.push({ c: o.clone().addScaledVector(ax, S(R) * Math.cos(th)), u, v, ru: S(R) * Math.sin(th), vt: S(R) * Math.sin(th), vb: S(R) * Math.sin(th), w }); }
-    const e = rg[12]; rg.push({ ...e, c: e.c.clone().addScaledVector(ax, -S(R) * 0.05), ru: e.ru * 0.93, vt: e.vt * 0.93, vb: e.vb * 0.93 }, { ...e, c: e.c.clone().addScaledVector(ax, -S(R) * 0.25), ru: e.ru * 0.9, vt: e.vt * 0.9, vb: e.vb * 0.9 });
-    skin.loft(rg, 28, 0, Math.max(10, Math.round(D.skin.around * E.r / D.body.reduce((m, q) => Math.max(m, q[2]), 0) * 1.1)));
-  } }
+  if (!D.turret) socket({ D, S, skin }, ix.head, (sg) => V(sg * S(D.eye.at[0]), S(D.eye.at[1]), S(D.eye.at[2])));
   if (D.extraSkin) D.extraSkin({ THREE, V, S, skin, ix, wAt, r, lerp });
 
   const uni = D.uniforms ? D.uniforms({ THREE, S, r }) : {}; uni.uSeed = { type: "float", value: (P.seed * 7.31) % 100 }; uni.uScale = { type: "float", value: 1 / s };
@@ -152,16 +177,7 @@ function build(D, P, opts) {
   // ---------- pazury i oczy ----------
   const phys = (k, o) => mats.own(k, false, () => new THREE.MeshPhysicalMaterial(o)), add = (par, g, m, name) => { const q = new THREE.Mesh(g, m); q.name = name; q.castShadow = q.receiveShadow = true; par.add(q); return q; };
   if (claws.length) { const cm = phys("claw", { color: hex(D.claw || "#3a322a"), roughness: 0.4 }), by = {}; for (const [p, d, L, b, rad] of claws) { const c = new THREE.ConeGeometry(rad, L, 7); c.translate(0, L * 0.4, 0); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y, d)); const bone = skeleton.bones[b], o = skel.abs[bone.name]; c.translate(p.x - o.x, p.y - o.y, p.z - o.z); (by[b] = by[b] || []).push(U.plain(c)); } for (const b in by) add(skeleton.bones[b], U.merge(by[b]), cm, "claws"); }
-  const eyes = [], E = D.eye, hp = skel.abs.head, em = phys("iris", { color: hex(E.iris), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, metalness: E.metal || 0 }), pm = phys("pupil", { color: hex("#050505"), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 });
-  for (const sg of [1, -1]) {
-    const e = new THREE.Group(); e.position.set(sg * S(E.at[0]), S(E.at[1]), S(E.at[2])).sub(hp); e.rotation.order = "YXZ"; e.userData.rest = [E.up || 0, sg * (Math.PI / 2 - (E.fwd || 0.2)), 0]; e.rotation.set(-e.userData.rest[0], e.userData.rest[1], 0); B.head.add(e); eyes.push(e);
-    if (D.turret) D.turret({ THREE, V, S, e, sg, add, mats, uni, D, skinMaterial, phys, hex, em, pm });
-    else {
-      const R = S(E.r), hole = 0.52, g1 = new THREE.SphereGeometry(R, 28, 12, 0, Math.PI * 2, hole, 1.6 - hole); g1.rotateX(Math.PI / 2); add(e, g1, em, "iris").userData.doctorOk = ["openend", "seethrough", "floating"]; const g2 = new THREE.SphereGeometry(R, 28, 8, 0, Math.PI * 2, 0, hole); g2.rotateX(Math.PI / 2); add(e, g2, em, "iris-front").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
-      const g3 = new THREE.SphereGeometry(R * 1.04, 24, 8, 0, Math.PI * 2, 0, hole * 0.9); g3.rotateX(Math.PI / 2); { const q = g3.attributes.position, R1 = R * 1.04; for (let i = 0; i < q.count; i++) { const y = q.getY(i) * (E.slit || 1), x = q.getX(i); q.setXYZ(i, x, y, Math.sqrt(R1 * R1 - x * x - y * y)); } g3.computeVertexNormals(); }   // źrenica: elipsa na powierzchni oka
-      add(e, g3, pm, "pupil").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
-    }
-  }
+  const hp = skel.abs.head, eyes = eyeParts({ D, S, phys, add, mats, uni }, B.head, hp);
   const mass = (vol + legVol * 0.8) * (D.density || 1050);
   const rig = { root: B.root, spine: chain.map(([n]) => B[n]), head: B.head, tail: D.tail.map((q, i) => B["tail" + (i + 1)]), throat: B.throat, eyes, legs: legs.map((g) => ({ hip: B["hip" + g.n], knee: B["knee" + g.n], foot: B["foot" + g.n], toe: B["toe" + g.n], a: S(g.G.a), b: S(g.G.b), c: S(g.G.c), sg: g.sg, front: g.front, xN: g.sg * S(g.G.xN), yN: S(g.G.yN ?? g.G.foot.r * 0.9), zN: S(g.G.zN), pole: g.G.pole, heel: g.G.heel, turn: g.G.turn || 0 })) };
   const cre = { group, rig, dims: { s, pose: D.pose, L: S(z1 - z0) }, mats, skeleton: skel, meshes: [mesh], params: P, uni, mesh, data: D,
@@ -170,6 +186,6 @@ function build(D, P, opts) {
   if (D.after) D.after(cre, { THREE, r });
   return cre;
 }
-window.HerpKit = { register, Skin };
+window.HerpKit = { register, Skin, skinMaterial, toes, socket, eyeParts };
 })();
 export const HerpKit = window.HerpKit;
