@@ -10,9 +10,15 @@ export const gammaOf = (T) => Math.max(1.24, 1.405 - 6.5e-5 * T);
 function orifice(CdA, p1, T1, p2, g) { if (p2 >= p1) return 0; const pr = Math.max(p2 / p1, (2 / (g + 1)) ** (g / (g - 1))); return CdA * p1 / Math.sqrt(R * T1) * Math.sqrt(Math.max(0, 2 * g / (g - 1) * (pr ** (2 / g) - pr ** ((g + 1) / g)))); }
 
 export const MASS = { piston: 0.195, pistonJ: 9e-5, rod: 0.140, rodA: 0.026, rodJ: 1.9e-4, crankJ: 0.0142, valve: 0.074 };
-export function createEngine({ mass = {} } = {}) {
+/* Zużycie: starcie = współczynnik × nacisk × droga × udział styku bez filmu olejowego (prawo Archarda).
+   d — płaszcz tłoka [m]: −x góra, −x dół, +x góra, +x dół; bore — ściana cylindra w BINS pasach od dołu do góry: [strona −x, strona +x, wokół
+   (pierścienie)]; scuff — zatarcia 0…1; h — przepracowane godziny */
+export const BINS = 40, BORE0 = 56e-3, BORE1 = E.deck, WEAR = { skirt: 7e-14, bore: 3e-14, ring: 4e-14, scuff: 1e-9, max: 0.8e-3 };
+export const newWear = () => ({ d: [0, 0, 0, 0], bore: new Float64Array(BINS * 3), scuff: 0, h: 0 });
+export const binOf = (y) => Math.max(0, Math.min(BINS - 1, Math.floor((y - BORE0) / (BORE1 - BORE0) * BINS)));
+export function createEngine({ mass = {}, wear = newWear() } = {}) {
   const M = { ...MASS, ...mass }, r = E.r, L = E.rod, a = M.rodA, b = L - a, A = E.A;
-  const C = { throttle: 1, rpmSet: E.rated, governor: true, load: 0, spark: E.spark, gapIn: E.valve.in.gap, gapEx: E.valve.ex.gap, ignition: true, T0: 293, clear: E.clearance,   // clear — luz tłoka na średnicy, na zimno [m]
+  const C = { throttle: 1, rpmSet: E.rated, governor: true, load: 0, spark: E.spark, gapIn: E.valve.in.gap, gapEx: E.valve.ex.gap, ignition: true, T0: 293, clear: E.clearance, wear: false, wearX: 1,   // clear — luz tłoka na średnicy, na zimno [m]; wear — licz ścieranie, wearX — ile razy szybciej
      has: { rings: true, gasket: true, plug: true, muffler: true, filter: true, fan: true, carb: true } };
   const S = { t: 0, th: 8 * D2R, w: 0, cyc: 8 * D2R, cycAbs: 8 * D2R, prevDeg: 8, steps: 0 };   // cyc — kąt w cyklu 0…4π (0 = GMP suwu pracy); th = cyc modulo obrót
   const phi0 = (th) => Math.asin(r * Math.sin(th) / L);
@@ -44,7 +50,7 @@ export function createEngine({ mass = {} } = {}) {
     const Ae = area(E.valve.ex, valves.ex.lift) * 0.66; X.p = C.has.muffler ? X.m * R * X.T / E.vMuffler : P0; let fe = orifice(Ae, G.p, G.T, X.p, g); if (X.p > G.p) fe = -orifice(Ae, X.p, X.T, G.p, 1.35);
     // nieszczelności: zamki pierścieni, brak pierścieni, brak uszczelki, otwór świecy
     // tłok przechylony w luzie odchyla pierścienie od ścianki — szczelina = średnica × wysokość pierścienia × kąt
-    const gapA = Math.max(0, F.clear) / 2, leak = (C.has.rings ? 0.35e-6 + E.ringGap * gapA + E.bore * E.rings[0] * Math.abs(pis.p) : 6e-6 + Math.PI * E.bore * gapA) + (C.has.gasket ? 0 : 38e-6) + (C.has.plug ? 0 : 95e-6); let fl = orifice(leak * 0.7, G.p, G.T, P0, g); if (G.p < P0) fl = -orifice(leak * 0.7, P0, C.T0, G.p, 1.4);
+    const gapA = Math.max(0, F.clear) / 2, leak = (C.has.rings ? 0.35e-6 + (E.ringGap + (C.wear ? 2 * Math.PI * wear.bore[binOf(pis.y + 24.7e-3) * 3 + 2] : 0)) * gapA + E.bore * E.rings[0] * Math.abs(pis.p) : 6e-6 + Math.PI * E.bore * gapA) + (C.has.gasket ? 0 : 38e-6) + (C.has.plug ? 0 : 95e-6); let fl = orifice(leak * 0.7, G.p, G.T, P0, g); if (G.p < P0) fl = -orifice(leak * 0.7, P0, C.T0, G.p, 1.4);
     const cp = (Tq) => { const q = gammaOf(Tq); return R * q / (q - 1); };
     dm = (fi - fe - fl) * dt; dU += ((fi > 0 ? fi * cp(I.T) * I.T : fi * cp(G.T) * G.T) - (fe > 0 ? fe * cp(G.T) * G.T : fe * cp(X.T) * X.T) - (fl > 0 ? fl * cp(G.T) * G.T : fl * cp(C.T0) * C.T0)) * dt;
     dF = ((fi > 0 ? fi * I.fresh : fi * ff) - Math.max(0, fe) * ff - Math.max(0, fl) * ff) * dt;
@@ -76,7 +82,13 @@ export function createEngine({ mass = {} } = {}) {
     let fy = -(G.p - P0) * A, fx = 0, tp = 0; const v = pis.vy, sv = Math.tanh(v / 0.05), visc = 1 + 2.2 * Math.exp(-(T.oil - 293) / 35), ringN = C.has.rings ? 62 + Math.max(0, G.p - P0) * Math.PI * E.bore * E.rings[0] * 0.55 : 0, muR = 0.05 + 0.07 * Math.exp(-Math.abs(v) / 0.6); F.ring = -sv * ringN * muR - 5.5 * visc * v; fy += F.ring; F.side = 0;
     // luz na gorąco: tłok i cylinder z aluminium rozszerzają się tak samo, ale tłok jest cieplejszy; luz ujemny — zatarcie
     F.clear = C.clear - 17.5e-6 * E.bore * (T.pis - T.cyl); F.seize = F.clear < 0 ? -F.clear * 2.4e8 * 0.13 : 0; fy -= Math.tanh(v / 0.03) * F.seize;
-    for (const yk of [E.skirtT, E.skirtB]) { const x = pis.x - yk * pis.p, vx = pis.vx - yk * pis.w, g = Math.max(0, F.clear) / 2, pen = Math.abs(x) - g; if (pen > 0) { const sg = Math.sign(x), N = Math.max(0, 6e7 * pen + 900 * vx * sg); fx -= sg * N; tp += sg * N * yk; const fr = -sv * N * (0.03 + 0.05 * Math.exp(-Math.abs(v) / 0.4)); fy += fr; F.side += sg * N; if (vx * sg > 0.02) acc.slap = Math.max(acc.slap, vx * sg); } } acc.tilt = Math.max(acc.tilt, Math.abs(pis.p));
+    const Wx = C.wear ? C.wearX * dt : 0, av = Math.abs(v), dry = 0.12 + 0.88 * Math.exp(-av / 0.7);   // przy zwrotach tłoka film olejowy znika
+    for (let e = 0; e < 2; e++) { const yk = e ? E.skirtB : E.skirtT, x = pis.x - yk * pis.p, vx = pis.vx - yk * pis.w, sd = x < 0 ? 0 : 1, q = sd * 2 + e, bn = binOf(pis.y + yk) * 3, g = Math.max(0, F.clear) / 2 + (C.wear ? wear.d[q] + wear.bore[bn + sd] + wear.bore[bn + 2] : 0), pen = Math.abs(x) - g;
+      if (pen > 0) { const sg = Math.sign(x), N = Math.max(0, 6e7 * pen + 900 * vx * sg); fx -= sg * N; tp += sg * N * yk; const fr = -sv * N * (0.03 + 0.05 * Math.exp(-av / 0.4)); fy += fr; F.side += sg * N; if (vx * sg > 0.02) acc.slap = Math.max(acc.slap, vx * sg);
+        if (Wx) { const J = N * av * dry * Wx; wear.d[q] = Math.min(WEAR.max, wear.d[q] + WEAR.skirt * J); wear.bore[bn + sd] = Math.min(WEAR.max, wear.bore[bn + sd] + WEAR.bore * J * BINS / 14); } } }
+    acc.tilt = Math.max(acc.tilt, Math.abs(pis.p));
+    if (Wx) { wear.h += Wx / 3600; if (C.has.rings) { const bn = binOf(pis.y + 24.7e-3) * 3 + 2; wear.bore[bn] = Math.min(WEAR.max, wear.bore[bn] + WEAR.ring * ringN * av * dry * Wx * BINS / 14); }
+      if (F.seize) { const J = F.seize * av * dt; wear.scuff = Math.min(1, wear.scuff + J * 1.2e-4); for (let e = 0; e < 4; e++) wear.d[e] += WEAR.scuff * J; } }   // zacieranie: w czasie rzeczywistym, bez przyspieszenia
     const wS = Math.tanh(w / 2), Tf = wS * (0.22 + 0.003 * F.main * E.journal / 2) + 0.0009 * visc * w + (C.has.fan ? 2.6e-6 * w * w * wS : 0);   // uszczelniacze i rozrząd, łożyska, olej, wentylator
     let Ts = 0; if (ST.on) { const rs = 0.055; if (ST.rope < 1.15) { const vr = w * rs; Ts = Math.max(0, 260 * (1 - vr / 4.6)) * rs; ST.rope += Math.max(0, vr) * dt; ST.force = Ts / rs; } else { ST.on = false; } }
     const cl = Math.max(0, Math.min(1, (rpm - 1000) / 300)), brake = C.load * cl * cl * (3 - 2 * cl);   // obciążenie przez sprzęgło odśrodkowe: 1000–1300 obr/min
@@ -99,7 +111,7 @@ export function createEngine({ mass = {} } = {}) {
     if (S.cyc < 0) { S.cyc += 4 * Math.PI; S.prevDeg = 720; }
     stat.rpm += (rpm - stat.rpm) * Math.min(1, dt * 12); return S;
   }
-  return { S, C, G, I, X, T, F, ST, stat, valves, rod, pis, trace, M, vol, step, place, pull() { ST.on = true; ST.rope = 0; }, gapOf: () => Math.max(Math.abs(rod.x + a * Math.sin(rod.p) - r * Math.sin(S.th)), Math.abs(rod.y + b * Math.cos(rod.p) - pis.y)),
+  return { S, C, wear, G, I, X, T, F, ST, stat, valves, rod, pis, trace, M, vol, step, place, pull() { ST.on = true; ST.rope = 0; }, gapOf: () => Math.max(Math.abs(rod.x + a * Math.sin(rod.p) - r * Math.sin(S.th)), Math.abs(rod.y + b * Math.cos(rod.p) - pis.y)),
     // przesuwa czas o dt krokami: najwyżej 0,3° wału i 14 µs
     advance(dt, max = 6000) { let n = 0; while (dt > 1e-9 && n++ < max) { const h = Math.min(dt, 14e-6, 0.3 * D2R / Math.max(1, Math.abs(S.w))); step(h); dt -= h; } return n; } };
 }

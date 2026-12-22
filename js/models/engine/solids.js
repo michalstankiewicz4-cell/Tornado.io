@@ -19,10 +19,10 @@ export const arc = (cx, cy, r, a0, a1, n = 24) => Array.from({ length: n + 1 }, 
 export function clip(pts, a, b, c) { const o = [], f = (p) => a * p[0] + b * p[1] - c; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], u = f(p), v = f(q); if (u <= 0) o.push(p); if (u * v < 0) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); return o; }
 
 /* ---- bryły ---- */
-const ext = (shape, a, b, bev, seg) => { const h = b - a, q = Math.min(bev, h / 3); const g = new THREE.ExtrudeGeometry(shape, { depth: h - 2 * q, bevelEnabled: q > 0, bevelThickness: q, bevelSize: q, bevelOffset: -q, bevelSegments: 1, curveSegments: seg }); return g.translate(0, 0, a + q); };
+const ext = (shape, a, b, bev, seg, steps = 1) => { const h = b - a, q = Math.min(bev, h / 3); const g = new THREE.ExtrudeGeometry(shape, { depth: h - 2 * q, bevelEnabled: q > 0, bevelThickness: q, bevelSize: q, bevelOffset: -q, bevelSegments: 1, curveSegments: seg, steps }); return g.translate(0, 0, a + q); };
 /** wyciągnięcie zarysu (x, y) wzdłuż z; (x, z) wzdłuż y; (y, z) wzdłuż x */
 export const exZ = (s, a, b, bev = 0.4, seg = 28) => ext(s, a, b, bev, seg);
-export const exY = (s, a, b, bev = 0.4, seg = 28) => { const g = ext(s, a, b, bev, seg), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getZ(i), p.getY(i)); return g; };
+export const exY = (s, a, b, bev = 0.4, seg = 28, steps = 1) => { const g = ext(s, a, b, bev, seg, steps), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getZ(i), p.getY(i)); return g; };
 export const exX = (s, a, b, bev = 0.4, seg = 28) => { const g = ext(s, a, b, bev, seg), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getZ(i), p.getX(i), p.getY(i)); return g; };
 const lathe = (prof0, seg) => { const a = prof0[0], b = prof0[prof0.length - 1], prof = (a[0] > 1e-3 || b[0] > 1e-3) && (a[0] !== b[0] || a[1] !== b[1]) ? [...prof0, a] : prof0; return new THREE.LatheGeometry(prof.map(([r, h]) => V(Math.max(r, 1e-4), h)), seg); };
 export const ly = (prof, seg = 64) => lathe(prof, seg);

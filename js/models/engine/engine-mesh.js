@@ -3,10 +3,11 @@
    odlewów i osłon są własne. Układ E: z wzdłuż wału (+z — wyjście napędu), y wzdłuż cylindra, środek wału w zerze; układ W: pion w górę
    (cylinder pochylony o 25° od poziomu). buildEngine() → { root, parts, byId, node, pose(en), … } */
 import * as THREE from '../../../vendor/three/three.module.js';
+import { BINS, BORE0, BORE1 } from '../../behaviors/engine/engine.js';
 import { E, lobe, lobeEnd } from '../../behaviors/engine/data.js';
 import { involuteOutline } from '../mech/mechkit.js';
 import { hexGeometry } from '../mech/fasteners.js';
-import { surface } from '../../render/engine/metal.js';
+import { surface, setWear } from '../../render/engine/metal.js';
 import { TAU, poly, hole, holePoly, round, rect, inset, hull, arc, clip, exX, exY, exZ, lx, ly, lz, tube, rod, box, pipe, spline, boltGeos, place, collect, inertiaZ } from './solids.js';
 export const LEAN = 65 * Math.PI / 180, BASE = 112;   // odchylenie cylindra od pionu; oś wału nad stołem [mm]
 const cL = Math.cos(LEAN), sL = Math.sin(LEAN);
@@ -18,10 +19,10 @@ function materials() {
   const RED = 0xb3261e, m = (name, kind, o, rho) => { const q = surface(kind, o); q.name = name; q.userData.rho = rho; if (o.heat) q.userData.heat = true; return q; };
   return {
     cast: m('odlew aluminium', 'cast', { color: 0xb9bcbd, rough: 0.52, cut: RED }, 2700), castMachZ: m('aluminium toczone', 'turned', { color: 0xd6d8d9, rough: 0.24, axis: 'z', cut: RED }, 2700), millZ: m('aluminium frezowane', 'milled', { color: 0xd3d6d7, rough: 0.26, pitch: 0.5e-3, cut: RED }, 2700),
-    liner: m('tuleja żeliwna honowana', 'honed', { color: 0xa9abab, rough: 0.2, axis: 'y', oil: 0.7, cut: 0x9a2a50 }, 7200), gasket: m('uszczelka', 'plain', { color: 0x4a4d50, rough: 0.6, metal: 0.35, cut: 0x26282a }, 1800),
+    liner: m('tuleja żeliwna honowana', 'honed', { wear: 'bore', color: 0xa9abab, rough: 0.2, axis: 'y', oil: 0.7, cut: 0x9a2a50 }, 7200), gasket: m('uszczelka', 'plain', { color: 0x4a4d50, rough: 0.6, metal: 0.35, cut: 0x26282a }, 1800),
     forged: m('stal kuta', 'forged', { color: 0x7c7f82, rough: 0.5, oil: 0.5 }, 7850), groundZ: m('stal szlifowana', 'ground', { color: 0xc9ccd0, rough: 0.13, axis: 'z', oil: 0.6 }, 7850), groundY: m('stal szlifowana y', 'ground', { color: 0xc9ccd0, rough: 0.15, axis: 'y', oil: 0.4 }, 7850),
     iron: m('żeliwo', 'cast', { color: 0x74787b, rough: 0.55, oil: 0.25 }, 7200), ironT: m('żeliwo toczone', 'turned', { color: 0x9c9fa2, rough: 0.3, axis: 'z', pitch: 0.25e-3 }, 7200), gear: m('stal spiekana', 'cast', { color: 0x94979a, rough: 0.36, oil: 0.6 }, 7000),
-    pistonT: m('tłok toczony', 'turned', { color: 0xc6c8c8, rough: 0.38, axis: 'y', pitch: 0.28e-3, oil: 0.35 }, 2700), rodC: m('aluminium odlewane ciśnieniowo', 'cast', { color: 0xc2c4c5, rough: 0.4, oil: 0.5 }, 2700), ringT: m('pierścień chromowany', 'ground', { color: 0xdadde0, rough: 0.1, axis: 'y', oil: 0.4 }, 7300), ringO: m('pierścień żeliwny', 'ground', { color: 0x7d8083, rough: 0.25, axis: 'y', oil: 0.5 }, 7300),
+    pistonT: m('tłok toczony', 'turned', { wear: 'skirt', color: 0xc6c8c8, rough: 0.38, axis: 'y', pitch: 0.28e-3, oil: 0.35 }, 2700), rodC: m('aluminium odlewane ciśnieniowo', 'cast', { color: 0xc2c4c5, rough: 0.4, oil: 0.5 }, 2700), ringT: m('pierścień chromowany', 'ground', { color: 0xdadde0, rough: 0.1, axis: 'y', oil: 0.4 }, 7300), ringO: m('pierścień żeliwny', 'ground', { color: 0x7d8083, rough: 0.25, axis: 'y', oil: 0.5 }, 7300),
     valve: m('stal zaworowa', 'turned', { color: 0xaeb1b4, rough: 0.2, axis: 'y', pitch: 0.12e-3 }, 7800), spring: m('drut sprężynowy', 'plain', { color: 0x777c80, rough: 0.28, oil: 0.5 }, 7850), stamped: m('blacha tłoczona', 'stamped', { color: 0xb3b7bb, rough: 0.3 }, 7850), zinc: m('ocynk', 'plain', { color: 0xc3c8cc, rough: 0.3, clearcoat: 0.25, clearcoatRoughness: 0.4 }, 7850), zincC: m('ocynk (śruby osłon)', 'plain', { color: 0xc3c8cc, rough: 0.3, clearcoat: 0.25, clearcoatRoughness: 0.4, cut: 0x8f9498 }, 7850), brg: m('stal łożyskowa', 'ground', { color: 0xc9ccd0, rough: 0.13, axis: 'z', oil: 0.6, cut: 0x8f9499 }, 7850), guard: m('osłona tłumika', 'stamped', { color: 0xb3b7bb, rough: 0.3, cut: 0x8f9498 }, 7850), foam: m('wkład filtra', 'cast', { color: 0xc8b98a, rough: 0.95, metal: 0, cut: 0xb89a5a }, 60), black: m('stal czerniona', 'plain', { color: 0x2b2d30, rough: 0.42 }, 7850),
     paintRed: m('lakier czerwony', 'paint', { color: 0xa5140f, rough: 0.42, metal: 0, cut: 0xd8dadb }, 7850), paintBlk: m('lakier czarny', 'paint', { color: 0x17191b, rough: 0.42, metal: 0, cut: RED }, 7850), plastic: m('tworzywo czarne', 'cast', { color: 0x1d1f21, rough: 0.62, metal: 0, cut: 0x55595c }, 1200), fan: m('tworzywo wentylatora', 'cast', { color: 0x2a2c2e, rough: 0.55, metal: 0 }, 1300), rubber: m('guma', 'plain', { color: 0x161718, rough: 0.8, metal: 0 }, 1200),
     ceramic: m('ceramika', 'plain', { color: 0xf2efe6, rough: 0.16, metal: 0, clearcoat: 0.8 }, 3700), brass: m('mosiądz', 'turned', { color: 0xc79a45, rough: 0.25, axis: 'x' }, 8500), bronze: m('brąz', 'turned', { color: 0xa87844, rough: 0.3, axis: 'y', cut: 0xc58a3a }, 8800), zamak: m('odlew cynkowy', 'cast', { color: 0xa9adae, rough: 0.42, cut: RED }, 6600), hot: m('stal rozgrzewana', 'stamped', { color: 0xc4c6c8, rough: 0.26, heat: true, cut: RED }, 7850), muffler: m('farba żaroodporna', 'stamped', { color: 0x2c2d2e, rough: 0.7, metal: 0.25, cut: RED }, 7850),
@@ -53,7 +54,7 @@ export function buildEngine() {
     c.add(M.cast, exY(poly(rect(42.5, -23, 59, 23, 6), [-VZ, VZ].map((z) => hole(CX, z, 5.6))), 95, 131, 0.5)); for (const z of [-VZ, VZ]) c.add(M.cast, ly(tube(4.65, 8.5, 72, 93)).translate(CX, 0, z));
     for (const [x, z] of HB) c.add(M.cast, ly(rod(7.5, 78, 134, 1), 28).translate(x, 0, z));
     for (const [x, y] of BOSS) c.add(M.cast, lz(rod(6.6, -40, 43.9, 0.6), 24).translate(x, y, 0));
-    c.add(M.liner, ly(tube(34, 36, 56, 136.5, 0.5), 96));
+    c.add(M.liner, ly([[34.5, 56], [35.5, 56], [36, 56.5], [36, 136], [35.5, 136.5], [34.5, 136.5], ...Array.from({ length: 61 }, (_, i) => [34, 136 - i * 79.5 / 60]), [34.5, 56]], 96));
     c.add(M.cast, W(box(-78, -112, -36, 138, -103.5, 44, 2, 1))); for (const z of [-30, 38]) c.add(M.cast, W(box(-78, -112, z - 8, -56, -101, z + 8, 3, 0.8)), W(box(122, -112, z - 8, 138, -101, z + 8, 3, 0.8)));
     { const s = boltGeos(10, 12).map((g) => place(g, 136, -92, 4, 'x')); c.add(M.zinc, s.map((g) => W(g.translate(-14, 0, 0)))); }
     { const b = lz(tube(12.6, 16, -47.3, -36.7, 0.4)), d = lz(tube(21.6, 26.1, -47.3, -36.7, 0.4)); c.add(M.groundZ, b, d); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, s = new THREE.SphereGeometry(4, 16, 12).translate(19 * Math.cos(a), 19 * Math.sin(a), -42); c.add(M.groundZ, s); } }
@@ -69,7 +70,7 @@ export function buildEngine() {
   /* 3. pierścienie, tłok ze sworzniem, korbowód */
   { const P = part('piston', 'Tłok ze sworzniem i korbowodem', 'Piston with pin and connecting rod', { needs: ['crank'], blocked: ['gasket', 'head', 'cover'], out: [0, 190, 0] }), c = collect('piston'), pn = new THREE.Group(), rn = new THREE.Group(); P.node.add(pn, rn); P.piston = pn; P.rod = rn;
     const R = 33.98, K = 30.3; c.add(M.pistonT, ly([[0, 23], [26, 23], [29.6, 20], [29.6, 11], [R, 11], [R, 13], [K, 13], [K, 15.5], [R, 15.5], [R, 19], [K, 19], [K, 20.5], [R, 20.5], [R, 24], [K, 24], [K, 25.5], [R, 25.5], [R - 0.1, 29.5], [R - 0.7, 30], [0, 30]], 120));
-    for (const s of [0, Math.PI]) { const w = 1.12, sec = [...arc(0, 0, R, s - w, s + w, 40), ...arc(0, 0, 30.6, s + w, s - w, 40)]; c.add(M.pistonT, exY(poly(sec), -21, 11.4, 0.5)); }
+    for (const s of [0, Math.PI]) { const w = 1.12, sec = [...arc(0, 0, R, s - w, s + w, 40), ...arc(0, 0, 30.6, s + w, s - w, 40)]; c.add(M.pistonT, exY(poly(sec), -21, 11.4, 0.5, 28, 16)); }
     for (const s of [-1, 1]) c.add(M.pistonT, lz(tube(9.03, 13.4, Math.min(s * 12.4, s * 28.6), Math.max(s * 12.4, s * 28.6), 0.5), 48), box(-26, -2, s > 0 ? 13 : -20, 26, 11.6, s > 0 ? 20 : -13, 1, 0.5)); c.add(M.groundZ, lz(tube(7.06, 9, -27, 27, 0.5), 48)); for (const s of [-1, 1]) c.add(M.spring, lz(tube(8, 9.1, s > 0 ? 27.2 : -28, s > 0 ? 28 : -27.2, 0.2), 32));
     pn.add(P.skin = c.done());
     // korbowód: początek w osi czopa korbowego (w fizyce środek masy — przesunięcie a)
@@ -132,7 +133,19 @@ export function buildEngine() {
     const s = { in: valves.in.lift, ex: valves.ex.lift }; byId.valves.set(s);
     for (const k of ['in', 'ex']) { const V = valves[k], camL = Math.max(0, V.tappet || 0); for (const [q, g, y0] of byId.tappets.lift) if (q === k) g.position.y = y0 + camL; for (const [q, g, y0] of byId.pushrods.lift) if (q === k) g.position.y = y0 + camL; for (const [q, g] of byId.rockers.arm) if (q === k) g.rotation.z = Math.asin(Math.min(0.5, camL / ((CX - PIV[0]) * 1e-3))); }
   }
-  return { root, lean, parts, byId, M, pose, dims: { VX, VZ, SEAT, PIV } };
+  /* starcie widoczne na bryłach: wierzchołki płaszcza tłoka i ściany cylindra cofają się o policzoną głębokość (skala prawdziwa), ślady rysuje
+     shader. on = false — części jak nowe */
+  const worn = []; const angW = (a, c) => { let q = Math.abs(a - c); if (q > Math.PI) q = TAU - q; return Math.exp(-((q / 0.6) ** 2)); };
+  byId.piston.skin.traverse((o) => { if (o.isMesh && o.material === M.pistonT) worn.push({ g: o.geometry, skirt: true }); }); byId.block.node.traverse((o) => { if (o.isMesh && o.material === M.liner) worn.push({ g: o.geometry }); });
+  for (const q of worn) { const p = q.g.attributes.position.array, L = []; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1] * mm, R = Math.hypot(p[i], p[i + 2]) * mm; if (q.skirt ? R > 33 && y < 11.5 : R < 34.3) { const a = Math.atan2(p[i + 2], p[i]); L.push([i, p[i], p[i + 2], y, angW(a, 0), angW(a, Math.PI), R * 1e-3]); } } q.list = L; }
+  const boreAt = (W, y, k) => { const f = Math.max(0, Math.min(BINS - 1.001, (y * 1e-3 - BORE0) / (BORE1 - BORE0) * BINS - 0.5)), i = Math.floor(f), t = f - i; return W.bore[i * 3 + k] * (1 - t) + W.bore[i * 3 + 3 + k] * t; };
+  let wearKey = ''; function wear(W, on) {
+    const top = Math.max(...W.d), bt = W.bore.reduce((a, b) => Math.max(a, b), 0), key = on ? `${(top * 5e5).toFixed(0)}|${(bt * 5e5).toFixed(0)}|${W.scuff.toFixed(2)}` : 'off'; if (key === wearKey) return; wearKey = key; setWear(W, on);
+    for (const q of worn) { const p = q.g.attributes.position.array; for (const [i, x, z, y, a, b, R] of q.list) { let d = 0;   // fizyka ma odbity x: jej strona −x to +x modelu
+        if (on && q.skirt) { const t = Math.exp(-(((y - 6) / 11.5) ** 2)), u = Math.exp(-(((y + 19) / 11.5) ** 2)); d = -(a * (W.d[0] * t + W.d[1] * u) + b * (W.d[2] * t + W.d[3] * u)); } else if (on) d = a * boreAt(W, y, 0) + b * boreAt(W, y, 1) + boreAt(W, y, 2);
+        const k = 1 + d / R; p[i] = x * k; p[i + 2] = z * k; } q.g.attributes.position.needsUpdate = true; }
+  }
+  return { root, lean, parts, byId, M, pose, wear, dims: { VX, VZ, SEAT, PIV } };
 }
 function threadGeometry14() { const n = 9, P = 1.25, pr = [[0, 2]]; for (let i = 0; i < n * 2; i++) pr.push([i % 2 ? 7 : 6.3, 2.4 + i * P / 1.18]); pr.push([6.3, 21.5], [0, 21.5]); return lx(pr, 36); }
 

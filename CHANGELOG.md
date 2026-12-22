@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.123.0 — 2026-12-22
+- Silnik spalinowy 0.2.0 (prośba właściciela): przycisk **Ślady tarcia** — płaszcz tłoka i ściana cylindra ścierają się tam, gdzie fizyka daje
+  nacisk, z rysami, utratą śladów obróbki i zatarciami. Starcie odkształca bryły i powiększa luz, więc zużyty tłok mocniej stuka. Tempo
+  zużycia do 1 s = 1000 godzin, „Nowy tłok i cylinder”. Opis i założenia: `docs/labs/engine.md`.
+
 ## 0.122.0 — 2026-12-22
 - Nowe laboratorium: **Silnik spalinowy** (`labs/engine.html` 0.1.0; prośby właściciela: „budowa prawdziwego silnika spalinowego z fizyką
   bryłową i częściami”, „pbr i uv mapping czy lepsze nawet i inne technologie”). Jednocylindrowy czterosuw wzorowany na Hondzie GX160, 22 części

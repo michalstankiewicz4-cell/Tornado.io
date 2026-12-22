@@ -12,6 +12,9 @@ export const KINDS = { cast: 0, turned: 1, ground: 2, milled: 3, honed: 4, forge
    które się przenikają (żebra w cylindrze). buildCaps(root) → { group, move(środek) } — raz, po zbudowaniu części; scena musi mieć bufor szablonu. */
 export const CUT = { planes: [new THREE.Plane(new THREE.Vector3(0, 0, -1), 9), new THREE.Plane(new THREE.Vector3(0, -1, 0), 9)], on: false, ghost: 0 };
 const uHeat = { value: 0 }, all = new Set(), caps = [], ghosts = [], BACK = CUT.planes.map((p) => p.clone().negate()), uGhost = { value: 0.5 };
+const uSkirt = { value: new THREE.Vector4() }, uScuff = { value: new THREE.Vector2() }, uBore = { value: Array.from({ length: 40 }, () => new THREE.Vector3()) };
+/** ślady tarcia: starcie z fizyki [m] → mikrometry w shaderze (płaszcz tłoka: cztery miejsca styku, ściana cylindra: 40 pasów) */
+export function setWear(W, on) { const k = on ? 1e6 : 0; uSkirt.value.set(W.d[0] * k, W.d[1] * k, W.d[2] * k, W.d[3] * k); uScuff.value.set(on ? 1 : 0, on ? Math.sqrt(W.scuff) : 0); uBore.value.forEach((v, i) => v.set(W.bore[i * 3] * k, W.bore[i * 3 + 1] * k, W.bore[i * 3 + 2] * k)); }
 export const setHeat = (T) => { uHeat.value = T; };
 function apply(m) { if (!m.userData.cut) return; m.clippingPlanes = CUT.on ? CUT.planes : null; m.clipShadows = true; m.needsUpdate = true; }
 const ghostMat = () => new THREE.ShaderMaterial({ uniforms: { uK: uGhost, uCol: { value: new THREE.Color(0x9fc4d8) } }, clipping: true, clippingPlanes: BACK, clipIntersection: true, transparent: true, depthWrite: false,
@@ -44,7 +47,7 @@ varying vec3 vOP; varying vec3 vON; uniform mat3 normalMatrix; uniform vec4 uSur
 ${NOISE}
 vec3 eAxis() { return AXIS; }
 // wysokość śladów obróbki w punkcie p (metry); n — normalna części
-float eHeight(vec3 p, vec3 n) {
+float eHeight0(vec3 p, vec3 n) {
   vec3 a = eAxis(); float ax = dot(p, a), r = length(p - a * ax), face = step(0.7, abs(dot(n, a)));
 #if KIND == 0
   return 34e-6 * eFade(0.8e-3) * eN(p / 0.8e-3) + 60e-6 * eFade(2.6e-3) * eN(p / 2.6e-3 + 7.0) + 90e-6 * eN(p / 9e-3 + 3.0);
@@ -66,6 +69,26 @@ float eHeight(vec3 p, vec3 n) {
   return 0.0;
 #endif
 }
+#ifdef WEAR
+uniform vec4 uSkirt; uniform vec2 uScuff;
+float eAng(float a, float c) { float q = abs(a - c); q = min(q, 6.28318 - q); return exp(-q * q / 0.36); }
+#if WEAR == 2
+uniform vec3 uBore[40];
+#endif
+// głębokość starcia w punkcie [µm]
+float eWorn(vec3 p) { float th = atan(p.z, p.x), a = eAng(th, 0.0), b = eAng(abs(th), 3.14159), y = p.y * 1000.0, r = length(p.xz) * 1000.0;
+#if WEAR == 1
+  float t = exp(-(y - 6.0) * (y - 6.0) / 132.0), u = exp(-(y + 19.0) * (y + 19.0) / 132.0); return (a * (uSkirt.x * t + uSkirt.y * u) + b * (uSkirt.z * t + uSkirt.w * u)) * step(32.0, r) * step(y, 11.6);
+#else
+  float f = clamp((y - 56.0) / 80.5 * 40.0 - 0.5, 0.0, 38.999); int i = int(f); vec3 v = mix(uBore[i], uBore[i + 1], f - float(i)); return (a * v.x + b * v.y + v.z) * step(r, 35.2);
+#endif
+}
+float eMark(vec3 p) { return (1.0 - exp(-eWorn(p) / 5.0)) * smoothstep(0.75, 0.95, length(normalize(vON).xz)); }   // tylko ścianka, nie czoła i fazy
+float eScr(vec3 p) { float u = atan(p.z, p.x) * 0.034; return 0.6 * eFade(0.5e-3) * pow(eL(u / 0.25e-3, 9.0), 3.0) + eFade(2e-3) * pow(eL(u / 1.0e-3, 11.0), 5.0); }   // rysy wzdłuż ruchu tłoka
+float eHeight(vec3 p, vec3 n) { float m = eMark(p); return eHeight0(p, n) * (1.0 - 0.9 * m) - (m * 7e-6 + uScuff.y * 1.6e-5) * eScr(p) * eFade(0.5e-3); }
+#else
+#define eHeight eHeight0
+#endif
 void eSurface(inout vec3 nView, inout float rough, inout vec3 col, vec3 geoN) {
   vec3 n = normalize(vON); ePx = max(length(dFdx(vOP)), length(dFdy(vOP))); float e = max(ePx * 0.6, 6e-6), h0 = eHeight(vOP, n);
   vec3 g = vec3(eHeight(vOP + vec3(e, 0, 0), n), eHeight(vOP + vec3(0, e, 0), n), eHeight(vOP + vec3(0, 0, e), n)) - h0; g /= e; g -= n * dot(g, n);
@@ -85,6 +108,16 @@ void eSurface(inout vec3 nView, inout float rough, inout vec3 col, vec3 geoN) {
 #elif KIND == 8
   rough += 0.08 * (eN(vOP / 9e-3) - 0.5);
 #endif
+#ifdef WEAR
+  { float m = eMark(vOP), s = eScr(vOP), th = atan(vOP.z, vOP.x), sc = 0.0;
+#if WEAR == 1
+    sc = uScuff.y * smoothstep(0.35, 0.65, eN(vec3(th * 34.0, vOP.y * 22.0, 2.0)) + 0.35 * uScuff.y) * step(0.032, length(vOP.xz)) * step(vOP.y, 0.0116);
+#else
+    sc = uScuff.y * smoothstep(0.4, 0.7, eN(vec3(th * 34.0, vOP.y * 16.0, 5.0)) + 0.3 * uScuff.y) * step(length(vOP.xz), 0.0352);
+#endif
+    col = mix(col, col * (0.52 + 0.75 * s), 0.85 * m); rough = mix(rough, 0.24 + 0.2 * s, m); eDir = normalize(mix(normalize(eDir + 1e-6), vec3(0.0, 1.0, 0.0), smoothstep(0.1, 0.9, max(m, sc))));
+    col = mix(col, vec3(0.20, 0.17, 0.15) * (0.6 + 1.1 * s), sc * 0.85); rough = mix(rough, 0.62, sc); }
+#endif
 #ifdef HEAT_TINT
   { float T = uHeat * exp(-max(0.0, vHeatS) / 0.075) + 20.0; T += 26.0 * (eN(vOP / 6e-3) - 0.5); vec3 c = vec3(1.0);
     c = mix(c, vec3(1.0, 0.86, 0.52), smoothstep(200.0, 245.0, T)); c = mix(c, vec3(0.78, 0.48, 0.24), smoothstep(245.0, 270.0, T)); c = mix(c, vec3(0.50, 0.25, 0.50), smoothstep(270.0, 285.0, T)); c = mix(c, vec3(0.22, 0.34, 0.68), smoothstep(285.0, 305.0, T)); c = mix(c, vec3(0.55, 0.66, 0.70), smoothstep(315.0, 345.0, T)); c = mix(c, vec3(0.34, 0.33, 0.33), smoothstep(360.0, 460.0, T)); col *= c; rough += 0.25 * smoothstep(340.0, 460.0, T); }
@@ -92,14 +125,14 @@ void eSurface(inout vec3 nView, inout float rough, inout vec3 col, vec3 geoN) {
   vec3 q = normalize(n - g); nView = normalize(normalMatrix * q); if (dot(nView, geoN) < 0.0) nView = geoN; rough = clamp(rough, 0.04, 1.0);
 }
 `;
-export function surface(kind, { color = 0xb8bcc0, rough = 0.35, metal = 1, axis = 'z', pitch = 0.15e-3, oil = 0, cut = 0, aniso = null, heat = false, ...rest } = {}) {
+export function surface(kind, { color = 0xb8bcc0, rough = 0.35, metal = 1, axis = 'z', pitch = 0.15e-3, oil = 0, cut = 0, aniso = null, heat = false, wear = null, ...rest } = {}) {
   const K = KINDS[kind], an = aniso ?? ({ turned: 0.75, ground: 0.45, milled: 0.55, honed: 0.35 })[kind] ?? 0, m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: metal, clearcoat: oil * 0.9 + (kind === 'paint' ? 0.9 : 0), clearcoatRoughness: kind === 'paint' ? 0.09 : 0.16, anisotropy: an, ...rest });
   m.userData.cut = cut || 0; const surf = { value: new THREE.Vector4(pitch, 0, 0, 0) }; m.defines = { ...m.defines };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSurf: surf, uHeat });
+    Object.assign(s.uniforms, { uSurf: surf, uHeat, ...(wear ? { uSkirt, uScuff, uBore } : {}) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON;${heat ? 'attribute float heatS; varying float vHeatS;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvOP = position; vON = normal;${heat ? 'vHeatS = heatS;' : ''}`);
     const ax = { x: 'vec3(1.0, 0.0, 0.0)', y: 'vec3(0.0, 1.0, 0.0)', z: 'vec3(0.0, 0.0, 1.0)' }[axis];
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#define KIND ${K}\n#define AXIS ${ax}\n${heat ? '#define HEAT_TINT\nvarying float vHeatS;' : ''}\n${FRAG}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#define KIND ${K}\n#define AXIS ${ax}\n${wear ? `#define WEAR ${wear === 'skirt' ? 1 : 2}\n` : ''}${heat ? '#define HEAT_TINT\nvarying float vHeatS;' : ''}\n${FRAG}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         eSurface(normal, roughnessFactor, diffuseColor.rgb, normal);`)
       .replace('#include <clearcoat_normal_fragment_maps>', `#include <clearcoat_normal_fragment_maps>
@@ -111,5 +144,5 @@ export function surface(kind, { color = 0xb8bcc0, rough = 0.35, metal = 1, axis 
           { vec3 eT = normalMatrix * eDir; eT -= normal * dot(eT, normal); float l = length(eT); if (l > 1e-9) { eT /= l; material.anisotropyB = eT; material.anisotropyT = cross(eT, normal); } else { material.anisotropy = 0.0; material.alphaT = pow2(material.roughness); } }
         #endif`);
   };
-  m.customProgramCacheKey = () => `eng|${K}|${axis}|${heat}`; all.add(m); apply(m); return m;
+  m.customProgramCacheKey = () => `eng|${K}|${axis}|${heat}|${wear}`; all.add(m); apply(m); return m;
 }

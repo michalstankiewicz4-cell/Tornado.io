@@ -3,7 +3,8 @@
 `labs/engine.html` — jednocylindrowy silnik czterosuwowy z zaworami w głowicy, składany z 22 części na stole i uruchamiany linką.
 Prośby właściciela (2026-12-22): „budowa prawdziwego silnika spalinowego z fizyką bryłową i częściami w nowym labo”, „pbr i uv mapping czy
 lepsze nawet i inne technologie”, „jakieś prześwietlenie w pionie i poziomie regulowane, żeby było widoczne wnętrze w trakcie pracy
-silnika”, „lekkie regulowanie szerokości tłoka”.
+silnika”, „lekkie regulowanie szerokości tłoka”, „przycisk, który
+włącza ślady tarcia na tłoku oraz deformuje/ściera z czasem odpowiednie miejsca” i „oraz ścianę obudowy tłoka”.
 
 Wzór: Honda GX160 (163 cm³). Wymiary, które działają — średnica, skok, krzywki, zawory, luzy — są z jej danych. Kształty odlewów i osłon
 są własne, bez znaków firmowych.
@@ -27,7 +28,10 @@ są własne, bez znaków firmowych.
   pracy: **Pion** przesuwa płaszczyznę wzdłuż wału, **Poziom** ustawia wysokość nad stołem. Prawy skraj suwaka — płaszczyzna nic nie odcina;
   Pion na lewym skraju w prześwietleniu — wszystkie osłony przezroczyste. Części ruchome zostają całe, jak na rysunkach technicznych.
 - **Ustawienia:** obroty, obciążenie, wyprzedzenie zapłonu, luzy zaworów, temperatura, **średnica tłoka** 66,000–67,995 mm (cylinder 68 mm).
-- Dla AI: `EngineApi` — `set`, `part`, `next`, `all`, `pull`, `stop`, `advance`, `frame`, `pause`, `view`, `state`, `sim`, `kit`.
+- **Ślady tarcia** (okno Silnik): pokazuje zużycie płaszcza tłoka i ściany cylindra i zaczyna je liczyć. **Tempo zużycia** od prawdziwego do
+  1 s = 1000 godzin; **Nowy tłok i cylinder** zeruje, tak samo jak zmiana średnicy tłoka. Po rozebraniu silnika zużyty tłok można obejrzeć na
+  stole. Wyłączony przycisk: części jak nowe, zużycie nie rośnie.
+- Dla AI: `EngineApi` — `set`, `part`, `next`, `all`, `pull`, `stop`, `wear`, `renew`, `advance`, `frame`, `pause`, `view`, `state`, `sim`, `kit`.
 
 ## Co liczy
 
@@ -57,7 +61,24 @@ są własne, bez znaków firmowych.
 | 2 mm | 4,2 m/s, 4,6° |
 
 Pomiar od 0,015 mm w dół tabeli: 3000 obr/min, 7 N·m, po 150 s. Pierścienie sprężynują do ścianki i uszczelniają także w dużym luzie, więc
-silnik nadal pracuje; przechył odchyla je i rosną przedmuchy. Wzrostu zużycia oleju, pękania pierścieni i trwałego zużycia model nie liczy.
+silnik nadal pracuje; przechył odchyla je i rosną przedmuchy. Większego spalania oleju i pękania pierścieni model nie liczy.
+
+### Ślady tarcia
+
+Starcie = współczynnik × nacisk × droga × udział styku bez filmu olejowego (prawo Archarda; film znika przy zwrotach tłoka). Nacisk pochodzi
+z fizyki: cztery miejsca styku płaszcza (dwie strony, góra i dół) i pierścienie dociskane sprężystością oraz ciśnieniem gazu. Rozkład nie jest
+więc narysowany: strona nacisku ściera się mocniej, a pierścienie robią największe zagłębienie przy górnym zwrocie. Wyżej, gdzie nie
+sięgają, zostaje niestarty próg. Starcie wraca do fizyki: powiększa luz, więc zużyty tłok mocniej uderza.
+
+| Praca (3000 obr/min, 7 N·m) | Płaszcz, najgłębiej | Ściana cylindra, najgłębiej | Uderzenie | Przechył |
+|---|---|---|---|---|
+| nowy | 0 | 0 | 0,16 m/s | 0,03° |
+| 1000 h | 18 µm | 3 µm | 0,27 m/s | 0,13° |
+| 3000 h | 55 µm | 8 µm | 0,38 m/s | 0,24° |
+| 10 000 h | 185 µm | 28 µm | 0,88 m/s | 0,58° |
+
+Bryły odkształcają się w prawdziwej skali, dlatego sam kształt widać dopiero przy dziesiątych częściach milimetra; wcześniej widać rysy, utratę
+śladów toczenia i zatarcia. Zacieranie zostawia ciemne smugi i nie podlega przyspieszeniu.
 
 ## Powierzchnie
 
@@ -105,6 +126,8 @@ dostał `setStencil(on)`; inne strony go nie używają.
 - Czas spalania 44° + wpływ obrotów i resztek spalin, rozrzut między cyklami ±6%.
 - Chłodzenie, pojemności cieplne i przewodzenie. Oddawanie ciepła przez płaszcz tłoka dobrane tak, żeby najmniejszy luz z instrukcji jeszcze
   nie zacierał. Rozszerzalność tłoka i cylindra jednakowa (17,5 µm/(m·K)), o zatarciu decyduje różnica temperatur.
+- Zużycie: współczynniki dobrane tak, żeby luz doszedł do granicy z instrukcji (0,12 mm) po kilku tysiącach godzin. Podział na miejsca
+  wynika z fizyki, tempo jest założone. Zużycia pierścieni, krzywek i łożysk nie ma.
 - Siła zatarcia: nacisk 240 N na mikrometr wcisku, tarcie 0,13.
 - Zbiornika paliwa, cięgien regulatora i pracy oleju nie ma w modelu; mieszanka jest zawsze właściwa.
 
