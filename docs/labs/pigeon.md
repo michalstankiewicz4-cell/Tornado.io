@@ -52,6 +52,8 @@
 
 ## Budowa modelu
 
+Dane gatunku: `js/models/life/creatures/pigeon.js`, ptaka składa z nich BirdKit (`js/models/life/birdkit.js`).
+
 Pióra pokrywowe (ok. 5 tysięcy blaszek) rosną rzędami na zginanej bryle. Każda lotka, pokrywa skrzydła i sterówka to osobna
 instancja ustawiana co klatkę z kątów barku, łokcia i nadgarstka. Pasy na złożonym skrzydle powstają z ciemnych pól
 kolejnych piór. Doktor: `python3 tools/doctor.py life/` (pióra pokrywowe pomija na co dzień; sprawdzone osobno — czyste).

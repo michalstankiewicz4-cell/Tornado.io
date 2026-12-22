@@ -72,6 +72,7 @@ Dopasowanie:
 
 W tej kolejności:
 
-1. **Mieszanie genów zwierząt** — podobnie jak mieszanie genów roślin w `labs/genetics.html`. Zwierzęta, które już są:
-   chomik i gołąb (`js/models/life/creatures/`), dżdżownica i ślimak (`js/models/terrarium/fauna.js`).
+0. **Dwie jaszczurki i dwie żaby** (właściciel: „a potem jakiś nowy gatunek jaszczurki x2 i żaba x2”).
+1. **Mieszanie genów zwierząt** — podobnie jak mieszanie genów roślin w `labs/genetics.html`. Gatunki są już danymi
+   (`js/models/life/creatures/`): chomik, wiewiórka, gołąb, kura, kaczka.
 2. **Mieszanie genów roślin i zwierząt** — dopiero po punkcie 1.

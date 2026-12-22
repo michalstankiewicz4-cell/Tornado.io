@@ -229,6 +229,48 @@ window.GameLabCatalog =
       "art": { "bg": ["#b8c2c8", "#8a7656"], "svg": "<path d=\"M70 60Q96 48 134 82L166 104L128 100Q96 112 74 94Z\" fill=\"#9aa3af\"/><path d=\"M104 70L116 94M122 78L132 96\" stroke=\"#1c1e22\" stroke-width=\"6\"/><path d=\"M64 44Q78 52 80 78Q70 84 66 72Z\" fill=\"#3f8a5a\"/><path d=\"M66 66Q74 78 72 92Q64 84 66 66Z\" fill=\"#7a4a94\"/><circle cx=\"66\" cy=\"40\" r=\"12\" fill=\"#4d5662\"/><circle cx=\"63\" cy=\"38\" r=\"2.6\" fill=\"#d9541a\"/><path d=\"M55 40L42 44L55 45Z\" fill=\"#33363b\"/><path d=\"M88 104V122M100 104V122M80 122H94M92 122H108\" stroke=\"#b5493f\" stroke-width=\"3\"/>" }
     },
     {
+      "file": "labs/hen.html",
+      "cat": "life",
+      "name": "Hen",
+      "namePl": "Kura",
+      "doc": "docs/labs/hen.md",
+      "desc": "A Polish green-legged partridge hen: mass and gait from published data, partridge plumage made of single feathers, comb, wattles and green legs. It stands, pecks and walks, with step length and rate following from the speed.",
+      "descPl": "Kura zielononóżka kuropatwiana: masa i chód z opublikowanych danych, kuropatwiane upierzenie z pojedynczych piór, grzebień, dzwonki i zielone nogi. Stoi, dziobie i idzie, a długość i częstość kroku wynikają z prędkości.",
+      "kind": "lab",
+      "kit": "LifeKit",
+      "phrases": ["kura", "zielononóżka", "zielononóżka kuropatwiana", "ptak", "pióra", "drób", "zwierzęta", "hen", "chicken"],
+      "saved": ["tornado.hen."],
+      "art": { "bg": ["#c9b48c", "#7a5f3c"], "svg": "<path d=\"M58 62Q92 50 122 58L148 34L156 74L128 96Q92 116 66 92Z\" fill=\"#7d6546\"/><path d=\"M52 34Q66 34 72 58L58 74Q48 54 52 34Z\" fill=\"#c79a4e\"/><circle cx=\"54\" cy=\"32\" r=\"10\" fill=\"#b8382c\"/><path d=\"M46 22L50 14L53 21L57 13L60 21L64 16L64 26Z\" fill=\"#b3281f\"/><path d=\"M44 32L32 36L44 38Z\" fill=\"#8a7a55\"/><path d=\"M88 106V126M102 104V126M80 126H94M94 126H110\" stroke=\"#7f8c5a\" stroke-width=\"4\"/>" }
+    },
+    {
+      "file": "labs/mallard.html",
+      "cat": "life",
+      "name": "Duck",
+      "namePl": "Kaczka",
+      "doc": "docs/labs/mallard.md",
+      "desc": "A mallard drake (Anas platyrhynchos): measurements and feather counts from published data, green head, blue speculum, curled tail feathers and webbed feet. It stands, pecks, walks, swims on water, flies and glides.",
+      "descPl": "Kaczor krzyżówki (Anas platyrhynchos): wymiary i liczba piór z opublikowanych pomiarów, zielona głowa, niebieskie lusterko, zawinięte pióra ogona i błony pławne. Stoi, dziobie, idzie, pływa po wodzie, leci i szybuje.",
+      "kind": "lab",
+      "kit": "LifeKit",
+      "phrases": ["kaczka", "krzyżówka", "kaczor", "ptak", "pływanie", "błony pławne", "pióra", "lot", "zwierzęta", "duck", "mallard"],
+      "saved": ["tornado.mallard."],
+      "art": { "bg": ["#cfdde0", "#7fa0a8"], "svg": "<rect y=\"92\" width=\"200\" height=\"40\" fill=\"#5d7f8a\"/><path d=\"M56 78Q96 58 140 74L160 70L142 92Q96 106 62 94Z\" fill=\"#8a8078\"/><path d=\"M52 66Q68 62 76 84Q66 98 56 90Z\" fill=\"#54301f\"/><path d=\"M100 78H124V88H100Z\" fill=\"#3a49b8\"/><circle cx=\"56\" cy=\"46\" r=\"13\" fill=\"#1f6a45\"/><path d=\"M52 58L68 56L68 64L54 66Z\" fill=\"#efece6\"/><path d=\"M44 46L24 50L44 53Z\" fill=\"#b9a93a\"/>" }
+    },
+    {
+      "file": "labs/squirrel.html",
+      "cat": "life",
+      "name": "Squirrel",
+      "namePl": "Wiewiórka",
+      "doc": "docs/labs/squirrel.md",
+      "desc": "An adult Eurasian red squirrel (Sciurus vulgaris): size and coat from published data, layered fur that moves with the body, a bushy tail and ear tufts. It sits up, stands, sniffs and runs in bounds, flexing its back.",
+      "descPl": "Dorosła wiewiórka pospolita (Sciurus vulgaris): wymiary i umaszczenie z opublikowanych danych, sierść warstwowa poruszająca się z ciałem, puszysty ogon i pędzelki na uszach. Siedzi, stoi, węszy i biega skokami, zginając grzbiet.",
+      "kind": "lab",
+      "kit": "LifeKit",
+      "phrases": ["wiewiórka", "gryzoń", "sierść", "futro", "ogon", "skoki", "zwierzęta", "squirrel"],
+      "saved": ["tornado.squirrel."],
+      "art": { "bg": ["#b9c4a4", "#5d6a3e"], "svg": "<path d=\"M112 108Q150 96 138 58Q132 32 152 24Q118 20 112 52Q108 84 104 106Z\" fill=\"#8a3d1c\"/><path d=\"M74 52Q104 62 108 108H72Q62 80 74 52Z\" fill=\"#a34e22\"/><path d=\"M72 62Q80 82 76 106H70Q62 82 72 62Z\" fill=\"#efe8da\"/><ellipse cx=\"70\" cy=\"44\" rx=\"16\" ry=\"13\" fill=\"#a34e22\"/><path d=\"M74 34L78 14L84 34Z\" fill=\"#7a3418\"/><circle cx=\"64\" cy=\"42\" r=\"3.4\" fill=\"#100b09\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

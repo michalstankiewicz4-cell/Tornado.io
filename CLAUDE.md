@@ -137,14 +137,14 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   Dżdżownice i ślimaki (2026-12-22): bilans osobnika w `animals()` (liczby ze źródeł w docs), wygląd
   `js/models/terrarium/fauna.js`; rośliny opierają się o szkło (`chain`, `ellipse` z `wall` w terrarium-mesh.js).
 
-- Chomik syryjski (2026-12-22): `labs/hamster.html` (`js/labs/hamster/hamster.js`, opis i źródła `docs/labs/hamster.md`)
-  — model `js/models/life/creatures/hamster.js` na LifeKit (kopia z GameLaboratory), chód `js/models/life/move/rodent.js`
-  (krok z prędkości, przeliczony z pomiarów myszy), sierść w warstwach na tym samym szkielecie. Tylko dorosły (właściciel).
-  Doktor `life/`. SkinKit (`js/render/skin/`) i `quad.js` skopiowane, chomik ich nie używa.
-- Gołąb skalny (2026-12-22): `labs/pigeon.html` (`js/labs/pigeon/pigeon.js`, opis i źródła `docs/labs/pigeon.md`) — model
-  `js/models/life/creatures/pigeon.js` na LifeKit, ruch `js/models/life/move/bird.js` (chód z kiwaniem głową, lot). Każda
-  lotka to osobna instancja ustawiana z kątów skrzydła (`wing(pose)`); pasy i brzegi to pola piór w shaderze, nie malunek
-  na skrzydle. Widok szkieletu wspólny z chomikiem: `js/labs/shared/bone-view.js`. Doktor `life/`.
+- Zwierzęta (2026-12-22): chomik, wiewiórka, gołąb, kura, kaczka — `labs/{hamster,squirrel,pigeon,hen,mallard}.html`, opisy
+  i źródła `docs/labs/<nazwa>.md`, tylko dorosłe (właściciel). **Gatunek to dane** w `js/models/life/creatures/<nazwa>.js`; zwierzę
+  składa zestaw: BirdKit `js/models/life/birdkit.js` (ptaki; wymiary w jednostkach gołębia, `u` — ile razy większy) albo
+  MammalKit `js/models/life/mammalkit.js` (małe ssaki, sierść w warstwach). Nowe zwierzę = nowy plik danych, nie kopia zestawu —
+  z tego ma powstać mieszanie genów (TODO.md). Zmiana zestawu nie może zmienić pozostałych gatunków (porównać zrzuty przed i po).
+  Ruch: `js/models/life/move/bird.js` (chód, pływanie, lot; postawa z `pose`) i `rodent.js` (chód, kłus, skoki, siad). Wzory piór
+  (pasy, prążki, lusterko) to pola piór w shaderze (`glsl` gatunku). Strona: `js/labs/shared/animal-lab.js` (chomik ma jeszcze
+  własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`. SkinKit i `quad.js` skopiowane z GameLaboratory, nieużywane.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

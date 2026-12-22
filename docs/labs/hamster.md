@@ -39,6 +39,8 @@ Stopa w podparciu ma stałe miejsce na ziemi, także na łuku; nogi dochodzą do
 
 ## Sierść
 
+Dane gatunku: `js/models/life/creatures/hamster.js`, zwierzę składa z nich MammalKit (`js/models/life/mammalkit.js`).
+
 Warstwy (domyślnie 24) to kopie bryły na tym samym szkielecie, odsunięte wzdłuż skóry i z włosem. Włos ma stałe miejsce
 na skórze w spoczynku, więc rusza się razem z ciałem. Nasada jest łupkowa, wyżej barwa strefy, na grzbiecie część włosów
 ma ciemny koniec. Z daleka włosy są rysowane grubsze (co najmniej ok. 3 piksele na komórkę), żeby obraz nie migotał.

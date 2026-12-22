@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Hen — Polish green-legged partridge hen in 3D | Tornado.io">Kura — zielononóżka kuropatwiana w 3D | Tornado.io</title>
+<meta name="description" content="Tornado.io: kura zielononóżka kuropatwiana w 3D — wielkość, upierzenie i chód z badań, prawdziwe pióra, grzebień i zielone nogi.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/animal.css">
+</head>
+<!-- Kura zielononóżka kuropatwiana (js/labs/hen/hen.js): model js/models/life/creatures/hen.js, ruch js/models/life/move/bird.js. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Waking the hen…">Budzenie kury…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <div class="seg" id="acts"><button type="button" data-a="stand" data-en="Stands">Stoi</button><button type="button" data-a="peck" data-en="Pecks">Dziobie</button><button type="button" data-a="walk" data-en="Walks">Idzie</button></div>
+  <label class="spd"><span data-en="Speed">Prędkość</span> <input type="range" id="speed" min="0.1" max="0.7" step="0.01"> <output id="speedOut"></output></label>
+  <div class="seg" id="camSeg"><button type="button" data-c="persp" title="Kamera z perspektywą, leci i idzie za kurą, skręca z nim" data-title-en="Perspective camera, follows and turns with the hen" data-en="Normal">Normalna</button><button type="button" data-c="iso" title="Rzut izometryczny: bez perspektywy, stały kąt, kura krąży w kadrze jak w grze" data-title-en="Isometric projection: no perspective, a fixed angle" data-en="Iso">Izo</button></div>
+  <button type="button" id="bones" title="Kreski kości i kropki stawów na wierzchu piór" data-title-en="Bone lines and joint dots drawn over the feathers" data-en="Skeleton">Szkielet</button>
+  <button type="button" id="fit" title="Kamera na całą kurę" data-title-en="Camera on the whole hen" data-en="Whole view">Cała kura</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Green-legged Partridge hen">Kura zielononóżka kuropatwiana</h2>
+  <p class="stdText" data-en="An adult hen of an old Polish breed, Gallus gallus domesticus. Mass, leg colour and the walk (step length and rate) come from published data; what is assumed is listed in the lab's description.">Dorosła kura starej polskiej rasy, Gallus gallus domesticus. Masa, barwa nóg i chód (długość i częstość kroku) pochodzą z opublikowanych danych; założenia wypisuje opis laboratorium.</p>
+  <div id="aniInfo"></div>
+</aside>
+<aside class="panel" data-window="settings" data-title="Hen" data-title-pl="Kura" data-side="left"><div id="aniSet"></div></aside>
+<aside class="panel" data-std="camera">
+  <p class="note" data-en="Drag — rotate the camera, wheel — distance. The camera follows the hen. In the isometric view the tilt is fixed and dragging turns sideways.">Przeciągnij — obrót kamery, kółko — odległość. Kamera podąża za kurą. W widoku izo pochylenie jest stałe, a przeciąganie obraca w bok.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/hen/hen.js"></script>
+</body>
+</html>

@@ -289,3 +289,13 @@ for (const [id, st, sec] of [['stand', { act: 'stand' }, 1], ['walk', { act: 'wa
   id: `life/pigeon-${id}`, label: `Gołąb skalny (${id})`, family: 'life',
   build: () => { const c = LifeKit.build('pigeon', { seed: 1 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); return frozen(c); },
 });
+// kura, kaczka (BirdKit) i wiewiórka (MammalKit)
+import '../../js/models/life/creatures/hen.js';
+import '../../js/models/life/creatures/mallard.js';
+import '../../js/models/life/creatures/squirrel.js';
+for (const [kind, name, id, st, sec] of [['hen', 'Kura', 'stand', { act: 'stand' }, 1], ['hen', 'Kura', 'walk', { act: 'walk', speed: 0.4, curv: 0.4 }, 2.1], ['hen', 'Kura', 'peck', { act: 'peck' }, 2.4],
+  ['mallard', 'Kaczka', 'stand', { act: 'stand' }, 1], ['mallard', 'Kaczka', 'walk', { act: 'walk', speed: 0.35, curv: 0.4 }, 2.1], ['mallard', 'Kaczka', 'swim', { act: 'swim', speed: 0.3, curv: 0.4 }, 3], ['mallard', 'Kaczka', 'fly', { act: 'fly', speed: 14 }, 4.02],
+  ['squirrel', 'Wiewiórka', 'sit', { act: 'sit' }, 3], ['squirrel', 'Wiewiórka', 'stand', { act: 'stand' }, 1], ['squirrel', 'Wiewiórka', 'run', { act: 'run', speed: 1.5, curv: 0.45 }, 2.1]]) models.push({
+  id: `life/${kind}-${id}`, label: `${name} (${id})`, family: 'life',
+  build: () => { const c = LifeKit.build(kind, kind === 'squirrel' ? { seed: 1, shells: 8 } : { seed: 1 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); (c.shells || []).forEach((m) => c.group.remove(m)); return frozen(c); },
+});

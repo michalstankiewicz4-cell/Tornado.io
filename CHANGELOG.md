@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.118.0 — 2026-12-22
+- Trzy nowe laboratoria (prośba właściciela: „jakiś gryzoń proszę jeszcze, kura, i jeszcze jakiś ptak”): **Kura** zielononóżka
+  (`labs/hen.html`), **Kaczka** krzyżówka (`labs/mallard.html`, chodzi, pływa i lata) i **Wiewiórka** (`labs/squirrel.html`,
+  siada i biega skokami). Opisy i źródła w `docs/labs/`.
+- Zwierzęta z danych, pod mieszanie genów: BirdKit (`js/models/life/birdkit.js`: gołąb, kura, kaczka) i MammalKit
+  (`js/models/life/mammalkit.js`: chomik, wiewiórka) składają zwierzę z pliku gatunku. Gołąb 0.2.1 i chomik 0.2.1 wyglądają
+  tak samo jak przedtem; sierść rzuca teraz cień całą grubością.
+- Wspólna strona laboratorium zwierzęcia `js/labs/shared/animal-lab.js` (gołąb, kura, kaczka, wiewiórka).
+- Doktor modeli: 19 poz zwierząt (`life/`), bez błędów.
+
 ## 0.117.0 — 2026-12-22
 - Gołąb 0.2.0 (prośba właściciela): zwolnione tempo — 1×, ¼×, ⅒× i 1/25× w oknie Gołąb.
 
