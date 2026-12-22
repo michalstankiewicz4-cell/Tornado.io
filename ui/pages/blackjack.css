@@ -24,3 +24,9 @@
 .chart { inline-size: 100%; block-size: auto; border: 1px solid var(--line, #333); border-radius: 6px; margin-block: 4px; }
 .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-block-end: 6px; } .big b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; color: var(--accent); } .big span { font-size: 11px; color: var(--dim); }
 .ev { inline-size: 100%; border-collapse: collapse; font-size: 13px; margin-block-end: 6px; } .ev td { padding: 3px 4px; border-block-end: 1px solid var(--line, #333); } .ev td:last-child, .ev td:nth-child(2) { text-align: end; font-family: var(--mono); } .ev .best td { color: var(--accent); font-weight: 700; }
+#tags .cap { background: none; border-color: transparent; color: #f0d68c; font-weight: 600; font-size: 13px; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
+#coach { position: absolute; inset-block-start: 10px; inset-inline: 0; margin-inline: auto; inline-size: min(700px, calc(100% - 20px)); padding: 10px 16px; border-radius: 12px; background: rgba(12, 16, 22, .9); border: 1px solid rgba(255, 200, 61, .35); color: #f2efe6; font-size: 14px; line-height: 1.45; pointer-events: none; }
+#coach b { display: block; font-size: 16px; color: var(--accent); margin-block-end: 2px; } #coach p { margin: 0 0 2px; } #coach.win b { color: #5fd694; } #coach.lose b { color: #ff8a80; }
+#act button small { display: block; font-size: 11px; font-weight: 400; opacity: .8; margin-block-start: 1px; }
+#rules details { border-block-end: 1px solid var(--line, #333); padding-block: 6px; } #rules summary { cursor: pointer; font-weight: 700; color: var(--accent); font-size: 14px; } #rules p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
+@media (max-width: 700px) { #coach { font-size: 12.5px; padding: 8px 12px; } #coach b { font-size: 14px; } #act button { padding: 0 12px; } #tags span { font-size: 12px; padding: 1px 6px; } }

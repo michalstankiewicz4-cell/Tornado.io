@@ -19,7 +19,13 @@ bez pieniędzy.
 - **Gra:** stawka − / +, **Rozdaj**, potem Dobierz, Stój, Podwój, Rozdziel albo ubezpieczenie. **Podpowiedź** podświetla ruch zalecany przy
   bieżącej liczbie. Klawisze: Spacja, H, S, D, P.
 - **Odkrywanie kart:** karty idą po 1, 2, 3 albo 5 bez gry; **Samo** odkrywa dalej. Do ćwiczenia samego liczenia.
-- **Wartości na kartach** (+1, 0, −1), **Ukryj liczbę** i **Sprawdź mnie** — od liczenia z pomocą do liczenia z głowy.
+- **Wyjaśnienia** (włączone na starcie): pole nad stołem mówi w każdej chwili, co się dzieje: jaką masz sumę, ile jest szans na
+  furę, co zrobić i dlaczego, czemu rozdanie jest wygrane lub przegrane, jak zmieniła się liczba. Podpisy na stole i na przyciskach.
+  Teksty: `js/labs/blackjack/coach.js`. Krupier gra wtedy wolniej.
+- **Podpowiedź** nie tylko podświetla ruch, ale go uzasadnia: powód w grze, porównanie z następnym ruchem na 100 rozdań i część „z
+  liczenia” — co prawdziwa liczba zmienia w szansach (skład typowy dla tej liczby) i od jakiej liczby lepszy byłby inny ruch.
+- **Zasady:** okno dla początkujących — gra od zera i osobno liczenie kart od zera, ze ściągą i słowniczkiem.
+- **Wartości** (+1, 0, −1), **Ukryj liczbę** i **Sprawdź mnie** — od liczenia z pomocą do liczenia z głowy.
 - **Lekcje:** dziesięć, każda z analogią, przykładem albo wzorem i przyciskiem, który ustawia stół i tasowanie.
 - **Liczenie:** bieżąca i prawdziwa liczba, talie w bucie, przewaga teraz, wykres, **Zajrzyj do buta** (cała kolejność jako pasek).
 - **Matematyka:** średni wynik każdego ruchu w tym rozdaniu i symulacja: liczący obok gracza ze stałą stawką.

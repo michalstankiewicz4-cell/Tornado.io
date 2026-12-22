@@ -19,11 +19,13 @@
 <script src="../ui/data/catalog.js"></script>
 <script src="../ui/shell/menubar.js"></script>
 <script src="../ui/shell/loader.js"></script>
-<div id="view"><div id="tags"></div><div id="act"></div></div>
+<div id="view"><div id="tags"></div><div id="coach" aria-live="polite"></div><div id="act"></div></div>
 <div class="bar">
   <div class="seg" id="mode"><button type="button" data-m="play" data-en="Play">Gra</button><button type="button" data-m="reveal" data-en="Reveal cards">Odkrywanie kart</button></div>
+  <button type="button" id="rulesBtn" data-en="Rules">Zasady</button>
+  <button type="button" id="explain" data-en="Explain">Wyjaśnienia</button>
   <button type="button" id="shuffleBtn" data-en="New shoe">Nowy but</button>
-  <button type="button" id="badges" data-en="Values on cards">Wartości na kartach</button>
+  <button type="button" id="badges" data-en="Values">Wartości</button>
   <button type="button" id="hide" data-en="Hide the count">Ukryj liczbę</button>
   <button type="button" id="advice" data-en="Advice">Podpowiedź</button>
   <div class="seg" id="tempo" title="Tempo rozdawania" data-title-en="Dealing speed"></div>
@@ -35,6 +37,7 @@
   <p class="stdText" data-en="Ten short lessons, prepared shuffles and a table to try them on. Every chance is computed from the cards really left in the shoe. Points only, no money.">Dziesięć krótkich lekcji, przygotowane tasowania i stół, na którym można je wypróbować. Wszystkie szanse są liczone z kart, które naprawdę zostały w bucie. Same punkty, bez pieniędzy.</p>
   <p class="note" data-en="Keys: Space — deal or reveal, H — hit, S — stand, D — double, P — split. Drag — turn the view, wheel — distance.">Klawisze: Spacja — rozdaj albo odkryj, H — dobierz, S — stój, D — podwój, P — rozdziel. Przeciąganie — obrót widoku, kółko — odległość.</p>
 </aside>
+<aside class="panel" data-window="rules" data-title="For beginners" data-title-pl="Dla początkujących" data-side="left"><div id="rules"></div></aside>
 <aside class="panel" data-window="lessons" data-title="Lessons" data-title-pl="Lekcje" data-side="left"><div class="row3" id="lesNav"></div><div id="lesson"></div></aside>
 <aside class="panel" data-window="setup" data-title="Shuffle and table" data-title-pl="Tasowanie i stół" data-side="left"><div id="setup" class="set"></div></aside>
 <aside class="panel" data-window="count" data-title="Count" data-title-pl="Liczenie" data-side="right"><div id="count"></div><canvas id="cChart" class="chart" width="600" height="250" aria-label="Liczba w czasie"></canvas><div class="btns"><button type="button" class="tBtn" id="stripBtn" data-en="Look inside the shoe">Zajrzyj do buta</button></div><canvas id="strip" class="chart" width="600" height="96" aria-label="Zawartość buta"></canvas><p class="note" id="stripTxt"></p></aside>

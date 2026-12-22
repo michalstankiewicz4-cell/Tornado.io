@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.129.0 — 2026-12-22
+- Blackjack 0.2.0 (prośba właściciela: „więcej informacji na ekranie z wyjaśnieniami, ogólne zasady gry dla początkujących”, także „o tzw.
+  liczeniu”): **Wyjaśnienia** nad stołem przez całe rozdanie — suma, szansa na furę, najlepszy ruch z powodem, skąd wynik i jak zmieniła się
+  liczba; podpisy na stole i na przyciskach.
+- **Podpowiedź** wyjaśnia, dlaczego taki ruch, także z liczenia: co zmienia liczba i od jakiej wartości decyzja byłaby inna.
+- Okno **Dla początkujących**: zasady gry i liczenie kart od zera, krok po kroku, z przykładem, ściągą i słowniczkiem.
+- Poprawka: po przetasowaniu w trakcie gry but, taca i pasek zaczynają od nowa.
+
 ## 0.128.0 — 2026-12-22
 - Nowe laboratorium: **Blackjack — nauka liczenia kart** (`labs/blackjack.html` 0.1.0, prośba właściciela). Dziesięć lekcji z analogiami,
   przykładami i wzorami, dziesięć przygotowanych tasowań, gra i odkrywanie kart, sprawdzanie liczby, pasek z zawartością buta.
