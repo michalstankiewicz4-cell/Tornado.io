@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.119.1 — 2026-12-22
+- Doktor na całym poligonie (prośba właściciela): 472 modele, 0 błędów; zwierzęta także bez ostrzeżeń — tęczówka gadów
+  i płazów nie nachodzi już na oczodół.
+- Dokumentacja: kuźnia, terrarium i dziesięć zwierząt w `README.md`, rozdział „Zwierzęta” w `docs/tools/doctor.md`, następny
+  temat (rakiety z części) w `TODO.md`. Wpis o zwierzętach na blogu GameLaboratory.
+
 ## 0.119.0 — 2026-12-22
 - Pięć nowych laboratoriów (prośba właściciela: „jaszczurki x2 i żaba x2”, „dodajmy też kameleona”): **Jaszczurka zwinka**
   (`labs/sand-lizard.html`), **Padalec** (`labs/slow-worm.html`), **Żaba trawna** (`labs/common-frog.html`), **Rzekotka**

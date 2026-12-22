@@ -61,6 +61,20 @@ Dopasowanie:
   - rośliny: szkodliwość wysokiego CO₂, liście przy szkle z siłą i sprężystością (dziś sama geometria);
   - pleśń: gatunki zamiast jednej puli.
 
+## Następne: budowanie rakiet z części (właściciel, 2026-12-22)
+
+Właściciel: „następne będzie budowanie rakiet z części w ziemskiej atmosferze, prawdziwa fizyka, realistyczne efekty,
+rozszerzalność termiczna i inne, model zniszczeń, wytrzymałości i deformacji”. Najpierw research.
+
+- Rakieta składana z części; lot w ziemskiej atmosferze.
+- Prawdziwa fizyka i realistyczne efekty.
+- Rozszerzalność termiczna i inne zjawiska.
+- Model wytrzymałości, deformacji i zniszczeń.
+
+Co mamy do użycia: DestructKit (`js/destruct/`), DeformKit (`js/deform/`), bryły sztywne XPBD
+(`js/behaviors/mech/rigid.js`), dane pierwiastków i stali (`js/models/atoms/`, `js/behaviors/forge/steel.js`), ogień FireKit
+(`js/render/effects/fire/`).
+
 ## Nowe laboratoria — pomysły
 
 - **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).
@@ -68,7 +82,7 @@ Dopasowanie:
 - **Odlewanie metalu** (właściciel, 2026-12-21).
 - **Drukarka 3D** (właściciel, 2026-12-21).
 
-## Genetyka zwierząt (właściciel, 2026-12-22)
+## Genetyka zwierząt (właściciel, 2026-12-22; wpis na blogu GameLaboratory „Dziesięć zwierząt i jedno pytanie o DNA”)
 
 W tej kolejności:
 

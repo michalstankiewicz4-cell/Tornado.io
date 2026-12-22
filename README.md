@@ -27,9 +27,19 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
     i lagerstremii): `labs/biology.html`
   - Genetyka (rośliny z jednego DNA — geny pokroju, liścia, kory, kwiatu, kolców i pór roku od różnych gatunków,
     losowanie genów): `labs/genetics.html`
+  - Kuźnia (stal z pierwiastków, kucie, damast, hartowanie, róg kowadła, szlifierka, ocena wyrobu): `labs/forge.html`
+  - Terrarium w słoiku (obieg wody, tlen i CO₂, rośliny, dżdżownice i ślimaki): `labs/terrarium.html`
+  - Zwierzęta (wymiary, barwy i ruch z badań; tylko dorosłe):
+    - ssaki: chomik `labs/hamster.html`, wiewiórka `labs/squirrel.html`
+    - ptaki: gołąb `labs/pigeon.html`, kura `labs/hen.html`, kaczka `labs/mallard.html`
+    - gady: jaszczurka zwinka `labs/sand-lizard.html`, padalec `labs/slow-worm.html`, kameleon (zmienia barwę pod
+      otoczenie) `labs/chameleon.html`
+    - płazy: żaba trawna `labs/common-frog.html`, rzekotka `labs/tree-frog.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.
+Zwierzęta: gatunek to plik danych (`js/models/life/creatures/`), a składa go BirdKit, MammalKit albo HerpKit
+(`js/models/life/`); szczegóły w `docs/labs/` i `CLAUDE.md`.
 Laboratorium chemiczne (`docs/labs/chemistry.md`): chemia z danych i reguł (pH z bilansu ładunków, osady z Ksp,
 ciepła reakcji z bazy substancji), pierwiastki, warstwy cieczy, skraplanie, lampa UV z fluorescencją, temperatura
 i ciśnienie pracowni (wrzenie, zamarzanie), mikroskop z pipetą i szkiełkiem; tryb gry z nakładką zamiast okien.

@@ -41,6 +41,14 @@ i kwiatostany są kopiami (InstancedMesh); kotki i kolce doktor pomija. `python3
 Piła do kamienia na mokro (`workshop/stone-saw`), imadło (`workshop/saw-vise-…`) i dłoń z przegubami w ułożeniach z `POSES`
 (`human/fps-hand-…`) — skóra na kościach (SkinnedMesh) „upieczona” w ułożeniu (`bakeHand`), bo SkinnedMesh doktor pomija.
 
+## Zwierzęta (`life/…`)
+
+`python3 tools/doctor.py life/` — 30 póz dziesięciu gatunków (chomik, wiewiórka, gołąb, kura, kaczka, zwinka, padalec, żaba
+trawna, rzekotka, kameleon). Zginana skóra jest zamrażana w pozie (`frozen` w `tools/doctor/sources.js`), a ruch liczony przez
+podany czas, więc badane są prawdziwe pozy: chód, lot, odbicie, lądowanie. Pomijane: warstwy sierści i pióra pokrywowe.
+Nowy gatunek — dopisać co najmniej spoczynek i ruch. Oczy mają zamierzone otwarte brzegi (tęczówka bez tyłu, źrenica na
+osobnej czaszy), zwolnione przez `userData.doctorOk`.
+
 ## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
 
 - `userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników

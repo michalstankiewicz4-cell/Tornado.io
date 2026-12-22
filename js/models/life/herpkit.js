@@ -157,7 +157,7 @@ function build(D, P, opts) {
     const e = new THREE.Group(); e.position.set(sg * S(E.at[0]), S(E.at[1]), S(E.at[2])).sub(hp); e.rotation.order = "YXZ"; e.userData.rest = [E.up || 0, sg * (Math.PI / 2 - (E.fwd || 0.2)), 0]; e.rotation.set(-e.userData.rest[0], e.userData.rest[1], 0); B.head.add(e); eyes.push(e);
     if (D.turret) D.turret({ THREE, V, S, e, sg, add, mats, uni, D, skinMaterial, phys, hex, em, pm });
     else {
-      const R = S(E.r), hole = 0.52, g1 = new THREE.SphereGeometry(R, 28, 18, 0, Math.PI * 2, hole); g1.rotateX(Math.PI / 2); add(e, g1, em, "iris"); const g2 = new THREE.SphereGeometry(R, 28, 8, 0, Math.PI * 2, 0, hole); g2.rotateX(Math.PI / 2); add(e, g2, em, "iris-front").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
+      const R = S(E.r), hole = 0.52, g1 = new THREE.SphereGeometry(R, 28, 12, 0, Math.PI * 2, hole, 1.6 - hole); g1.rotateX(Math.PI / 2); add(e, g1, em, "iris").userData.doctorOk = ["openend", "seethrough", "floating"]; const g2 = new THREE.SphereGeometry(R, 28, 8, 0, Math.PI * 2, 0, hole); g2.rotateX(Math.PI / 2); add(e, g2, em, "iris-front").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
       const g3 = new THREE.SphereGeometry(R * 1.04, 24, 8, 0, Math.PI * 2, 0, hole * 0.9); g3.rotateX(Math.PI / 2); { const q = g3.attributes.position, R1 = R * 1.04; for (let i = 0; i < q.count; i++) { const y = q.getY(i) * (E.slit || 1), x = q.getX(i); q.setXYZ(i, x, y, Math.sqrt(R1 * R1 - x * x - y * y)); } g3.computeVertexNormals(); }   // źrenica: elipsa na powierzchni oka
       add(e, g3, pm, "pupil").userData.doctorOk = ["openend", "seethrough", "floating", "zfight"];
     }
