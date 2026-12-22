@@ -147,6 +147,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   gałąź). Barwa kameleona: `js/behaviors/life/chameleon-skin.js` — zmieniać stan skóry (odstęp kryształów, melanina), nie kolor. Wzory piór
   (pasy, prążki, lusterko) to pola piór w shaderze (`glsl` gatunku). Strona: `js/labs/shared/animal-lab.js` (chomik ma jeszcze
   własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`. SkinKit i `quad.js` skopiowane z GameLaboratory, nieużywane.
+- Genetyka zwierząt (2026-12-22): `labs/animal-genetics.html` (`js/labs/animal-genetics/`, opis `docs/labs/animal-genetics.md`) — GeneKit
+  `js/models/life/genekit.js` składa zwierzę z części, które robią funkcje MammalKit, BirdKit i HerpKit; dawcy w jednym układzie
+  `genes/donors.js`, barwy jako mapa `genes/coat.js`, DNA `genes/dna.js`. Nic spoza repertuaru, bez wartości pośrednich. Postawa i ruch
+  `move/gene.js` mają wynikać z wymiarów i środka masy, zachowania `move/gene-acts.js` — z zasięgu (`can` zwraca pozę albo null). Nie poprawiać
+  pojedynczych mieszanek, tylko regułę. Po zmianie sprawdzić losowe DNA i doktora `genes/`. Mieszanie ze zwierząt i roślin — TODO.md.
 
 - Rakieta modelarska (2026-12-22): `labs/rocket.html` (`js/labs/rocket/rocket.js`, opis i źródła `docs/labs/rocket.md`) — RocketKit:
   fizyka `js/behaviors/rocket/` (bez Three.js, da się liczyć w node: `createFlight(projekt)`, `ignite()`, `run(s)`), modele

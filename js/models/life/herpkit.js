@@ -59,6 +59,10 @@ const SCALES = {
   smooth: `vec4 cellOf(vec2 s) { vec2 i = floor(s), f = fract(s); float a = 9.0; vec2 id = vec2(0.0); for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { vec2 g = vec2(float(x), float(y)), o = g + hs2(i + g) - f; float d = length(o) / (0.35 + 0.5 * hs2(i + g + 3.1).x); if (d < a) { a = d; id = i + g; } } return vec4(id, clamp(a, 0.0, 1.0), 0.0); }
   float relief(vec4 c) { float q = 1.0 - c.z; return q * q * (3.0 - 2.0 * q); }`,
 };
+const NOISE = `vec2 hs2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float hs3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float ns(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hs3(i), hs3(i + vec3(1,0,0)), f.x), mix(hs3(i + vec3(0,1,0)), hs3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs3(i + vec3(0,0,1)), hs3(i + vec3(1,0,1)), f.x), mix(hs3(i + vec3(0,1,1)), hs3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+`;
 function skinMaterial(D, uni) {
   const K = D.skin, m = new THREE.MeshPhysicalMaterial({ roughness: K.rough, clearcoat: K.coat || 0, clearcoatRoughness: K.coatRough ?? 0.25, envMapIntensity: K.env ?? 0.8, metalness: 0 });
   if (K.sheen) { m.sheen = K.sheen; m.sheenRoughness = 0.4; m.sheenColor = hex(K.sheenColor || "#ffffff"); }
@@ -68,10 +72,7 @@ function skinMaterial(D, uni) {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nattribute vec2 aS; attribute float aPart; ${dyn ? "attribute vec2 aC; varying vec2 vC;" : ""} varying vec2 vS; varying float vPart; varying vec3 vP; varying vec3 vRN;`).replace("#include <begin_vertex>", `#include <begin_vertex>\n  vS = aS; vPart = aPart; vP = position; vRN = normal; ${dyn ? "vC = aC;" : ""}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec2 vS; varying float vPart; varying vec3 vP; varying vec3 vRN; ${dyn ? "varying vec2 vC;" : ""} ${Object.keys(uni).map((k) => `uniform ${uni[k].type} ${k};`).join(" ")}
-vec2 hs2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
-float hs3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float ns(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hs3(i), hs3(i + vec3(1,0,0)), f.x), mix(hs3(i + vec3(0,1,0)), hs3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs3(i + vec3(0,0,1)), hs3(i + vec3(1,0,1)), f.x), mix(hs3(i + vec3(0,1,1)), hs3(i + vec3(1,1,1)), f.x), f.y), f.z); }
-${SCALES[K.type]}
+${NOISE}${SCALES[K.type]}
 ${D.glsl}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
   vec2 sS = vS * ${(K.detail || 1).toFixed(2)}; vec4 sc = cellOf(sS); float sFade = clamp(1.6 - max(fwidth(sS.x), fwidth(sS.y)) * 1.8, 0.0, 1.0), sRel = relief(sc), sRnd = hs2(sc.xy).x;
@@ -186,6 +187,6 @@ function build(D, P, opts) {
   if (D.after) D.after(cre, { THREE, r });
   return cre;
 }
-window.HerpKit = { register, Skin, skinMaterial, toes, socket, eyeParts };
+window.HerpKit = { register, Skin, skinMaterial, toes, socket, eyeParts, SCALES, NOISE };
 })();
 export const HerpKit = window.HerpKit;

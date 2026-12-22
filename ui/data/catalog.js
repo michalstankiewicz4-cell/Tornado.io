@@ -451,6 +451,20 @@ window.GameLabCatalog =
       "phrases": ["genetyka", "DNA", "geny", "mieszańce", "rośliny", "biologia"],
       "saved": ["tornado.genetics."],
       "art": { "bg": ["#1d2a16", "#0a0f08"], "svg": "<path d=\"M70 20c60 20 60 60 0 80M130 20c-60 20-60 60 0 80\" fill=\"none\" stroke=\"#8fd45e\" stroke-width=\"4\"/><path d=\"M82 34h36M78 50h44M78 70h44M82 86h36\" stroke=\"#e0b04a\" stroke-width=\"3\"/><circle cx=\"150\" cy=\"40\" r=\"9\" fill=\"#f0a6b8\"/>" }
+    },
+    {
+      "file": "labs/animal-genetics.html",
+      "cat": "life",
+      "name": "Animal genetics",
+      "namePl": "Genetyka zwierząt",
+      "doc": "docs/labs/animal-genetics.md",
+      "desc": "One DNA for ten animals: body plan, limbs or wings, head, tail, fur, feathers or scales, colours, gait and size, each gene whole from one species. Posture follows from the legs and the centre of mass, the gait is rescaled to the new legs, and the animal does what its body allows: scratches, washes, stands up, flaps.",
+      "descPl": "Jedno DNA dziesięciu zwierząt: pokrój, nogi albo skrzydła, głowa, ogon, sierść, pióra lub łuski, barwy, chód i wielkość — każdy gen w całości od jednego gatunku. Postawa wynika z nóg i środka masy, chód jest przeliczany na nowe nogi, a zwierzę robi to, na co pozwala mu ciało: drapie się, myje, staje słupka, trzepocze.",
+      "kind": "lab",
+      "kit": "LifeKit",
+      "phrases": ["genetyka", "DNA", "geny", "mieszańce", "zwierzęta", "chimera", "skrzydła", "chód"],
+      "saved": ["tornado.gene-animal."],
+      "art": { "bg": ["#cdbb8d", "#6d5c3c"], "svg": "<path d=\"M136 84Q176 70 168 34Q160 20 150 30Q158 60 128 72Z\" fill=\"#6fae3a\"/><path d=\"M50 66Q60 50 78 58Q112 50 138 74Q140 90 120 92H78Q62 86 50 74Z\" fill=\"#7fc044\"/><path d=\"M52 72Q70 72 84 88H78Q62 86 50 74Z\" fill=\"#efece0\"/><path d=\"M66 54L68 30L76 52Z\" fill=\"#8a4a2a\"/><circle cx=\"64\" cy=\"62\" r=\"3.4\" fill=\"#0b0b0b\"/><path d=\"M84 66Q110 60 150 92Q112 96 90 84Z\" fill=\"#9aa8ba\"/><path d=\"M112 90L104 108H122L126 88Z\" fill=\"#c0622f\"/>" }
     }
   ],
   "tools": [

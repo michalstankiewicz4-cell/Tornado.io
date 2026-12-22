@@ -4,7 +4,9 @@
 //   acts — czynności { id: { range: [min, max, krok] (m/s), key, air, water } }; defaults — { act, <key>: prędkość };
 //   gaits — nazwy stanów; info(i, mm) — wiersze o osobniku; live(q, num) — wiersze „Teraz”; params(S) — parametry modelu;
 //   A.fmt(v) — napis przy suwaku (domyślnie km/h); setup(ctx) — własna scena (gałąź, liście), zwraca { light(k), step(dt) };
-//   groundY — wysokość ziemi;
+//   groundY — wysokość ziemi; sizeOf(zwierzę) → [size, up] — wielkość kadru liczona po każdej budowie (zwierzę z DNA);
+//   fresh — po przebudowie ruch zaczyna się od stania (inne ciało);
+//   window — okno otwarte przy pierwszej wizycie (domyślnie settings);
 //   curv — { ground, air } (1/m); extra(S, api) — własne pola okna ustawień; onDraw(zwierzę, px) — przed klatką.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
@@ -16,7 +18,7 @@ import { T, translateDom } from '../building/lang.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 export function animalLab(cfg) {
-const KEY = `tornado.${cfg.id}.v1`, Z = cfg.size || 1;
+const KEY = `tornado.${cfg.id}.v1`; let Z = cfg.size || 1;
 const LIGHTS = { day: ['Dzień', 'Day'], dusk: ['Zmierzch', 'Dusk'] };
 const ACTS = cfg.acts;
 const TEMPO = [[1, '1×'], [0.25, '¼×'], [0.1, '⅒×'], [0.04, '1/25×']];   // tempo oglądania: zwalnia cały czas sceny, liczby zostają prawdziwe
@@ -87,8 +89,13 @@ const CURV = cfg.curv;   // skręt w lewo (1 / promień)
 let bird = null, time = 0, dist = 0;
 function build() {
   const q = bird && bird.q; if (bird) bird.dispose();
-  bird = LifeKit.build(cfg.id, { seed: S.seed, ...(cfg.params ? cfg.params(S) : {}) }); if (q) bird.q = q;
-  walker.add(bird.group); bird.animate(time, 0, state()); info(); setUI();
+  bird = LifeKit.build(cfg.id, { seed: S.seed, ...(cfg.params ? cfg.params(S) : {}) }); if (q && !cfg.fresh) bird.q = q;
+  walker.add(bird.group); bird.animate(time, 0, state()); info(); setUI(); if (cfg.sizeOf) resizeTo(cfg.sizeOf(bird));
+}
+// kadr, cień i mgła na nową wielkość zwierzęcia
+function resizeTo([z, up]) {
+  cfg.up = up; if (Math.abs(z - Z) < 1e-6) return; Z = z; persp.near = Math.min(0.02, 0.05 * Z); persp.updateProjectionMatrix(); sun.shadow.normalBias = 0.0006 * Math.min(1, Z);
+  Object.assign(sun.shadow.camera, { left: -0.42 * Z, right: 0.42 * Z, top: 0.42 * Z, bottom: -0.42 * Z, far: 8 * Math.max(0.6, Z) }); sun.shadow.camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.near = 3 * Z; scene.fog.far = 14 * Z; } fit();
 }
 const flying = () => !!ACTS[S.act].air, speed = () => (ACTS[S.act].key ? S[ACTS[S.act].key] : 0);
 const boneView = makeBoneView(scene);
@@ -181,7 +188,7 @@ renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
   const K = `tornado.${cfg.id}.windows.v1`; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
-  if (done) return; for (const w of ['info', 'camera', 'perf']) W.show(w, false); W.show('settings', true);
+  if (done) return; for (const w of ['info', 'camera', 'perf']) W.show(w, false); W.show(cfg.window || 'settings', true);
   try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ }
 })();
 requestAnimationFrame(loop);

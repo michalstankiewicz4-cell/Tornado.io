@@ -59,7 +59,7 @@ const PROF = {
 function volume(g) { const p = g.attributes.position, ix = g.index.array, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let v = 0; for (let i = 0; i < ix.length; i += 3) { a.fromBufferAttribute(p, ix[i]); b.fromBufferAttribute(p, ix[i + 1]); c.fromBufferAttribute(p, ix[i + 2]); v += a.dot(b.cross(c)) / 6; } return Math.abs(v); }
 
 // ---------- pióra pokrywowe: rzędy na bryle z przekrojów (siatka obwód × długość), zagięte razem z powierzchnią ----------
-// look(p, n, out): barwa out.c, połysk out.iri, długość out.len, szerokość out.w (m)
+// look(p, n, out, R, J): barwa out.c, połysk out.iri, długość out.len, szerokość out.w (m); R, J — miejsce na siatce (przekrój, obwód)
 function contour(geo, seg, look, r, dirSign) {
   const P = geo.attributes.position, N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, row = seg + 1, rows = P.count / row;
   const at = (R, J, src, out) => { R = clamp(R, 0, rows - 1.001); J = ((J % seg) + seg) % seg; const i = Math.floor(R), f = R - i, j = Math.floor(J), h = J - j, q = (a, b) => (i + a) * row + j + b, g = ["getX", "getY", "getZ"].map((m) => (src[m](q(0, 0)) * (1 - f) + src[m](q(1, 0)) * f) * (1 - h) + (src[m](q(0, 1)) * (1 - f) + src[m](q(1, 1)) * f) * h); return out.set(g[0], g[1], g[2]); };
@@ -70,9 +70,9 @@ function contour(geo, seg, look, r, dirSign) {
   const W = [0.55, 0.95, 1, 0.82, 0.30], T = [0, 0.3, 0.6, 0.86, 1], X = [-1, 0, 1];
   let s = 0.0005, odd = 0;
   while (s < L) {
-    const R0 = ringAt(s); at(R0, 0, P, p); at(R0, 0, N, n); look(p, n, out); const step = out.len * 0.36, cnt = Math.max(5, Math.round(per[Math.round(R0)] / (out.w * 0.62)));
+    const R0 = ringAt(s); at(R0, 0, P, p); at(R0, 0, N, n); look(p, n, out, R0, 0); const step = out.len * 0.36, cnt = Math.max(5, Math.round(per[Math.round(R0)] / (out.w * 0.62)));
     for (let i = 0; i < cnt; i++) {
-      const J0 = (i + 0.5 * odd + (r() - 0.5) * 0.35) / cnt * seg, s0 = s + (r() - 0.5) * step * 0.5; at(ringAt(clamp(s0, 0, L)), J0, P, p); at(ringAt(clamp(s0, 0, L)), J0, N, n); out.skip = false; look(p, n, out); if (out.skip) continue;
+      const J0 = (i + 0.5 * odd + (r() - 0.5) * 0.35) / cnt * seg, s0 = s + (r() - 0.5) * step * 0.5; at(ringAt(clamp(s0, 0, L)), J0, P, p); at(ringAt(clamp(s0, 0, L)), J0, N, n); out.skip = false; look(p, n, out, ringAt(clamp(s0, 0, L)), J0); if (out.skip) continue;
       const jx = (r() - 0.5) * 0.16, jt = (r() - 0.5) * 0.16, len = out.len * (0.9 + 0.2 * r()), base = pos.length / 3, tone = 0.93 + 0.14 * r();
       for (let j = 0; j < 5; j++) { const sv = s0 + dirSign * len * T[j], R = ringAt(clamp(sv, 0, L)), over = Math.max(0, -sv) + Math.max(0, sv - L); 
         for (const x of X) { const J = J0 + x * W[j] * out.w * 0.5 / Math.max(1e-4, per[Math.round(R)]) * seg; at(R, J, P, p); at(R, J, N, n).normalize(); const lift = 0.0004 + len * 0.10 * T[j] - (x ? 0.0003 : 0);

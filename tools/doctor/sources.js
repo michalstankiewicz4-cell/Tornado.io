@@ -268,12 +268,14 @@ for (const [id, [o, days]] of Object.entries(TERR)) models.push({
 // sierści to shader na tej samej bryle — pomijane)
 import { LifeKit } from '../../js/models/life/lifekit.js';
 import '../../js/models/life/creatures/hamster.js';
-const frozen = (c) => {   // zginana bryła zamrożona w pozie jako zwykła siatka
+const frozen = (c) => {   // zginana bryła (u zwierzęcia z DNA także naga skóra stóp i oczodołów) zamrożona w pozie jako zwykła siatka
     c.group.updateMatrixWorld(true);
-    const src = c.meshes[0], g = src.geometry.clone(), p = g.attributes.position, v = src.position.clone(); src.skeleton.update();
-    for (let i = 0; i < p.count; i++) { src.getVertexPosition(i, v); p.setXYZ(i, v.x, v.y, v.z); }
-    for (const a of ['skinIndex', 'skinWeight']) g.deleteAttribute(a); g.computeVertexNormals();
-    const skin = new src.constructor.__proto__(g, src.material); skin.name = 'skin'; c.group.remove(src); c.group.add(skin);
+    for (const src of [c.meshes[0], ...c.meshes.slice(1).filter((m) => m.name === 'bare')]) {
+      const g = src.geometry.clone(), p = g.attributes.position, v = src.position.clone(); src.skeleton.update();
+      for (let i = 0; i < p.count; i++) { src.getVertexPosition(i, v); p.setXYZ(i, v.x, v.y, v.z); }
+      for (const a of ['skinIndex', 'skinWeight']) g.deleteAttribute(a); g.computeVertexNormals();
+      const skin = new src.constructor.__proto__(g, src.material); skin.name = src.name || 'skin'; skin.userData.doctorOk = src.userData.doctorOk; c.group.remove(src); c.group.add(skin);
+    }
     return done(c.group, { ground: 0, planeEps: 0.0002 });
 };
 for (const [id, st] of [['stand', { speed: 0 }], ['walk', { speed: 0.12, curv: 2.2 }], ['run', { speed: 0.6, curv: 2.2 }], ['sleep', { speed: 0, sleep: 1 }]]) models.push({
@@ -309,6 +311,15 @@ for (const [kind, name, id, st, sec] of [['hen', 'Kura', 'stand', { act: 'stand'
   ['chameleon', 'Kameleon', 'stand', { act: 'stand' }, 4], ['chameleon', 'Kameleon', 'walk', { act: 'walk', speed: 0.05 }, 2]]) models.push({
   id: `life/${kind}-${id}`, label: `${name} (${id})`, family: 'life',
   build: () => { const c = LifeKit.build(kind, kind === 'squirrel' ? { seed: 1, shells: 8 } : { seed: 1 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); (c.shells || []).forEach((m) => c.group.remove(m)); return frozen(c); },
+});
+
+// zwierzęta z DNA (js/models/life/genekit.js): czyste DNA trzech zestawów i mieszanki — każde pokrycie, dwunożne, beznogie, w locie
+import '../../js/models/life/genekit.js';
+for (const [dna, name, st, sec] of [['CCCCCCCCC', 'chomik z DNA', { act: 'stand' }, 1], ['KKKKKKKKK', 'kura z DNA', { act: 'stand' }, 1], ['ZZZZZZZZZ', 'zwinka z DNA', { act: 'go', speed: 0.4 }, 1.3], ['TTTTTTTTT', 'żaba z DNA', { act: 'stand' }, 1],
+  ['WGWWWWRWW', 'skrzydlata wiewiórka', { act: 'fly', speed: 0.4 }, 3], ['KZZLZLZZK', 'kura-jaszczurka', { act: 'go', speed: 0.4 }, 1.4], ['LGKKDKKKL', 'kameleon w piórach', { act: 'stand' }, 1], ['DTTDDDDTD', 'kaczka na żabich nogach', { act: 'stand' }, 1],
+  ['RKKWDCTGR', 'rzekotka na kurzych nogach', { act: 'go', speed: 0.5 }, 1.4], ['PCWWWWWCP', 'długa wiewiórka', { act: 'stand' }, 1], ['P--CWZLPC', 'pełzający chomik', { act: 'go', speed: 0.5 }, 1.4], ['GWWGWGWCG', 'gołąb na nogach wiewiórki', { act: 'stand' }, 1]]) models.push({
+  id: `genes/${dna.replace(/-/g, '0')}`, label: `DNA ${dna} (${name})`, family: 'life',
+  build: () => { const c = LifeKit.build('gene-animal', { dna, seed: 1, shells: 8 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); c.group.traverse((o) => { if (o.name === 'fur') o.visible = false; }); c.group.children.filter((o) => o.name === 'fur').forEach((o) => c.group.remove(o)); return frozen(c); },
 });
 
 // rakieta modelarska (js/models/rocket/): różne projekty w całości i po rozpadzie, wyrzutnia, podpórki, hangar

@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.126.0 — 2026-12-22
+- Nowe laboratorium: **Genetyka zwierząt** (`labs/animal-genetics.html` 0.1.0, prośba właściciela). Dziewięć genów dziesięciu gatunków:
+  pokrój, przednie kończyny, tylne nogi, głowa, ogon, pokrycie, barwy, chód, wielkość. Losowanie genów, zapis DNA literami, DNA gatunku.
+  Postawa wynika z długości nóg i środka masy, chód jest przeliczany na nowe nogi. Opis i założenia: `docs/labs/animal-genetics.md`.
+- **Zachowania z ciała** (prośba właściciela: „automatyczne animacje pod wylosowany model”): przycisk Samo i lista „To ciało potrafi” —
+  drapanie, mycie pyska, słupek, dziobanie, trzepotanie, otrząsanie, podskok. Zwierzę ma tylko te, do których sięga.
+- GeneKit `js/models/life/genekit.js`, `genes/`, `move/gene.js`, `move/gene-acts.js`. MammalKit, BirdKit i HerpKit mają części wydzielone
+  w funkcje; dziesięć gatunków bez zmian.
+- Doktor modeli: 12 modeli `genes/`.
+
 ## 0.125.0 — 2026-12-22
 - Silnik spalinowy 0.4.0 (prośba właściciela: „jeszcze tę przednią i boczną część”): **głowica tłoka** też się deformuje. Boki nad
   pierścieniami dotykają ściany, ścierają się i wgniatają, a denko z miękkiego materiału zapada się od ciśnienia spalania i obniża sprężanie.

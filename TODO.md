@@ -77,7 +77,7 @@ Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według pr
 
 W tej kolejności:
 
-1. **Mieszanie genów zwierząt** — podobnie jak mieszanie genów roślin w `labs/genetics.html`. Gatunki są już danymi
+1. **Mieszanie genów zwierząt** — zrobione 2026-12-22 (`labs/animal-genetics.html`), podobnie jak mieszanie genów roślin w `labs/genetics.html`. Gatunki są już danymi
    (`js/models/life/creatures/`): chomik, wiewiórka, gołąb, kura, kaczka, zwinka, padalec, żaba trawna, rzekotka,
    kameleon.
 2. **Mieszanie genów roślin i zwierząt** — dopiero po punkcie 1.

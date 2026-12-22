@@ -1,0 +1,22 @@
+/* Laboratorium genetyczne zwierząt: nić DNA i wiersze genów w oknie Geny */
+.panel .dna { display: flex; gap: 3px; margin-block: 4px 8px; }
+.panel .dna .base { flex: 1; text-align: center; font-family: var(--mono); font-size: 12px; padding-block: 3px; border-radius: 3px; color: #0b0e12; background: #8b96a5; }
+.panel .dna .b-hamster { background: #d9a05a; }
+.panel .dna .b-squirrel { background: #c0622f; }
+.panel .dna .b-pigeon { background: #9aa8ba; }
+.panel .dna .b-hen { background: #c98f4a; }
+.panel .dna .b-mallard { background: #3f9a78; }
+.panel .dna .b-sand-lizard { background: #7fae3f; }
+.panel .dna .b-slow-worm { background: #a8805c; }
+.panel .dna .b-common-frog { background: #b59a5e; }
+.panel .dna .b-tree-frog { background: #8fd04a; }
+.panel .dna .b-chameleon { background: #38c06a; }
+.panel .dna .b-none { background: rgba(255, 255, 255, 0.08); color: var(--dim); }
+[data-window="genes"] .row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); align-items: center; gap: 6px; margin-block-end: 5px; }
+[data-window="genes"] .row > span { font-size: 12px; }
+[data-window="genes"] .row select, [data-window="genes"] .row input { inline-size: 100%; min-inline-size: 0; }
+[data-window="genes"] .btns { margin-block: 4px 10px; }
+#dnaCode { font-family: var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
+#dnaWhy:empty { display: none; }
+#behave { display: flex; flex-wrap: wrap; gap: 5px; }
+#behave button { font-size: 12px; }

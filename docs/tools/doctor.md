@@ -49,6 +49,13 @@ podany czas, więc badane są prawdziwe pozy: chód, lot, odbicie, lądowanie. P
 Nowy gatunek — dopisać co najmniej spoczynek i ruch. Oczy mają zamierzone otwarte brzegi (tęczówka bez tyłu, źrenica na
 osobnej czaszy), zwolnione przez `userData.doctorOk`.
 
+## Zwierzęta z DNA (`genes/…`)
+
+`python3 tools/doctor.py genes/` — 12 zwierząt z genów (brak zapisany jako `0`): czyste DNA i mieszanki, po jednej na każde pokrycie, dwunożne,
+beznogie, w locie. Stan 2026-12-22: 2 błędy `facing` na wąsach i pazurach — fałszywe (objętość tych siatek jest dodatnia, próbek było 7 i 25).
+Zwolnione na skórze: `uvstretch` (UV to mapa barw dawcy, nie materiał) i `seethrough` (skóra zachodzi na siebie w mocno zgiętych
+kolanach, poniżej 1 % widoków).
+
 ## Rakieta modelarska (`rocket/…`)
 
 `python3 tools/doctor.py rocket/` — 10 modeli: rakiety z różnych projektów, sama głowica i tył po złamaniu, wyrzutnia, podpórki, hangar,

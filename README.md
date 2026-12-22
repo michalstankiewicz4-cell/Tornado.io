@@ -37,6 +37,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
     - gady: jaszczurka zwinka `labs/sand-lizard.html`, padalec `labs/slow-worm.html`, kameleon (zmienia barwę pod
       otoczenie) `labs/chameleon.html`
     - płazy: żaba trawna `labs/common-frog.html`, rzekotka `labs/tree-frog.html`
+    - genetyka zwierząt (jedno DNA dziesięciu gatunków, zachowania wynikające z ciała): `labs/animal-genetics.html`
 
 Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.
