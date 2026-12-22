@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.121.0 — 2026-12-22
+- Rakieta modelarska 0.2.0 (prośba właściciela: „widok startu i kamery pokładowe lub widok z boku”): wybór kamery na pasku — za
+  rakietą, **z ziemi** (widz przy wyrzutni, zoom jak w kamerze), **z boku** i **pokładowa** (na korpusie, patrzy w dół na stateczniki,
+  płomień i pola). „Rozłóż na części” przeniesione do okna Rakieta.
+
 ## 0.120.0 — 2026-12-22
 - Nowe laboratorium: **Rakieta modelarska** (`labs/rocket.html` 0.1.0; prośba właściciela: „budowanie rakiet z części w ziemskiej
   atmosferze”, „zacznijmy od modelarskiej i dalej w/g propozycji”). Hangar z częściami na suwakach, wyrzutnia, start z kamerą lecącą za

@@ -68,6 +68,10 @@ Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według pr
 
 ## Nowe laboratoria — pomysły
 
+- **Prawdziwy silnik spalinowy z części** (właściciel, 2026-12-22: „budowa prawdziwego silnika spalinowego z fizyką bryłową
+  i częściami w nowym labo”). Osobne laboratorium: silnik składany z części, ruch z fizyki brył. Najpierw research.
+  Mamy do użycia: bryły sztywne XPBD ze sworzniami (`js/behaviors/mech/rigid.js`), elementy MechKit z mechanizmem korbowym
+  (`js/models/mech/`), napęd z portami (`js/behaviors/mech/drive.js`).
 - **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).
 - **Renowacja zardzewiałego narzędzia** (właściciel, 2026-12-21).
 - **Odlewanie metalu** (właściciel, 2026-12-21).

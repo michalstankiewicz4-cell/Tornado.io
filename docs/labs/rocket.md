@@ -19,8 +19,10 @@ rakietą.
 - **Hangar:** okno Rakieta ma zakładki Głowica, Korpus, Stateczniki, Silnik, Spadochron, Warunki. **Rozłóż** pokazuje części osobno. CG — środek
   masy, CP — środek parcia. Prognoza to ten sam lot bez porywów, liczony do szczytu.
 - **Na wyrzutnię**, potem **Odpal** albo Spacja. Po locie **Od nowa** stawia tę samą rakietę. Tempo ⅒× – 4×.
+- **Kamera** (na pasku): za rakietą; z ziemi — widz 9,4 m od wyrzutni, obraca się i przybliża obiektywem; z boku — leci obok, widać smugę
+  dymu; pokładowa — przy korpusie między statecznikami, patrzy w dół. Kamera pokładowa nie ma masy ani oporu.
 - **Naprężenia:** niebieski 0, czerwony 100% wytrzymałości. **Temperatura:** 0–120 °C. **Ugięcie ×20** powiększa tylko obraz.
-- Dla AI: `RocketApi` — `set`, `mode`, `launch`, `advance`, `frame`, `pause`, `view`, `explode`, `state`, `forecast`, `sim`.
+- Dla AI: `RocketApi` — `set`, `mode`, `launch`, `advance`, `frame`, `pause`, `view`, `cam`, `explode`, `state`, `forecast`, `sim`.
 
 ## Co liczy
 
