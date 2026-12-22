@@ -26,10 +26,10 @@ const S = loadState(KEY, STATE, CH), have = new Set(S.have.split(' ')), save = (
 
 /* ---------------- scena ---------------- */
 const stage = createStage($('view'), { far: 60, shadow: 2048 }), { scene, camera, renderer } = stage; renderer.localClippingEnabled = true; stage.look.setStencil(true); camera.near = 0.01; camera.fov = 36; camera.updateProjectionMatrix();
-stage.setSky({ weather: 'overcast', sunEl: 30, sunAz: 200 }); scene.fog = null; stage.sky.visible = false; stage.prepare(); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.62; scene.background = new THREE.Color(0x0e1012);
+stage.setSky({ weather: 'overcast', sunEl: 30, sunAz: 200 }); scene.fog = null; stage.sky.visible = false; stage.prepare(); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.7; scene.background = new THREE.Color(0x0e1012);
 stage.sun.visible = false; stage.hemi.intensity = 0.12; const shop = makeShop(); scene.add(shop.group);
 const lamp = (x, y, z, k, c, sh) => { const l = new THREE.SpotLight(c, k, 7, 0.62, 0.75, 1.8); l.position.set(x, y, z); l.target.position.set(0, TOP + 0.12, 0); scene.add(l, l.target); if (sh) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.00012; l.shadow.normalBias = 0.0009; l.shadow.radius = 4; Object.assign(l.shadow.camera, { near: 0.5, far: 4.5 }); } return l; };
-const key = lamp(-1.0, TOP + 1.75, 1.35, 24, 0xfff1df, true); lamp(1.5, TOP + 1.2, 0.9, 7, 0xdce9ff, false); lamp(0.4, TOP + 1.3, -1.2, 4, 0xffe1bd, false);
+const key = lamp(-1.0, TOP + 1.75, 1.35, 15, 0xfff1df, true); lamp(1.5, TOP + 1.2, 0.9, 7, 0xdce9ff, false); lamp(0.4, TOP + 1.3, -1.2, 4, 0xffe1bd, false);
 const eng = kit.root; eng.position.set(0, TOP, 0); scene.add(eng); const caps = buildCaps(eng); scene.add(caps.group); const gas = createGas(E.bore / 2 - 2e-5, [22e-3, 142.6e-3, 0]); kit.lean.add(gas.mesh, gas.light);
 
 /* ---------------- silnik ---------------- */
