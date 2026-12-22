@@ -9,5 +9,5 @@
 #hamInfo .note { margin-block: 6px; }
 #hamSet .seg button.on { border-color: var(--accent); color: var(--accent); }
 .bar .spd { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
-.bar .spd input { inline-size: 120px; }
+.bar .spd input { inline-size: 64px; }
 .bar .spd output { font-family: var(--mono); min-inline-size: 5em; }

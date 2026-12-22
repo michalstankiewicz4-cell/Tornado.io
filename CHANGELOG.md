@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.115.0 — 2026-12-22
+- Chomik 0.2.0 (prośba właściciela: „widok szkieletu postaci, znaczy te kreski”): przycisk **Szkielet** — kreski kości
+  i kropki stawów na wierzchu sierści, prosto ze szkieletu, którym rusza chód (tułów żółty, lewe nogi niebieskie,
+  prawe różowe).
+
 ## 0.114.0 — 2026-12-22
 - Nowe laboratorium: **Chomik** (`labs/hamster.html` 0.1.0; prośba właściciela: „zrób proszę chomika z researchu, ale
   bez dorastania”) — dorosły chomik syryjski (*Mesocricetus auratus*): wymiary, umaszczenie, oddech i chód z badań

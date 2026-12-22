@@ -14,8 +14,8 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const KEY = 'tornado.hamster.v1';
 const LIGHTS = { day: ['Dzień', 'Day'], dusk: ['Zmierzch', 'Dusk'] };
 const ACTS = { sleep: { speed: 0, sleep: 1 }, stand: { speed: 0 }, sniff: { speed: 0, sniff: 1 }, walk: { speed: 0.12 }, run: { speed: 0.6 } };
-const S = loadState(KEY, { act: 'sniff', speed: 0.12, morph: 1, hair: 0.01, shells: 24, seed: 1, light: 'day', cam: 'persp' },
-  { act: Object.keys(ACTS), speed: (v) => v >= 0.03 && v <= 0.83, morph: [0, 1], hair: (v) => v >= 0.006 && v <= 0.014, shells: (v) => Number.isInteger(v) && v >= 8 && v <= 40, seed: (v) => Number.isInteger(v) && v > 0, light: Object.keys(LIGHTS), cam: ['persp', 'iso'] });
+const S = loadState(KEY, { act: 'sniff', speed: 0.12, morph: 1, hair: 0.01, shells: 24, seed: 1, light: 'day', cam: 'persp', bones: false },
+  { act: Object.keys(ACTS), speed: (v) => v >= 0.03 && v <= 0.83, morph: [0, 1], hair: (v) => v >= 0.006 && v <= 0.014, shells: (v) => Number.isInteger(v) && v >= 8 && v <= 40, seed: (v) => Number.isInteger(v) && v > 0, light: Object.keys(LIGHTS), cam: ['persp', 'iso'], bones: (v) => typeof v === 'boolean' });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const num = (v, d) => v.toLocaleString(T('pl', 'en'), { minimumFractionDigits: d, maximumFractionDigits: d });
 translateDom();
@@ -72,6 +72,30 @@ function build() {
   ham = LifeKit.build('hamster', { morph: S.morph, hair: S.hair, shells: S.shells, seed: S.seed }); if (q) ham.q = q;
   walker.add(ham.group); ham.animate(time, 0, state()); info(); setUI();
 }
+// szkielet: kreska od stawu do stawu nadrzędnego (kości, którymi rusza chód) i kropka w każdym stawie, na wierzchu
+// sierści; stopa ma kreskę do poduszek palców, głowa do nosa. Kolory: tułów, lewe nogi, prawe nogi
+const boneView = (() => {
+  const g = new THREE.Group(), N = 48, mat = () => new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false });
+  const lines = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, 0.5, 0), mat(), N), dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), mat(), N);
+  lines.renderOrder = 1000; dots.renderOrder = 1001; for (const m of [lines, dots]) { m.frustumCulled = false; g.add(m); } scene.add(g);
+  const COL = { body: new THREE.Color('#ffd36a'), L: new THREE.Color('#5fd0ff'), R: new THREE.Color('#ff7f9a') }, UP = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), M = new THREE.Matrix4();
+  return { group: g, update(px) {
+    g.visible = S.bones; if (!S.bones) return;
+    walker.updateMatrixWorld(true); const w = Math.max(0.0003, px * 1.3), K = ham.skeleton; let n = 0, k = 0;
+    const line = (c) => { d.subVectors(b, a); const l = d.length(); if (l < 1e-6) return; M.compose(a, q.setFromUnitVectors(UP, d.divideScalar(l)), sc.set(w, l, w)); lines.setMatrixAt(n, M); lines.setColorAt(n++, c); };
+    for (const o of K.bones) {
+      const c = /^(hip|knee|foot)L/.test(o.name) ? COL.L : /^(hip|knee|foot)R/.test(o.name) ? COL.R : COL.body;
+      o.getWorldPosition(b); M.compose(b, q.identity(), sc.setScalar(w * 2.4)); dots.setMatrixAt(k, M); dots.setColorAt(k++, c);
+      if (o.parent && o.parent.isBone) { o.parent.getWorldPosition(a); line(c); }
+    }
+    const tip = (o, x, y, z, c) => { o.getWorldPosition(a); o.localToWorld(b.set(x, y, z)); line(c); };
+    ham.rig.legs.forEach((l) => tip(l.foot, 0, -l.ank, l.ball, l.foot.name[4] === 'L' ? COL.L : COL.R));
+    const h = K.abs.head, s = ham.dims.s; tip(ham.rig.head, 0, 0.0305 * s - h.y, 0.069 * s - h.z, COL.body);
+    lines.count = n; dots.count = k; for (const m of [lines, dots]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  } };
+})();
+function setBones(on) { S.bones = on; save(); $('bones').classList.toggle('on', on); }
+$('bones').onclick = () => setBones(!S.bones);
 const state = () => { const a = ACTS[S.act]; return { speed: a.speed ? S.speed : 0, sleep: a.sleep || 0, sniff: a.sniff || 0, curv: 1 / RING }; };
 function step(dt) {
   time += dt; ham.animate(time, dt, state());
@@ -139,6 +163,7 @@ function draw() {
   // włos nie cieńszy niż ok. 1,3 piksela (inaczej migotanie) — skokami co √2, żeby wzór nie pływał przy małych ruchach
   const px = 2 * half / renderer.domElement.height, want = Math.max(0.00033, px * 3);
   ham.fur.uCell.value = 0.00033 * Math.pow(2, Math.round(Math.log2(want / 0.00033) * 2) / 2);
+  boneView.update(px);
   if (window.LabPerf) window.LabPerf.begin(renderer);
   look.render(scene, camera);
   if (window.LabPerf) window.LabPerf.end(renderer);
@@ -147,13 +172,13 @@ const _sun = new THREE.Vector3(-0.75, 1.0, 0.65);
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); draw(); if (++tick % 12 === 0) status(); }
 
 // HamsterApi: act(id, prędkość?), set({ morph, hair, shells, seed, light }), state(), view(dist, yaw, pitch, up),
-// cam('persp' | 'iso'), advance(sekundy), pause(true), frame() — jedna klatka, object() — model
+// cam('persp' | 'iso'), bones(true) — szkielet, advance(sekundy), pause(true), frame() — jedna klatka, object() — model
 window.HamsterApi = {
   acts: () => Object.keys(ACTS), act(a, v) { setAct(a); if (v) { S.speed = v; setUI(); } }, set(o = {}) { for (const k of ['morph', 'hair', 'shells', 'seed']) if (o[k] !== undefined) S[k] = o[k]; save(); build(); if (o.light) setLight(o.light); return this.state(); },
   state: () => ({ ...S, gait: ham.q && ham.q.gait, v: ham.q && ham.q.v, stride: ham.q && ham.q.G, bpm: ham.q && ham.q.bpm, dist, info: { ...ham.info, morph: ham.info.morph.id } }),
-  view(d = 0.42, yaw = 0.9, pitch = 0.28, up = 0.03) { Object.assign(orbit, { dist: d, yaw, pitch, up }); }, advance(sec) { for (let t = 0; t < sec; t += 1 / 120) step(1 / 120); status(); }, pause(on) { running = !on; last = performance.now(); }, frame() { draw(); }, cam: setCam, object: () => ham, walker,
+  view(d = 0.42, yaw = 0.9, pitch = 0.28, up = 0.03) { Object.assign(orbit, { dist: d, yaw, pitch, up }); }, advance(sec) { for (let t = 0; t < sec; t += 1 / 120) step(1 / 120); status(); }, pause(on) { running = !on; last = performance.now(); }, frame() { draw(); }, cam: setCam, bones: setBones, object: () => ham, walker,
 };
-build(); setLight(S.light); setCam(S.cam); step(0.001);
+build(); setLight(S.light); setCam(S.cam); setBones(S.bones); step(0.001);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }

@@ -8,8 +8,10 @@ z researchu, ale bez dorastania”. Dorastania nie ma: jest tylko dorosły osobn
 - **Śpi / Stoi / Węszy / Idzie / Biegnie**, suwak prędkości 0,1–3 km/h (działa w Idzie i Biegnie).
 - **Normalna / Izo** — kamera z perspektywą, która skręca z chomikiem, albo rzut izometryczny (pochylenie 35,26°, bez
   perspektywy, stały kąt). Przeciąganie obraca, kółko przybliża.
+- **Szkielet** — kreski kości i kropki stawów na wierzchu sierści: tułów żółty, lewe nogi niebieskie, prawe różowe. To kości
+  animacji (szkielet modelu), a nie anatomia: kręgosłup ma kilka odcinków, a łopatki i palców w nim nie ma.
 - Okno Chomik: umaszczenie, długość włosa, liczba warstw sierści (mniej = szybciej), numer osobnika, światło.
-- Dla AI: `HamsterApi` — `act`, `set`, `state`, `cam`, `view`, `advance`, `pause`, `frame`, `object`.
+- Dla AI: `HamsterApi` — `act`, `set`, `state`, `cam`, `bones`, `view`, `advance`, `pause`, `frame`, `object`.
 
 ## Liczby ze źródeł
 
