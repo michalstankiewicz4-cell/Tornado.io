@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.128.0 — 2026-12-22
+- Nowe laboratorium: **Blackjack — nauka liczenia kart** (`labs/blackjack.html` 0.1.0, prośba właściciela). Dziesięć lekcji z analogiami,
+  przykładami i wzorami, dziesięć przygotowanych tasowań, gra i odkrywanie kart, sprawdzanie liczby, pasek z zawartością buta.
+- Szanse każdego ruchu i przewaga liczone na żywo z kart, które zostały; symulacja do 5 mln rozdań: liczący obok stałej stawki.
+- Stół z zamszu, karty z własnym rysunkiem, but, taca z kreską co talię, żetony. Opis i sprawdzenie: `docs/labs/blackjack.md`.
+- Laboratorium losowości: poprawiony opis wpływu powietrza — rozkład wyników zmienia się lekko, nie „zostaje ten sam”.
+- Wspólna pula wątków `js/core/pool.js`. Doktor modeli: `cards/`.
+
 ## 0.127.0 — 2026-12-22
 - Nowe laboratorium: **Laboratorium losowości** (`labs/randomness.html` 0.1.0, prośba właściciela). Kostka jako bryła sztywna rzucana przez
   powietrze na stół: miejsce, kierunek, siła, ustawienie i podkręcenie w trzech osiach, pięć stołów, trzy gazy, niedokładność ręki.

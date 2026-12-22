@@ -11,7 +11,7 @@ zamszowy, wygląd PBR, kostka plastikowa klasyczna”.
 | Bryła ze ścian: objętość, środek ciężkości, tensor bezwładności | `js/behaviors/random/solid.js` |
 | Rzut kostką (bez Three.js, działa w node) | `js/behaviors/random/die.js` |
 | Wykałaczki i π | `js/behaviors/random/buffon.js` |
-| Serie, mapa i garście w wątkach | `js/behaviors/random/random-worker.js`, `js/labs/randomness/pool.js` |
+| Serie, mapa i garście w wątkach | `js/behaviors/random/random-worker.js`, `js/labs/randomness/pool.js` (pula: `js/core/pool.js`) |
 | Kostka i wykałaczka | `js/models/random/die-mesh.js` |
 | Zamsz | `js/render/materials/suede.js` |
 | Strona | `js/labs/randomness/randomness.js`, `ui/pages/randomness.css` |
@@ -59,13 +59,14 @@ Liczby z tego modelu, z rzutu domyślnego (30 cm, 20°, 0,1 N), 2026-12-22.
 - **Ścięcie:** 4 mm zdjęte z szóstki przesuwa środek ciężkości o 2,0 mm; w 400 rzutach w 75% wypada 1 albo 6, bo kostka staje się
   płaska.
 - **Powietrze:** przesuwa miejsce zatrzymania średnio o 10 cm, więc konkretny wynik często się zmienia (ta sama ścianka w 25% z 300
-  rzutów), ale rozrzut wyników zostaje ten sam.
+  rzutów). Rozkład zmienia się mało: przy 8000 rzutów (k = 1) żadna ścianka nie różni się od próżni o więcej niż 2 punkty procentowe,
+  choć różnica jest wykrywalna (chi² 13,4, granica 11,07). Gaz pięć razy gęstszy zmienia go wyraźnie: do 6,5 punktu.
 - **Wierzch zostaje wierzchem:** z 3 cm nad zamszem 23,5% rzutów kończy się tą samą ścianką na górze, z 30 cm 19%, na szkle 17,5%
   (przypadek: 16,7%; po 600 rzutów, więc błąd to około 1,5 punktu).
 
 Porównanie z badaniami: Kapitaniak i in. liczyli kostkę jako bryłę wielościenną z tarciem i odbiciem i doszli do tego samego obrazu —
 rzut da się przewidzieć przy dostatecznie dokładnym początku, a ścianka początkowo najniższa częściej ląduje na dole. Opór powietrza
-pomijali; u nas też nie zmienia on rozkładu, tylko pojedyncze wyniki.
+pomijali; u nas zmienia on głównie pojedyncze wyniki, a rozkład tylko nieznacznie.
 
 **Granica modelu:** po wielu odbiciach wynik zależy też od kroku obliczeń. Dla rzutu z 30 cm mniejszy krok daje tę samą ściankę w 73–86%
 przypadków, dla lekkiego (10 cm, 0,03 N) w 99–100%. Rozkłady i wykresy się nie zmieniają, ale mapa mocnych rzutów w dużym zbliżeniu pokazuje

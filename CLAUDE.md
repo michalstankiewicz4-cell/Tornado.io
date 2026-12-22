@@ -169,6 +169,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `js/behaviors/random/` (bez Three.js; `throwDie(p)`, `dropPick`), kostka z dowolnymi ścięciami `js/models/random/die-mesh.js`, zamsz
   `js/render/materials/suede.js`. Przypadek tylko w `hand()` — sam rzut ma być w pełni wyznaczony. π nie używać w losowaniu wykałaczek. Po
   zmianie fizyki: ten sam rzut dwa razy = ten sam wynik, zgodność przy mniejszym kroku, bezwładność sześcianu m·a²/6. Doktor `random/`.
+- Blackjack do nauki liczenia kart (2026-12-22): `labs/blackjack.html` (`js/labs/blackjack/`, opis, źródła i sprawdzenie
+  `docs/labs/blackjack.md`) — karty i szanse `js/behaviors/cards/` (bez Three.js), modele `js/models/cards/card-mesh.js`. Strategia i progi
+  wynikają z rachunku w `odds.js`, nie wpisywać tabel. Nowe tasowanie = wpis w `SHUFFLES` (skład buta bez zmian), nowa lekcja = wpis w
+  `lessons.js`. Bez pieniędzy i bez zachęcania do hazardu. Po zmianie: przewaga kasyna ok. 0,4% (6 talii, 3 do 2, S17), gra i symulacja
+  zgodne. Doktor `cards/`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

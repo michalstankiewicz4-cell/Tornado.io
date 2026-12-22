@@ -89,6 +89,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2f7a4b", "#123421"], "svg": "<path d=\"M30 100L70 16M150 104L178 40\" stroke=\"#e9efe6\" stroke-width=\"2\"/><rect x=\"72\" y=\"34\" width=\"52\" height=\"52\" rx=\"8\" fill=\"#f3efe4\" transform=\"rotate(-12 98 60)\"/><g fill=\"#111214\" transform=\"rotate(-12 98 60)\"><circle cx=\"86\" cy=\"48\" r=\"5\"/><circle cx=\"110\" cy=\"48\" r=\"5\"/><circle cx=\"98\" cy=\"60\" r=\"5\"/><circle cx=\"86\" cy=\"72\" r=\"5\"/><circle cx=\"110\" cy=\"72\" r=\"5\"/></g><path d=\"M138 82L186 66\" stroke=\"#d9b56e\" stroke-width=\"4\" stroke-linecap=\"round\"/>" }
     },
     {
+      "file": "labs/blackjack.html",
+      "cat": "mech",
+      "name": "Blackjack: learn to count cards",
+      "namePl": "Blackjack: nauka liczenia kart",
+      "doc": "docs/labs/blackjack.md",
+      "desc": "Card counting explained the easy way: ten short lessons with analogies, examples and formulas, prepared shuffles, a 3D table to play or reveal cards, live chances computed from the cards left in the shoe, and a simulation of a counter against a flat bettor. Points only.",
+      "descPl": "Liczenie kart najprościej, jak się da: dziesięć krótkich lekcji z analogiami, przykładami i wzorami, przygotowane tasowania, stół 3D do gry i odkrywania kart, szanse liczone na żywo z kart w bucie oraz symulacja liczącego i gracza ze stałą stawką. Same punkty.",
+      "kind": "lab",
+      "kit": "CardKit",
+      "phrases": ["blackjack", "liczenie kart", "karty", "Hi-Lo", "tasowanie", "prawdopodobieństwo", "oczko", "card counting", "shuffle"],
+      "saved": ["tornado.blackjack."],
+      "art": { "bg": ["#2f7a4b", "#123421"], "svg": "<rect x=\"62\" y=\"24\" width=\"46\" height=\"66\" rx=\"5\" fill=\"#f1ede1\" transform=\"rotate(-10 85 57)\"/><path d=\"M84 42C74 54 70 58 76 64C80 67 84 63 84 61C83 68 81 70 79 72H89C87 70 85 68 84 61C84 63 88 67 92 64C98 58 94 54 84 42Z\" fill=\"#15171c\" transform=\"rotate(-10 85 57)\"/><rect x=\"96\" y=\"28\" width=\"46\" height=\"66\" rx=\"5\" fill=\"#f1ede1\" transform=\"rotate(8 119 61)\"/><path d=\"M119 76C105 64 105 50 113 50C117 50 119 54 119 56C119 54 121 50 125 50C133 50 133 64 119 76Z\" fill=\"#b3121d\" transform=\"rotate(8 119 61)\"/>" }
+    },
+    {
       "file": "labs/rocket.html",
       "cat": "mech",
       "name": "Model rocket",

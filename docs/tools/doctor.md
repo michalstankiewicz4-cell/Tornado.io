@@ -73,6 +73,10 @@ Pary części (popychacze, drążki, dźwigienki) dają ostrzeżenie `floating`,
 
 `python3 tools/doctor.py random/` — cała kostka, trzy ścięte i wykałaczka. Nowy rodzaj ścięcia dopisać do listy.
 
+## Karty (`cards/…`)
+
+`python3 tools/doctor.py cards/` — karta, but, taca, żetony i stół do blackjacka.
+
 ## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
 
 - `userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników

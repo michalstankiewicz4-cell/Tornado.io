@@ -1,0 +1,26 @@
+/* Blackjack do nauki liczenia kart: przyciski na stole, etykiety kart, lekcje, wykresy */
+.bar button.on, .panel .seg button.on, .panel .tBtn.on { border-color: var(--accent); color: var(--accent); }
+.bar #status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }
+[hidden] { display: none !important; }
+#tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#tags span { position: absolute; inset-block-start: 0; inset-inline-start: 0; padding: 2px 9px; border-radius: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; color: #fff; background: rgba(12, 16, 22, .82); border: 1px solid rgba(255, 255, 255, .16); will-change: transform; }
+#tags .p { background: #0f7a45; } #tags .m { background: #a3262b; } #tags .z { background: #4b545d; } #tags .now { border-color: var(--accent); color: var(--accent); } #tags .win { background: #0f7a45; } #tags .lose { background: #7c2024; }
+#act { position: absolute; inset-inline: 0; inset-block-end: 14px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding-inline: 10px; pointer-events: none; }
+#act > * { pointer-events: auto; }
+#act button { min-block-size: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(14, 18, 25, .88); color: #f2efe6; font-size: 15px; font-weight: 600; cursor: pointer; }
+#act button:hover { border-color: var(--accent); } #act button.main { background: var(--accent); color: #14110a; } #act button.best { box-shadow: 0 0 0 2px var(--accent); } #act button:disabled { opacity: .45; cursor: default; }
+#act .bet, #act .msg { min-block-size: 42px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; background: rgba(14, 18, 25, .88); color: #f2efe6; font-weight: 600; }
+#act .msg { flex-basis: auto; max-inline-size: 640px; font-weight: 500; font-size: 14px; } #act .brk { flex-basis: 100%; block-size: 0; pointer-events: none; }
+#act input { inline-size: 78px; min-block-size: 40px; border-radius: 10px; border: 1px solid var(--accent); background: #0e1219; color: #fff; font-size: 18px; text-align: center; }
+.row3 { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; margin-block-end: 8px; } .row3 select { min-inline-size: 0; }
+#lesson h3 { margin-block: 2px 8px; font-size: 17px; color: var(--accent); text-transform: none; letter-spacing: 0; }
+#lesson p { margin-block: 0 9px; line-height: 1.5; font-size: 13.5px; }
+#lesson .like { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; font-style: italic; }
+#lesson .f, .f { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; background: rgba(255, 200, 61, .08); border-radius: 6px; padding: 7px 10px; white-space: pre-wrap; margin-block: 0 9px; }
+#lesson .go { font-weight: 600; }
+.set .row { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) auto; align-items: center; gap: 6px; margin-block-end: 5px; font-size: 12px; }
+.set .row input { inline-size: 100%; min-inline-size: 0; } .set .row output { font-family: var(--mono); min-inline-size: 4em; text-align: end; }
+.set .seg, .btns { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 4px 8px; }
+.chart { inline-size: 100%; block-size: auto; border: 1px solid var(--line, #333); border-radius: 6px; margin-block: 4px; }
+.big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-block-end: 6px; } .big b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; color: var(--accent); } .big span { font-size: 11px; color: var(--dim); }
+.ev { inline-size: 100%; border-collapse: collapse; font-size: 13px; margin-block-end: 6px; } .ev td { padding: 3px 4px; border-block-end: 1px solid var(--line, #333); } .ev td:last-child, .ev td:nth-child(2) { text-align: end; font-family: var(--mono); } .ev .best td { color: var(--accent); font-weight: 700; }

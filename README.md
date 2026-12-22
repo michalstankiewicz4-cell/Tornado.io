@@ -33,6 +33,8 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Silnik spalinowy (składanie z 22 części, rozruch linką, przekrój i prześwietlenie w trakcie pracy, regulowany tłok): `labs/engine.html`
   - Losowość (rzut kostką jako bryłą sztywną, ścinanie boków, środek ciężkości, powtarzalność, mapa wyników; π z wykałaczek):
     `labs/randomness.html`
+  - Blackjack do nauki liczenia kart (lekcje z analogiami i wzorami, przygotowane tasowania, szanse na żywo, symulacja):
+    `labs/blackjack.html`
   - Zwierzęta (wymiary, barwy i ruch z badań; tylko dorosłe):
     - ssaki: chomik `labs/hamster.html`, wiewiórka `labs/squirrel.html`
     - ptaki: gołąb `labs/pigeon.html`, kura `labs/hen.html`, kaczka `labs/mallard.html`

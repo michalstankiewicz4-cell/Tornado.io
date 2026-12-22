@@ -1,0 +1,27 @@
+// Karty i tasowania (laboratorium blackjacka, docs/labs/blackjack.md). Karta = 0…51: figura id % 13 (0 — as, 1…9 — 2…10, 10 W, 11 D, 12 K),
+// kolor id / 13 (♠ ♥ ♦ ♣). val: wartość w grze (as = 1, figury = 10); hilo: wartość w liczeniu Hi-Lo.
+export const val = (c) => Math.min(10, (c % 13) + 1), hilo = (c) => { const v = val(c); return v >= 2 && v <= 6 ? 1 : v === 1 || v === 10 ? -1 : 0; };
+export const RANK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUIT = ['♠', '♥', '♦', '♣'], face = (c) => RANK[c % 13] + SUIT[c / 13 | 0];
+export const fresh = (decks) => { const o = []; for (let d = 0; d < decks; d++) for (let i = 0; i < 52; i++) o.push(i); return o; };
+/** tasowanie Fishera–Yatesa: każda kolejność jednakowo możliwa */
+export function mix(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+/** jedno przełożenie (riffle) według modelu Gilberta–Shannona–Reedsa: cięcie z rozkładu dwumianowego, karta spada z kupki z szansą równą jej udziałowi */
+export function riffle(a, r) { let k = 0; for (let i = 0; i < a.length; i++) if (r() < 0.5) k++; const o = []; let i = 0, j = k; while (i < k || j < a.length) { const A = k - i, B = a.length - j; o.push(r() * (A + B) < A ? a[i++] : a[j++]); } return o; }
+const riffles = (n) => (d, r) => { let a = fresh(d); for (let i = 0; i < n; i++) a = riffle(a, r); return a; };
+// pierwsza trzecia buta z przewagą jednych kart (k razy częściej), reszta wymieszana uczciwie
+const first = (f, k) => (d, r) => { const a = mix(fresh(d), r), o = [], m = Math.round(a.length / 3); while (o.length < m) { const i = Math.floor(r() * a.length); if (f(a[i]) || r() < 1 / k) o.push(...a.splice(i, 1)); } return o.concat(mix(a, r)); };
+const lean = (f) => (d, r) => { const a = mix(fresh(d), r), n = a.length; return a.map((c, i) => [i / n + f(c), c]).sort((x, y) => x[0] - y[0]).map((q) => q[1]); };
+export const SHUFFLES = {
+  random: { name: ['Losowe', 'Random'], note: ['Każda kolejność jednakowo możliwa. Tak ma wyglądać uczciwe tasowanie.', 'Every order equally likely: what a fair shuffle should give.'], make: (d, r) => mix(fresh(d), r) },
+  lowfirst: { name: ['Małe najpierw', 'Low cards first'], note: ['W pierwszej trzeciej buta schodzi dużo 2–6. Liczba rośnie, a w reszcie zostaje więcej dziesiątek i asów.', 'The first third of the shoe is rich in 2–6. The count climbs and the rest holds more tens and aces.'], make: first((c) => hilo(c) > 0, 1.7) },
+  highfirst: { name: ['Duże najpierw', 'High cards first'], note: ['W pierwszej trzeciej schodzi dużo dziesiątek i asów. Liczba spada, a reszta buta sprzyja krupierowi.', 'The first third is rich in tens and aces. The count falls and the rest of the shoe favours the dealer.'], make: first((c) => hilo(c) < 0, 1.7) },
+  pairs: { name: ['Parami', 'In pairs'], note: ['Po każdej małej idzie duża, a siódemki, ósemki i dziewiątki są pomiędzy. Liczba stoi przy zerze.', 'Every low card is followed by a high one, with sevens to nines between. The count hovers at zero.'], make: (d, r) => { const a = mix(fresh(d), r), L = a.filter((c) => hilo(c) > 0), H = a.filter((c) => hilo(c) < 0), blocks = mix([...L.map((c, i) => (r() < 0.5 ? [c, H[i]] : [H[i], c])), ...a.filter((c) => !hilo(c)).map((c) => [c])], r); return blocks.flat(); } },
+  waves: { name: ['Fale', 'Waves'], note: ['Pułapka: długa seria małych, potem długa seria dużych. Liczba rośnie, a małe idą dalej, bo but nie był wymieszany.', 'A trap: a long run of low cards, then a long run of high ones. The count climbs, yet low cards keep coming, because the shoe was not mixed.'], make: (d, r) => { const a = mix(fresh(d), r), P = { 1: [], 0: [], '-1': [] }; for (const c of a) P[hilo(c)].push(c); const o = [], n = a.length; for (let i = 0; i < n; i++) { const w = Math.sin(i / n * Math.PI * 2 * Math.max(1.5, d * 0.5)), k = [1, 0, -1].map((h) => P[h].length * (h === 0 ? 1 : Math.exp(2.2 * w * h))), t = r() * (k[0] + k[1] + k[2]); o.push((t < k[0] ? P[1] : t < k[0] + k[1] ? P[0] : P[-1]).pop()); } return o; } },
+  acesend: { name: ['Asy na końcu', 'Aces at the end'], note: ['Prawie wszystkie asy leżą w ostatniej części buta. Sama liczba nie mówi, że chodzi o asy.', 'Nearly all aces lie in the last part of the shoe. The count alone does not say it is aces.'], make: lean((c) => (val(c) === 1 ? 0.75 : 0)) },
+  factory: { name: ['Prosto z pudełka', 'Factory order'], note: ['Bez tasowania: as, 2, 3… król, kolor po kolorze. Wiadomo, co będzie dalej.', 'No shuffle: ace, 2, 3… king, suit by suit. You know what comes next.'], make: (d) => fresh(d) },
+  riffle1: { name: ['1 przełożenie', '1 riffle'], note: ['Dwie kupki wsunięte w siebie raz. Rosnące ciągi z pudełka dalej widać.', 'Two packets riffled together once. The rising runs are still there.'], make: riffles(1) },
+  riffle3: { name: ['3 przełożenia', '3 riffles'], note: ['Wygląda na wymieszane, ale ślady porządku zostały.', 'Looks mixed, yet traces of order remain.'], make: riffles(3) },
+  riffle7: { name: ['7 przełożeń', '7 riffles'], note: ['Dla jednej talii 52 kart to uznana granica dobrego wymieszania.', 'For a single 52-card deck this is the accepted limit of a good mix.'], make: riffles(7) },
+};
+/** liczba kart każdej wartości 1…10 (indeks 0 — suma) */
+export function comp(a, from = 0) { const c = new Float64Array(11); for (let i = from; i < a.length; i++) { c[val(a[i])]++; c[0]++; } return c; }

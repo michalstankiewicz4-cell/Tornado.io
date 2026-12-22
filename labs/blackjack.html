@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Blackjack — learn to count cards in 3D | Tornado.io">Blackjack — nauka liczenia kart w 3D | Tornado.io</title>
+<meta name="description" content="Tornado.io: blackjack do nauki liczenia kart. Lekcje z analogiami i wzorami, przygotowane tasowania, szanse liczone na żywo, symulacja przewagi. Bez pieniędzy.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/blackjack.css">
+</head>
+<!-- Blackjack do nauki liczenia kart (js/labs/blackjack/blackjack.js): zasady i szanse js/behaviors/cards/, karty i stół js/models/cards/. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Shuffling the cards…">Tasowanie kart…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"><div id="tags"></div><div id="act"></div></div>
+<div class="bar">
+  <div class="seg" id="mode"><button type="button" data-m="play" data-en="Play">Gra</button><button type="button" data-m="reveal" data-en="Reveal cards">Odkrywanie kart</button></div>
+  <button type="button" id="shuffleBtn" data-en="New shoe">Nowy but</button>
+  <button type="button" id="badges" data-en="Values on cards">Wartości na kartach</button>
+  <button type="button" id="hide" data-en="Hide the count">Ukryj liczbę</button>
+  <button type="button" id="advice" data-en="Advice">Podpowiedź</button>
+  <div class="seg" id="tempo" title="Tempo rozdawania" data-title-en="Dealing speed"></div>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Blackjack: learn to count">Blackjack: nauka liczenia kart</h2>
+  <p class="stdText" data-en="Ten short lessons, prepared shuffles and a table to try them on. Every chance is computed from the cards really left in the shoe. Points only, no money.">Dziesięć krótkich lekcji, przygotowane tasowania i stół, na którym można je wypróbować. Wszystkie szanse są liczone z kart, które naprawdę zostały w bucie. Same punkty, bez pieniędzy.</p>
+  <p class="note" data-en="Keys: Space — deal or reveal, H — hit, S — stand, D — double, P — split. Drag — turn the view, wheel — distance.">Klawisze: Spacja — rozdaj albo odkryj, H — dobierz, S — stój, D — podwój, P — rozdziel. Przeciąganie — obrót widoku, kółko — odległość.</p>
+</aside>
+<aside class="panel" data-window="lessons" data-title="Lessons" data-title-pl="Lekcje" data-side="left"><div class="row3" id="lesNav"></div><div id="lesson"></div></aside>
+<aside class="panel" data-window="setup" data-title="Shuffle and table" data-title-pl="Tasowanie i stół" data-side="left"><div id="setup" class="set"></div></aside>
+<aside class="panel" data-window="count" data-title="Count" data-title-pl="Liczenie" data-side="right"><div id="count"></div><canvas id="cChart" class="chart" width="600" height="250" aria-label="Liczba w czasie"></canvas><div class="btns"><button type="button" class="tBtn" id="stripBtn" data-en="Look inside the shoe">Zajrzyj do buta</button></div><canvas id="strip" class="chart" width="600" height="96" aria-label="Zawartość buta"></canvas><p class="note" id="stripTxt"></p></aside>
+<aside class="panel" data-window="maths" data-title="Maths" data-title-pl="Matematyka" data-side="right"><div id="evs"></div><h3 data-en="Simulation: a counter and a flat bettor">Symulacja: liczący i stała stawka</h3><div class="btns" id="simBtns"></div><canvas id="simBars" class="chart" width="600" height="300" aria-label="Przewaga"></canvas><canvas id="simCurve" class="chart" width="600" height="280" aria-label="Wynik"></canvas><p class="note" id="simTxt"></p></aside>
+<aside class="panel" data-std="perf"><div class="stats" id="stats"></div></aside>
+<div class="foot"><span id="fps"></span><span class="sp"></span><span>Tornado.io</span></div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/blackjack/blackjack.js"></script>
+</body>
+</html>
