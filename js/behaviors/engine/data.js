@@ -7,7 +7,8 @@ export const E = {
   pinY: 30 * mm,               // sworzeń tłokowy pod denkiem
   deck: 136.5 * mm,            // płaszczyzna głowicy
   clearance: 0.0325 * mm,      // luz tłoka na średnicy (0,015–0,050)
-  skirtT: 6 * mm, skirtB: -19 * mm,
+  skirtT: 6 * mm, skirtB: -19 * mm, land: 28 * mm, landGap: 0.1 * mm,   // bok głowicy tłoka (nad pierścieniami): o 0,1 mm na promieniu węższy niż płaszcz
+  crownR: 31 * mm, crownT: 7 * mm,
   rings: [1.5 * mm, 1.5 * mm, 2.5 * mm], ringGap: 0.3 * mm,
   crankPin: 30 * mm, pistonPin: 18 * mm, journal: 25 * mm,
   valve: { in: { d: 25 * mm, stem: 5.48 * mm, z: -14.5 * mm, x: -2 * mm, gap: 0.15 * mm }, ex: { d: 24 * mm, stem: 5.44 * mm, z: 14.5 * mm, x: -2 * mm, gap: 0.20 * mm } },

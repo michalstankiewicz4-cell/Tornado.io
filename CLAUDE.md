@@ -157,7 +157,7 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `js/behaviors/engine/` (bez Three.js; `createEngine()`, `pull()`, `advance(s)`), części `js/models/engine/` (mm w `solids.js`, metry na
   wyjściu), powierzchnie i przekrój `js/render/engine/metal.js`. Każda bryła musi być zamknięta (zaślepki przekroju z bufora szablonu);
   otwarte krawędzie wykrywa doktor `engine/`. Część = wpis `part(...)` z `needs` (musi już być) i `blocked` (nie może zasłaniać) — kolejność
-  składania wynika z nich. Materiał z polem `cut` jest przecinany i prześwietlany, bez niego (części ruchome) zostaje cały. Po zmianie fizyki
+  składania wynika z nich. Materiał z polem `cut` jest przecinany i prześwietlany, bez niego (części ruchome) zostaje cały.
   Zużycie (`newWear()`, `WEAR`) liczy się w kroku fizyki z nacisku i drogi, obraz (`kit.wear`, `setWear`) tylko je czyta. Po zmianie fizyki
   sprawdzić moment przy 2500 (dane 10,3 N·m) i moc przy 3600 obr/min (3,6 kW).
 

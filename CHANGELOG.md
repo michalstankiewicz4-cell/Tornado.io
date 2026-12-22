@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.125.0 — 2026-12-22
+- Silnik spalinowy 0.4.0 (prośba właściciela: „jeszcze tę przednią i boczną część”): **głowica tłoka** też się deformuje. Boki nad
+  pierścieniami dotykają ściany, ścierają się i wgniatają, a denko z miękkiego materiału zapada się od ciśnienia spalania i obniża sprężanie.
+  Styk boków ogranicza przechył tłoka: przy luzie 2 mm 2,6° zamiast 4,6°. Odkształcone powierzchnie mają poprawne normalne.
+
 ## 0.124.0 — 2026-12-22
 - Silnik spalinowy 0.3.0 (prośba właściciela): **Miękkość tłoka** i **Miękkość cylindra** — miękki materiał szybciej się ściera, a od mocnych
   uderzeń trwale wgniata, więc deformacje widać po kilku sekundach. Pierścienie rozprężają się do startej ściany.

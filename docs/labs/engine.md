@@ -54,19 +54,19 @@ są własne, bez znaków firmowych.
 | 0,005 mm | zatarcie po ok. 9 s przy 3600 obr/min i 9 N·m |
 | 0,010 mm | zatarcie po ok. 24 s |
 | 0,015 mm (najmniejszy według instrukcji) | pracuje, na gorąco zostaje 0,005 mm |
-| 0,03 mm (domyślny) | uderzenia o ściankę 0,16 m/s, przechył 0,03° |
-| 0,12 mm (granica zużycia według instrukcji) | 0,55 m/s, 0,17° |
-| 0,3 mm | 1,1 m/s, 0,6° |
-| 1 mm | 2,6 m/s, 1,8° |
-| 2 mm | 4,2 m/s, 4,6° |
+| 0,03 mm (domyślny) | uderzenia o ściankę 0,17 m/s, przechył 0,04° |
+| 0,12 mm (granica zużycia według instrukcji) | 0,56 m/s, 0,18° |
+| 0,3 mm | 1,1 m/s, 0,4° |
+| 1 mm | 2,7 m/s, 1,0° |
+| 2 mm | 4,2 m/s, 2,6°: przechył hamuje bok głowicy |
 
-Pomiar od 0,015 mm w dół tabeli: 3000 obr/min, 7 N·m, po 150 s. Pierścienie sprężynują do ścianki i uszczelniają także w dużym luzie, więc
+Pomiar: 3000 obr/min, 7 N·m; luzy do 0,015 mm po 150 s, od 0,03 mm po 8 s. Pierścienie sprężynują do ścianki i uszczelniają także w dużym luzie, więc
 silnik nadal pracuje; przechył odchyla je i rosną przedmuchy. Większego spalania oleju i pękania pierścieni model nie liczy.
 
 ### Ślady tarcia
 
 Starcie = współczynnik × nacisk × droga × udział styku bez filmu olejowego (prawo Archarda; film znika przy zwrotach tłoka). Nacisk pochodzi
-z fizyki: cztery miejsca styku płaszcza (dwie strony, góra i dół) i pierścienie dociskane sprężystością oraz ciśnieniem gazu. Rozkład nie jest
+z fizyki: cztery miejsca styku płaszcza (dwie strony, góra i dół), boki głowicy tłoka i pierścienie dociskane sprężystością oraz ciśnieniem gazu. Rozkład nie jest
 więc narysowany: strona nacisku ściera się mocniej, a pierścienie robią największe zagłębienie przy górnym zwrocie. Wyżej, gdzie nie
 sięgają, zostaje niestarty próg. Starcie wraca do fizyki: powiększa luz, więc zużyty tłok mocniej uderza.
 
@@ -74,11 +74,17 @@ sięgają, zostaje niestarty próg. Starcie wraca do fizyki: powiększa luz, wi�
 |---|---|---|---|---|
 | nowy | 0 | 0 | 0,16 m/s | 0,03° |
 | 1000 h | 18 µm | 3 µm | 0,27 m/s | 0,13° |
-| 3000 h | 55 µm | 8 µm | 0,38 m/s | 0,24° |
-| 10 000 h | 185 µm | 28 µm | 0,88 m/s | 0,58° |
+| 3000 h | 54 µm | 8 µm | 0,82 m/s (zaczyna uderzać bok głowicy) | 0,17° |
+| 10 000 h | 115 µm, boki głowicy 37 µm | 28 µm | 1,13 m/s | 0,29° |
 
 Bryły odkształcają się w prawdziwej skali, dlatego sam kształt widać dopiero przy dziesiątych częściach milimetra; wcześniej widać rysy, utratę
 śladów toczenia i zatarcia. Zacieranie zostawia ciemne smugi i nie podlega przyspieszeniu.
+
+**Głowica tłoka** (prośba właściciela: „jeszcze tę przednią i boczną część”). Boki nad pierścieniami są o 0,1 mm na promieniu węższe niż płaszcz,
+więc dotykają ściany dopiero przy przechyle albo zużyciu; wtedy ścierają się i wgniatają tak jak płaszcz. **Denko** to płyta utwierdzona na
+obwodzie: gdy ciśnienie przekroczy jej nośność `2,81 σ (t/R)²`, ugina się trwale i zarazem usztywnia. Ugięcie powiększa komorę spalania, więc
+stopień sprężania spada i regulator mocniej otwiera przepustnicę. Zwykłe denko wytrzymuje; przy miękkości ok. × 6 zaczyna się uginać, przy × 10
+zapada się o 2 mm, od ok. × 20 o 5 mm (granica modelu).
 
 **Miękkość** dzieli twardość materiału. Miękki szybciej się ściera, a gdy siła uderzenia przekroczy twardość styku, wgniata się trwale — zawsze
 część, która ustępuje pierwsza. Zwykły silnik do tego nie dochodzi; przy 7 N·m tłok zaczyna się wgniatać dopiero gdzieś między × 100 a × 316,
@@ -133,6 +139,7 @@ dostał `setStencil(on)`; inne strony go nie używają.
 - Zużycie: współczynniki dobrane tak, żeby luz doszedł do granicy z instrukcji (0,12 mm) po kilku tysiącach godzin. Podział na miejsca
   wynika z fizyki, tempo jest założone. Zużycia pierścieni, krzywek i łożysk nie ma.
 - Twardość styku: tłok 100 HB, tuleja 200 HB, pole styku 3 cm². Miękkość zmienia tylko twardość, nie sprężystość ani wytrzymałość.
+- Denko: grubość 7 mm, promień 31 mm, granica plastyczności na gorąco 130 MPa, tempo płynięcia i usztywnienie przyjęte. Luz boków głowicy 0,1 mm.
 - Siła zatarcia: nacisk 240 N na mikrometr wcisku, tarcie 0,13.
 - Zbiornika paliwa, cięgien regulatora i pracy oleju nie ma w modelu; mieszanka jest zawsze właściwa.
 

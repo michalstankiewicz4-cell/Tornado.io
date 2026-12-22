@@ -69,7 +69,7 @@ export function buildEngine() {
     spin.add(c.done()); }
   /* 3. pierścienie, tłok ze sworzniem, korbowód */
   { const P = part('piston', 'Tłok ze sworzniem i korbowodem', 'Piston with pin and connecting rod', { needs: ['crank'], blocked: ['gasket', 'head', 'cover'], out: [0, 190, 0] }), c = collect('piston'), pn = new THREE.Group(), rn = new THREE.Group(); P.node.add(pn, rn); P.piston = pn; P.rod = rn;
-    const R = 33.98, K = 30.3; c.add(M.pistonT, ly([[0, 23], [26, 23], [29.6, 20], [29.6, 11], [R, 11], [R, 13], [K, 13], [K, 15.5], [R, 15.5], [R, 19], [K, 19], [K, 20.5], [R, 20.5], [R, 24], [K, 24], [K, 25.5], [R, 25.5], [R - 0.1, 29.5], [R - 0.7, 30], [0, 30]], 120));
+    const R = 33.98, K = 30.3; c.add(M.pistonT, ly([[0, 23], [6.5, 23], [13, 23], [19.5, 23], [26, 23], [29.6, 20], [29.6, 11], [R, 11], [R, 13], [K, 13], [K, 15.5], [R, 15.5], [R, 19], [K, 19], [K, 20.5], [R, 20.5], [R, 24], [K, 24], [K, 25.5], [R, 25.5], [R - 0.1, 29.5], [R - 0.7, 30], ...Array.from({ length: 16 }, (_, i) => [32 * (1 - i / 16), 30]), [0, 30]], 120));
     for (const s of [0, Math.PI]) { const w = 1.12, sec = [...arc(0, 0, R, s - w, s + w, 40), ...arc(0, 0, 30.6, s + w, s - w, 40)]; c.add(M.pistonT, exY(poly(sec), -21, 11.4, 0.5, 28, 16)); }
     for (const s of [-1, 1]) c.add(M.pistonT, lz(tube(9.03, 13.4, Math.min(s * 12.4, s * 28.6), Math.max(s * 12.4, s * 28.6), 0.5), 48), box(-26, -2, s > 0 ? 13 : -20, 26, 11.6, s > 0 ? 20 : -13, 1, 0.5)); c.add(M.groundZ, lz(tube(7.06, 9, -27, 27, 0.5), 48)); for (const s of [-1, 1]) c.add(M.spring, lz(tube(8, 9.1, s > 0 ? 27.2 : -28, s > 0 ? 28 : -27.2, 0.2), 32));
     pn.add(P.skin = c.done());
@@ -137,13 +137,16 @@ export function buildEngine() {
      shader. on = false — części jak nowe */
   const worn = []; const angW = (a, c) => { let q = Math.abs(a - c); if (q > Math.PI) q = TAU - q; return Math.exp(-((q / 0.6) ** 2)); };
   byId.piston.skin.traverse((o) => { if (o.isMesh && o.material === M.pistonT) worn.push({ g: o.geometry, skirt: true }); }); byId.block.node.traverse((o) => { if (o.isMesh && o.material === M.liner) worn.push({ g: o.geometry }); });
-  for (const q of worn) { const p = q.g.attributes.position.array, L = []; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1] * mm, R = Math.hypot(p[i], p[i + 2]) * mm; if (q.skirt ? R > 33 && y < 11.5 : R < 34.3) { const a = Math.atan2(p[i + 2], p[i]); L.push([i, p[i], p[i + 2], y, angW(a, 0), angW(a, Math.PI), R * 1e-3]); } } q.list = L; }
+  for (const q of worn) { const p = q.g.attributes.position.array, n = q.g.attributes.normal.array, L = [], top = []; q.n0 = n.slice(); for (let i = 0; i < p.length; i += 3) { const y = p[i + 1] * mm, R = Math.hypot(p[i], p[i + 2]) * mm; if (q.skirt && y > 21 && y < 31 && R < 31 && Math.abs(n[i + 1]) > 0.8) top.push([i, p[i + 1], R]); else if (q.skirt ? R > 32.9 : R < 34.3) { const a = Math.atan2(p[i + 2], p[i]); L.push([i, p[i], p[i + 2], y, a, R * 1e-3, Math.hypot(n[i], n[i + 2]) > 0.8]); } } q.list = L; q.top = top; }
   const boreAt = (W, y, k) => { const f = Math.max(0, Math.min(BINS - 1.001, (y * 1e-3 - BORE0) / (BORE1 - BORE0) * BINS - 0.5)), i = Math.floor(f), t = f - i; return W.bore[i * 3 + k] * (1 - t) + W.bore[i * 3 + 3 + k] * t; };
   let wearKey = ''; function wear(W, on, pinY = 0) { { const k = on ? 1 + boreAt(W, pinY * mm + 24.7, 2) / 34e-3 : 1; byId.rings.node.scale.set(k, 1, k); }   // pierścienie rozprężają się do startej ściany
-    const top = Math.max(...W.d), bt = W.bore.reduce((a, b) => Math.max(a, b), 0), key = on ? `${(top * 5e5).toFixed(0)}|${(bt * 5e5).toFixed(0)}|${W.scuff.toFixed(2)}` : 'off'; if (key === wearKey) return; wearKey = key; setWear(W, on);
-    for (const q of worn) { const p = q.g.attributes.position.array; for (const [i, x, z, y, a, b, R] of q.list) { let d = 0;   // fizyka ma odbity x: jej strona −x to +x modelu
-        if (on && q.skirt) { const t = Math.exp(-(((y - 6) / 11.5) ** 2)), u = Math.exp(-(((y + 19) / 11.5) ** 2)); d = -(a * (W.d[0] * t + W.d[1] * u) + b * (W.d[2] * t + W.d[3] * u)); } else if (on) d = a * boreAt(W, y, 0) + b * boreAt(W, y, 1) + boreAt(W, y, 2);
-        const k = 1 + d / R; p[i] = x * k; p[i + 2] = z * k; } q.g.attributes.position.needsUpdate = true; }
+    const top = Math.max(...W.d) + W.crown, bt = W.bore.reduce((a, b) => Math.max(a, b), 0), key = on ? `${(top * 5e5).toFixed(0)}|${(bt * 5e5).toFixed(0)}|${W.scuff.toFixed(2)}` : 'off'; if (key === wearKey) return; wearKey = key; setWear(W, on);
+    const gs = (y, c) => Math.exp(-(((y - c) / 11.5) ** 2)), depth = (skirt, a, y) => { const u = angW(a, 0), v = angW(a, Math.PI);   // fizyka ma odbity x: jej strona −x to +x modelu
+      if (!skirt) return u * boreAt(W, y, 0) + v * boreAt(W, y, 1) + boreAt(W, y, 2); if (y > 11.5) { const t = gs(y, 28); return -(u * W.d[4] + v * W.d[5]) * t; } const t = gs(y, 6), b = gs(y, -19); return -(u * (W.d[0] * t + W.d[1] * b) + v * (W.d[2] * t + W.d[3] * b)); };
+    for (const q of worn) { const p = q.g.attributes.position.array, n = q.g.attributes.normal.array; for (const [i, x, z, y, a, R, side] of q.list) { const d = on ? depth(q.skirt, a, y) : 0, k = 1 + d / R; p[i] = x * k; p[i + 2] = z * k;
+        if (side) { const sg = q.skirt ? 1 : -1, dy = on ? (depth(q.skirt, a, y + 0.2) - depth(q.skirt, a, y - 0.2)) / 0.4e-3 : 0, da = on ? (depth(q.skirt, a + 0.02, y) - depth(q.skirt, a - 0.02, y)) / (0.04 * R) : 0, c = x / R, s = z / R, l = Math.hypot(1, dy, da) * sg; n[i] = (c + s * da) / l; n[i + 1] = -dy / l; n[i + 2] = (s - c * da) / l; } }
+      if (q.skirt) for (const [i, y0, r] of q.top) { const h = r / 31, w = on ? W.crown : 0; p[i + 1] = y0 - w * (1 - h * h) ** 2; const sl = 4 * w * h * (1 - h * h) / 31e-3, l = Math.hypot(1, sl) * Math.sign(q.n0[i + 1]), rr = Math.max(r * 1e-3, 1e-6); n[i] = -sl * p[i] / rr / l; n[i + 1] = 1 / l; n[i + 2] = -sl * p[i + 2] / rr / l; }
+      q.g.attributes.position.needsUpdate = q.g.attributes.normal.needsUpdate = true; }
   }
   return { root, lean, parts, byId, M, pose, wear, dims: { VX, VZ, SEAT, PIV } };
 }

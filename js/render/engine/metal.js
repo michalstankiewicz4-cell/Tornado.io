@@ -12,9 +12,9 @@ export const KINDS = { cast: 0, turned: 1, ground: 2, milled: 3, honed: 4, forge
    które się przenikają (żebra w cylindrze). buildCaps(root) → { group, move(środek) } — raz, po zbudowaniu części; scena musi mieć bufor szablonu. */
 export const CUT = { planes: [new THREE.Plane(new THREE.Vector3(0, 0, -1), 9), new THREE.Plane(new THREE.Vector3(0, -1, 0), 9)], on: false, ghost: 0 };
 const uHeat = { value: 0 }, all = new Set(), caps = [], ghosts = [], BACK = CUT.planes.map((p) => p.clone().negate()), uGhost = { value: 0.5 };
-const uSkirt = { value: new THREE.Vector4() }, uScuff = { value: new THREE.Vector2() }, uBore = { value: Array.from({ length: 40 }, () => new THREE.Vector3()) };
+const uSkirt = { value: new THREE.Vector4() }, uLand = { value: new THREE.Vector2() }, uScuff = { value: new THREE.Vector2() }, uBore = { value: Array.from({ length: 40 }, () => new THREE.Vector3()) };
 /** ślady tarcia: starcie z fizyki [m] → mikrometry w shaderze (płaszcz tłoka: cztery miejsca styku, ściana cylindra: 40 pasów) */
-export function setWear(W, on) { const k = on ? 1e6 : 0; uSkirt.value.set(W.d[0] * k, W.d[1] * k, W.d[2] * k, W.d[3] * k); uScuff.value.set(on ? 1 : 0, on ? Math.sqrt(W.scuff) : 0); uBore.value.forEach((v, i) => v.set(W.bore[i * 3] * k, W.bore[i * 3 + 1] * k, W.bore[i * 3 + 2] * k)); }
+export function setWear(W, on) { const k = on ? 1e6 : 0; uSkirt.value.set(W.d[0] * k, W.d[1] * k, W.d[2] * k, W.d[3] * k); uLand.value.set(W.d[4] * k, W.d[5] * k); uScuff.value.set(on ? 1 : 0, on ? Math.sqrt(W.scuff) : 0); uBore.value.forEach((v, i) => v.set(W.bore[i * 3] * k, W.bore[i * 3 + 1] * k, W.bore[i * 3 + 2] * k)); }
 export const setHeat = (T) => { uHeat.value = T; };
 function apply(m) { if (!m.userData.cut) return; m.clippingPlanes = CUT.on ? CUT.planes : null; m.clipShadows = true; m.needsUpdate = true; }
 const ghostMat = () => new THREE.ShaderMaterial({ uniforms: { uK: uGhost, uCol: { value: new THREE.Color(0x9fc4d8) } }, clipping: true, clippingPlanes: BACK, clipIntersection: true, transparent: true, depthWrite: false,
@@ -70,7 +70,7 @@ float eHeight0(vec3 p, vec3 n) {
 #endif
 }
 #ifdef WEAR
-uniform vec4 uSkirt; uniform vec2 uScuff;
+uniform vec4 uSkirt; uniform vec2 uLand; uniform vec2 uScuff;
 float eAng(float a, float c) { float q = abs(a - c); q = min(q, 6.28318 - q); return exp(-q * q / 0.36); }
 #if WEAR == 2
 uniform vec3 uBore[40];
@@ -78,6 +78,7 @@ uniform vec3 uBore[40];
 // głębokość starcia w punkcie [µm]
 float eWorn(vec3 p) { float th = atan(p.z, p.x), a = eAng(th, 0.0), b = eAng(abs(th), 3.14159), y = p.y * 1000.0, r = length(p.xz) * 1000.0;
 #if WEAR == 1
+  if (y > 11.6) return (a * uLand.x + b * uLand.y) * exp(-(y - 28.0) * (y - 28.0) / 132.0) * step(32.0, r);
   float t = exp(-(y - 6.0) * (y - 6.0) / 132.0), u = exp(-(y + 19.0) * (y + 19.0) / 132.0); return (a * (uSkirt.x * t + uSkirt.y * u) + b * (uSkirt.z * t + uSkirt.w * u)) * step(32.0, r) * step(y, 11.6);
 #else
   float f = clamp((y - 56.0) / 80.5 * 40.0 - 0.5, 0.0, 38.999); int i = int(f); vec3 v = mix(uBore[i], uBore[i + 1], f - float(i)); return (a * v.x + b * v.y + v.z) * step(r, 35.2);
@@ -129,7 +130,7 @@ export function surface(kind, { color = 0xb8bcc0, rough = 0.35, metal = 1, axis 
   const K = KINDS[kind], an = aniso ?? ({ turned: 0.75, ground: 0.45, milled: 0.55, honed: 0.35 })[kind] ?? 0, m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: metal, clearcoat: oil * 0.9 + (kind === 'paint' ? 0.9 : 0), clearcoatRoughness: kind === 'paint' ? 0.09 : 0.16, anisotropy: an, ...rest });
   m.userData.cut = cut || 0; const surf = { value: new THREE.Vector4(pitch, 0, 0, 0) }; m.defines = { ...m.defines };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSurf: surf, uHeat, ...(wear ? { uSkirt, uScuff, uBore } : {}) });
+    Object.assign(s.uniforms, { uSurf: surf, uHeat, ...(wear ? { uSkirt, uLand, uScuff, uBore } : {}) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON;${heat ? 'attribute float heatS; varying float vHeatS;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvOP = position; vON = normal;${heat ? 'vHeatS = heatS;' : ''}`);
     const ax = { x: 'vec3(1.0, 0.0, 0.0)', y: 'vec3(0.0, 1.0, 0.0)', z: 'vec3(0.0, 0.0, 1.0)' }[axis];
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#define KIND ${K}\n#define AXIS ${ax}\n${wear ? `#define WEAR ${wear === 'skirt' ? 1 : 2}\n` : ''}${heat ? '#define HEAT_TINT\nvarying float vHeatS;' : ''}\n${FRAG}`)

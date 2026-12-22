@@ -11,10 +11,10 @@ function orifice(CdA, p1, T1, p2, g) { if (p2 >= p1) return 0; const pr = Math.m
 
 export const MASS = { piston: 0.195, pistonJ: 9e-5, rod: 0.140, rodA: 0.026, rodJ: 1.9e-4, crankJ: 0.0142, valve: 0.074 };
 /* Zużycie: starcie = współczynnik × nacisk × droga × udział styku bez filmu olejowego (prawo Archarda).
-   d — płaszcz tłoka [m]: −x góra, −x dół, +x góra, +x dół; bore — ściana cylindra w BINS pasach od dołu do góry: [strona −x, strona +x, wokół
+   d — tłok [m]: płaszcz −x góra, −x dół, +x góra, +x dół, boki głowicy −x, +x; crown — trwałe ugięcie denka [m]; bore — ściana cylindra w BINS pasach od dołu do góry: [strona −x, strona +x, wokół
    (pierścienie)]; scuff — zatarcia 0…1; h — przepracowane godziny */
-export const BINS = 40, BORE0 = 56e-3, BORE1 = E.deck, WEAR = { skirt: 7e-14, bore: 3e-14, ring: 4e-14, scuff: 1e-9, maxSkirt: 1.1e-3, maxBore: 1.5e-3, yieldSkirt: 3e5, yieldBore: 6e5 };   // yield — siła, od której styk (ok. 3 cm²) wgniata się trwale: twardość 100 i 200 HB
-export const newWear = () => ({ d: [0, 0, 0, 0], bore: new Float64Array(BINS * 3), scuff: 0, h: 0 });
+export const BINS = 40, BORE0 = 56e-3, BORE1 = E.deck, WEAR = { skirt: 7e-14, bore: 3e-14, ring: 4e-14, scuff: 1e-9, maxSkirt: 1.1e-3, maxBore: 1.5e-3, yieldSkirt: 3e5, yieldBore: 6e5, crownYield: 130e6, maxCrown: 5e-3 };   // yield — siła, od której styk (ok. 3 cm²) wgniata się trwale: twardość 100 i 200 HB
+export const newWear = () => ({ d: [0, 0, 0, 0, 0, 0], crown: 0, bore: new Float64Array(BINS * 3), scuff: 0, h: 0 });
 export const binOf = (y) => Math.max(0, Math.min(BINS - 1, Math.floor((y - BORE0) / (BORE1 - BORE0) * BINS)));
 export function createEngine({ mass = {}, wear = newWear() } = {}) {
   const M = { ...MASS, ...mass }, r = E.r, L = E.rod, a = M.rodA, b = L - a, A = E.A;
@@ -25,7 +25,7 @@ export function createEngine({ mass = {}, wear = newWear() } = {}) {
   const rod = { x: 0, y: 0, p: 0, vx: 0, vy: 0, w: 0 }, pis = { x: 0, y: 0, p: 0, vx: 0, vy: 0, w: 0 };
   function place() { const s = Math.sin(S.th), c = Math.cos(S.th), f = phi0(S.th); rod.p = f; rod.x = r * s - a * Math.sin(f); rod.y = r * c + a * Math.cos(f); pis.x = 0; pis.y = r * c + L * Math.cos(f); pis.p = 0; for (const q of [rod, pis]) q.vx = q.vy = q.w = 0; }
   place();
-  const vol = () => E.Vc + A * (r + L - pis.y);
+  const vol = () => E.Vc + A * (r + L - pis.y) + (C.wear ? Math.PI * E.crownR ** 2 * wear.crown / 3 : 0);   // ugięte denko powiększa komorę
   const G = { m: 0, T: 320, fresh: 0, p: P0, burn: null, q: 0, x: 0 }, I = { m: 0, T: 298, p: P0, fresh: 1 }, X = { m: 0, T: 600, p: P0 };
   G.m = P0 * vol() / (R * G.T); I.m = P0 * E.vPlenum / (R * I.T); X.m = P0 * E.vMuffler / (R * X.T); G.fresh = 0;
   const valves = { in: { s: 0, v: 0, lift: 0 }, ex: { s: 0, v: 0, lift: 0 } }, T = { head: 293, cyl: 293, oil: 293, ex: 293, pis: 293 };
@@ -83,13 +83,15 @@ export function createEngine({ mass = {}, wear = newWear() } = {}) {
     // luz na gorąco: tłok i cylinder z aluminium rozszerzają się tak samo, ale tłok jest cieplejszy; luz ujemny — zatarcie
     F.clear = C.clear - 17.5e-6 * E.bore * (T.pis - T.cyl); F.seize = F.clear < 0 ? -F.clear * 2.4e8 * 0.13 : 0; fy -= Math.tanh(v / 0.03) * F.seize;
     const Wx = C.wear ? C.wearX * dt : 0, av = Math.abs(v), dry = 0.12 + 0.88 * Math.exp(-av / 0.7);   // przy zwrotach tłoka film olejowy znika
-    for (let e = 0; e < 2; e++) { const yk = e ? E.skirtB : E.skirtT, x = pis.x - yk * pis.p, vx = pis.vx - yk * pis.w, sd = x < 0 ? 0 : 1, q = sd * 2 + e, bn = binOf(pis.y + yk) * 3, g = Math.max(0, F.clear) / 2 + (C.wear ? wear.d[q] + wear.bore[bn + sd] + wear.bore[bn + 2] : 0), pen = Math.abs(x) - g;
+    for (let e = 0; e < 3; e++) { const yk = e === 0 ? E.skirtT : e === 1 ? E.skirtB : E.land, x = pis.x - yk * pis.p, vx = pis.vx - yk * pis.w, sd = x < 0 ? 0 : 1, q = e < 2 ? sd * 2 + e : 4 + sd, bn = binOf(pis.y + yk) * 3, g = Math.max(0, F.clear) / 2 + (e === 2 ? E.landGap : 0) + (C.wear ? wear.d[q] + wear.bore[bn + sd] + wear.bore[bn + 2] : 0), pen = Math.abs(x) - g;
       if (pen > 0) { const sg = Math.sign(x), Np = WEAR.yieldSkirt / C.softP, Nb = WEAR.yieldBore / C.softB; let N = Math.max(0, 6e7 * pen + 900 * vx * sg);
         // nacisk ponad twardość: materiał płynie — nadmiar wgłębienia zostaje na stałe w miększej części
         if (C.wear && N > Math.min(Np, Nb)) { const lim = Math.min(Np, Nb), dd = Math.min(pen, (N - lim) / 6e7); if (Np <= Nb) wear.d[q] = Math.min(WEAR.maxSkirt, wear.d[q] + dd); else for (let j = -3; j <= 3; j++) { const b = bn / 3 + j; if (b >= 0 && b < BINS) wear.bore[b * 3 + sd] = Math.min(WEAR.maxBore, wear.bore[b * 3 + sd] + dd * (1 - j * j / 12)); } if ((Np <= Nb ? wear.d[q] < WEAR.maxSkirt : wear.bore[bn + sd] < WEAR.maxBore)) N = lim; }
         fx -= sg * N; tp += sg * N * yk; const fr = -sv * N * (0.03 + 0.05 * Math.exp(-av / 0.4)); fy += fr; F.side += sg * N; if (vx * sg > 0.02) acc.slap = Math.max(acc.slap, vx * sg);
         if (Wx) { const J = N * av * dry * Wx; wear.d[q] = Math.min(WEAR.maxSkirt, wear.d[q] + WEAR.skirt * C.softP * J); wear.bore[bn + sd] = Math.min(WEAR.maxBore, wear.bore[bn + sd] + WEAR.bore * C.softB * J * BINS / 14); } } }
     acc.tilt = Math.max(acc.tilt, Math.abs(pis.p));
+    // denko: płyta utwierdzona na obwodzie; powyżej nośności granicznej p = 2,81 σ (t/R)² płynie, a ugięta coraz bardziej usztywnia się jak błona
+    if (C.wear && wear.crown < WEAR.maxCrown) { const pl = 2.81 * WEAR.crownYield / C.softP * (E.crownT / E.crownR) ** 2 * (1 + 2 * wear.crown / E.crownT), over = (G.p - P0) / pl - 1; if (over > 0) wear.crown = Math.min(WEAR.maxCrown, wear.crown + Math.min(3, over) * 0.05 * dt); }
     if (Wx) { wear.h += Wx / 3600; if (C.has.rings) { const bn = binOf(pis.y + 24.7e-3) * 3 + 2; wear.bore[bn] = Math.min(WEAR.maxBore, wear.bore[bn] + WEAR.ring * C.softB * ringN * av * dry * Wx * BINS / 14); }
       if (F.seize) { const J = F.seize * av * dt; wear.scuff = Math.min(1, wear.scuff + J * 1.2e-4); for (let e = 0; e < 4; e++) wear.d[e] = Math.min(WEAR.maxSkirt, wear.d[e] + WEAR.scuff * J); } }   // zacieranie: w czasie rzeczywistym, bez przyspieszenia
     const wS = Math.tanh(w / 2), Tf = wS * (0.22 + 0.003 * F.main * E.journal / 2) + 0.0009 * visc * w + (C.has.fan ? 2.6e-6 * w * w * wS : 0);   // uszczelniacze i rozrząd, łożyska, olej, wentylator
