@@ -72,6 +72,6 @@ Dopasowanie:
 
 W tej kolejności:
 
-1. **Mieszanie genów ptaków** — podobnie jak mieszanie genów roślin w `labs/genetics.html`. Pierwszy ptak: gołąb
-   (`js/models/life/creatures/pigeon.js`).
-2. **Mieszanie genów roślin i ptaków** — dopiero po punkcie 1.
+1. **Mieszanie genów zwierząt** — podobnie jak mieszanie genów roślin w `labs/genetics.html`. Zwierzęta, które już są:
+   chomik i gołąb (`js/models/life/creatures/`), dżdżownica i ślimak (`js/models/terrarium/fauna.js`).
+2. **Mieszanie genów roślin i zwierząt** — dopiero po punkcie 1.
