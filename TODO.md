@@ -72,6 +72,8 @@ Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według pr
 - **Renowacja zardzewiałego narzędzia** (właściciel, 2026-12-21).
 - **Odlewanie metalu** (właściciel, 2026-12-21).
 - **Drukarka 3D** (właściciel, 2026-12-21).
+- **Blackjack do nauki liczenia kart** (właściciel, 2026-12-22: „potem zrobimy grę w blackjacka do nauki liczenia kart, różne
+  przygotowane tasowania kart, aby zrozumieć, przykłady, analogie, wzory, matma, aby jak najłatwiej wyjaśnić”).
 
 ## Genetyka zwierząt (właściciel, 2026-12-22; wpis na blogu GameLaboratory „Dziesięć zwierząt i jedno pytanie o DNA”)
 
