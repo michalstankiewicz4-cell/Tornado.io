@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.114.0 — 2026-12-22
+- Nowe laboratorium: **Chomik** (`labs/hamster.html` 0.1.0; prośba właściciela: „zrób proszę chomika z researchu, ale
+  bez dorastania”) — dorosły chomik syryjski (*Mesocricetus auratus*): wymiary, umaszczenie, oddech i chód z badań
+  (`docs/labs/hamster.md`). Śpi, stoi, węszy, idzie, biegnie kłusem; dwa umaszczenia, długość włosa, osobnik.
+- Sierść warstwowa na zginanym ciele (porusza się ze szkieletem), chód małego gryzonia `js/models/life/move/rodent.js`:
+  długość i częstość kroku z prędkości.
+- Przełącznik kamery **Normalna / Izo** (prośba właściciela): rzut izometryczny bez perspektywy, stałe pochylenie.
+- Doktor modeli: chomik w czterech pozach (`life/`).
+
 ## 0.113.0 — 2026-12-22
 - Terrarium 0.4.0 (prośba właściciela: „dodaj nakarm”): przycisk **Nakarm** — 20 / 50 / 100 / 200 mg suszonych
   opadłych liści na ziemię (pokarm dżdżownic, ślimaków, równonogów; pleśń też z nich korzysta), bilans węgla liczy

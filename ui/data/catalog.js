@@ -201,6 +201,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#1c2a20", "#0b100c"], "svg": "<rect x=\"62\" y=\"26\" width=\"76\" height=\"14\" rx=\"3\" fill=\"#c9a54a\"/><rect x=\"56\" y=\"40\" width=\"88\" height=\"86\" rx=\"12\" fill=\"#9fb8b0\" fill-opacity=\"0.25\" stroke=\"#cfe0da\" stroke-width=\"2\"/><rect x=\"58\" y=\"108\" width=\"84\" height=\"16\" fill=\"#8a5436\"/><rect x=\"58\" y=\"90\" width=\"84\" height=\"18\" fill=\"#3a2a1c\"/><ellipse cx=\"80\" cy=\"88\" rx=\"14\" ry=\"5\" fill=\"#5f8f3a\"/><path d=\"M110 90Q104 66 96 58M110 90Q116 66 126 60M110 90Q110 70 112 54\" stroke=\"#3f7a2a\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"74\" cy=\"52\" r=\"2\" fill=\"#e8f0ee\"/><circle cx=\"128\" cy=\"64\" r=\"2.5\" fill=\"#e8f0ee\"/><circle cx=\"66\" cy=\"70\" r=\"1.6\" fill=\"#e8f0ee\"/>" }
     },
     {
+      "file": "labs/hamster.html",
+      "cat": "life",
+      "name": "Hamster",
+      "namePl": "Chomik",
+      "doc": "docs/labs/hamster.md",
+      "desc": "An adult Syrian hamster (Mesocricetus auratus): size, coat, breathing and gait from published measurements. Layered fur that moves with the body; it sleeps, stands, sniffs, walks and trots, with stride length and frequency following from the speed. Normal or isometric camera.",
+      "descPl": "Dorosły chomik syryjski (Mesocricetus auratus): wielkość, umaszczenie, oddech i chód z opublikowanych pomiarów. Sierść warstwowa, która porusza się z ciałem; chomik śpi, stoi, węszy, idzie i biegnie kłusem, a długość i częstość kroku wynikają z prędkości. Kamera normalna albo izometryczna.",
+      "kind": "lab",
+      "kit": "LifeKit",
+      "phrases": ["chomik", "chomik syryjski", "zwierzęta", "gryzoń", "sierść", "futro", "chód", "kłus", "hamster", "izometryczna"],
+      "saved": ["tornado.hamster."],
+      "art": { "bg": ["#b9a07a", "#6a5238"], "svg": "<ellipse cx=\"108\" cy=\"78\" rx=\"48\" ry=\"30\" fill=\"#c08a4e\"/><ellipse cx=\"104\" cy=\"98\" rx=\"40\" ry=\"10\" fill=\"#efe6d6\"/><circle cx=\"66\" cy=\"52\" r=\"9\" fill=\"#6b5751\"/><ellipse cx=\"60\" cy=\"74\" rx=\"24\" ry=\"19\" fill=\"#b87b42\"/><circle cx=\"54\" cy=\"70\" r=\"4\" fill=\"#120c0a\"/><circle cx=\"37\" cy=\"78\" r=\"3\" fill=\"#c98a86\"/><path d=\"M66 86L88 92\" stroke=\"#1d1713\" stroke-width=\"5\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

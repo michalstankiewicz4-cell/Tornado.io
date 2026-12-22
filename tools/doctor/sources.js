@@ -263,3 +263,21 @@ for (const [id, [o, days]] of Object.entries(TERR)) models.push({
   id: `terrarium/${id}`, label: `Terrarium w słoiku (${id})`, family: 'terrarium',
   build: () => { const T = createTerrarium(o); if (days) stepTerrarium(T, days * 86400); const m = createTerrariumMesh(T); return done(m.group, { ground: 0, planeEps: 0.0002 }); },
 });
+
+// chomik syryjski (js/models/life/creatures/hamster.js) w ruchu i w spoczynku: bryła zginana zamrożona w pozie (warstwy
+// sierści to shader na tej samej bryle — pomijane)
+import { LifeKit } from '../../js/models/life/lifekit.js';
+import '../../js/models/life/creatures/hamster.js';
+for (const [id, st] of [['stand', { speed: 0 }], ['walk', { speed: 0.12, curv: 2.2 }], ['run', { speed: 0.6, curv: 2.2 }], ['sleep', { speed: 0, sleep: 1 }]]) models.push({
+  id: `life/hamster-${id}`, label: `Chomik syryjski (${id})`, family: 'life',
+  build: () => {
+    const c = LifeKit.build('hamster', { shells: 8, morph: 1, seed: 1 }); for (let t = 0; t < 3; t += 1 / 60) c.animate(t, 1 / 60, st);
+    c.group.updateMatrixWorld(true);
+    c.shells.forEach((m) => c.group.remove(m));
+    const src = c.meshes[0], g = src.geometry.clone(), p = g.attributes.position, v = src.position.clone(); src.skeleton.update();
+    for (let i = 0; i < p.count; i++) { src.getVertexPosition(i, v); p.setXYZ(i, v.x, v.y, v.z); }
+    for (const a of ['skinIndex', 'skinWeight']) g.deleteAttribute(a); g.computeVertexNormals();
+    const skin = new src.constructor.__proto__(g, src.material); skin.name = 'skin'; c.group.remove(src); c.group.add(skin);
+    return done(c.group, { ground: 0, planeEps: 0.0002 });
+  },
+});

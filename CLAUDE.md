@@ -137,6 +137,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   Dżdżownice i ślimaki (2026-12-22): bilans osobnika w `animals()` (liczby ze źródeł w docs), wygląd
   `js/models/terrarium/fauna.js`; rośliny opierają się o szkło (`chain`, `ellipse` z `wall` w terrarium-mesh.js).
 
+- Chomik syryjski (2026-12-22): `labs/hamster.html` (`js/labs/hamster/hamster.js`, opis i źródła `docs/labs/hamster.md`)
+  — model `js/models/life/creatures/hamster.js` na LifeKit (kopia z GameLaboratory), chód `js/models/life/move/rodent.js`
+  (krok z prędkości, przeliczony z pomiarów myszy), sierść w warstwach na tym samym szkielecie. Tylko dorosły (właściciel).
+  Doktor `life/`. SkinKit (`js/render/skin/`) i `quad.js` skopiowane, chomik ich nie używa.
+
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
 - Budynek = części (HouseKit): każda to wielokąt wypukły wyciągnięty na grubość, z materiałem i podporami.
