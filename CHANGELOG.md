@@ -6,6 +6,7 @@
   liczba; podpisy na stole i na przyciskach.
 - **Podpowiedź** wyjaśnia, dlaczego taki ruch, także z liczenia: co zmienia liczba i od jakiej wartości decyzja byłaby inna.
 - Okno **Dla początkujących**: zasady gry i liczenie kart od zera, krok po kroku, z przykładem, ściągą i słowniczkiem.
+- Gdy objaśnienie jest długie, stół zsuwa się niżej i karty krupiera zostają widoczne.
 - Poprawka: po przetasowaniu w trakcie gry but, taca i pasek zaczynają od nowa.
 
 ## 0.128.0 — 2026-12-22
