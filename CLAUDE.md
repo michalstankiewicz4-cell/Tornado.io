@@ -141,6 +141,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   — model `js/models/life/creatures/hamster.js` na LifeKit (kopia z GameLaboratory), chód `js/models/life/move/rodent.js`
   (krok z prędkości, przeliczony z pomiarów myszy), sierść w warstwach na tym samym szkielecie. Tylko dorosły (właściciel).
   Doktor `life/`. SkinKit (`js/render/skin/`) i `quad.js` skopiowane, chomik ich nie używa.
+- Gołąb skalny (2026-12-22): `labs/pigeon.html` (`js/labs/pigeon/pigeon.js`, opis i źródła `docs/labs/pigeon.md`) — model
+  `js/models/life/creatures/pigeon.js` na LifeKit, ruch `js/models/life/move/bird.js` (chód z kiwaniem głową, lot). Każda
+  lotka to osobna instancja ustawiana z kątów skrzydła (`wing(pose)`); pasy i brzegi to pola piór w shaderze, nie malunek
+  na skrzydle. Widok szkieletu wspólny z chomikiem: `js/labs/shared/bone-view.js`. Doktor `life/`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

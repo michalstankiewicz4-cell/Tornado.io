@@ -215,6 +215,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#b9a07a", "#6a5238"], "svg": "<ellipse cx=\"108\" cy=\"78\" rx=\"48\" ry=\"30\" fill=\"#c08a4e\"/><ellipse cx=\"104\" cy=\"98\" rx=\"40\" ry=\"10\" fill=\"#efe6d6\"/><circle cx=\"66\" cy=\"52\" r=\"9\" fill=\"#6b5751\"/><ellipse cx=\"60\" cy=\"74\" rx=\"24\" ry=\"19\" fill=\"#b87b42\"/><circle cx=\"54\" cy=\"70\" r=\"4\" fill=\"#120c0a\"/><circle cx=\"37\" cy=\"78\" r=\"3\" fill=\"#c98a86\"/><path d=\"M66 86L88 92\" stroke=\"#1d1713\" stroke-width=\"5\"/>" }
     },
     {
+      "file": "labs/pigeon.html",
+      "cat": "life",
+      "name": "Pigeon",
+      "namePl": "Gołąb",
+      "doc": "docs/labs/pigeon.md",
+      "desc": "An adult rock dove (Columba livia), the wild form of the city pigeon: size, plumage, walk and wingbeat from published measurements. Real flight feathers on a wing that folds at its joints, neck gloss computed from thin-film interference; it stands, pecks, walks bobbing its head, takes off, flies, glides and lands.",
+      "descPl": "Dorosły gołąb skalny (Columba livia), dzika forma gołębia miejskiego: wielkość, upierzenie, chód i uderzenia skrzydeł z opublikowanych pomiarów. Prawdziwe lotki na skrzydle składanym w stawach, połysk szyi liczony z interferencji; stoi, dziobie, idzie i kiwa głową, startuje, leci, szybuje i ląduje.",
+      "kind": "lab",
+      "kit": "LifeKit",
+      "phrases": ["gołąb", "gołąb skalny", "ptak", "pióra", "skrzydła", "lot", "szybowanie", "kiwanie głową", "zwierzęta", "pigeon", "bird"],
+      "saved": ["tornado.pigeon."],
+      "art": { "bg": ["#b8c2c8", "#8a7656"], "svg": "<path d=\"M70 60Q96 48 134 82L166 104L128 100Q96 112 74 94Z\" fill=\"#9aa3af\"/><path d=\"M104 70L116 94M122 78L132 96\" stroke=\"#1c1e22\" stroke-width=\"6\"/><path d=\"M64 44Q78 52 80 78Q70 84 66 72Z\" fill=\"#3f8a5a\"/><path d=\"M66 66Q74 78 72 92Q64 84 66 66Z\" fill=\"#7a4a94\"/><circle cx=\"66\" cy=\"40\" r=\"12\" fill=\"#4d5662\"/><circle cx=\"63\" cy=\"38\" r=\"2.6\" fill=\"#d9541a\"/><path d=\"M55 40L42 44L55 45Z\" fill=\"#33363b\"/><path d=\"M88 104V122M100 104V122M80 122H94M92 122H108\" stroke=\"#b5493f\" stroke-width=\"3\"/>" }
+    },
+    {
       "file": "labs/streets.html",
       "cat": "world",
       "name": "Streets lab",

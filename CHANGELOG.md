@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.116.0 — 2026-12-22
+- Nowe laboratorium: **Gołąb** (`labs/pigeon.html` 0.1.0; prośba właściciela: „może teraz ptaka, chyba gołąb”) — dorosły
+  gołąb skalny (*Columba livia*) z badań (`docs/labs/pigeon.md`): stoi, dziobie, idzie z kiwaniem głową, startuje, leci,
+  szybuje, ląduje. Przełącznik kamery Normalna / Izo i widok szkieletu jak u chomika.
+- Pióra jako osobne blaszki; lotki i sterówki w prawdziwej liczbie, skrzydło składane w stawach, pasy z ciemnych pól
+  piór, połysk szyi z interferencji w warstwie keratyny.
+- Ruch ptaka `js/models/life/move/bird.js`; widok szkieletu wspólny: `js/labs/shared/bone-view.js`.
+- Doktor modeli: gołąb w pięciu pozach (`life/`).
+
 ## 0.115.0 — 2026-12-22
 - Chomik 0.2.0 (prośba właściciela: „widok szkieletu postaci, znaczy te kreski”): przycisk **Szkielet** — kreski kości
   i kropki stawów na wierzchu sierści, prosto ze szkieletu, którym rusza chód (tułów żółty, lewe nogi niebieskie,

@@ -268,16 +268,24 @@ for (const [id, [o, days]] of Object.entries(TERR)) models.push({
 // sierści to shader na tej samej bryle — pomijane)
 import { LifeKit } from '../../js/models/life/lifekit.js';
 import '../../js/models/life/creatures/hamster.js';
-for (const [id, st] of [['stand', { speed: 0 }], ['walk', { speed: 0.12, curv: 2.2 }], ['run', { speed: 0.6, curv: 2.2 }], ['sleep', { speed: 0, sleep: 1 }]]) models.push({
-  id: `life/hamster-${id}`, label: `Chomik syryjski (${id})`, family: 'life',
-  build: () => {
-    const c = LifeKit.build('hamster', { shells: 8, morph: 1, seed: 1 }); for (let t = 0; t < 3; t += 1 / 60) c.animate(t, 1 / 60, st);
+const frozen = (c) => {   // zginana bryła zamrożona w pozie jako zwykła siatka
     c.group.updateMatrixWorld(true);
-    c.shells.forEach((m) => c.group.remove(m));
     const src = c.meshes[0], g = src.geometry.clone(), p = g.attributes.position, v = src.position.clone(); src.skeleton.update();
     for (let i = 0; i < p.count; i++) { src.getVertexPosition(i, v); p.setXYZ(i, v.x, v.y, v.z); }
     for (const a of ['skinIndex', 'skinWeight']) g.deleteAttribute(a); g.computeVertexNormals();
     const skin = new src.constructor.__proto__(g, src.material); skin.name = 'skin'; c.group.remove(src); c.group.add(skin);
     return done(c.group, { ground: 0, planeEps: 0.0002 });
+};
+for (const [id, st] of [['stand', { speed: 0 }], ['walk', { speed: 0.12, curv: 2.2 }], ['run', { speed: 0.6, curv: 2.2 }], ['sleep', { speed: 0, sleep: 1 }]]) models.push({
+  id: `life/hamster-${id}`, label: `Chomik syryjski (${id})`, family: 'life',
+  build: () => {
+    const c = LifeKit.build('hamster', { shells: 8, morph: 1, seed: 1 }); for (let t = 0; t < 3; t += 1 / 60) c.animate(t, 1 / 60, st);
+    c.shells.forEach((m) => c.group.remove(m)); return frozen(c);
   },
+});
+// gołąb skalny (js/models/life/creatures/pigeon.js): na ziemi i w locie (pióra pokrywowe to rząd blaszek na bryle — pomijane)
+import '../../js/models/life/creatures/pigeon.js';
+for (const [id, st, sec] of [['stand', { act: 'stand' }, 1], ['walk', { act: 'walk', speed: 0.3, curv: 0.4 }, 2.1], ['peck', { act: 'peck' }, 2.4], ['fly', { act: 'fly', speed: 11 }, 4.02], ['glide', { act: 'glide', speed: 14 }, 5]]) models.push({
+  id: `life/pigeon-${id}`, label: `Gołąb skalny (${id})`, family: 'life',
+  build: () => { const c = LifeKit.build('pigeon', { seed: 1 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); return frozen(c); },
 });

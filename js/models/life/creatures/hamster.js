@@ -255,7 +255,7 @@ function build(P, opts) {
     const fl = Math.max(0, Math.sin(t * 0.8)) ** 40; ears.forEach((e, i) => { const R = e.userData.rest; e.rotation.set(R[0] - 0.40 * q.sleep + (i ? 0.25 : 0) * fl, R[1], R[2]); });
     this.wh += dt * 8 * Math.PI * 2; const amp = (0.05 + 0.20 * Math.max(q.sniff, q.m * 0.7)) * (1 - q.sleep); whiskers.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * amp * (0.5 + 0.5 * Math.sin(this.wh)); });
   } };
-  const cre = { group, rig, dims, mats, skeleton: skel, meshes: meshes.concat(shells), eyes, params: P, face, fur, shells, info: { mass, length: dims.length, morph: M, footLen: S(0.0187), ear: S(0.0205) } };
+  const cre = { group, rig, dims, mats, skeleton: skel, meshes: meshes.concat(shells), eyes, params: P, face, fur, shells, tips: [["head", 0, S(0.0305) - hp.y, S(0.069) - hp.z], ...LD.map((g, i) => ["foot" + LN[i], 0, -g.ank, g.ball])], info: { mass, length: dims.length, morph: M, footLen: S(0.0187), ear: S(0.0205) } };
   return cre;
 }
 window.HamsterKit = { MORPHS };

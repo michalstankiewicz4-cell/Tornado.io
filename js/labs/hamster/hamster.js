@@ -6,6 +6,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { LifeKit } from '../../models/life/lifekit.js';
 import { HamsterKit } from '../../models/life/creatures/hamster.js';
+import { makeBoneView } from '../shared/bone-view.js';
 import { loadState } from '../shared/saved.js';
 import { T, translateDom } from '../building/lang.js';
 
@@ -72,28 +73,7 @@ function build() {
   ham = LifeKit.build('hamster', { morph: S.morph, hair: S.hair, shells: S.shells, seed: S.seed }); if (q) ham.q = q;
   walker.add(ham.group); ham.animate(time, 0, state()); info(); setUI();
 }
-// szkielet: kreska od stawu do stawu nadrzędnego (kości, którymi rusza chód) i kropka w każdym stawie, na wierzchu
-// sierści; stopa ma kreskę do poduszek palców, głowa do nosa. Kolory: tułów, lewe nogi, prawe nogi
-const boneView = (() => {
-  const g = new THREE.Group(), N = 48, mat = () => new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false });
-  const lines = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, 0.5, 0), mat(), N), dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), mat(), N);
-  lines.renderOrder = 1000; dots.renderOrder = 1001; for (const m of [lines, dots]) { m.frustumCulled = false; g.add(m); } scene.add(g);
-  const COL = { body: new THREE.Color('#ffd36a'), L: new THREE.Color('#5fd0ff'), R: new THREE.Color('#ff7f9a') }, UP = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), M = new THREE.Matrix4();
-  return { group: g, update(px) {
-    g.visible = S.bones; if (!S.bones) return;
-    walker.updateMatrixWorld(true); const w = Math.max(0.0003, px * 1.3), K = ham.skeleton; let n = 0, k = 0;
-    const line = (c) => { d.subVectors(b, a); const l = d.length(); if (l < 1e-6) return; M.compose(a, q.setFromUnitVectors(UP, d.divideScalar(l)), sc.set(w, l, w)); lines.setMatrixAt(n, M); lines.setColorAt(n++, c); };
-    for (const o of K.bones) {
-      const c = /^(hip|knee|foot)L/.test(o.name) ? COL.L : /^(hip|knee|foot)R/.test(o.name) ? COL.R : COL.body;
-      o.getWorldPosition(b); M.compose(b, q.identity(), sc.setScalar(w * 2.4)); dots.setMatrixAt(k, M); dots.setColorAt(k++, c);
-      if (o.parent && o.parent.isBone) { o.parent.getWorldPosition(a); line(c); }
-    }
-    const tip = (o, x, y, z, c) => { o.getWorldPosition(a); o.localToWorld(b.set(x, y, z)); line(c); };
-    ham.rig.legs.forEach((l) => tip(l.foot, 0, -l.ank, l.ball, l.foot.name[4] === 'L' ? COL.L : COL.R));
-    const h = K.abs.head, s = ham.dims.s; tip(ham.rig.head, 0, 0.0305 * s - h.y, 0.069 * s - h.z, COL.body);
-    lines.count = n; dots.count = k; for (const m of [lines, dots]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
-  } };
-})();
+const boneView = makeBoneView(scene);
 function setBones(on) { S.bones = on; save(); $('bones').classList.toggle('on', on); }
 $('bones').onclick = () => setBones(!S.bones);
 const state = () => { const a = ACTS[S.act]; return { speed: a.speed ? S.speed : 0, sleep: a.sleep || 0, sniff: a.sniff || 0, curv: 1 / RING }; };
@@ -163,7 +143,7 @@ function draw() {
   // włos nie cieńszy niż ok. 1,3 piksela (inaczej migotanie) — skokami co √2, żeby wzór nie pływał przy małych ruchach
   const px = 2 * half / renderer.domElement.height, want = Math.max(0.00033, px * 3);
   ham.fur.uCell.value = 0.00033 * Math.pow(2, Math.round(Math.log2(want / 0.00033) * 2) / 2);
-  boneView.update(px);
+  boneView.update(S.bones, walker, ham.skeleton, ham.tips, px);
   if (window.LabPerf) window.LabPerf.begin(renderer);
   look.render(scene, camera);
   if (window.LabPerf) window.LabPerf.end(renderer);
