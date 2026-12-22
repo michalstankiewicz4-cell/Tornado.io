@@ -49,6 +49,18 @@ Dopasowanie:
 - **Chodzenie po kuźni** (właściciel, 2026-12-21) — zamiast samego obracania się między stanowiskami (A / D).
 - **Prasa hydrauliczna** (właściciel, 2026-12-21).
 
+## Terrarium w słoiku (`labs/terrarium.html`, opis `docs/labs/terrarium.md`)
+
+- **Urealnienie biologiczne** (właściciel, 2026-12-22: „potem to urealnimy biologicznie”). Do zastąpienia danymi ze
+  źródeł albo do dopisania (dziś założenia, wypisane w opisie):
+  - ślimak: kształt muszli (spirala, skręty) i ciała z pomiarów, ruch w słoiku z badań zachowania;
+  - dżdżownice: oddychanie spada przy głodzie (Świątek, Bednarska 2019) i przy CO₂ od 0,4 % (o ile — do znalezienia),
+    rozmnażanie (kokony, wylęg — dane Venter, Reinecke 1988 już są);
+  - brak tlenu: stała ograniczenia K (dziś 2 % O₂) i przeżycie zwierząt w niedotlenieniu ze źródeł, rozkład beztlenowy
+    (fermentacja, metan);
+  - rośliny: szkodliwość wysokiego CO₂, liście przy szkle z siłą i sprężystością (dziś sama geometria);
+  - pleśń: gatunki zamiast jednej puli.
+
 ## Nowe laboratoria — pomysły
 
 - **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).
