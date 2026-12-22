@@ -1,8 +1,9 @@
 # Zmiany
 
 ## 0.119.1 — 2026-12-22
-- Doktor na całym poligonie (prośba właściciela): 472 modele, 0 błędów; zwierzęta także bez ostrzeżeń — tęczówka gadów
-  i płazów nie nachodzi już na oczodół.
+- Doktor na całym poligonie (prośba właściciela): 472 modele, 0 błędów; 103 ostrzeżenia, głównie tekstury elementów mechanicznych
+  i rośliny. U zwierząt dwa: oko zwinki i padalca leży ok. 0,1–0,2 mm od oczodołu, czyli na progu doktora — na obrazie
+  bez śladu, zostawione.
 - Dokumentacja: kuźnia, terrarium i dziesięć zwierząt w `README.md`, rozdział „Zwierzęta” w `docs/tools/doctor.md`, następny
   temat (rakiety z części) w `TODO.md`. Wpis o zwierzętach na blogu GameLaboratory.
 
