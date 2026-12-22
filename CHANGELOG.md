@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.124.0 — 2026-12-22
+- Silnik spalinowy 0.3.0 (prośba właściciela): **Miękkość tłoka** i **Miękkość cylindra** — miękki materiał szybciej się ściera, a od mocnych
+  uderzeń trwale wgniata, więc deformacje widać po kilku sekundach. Pierścienie rozprężają się do startej ściany.
+
 ## 0.123.0 — 2026-12-22
 - Silnik spalinowy 0.2.0 (prośba właściciela): przycisk **Ślady tarcia** — płaszcz tłoka i ściana cylindra ścierają się tam, gdzie fizyka daje
   nacisk, z rysami, utratą śladów obróbki i zatarciami. Starcie odkształca bryły i powiększa luz, więc zużyty tłok mocniej stuka. Tempo

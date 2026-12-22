@@ -30,7 +30,7 @@ są własne, bez znaków firmowych.
 - **Ustawienia:** obroty, obciążenie, wyprzedzenie zapłonu, luzy zaworów, temperatura, **średnica tłoka** 66,000–67,995 mm (cylinder 68 mm).
 - **Ślady tarcia** (okno Silnik): pokazuje zużycie płaszcza tłoka i ściany cylindra i zaczyna je liczyć. **Tempo zużycia** od prawdziwego do
   1 s = 1000 godzin; **Nowy tłok i cylinder** zeruje, tak samo jak zmiana średnicy tłoka. Po rozebraniu silnika zużyty tłok można obejrzeć na
-  stole. Wyłączony przycisk: części jak nowe, zużycie nie rośnie.
+  stole. **Miękkość tłoka** i **Miękkość cylindra** (× 1 do × 316) przyspieszają deformacje. Wyłączony przycisk: części jak nowe, zużycie nie rośnie.
 - Dla AI: `EngineApi` — `set`, `part`, `next`, `all`, `pull`, `stop`, `wear`, `renew`, `advance`, `frame`, `pause`, `view`, `state`, `sim`, `kit`.
 
 ## Co liczy
@@ -80,6 +80,10 @@ sięgają, zostaje niestarty próg. Starcie wraca do fizyki: powiększa luz, wi�
 Bryły odkształcają się w prawdziwej skali, dlatego sam kształt widać dopiero przy dziesiątych częściach milimetra; wcześniej widać rysy, utratę
 śladów toczenia i zatarcia. Zacieranie zostawia ciemne smugi i nie podlega przyspieszeniu.
 
+**Miękkość** dzieli twardość materiału. Miękki szybciej się ściera, a gdy siła uderzenia przekroczy twardość styku, wgniata się trwale — zawsze
+część, która ustępuje pierwsza. Zwykły silnik do tego nie dochodzi; przy 7 N·m tłok zaczyna się wgniatać dopiero gdzieś między × 100 a × 316,
+a wtedy rosnący luz wzmacnia uderzenia i zniszczenie samo przyspiesza. Starcie jest ograniczone: płaszcz do 1,1 mm, ściana do 1,5 mm.
+
 ## Powierzchnie
 
 Ślady obróbki liczy shader z położenia punktu na części, w metrach, zamiast z tekstury i rozwiniętych UV. Nie ma szwów, rozciągnięć ani
@@ -128,6 +132,7 @@ dostał `setStencil(on)`; inne strony go nie używają.
   nie zacierał. Rozszerzalność tłoka i cylindra jednakowa (17,5 µm/(m·K)), o zatarciu decyduje różnica temperatur.
 - Zużycie: współczynniki dobrane tak, żeby luz doszedł do granicy z instrukcji (0,12 mm) po kilku tysiącach godzin. Podział na miejsca
   wynika z fizyki, tempo jest założone. Zużycia pierścieni, krzywek i łożysk nie ma.
+- Twardość styku: tłok 100 HB, tuleja 200 HB, pole styku 3 cm². Miękkość zmienia tylko twardość, nie sprężystość ani wytrzymałość.
 - Siła zatarcia: nacisk 240 N na mikrometr wcisku, tarcie 0,13.
 - Zbiornika paliwa, cięgien regulatora i pracy oleju nie ma w modelu; mieszanka jest zawsze właściwa.
 

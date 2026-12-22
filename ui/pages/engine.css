@@ -21,3 +21,6 @@
 .wearRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 10px; font-size: 12px; }
 .wearRow[hidden] { display: none; }
 .wearRow label { display: inline-flex; align-items: center; gap: 6px; }
+.wearRow .softL { display: grid; grid-template-columns: 9.4em 1fr auto; inline-size: 100%; }
+.wearRow .softL input { inline-size: 100%; min-inline-size: 0; }
+.wearRow .softL output { font-family: var(--mono); min-inline-size: 6.4em; text-align: end; color: var(--dim); }
