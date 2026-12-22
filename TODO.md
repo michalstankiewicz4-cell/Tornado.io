@@ -67,3 +67,11 @@ Dopasowanie:
 - **Renowacja zardzewiałego narzędzia** (właściciel, 2026-12-21).
 - **Odlewanie metalu** (właściciel, 2026-12-21).
 - **Drukarka 3D** (właściciel, 2026-12-21).
+
+## Genetyka zwierząt (właściciel, 2026-12-22)
+
+W tej kolejności:
+
+1. **Mieszanie genów ptaków** — podobnie jak mieszanie genów roślin w `labs/genetics.html`. Pierwszy ptak: gołąb
+   (`js/models/life/creatures/pigeon.js`).
+2. **Mieszanie genów roślin i ptaków** — dopiero po punkcie 1.
