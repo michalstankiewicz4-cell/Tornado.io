@@ -165,6 +165,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   składania wynika z nich. Materiał z polem `cut` jest przecinany i prześwietlany, bez niego (części ruchome) zostaje cały.
   Zużycie (`newWear()`, `WEAR`) liczy się w kroku fizyki z nacisku i drogi, obraz (`kit.wear`, `setWear`) tylko je czyta. Po zmianie fizyki
   sprawdzić moment przy 2500 (dane 10,3 N·m) i moc przy 3600 obr/min (3,6 kW).
+- Laboratorium losowości (2026-12-22): `labs/randomness.html` (`js/labs/randomness/`, opis i źródła `docs/labs/randomness.md`) — fizyka
+  `js/behaviors/random/` (bez Three.js; `throwDie(p)`, `dropPick`), kostka z dowolnymi ścięciami `js/models/random/die-mesh.js`, zamsz
+  `js/render/materials/suede.js`. Przypadek tylko w `hand()` — sam rzut ma być w pełni wyznaczony. π nie używać w losowaniu wykałaczek. Po
+  zmianie fizyki: ten sam rzut dwa razy = ten sam wynik, zgodność przy mniejszym kroku, bezwładność sześcianu m·a²/6. Doktor `random/`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu
 

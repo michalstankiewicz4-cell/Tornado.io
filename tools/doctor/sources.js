@@ -334,6 +334,12 @@ rk('nose', 'sama głowica', {}, () => ({ ids: new Set(['nose']), y0: 0, y1: 0 })
 models.push({ id: 'rocket/pad', label: 'Wyrzutnia', family: 'rocket', build: () => done(G_(makePad(rocketGeometry({}), rkMats(), 0.9, 0.035)), { planeEps: 0.0002, ground: 0 }) }, { id: 'rocket/cradle', label: 'Podpórki', family: 'rocket', build: () => done(G_(makeCradle(rocketGeometry({}), rkMats())), { planeEps: 0.0002, ground: 0 }) }, { id: 'rocket/hangar', label: 'Hangar', family: 'rocket', build: () => done(G_(makeHangar(rkMats()).group), { planeEps: 0.002, ground: 0 }) });
 models.push({ id: 'rocket/chute', label: 'Spadochron złożony', family: 'rocket', build: () => done(G_(foldedChute(rocketGeometry({})))) });
 
+// laboratorium losowości (js/models/random/): kostka cała i ścięta, wykałaczka
+import { buildDie, pickGeometry } from '../../js/models/random/die-mesh.js';
+import { dieShape, NOCUT } from '../../js/behaviors/random/die.js';
+for (const [id, label, cuts] of [['die', 'Kostka', NOCUT], ['die-flat', 'Kostka ścięta 4 mm', '0,0,0;0,0,0;0,0,0;0,0,0;0,0,0;4,0,0'], ['die-tilt', 'Kostka ścięta skośnie', '0,0,0;0,0,0;0,0,0;0,0,0;0,0,0;5,30,45'], ['die-many', 'Kostka ścięta z sześciu stron', '1,10,0;2,20,60;1,30,120;2,15,200;1.5,25,300;3,35,20']]) models.push({ id: `random/${id}`, label, family: 'random', build: () => done(G_(buildDie(dieShape(cuts)).group), { planeEps: 0.00001 }) });
+models.push({ id: 'random/pick', label: 'Wykałaczka', family: 'random', build: () => done(G_(new THREE.Mesh(pickGeometry(0.065), new THREE.MeshStandardMaterial({ color: 0xe0c79a }))), { planeEps: 0.00001 }) });
+
 // silnik spalinowy (js/models/engine/): każda część osobno i cały silnik w czterech położeniach wału
 import { buildEngine } from '../../js/models/engine/engine-mesh.js';
 import { createEngine } from '../../js/behaviors/engine/engine.js';

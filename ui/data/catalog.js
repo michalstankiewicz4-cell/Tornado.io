@@ -75,6 +75,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#3a3f45", "#14171b"], "svg": "<rect x=\"72\" y=\"16\" width=\"56\" height=\"52\" rx=\"4\" fill=\"#a5140f\"/><rect x=\"82\" y=\"16\" width=\"36\" height=\"56\" fill=\"#1b1e22\"/><rect x=\"82\" y=\"30\" width=\"36\" height=\"22\" rx=\"2\" fill=\"#d4d5d4\"/><path d=\"M98 44L88 84H100L104 44Z\" fill=\"#9da2a6\"/><circle cx=\"100\" cy=\"92\" r=\"22\" fill=\"#7c7f82\"/><circle cx=\"94\" cy=\"84\" r=\"6\" fill=\"#c9ccd0\"/><circle cx=\"100\" cy=\"92\" r=\"6\" fill=\"#ffb454\"/>" }
     },
     {
+      "file": "labs/randomness.html",
+      "cat": "mech",
+      "name": "Randomness",
+      "namePl": "Laboratorium losowości",
+      "doc": "docs/labs/randomness.md",
+      "desc": "Is a dice throw random? A rigid-body die flies through air onto a table with friction; set its place, direction, force, attitude and spin, cut its sides and watch the centre of gravity, throw series, compare tables and draw a map of results. Drop toothpicks on ruled lines and get π.",
+      "descPl": "Czy rzut kostką jest losowy? Kostka jako bryła sztywna leci przez powietrze na stół z tarciem: ustawiasz miejsce, kierunek, siłę, ułożenie i podkręcenie, ścinasz boki i widzisz środek ciężkości, rzucasz serie, porównujesz stoły i rysujesz mapę wyników. Z wykałaczek upuszczonych na linie wychodzi π.",
+      "kind": "lab",
+      "kit": "RandomKit",
+      "phrases": ["losowość", "kostka", "rzut kostką", "igła Buffona", "wykałaczki", "liczba pi", "prawdopodobieństwo", "środek ciężkości", "dice", "randomness"],
+      "saved": ["tornado.randomness."],
+      "art": { "bg": ["#2f7a4b", "#123421"], "svg": "<path d=\"M30 100L70 16M150 104L178 40\" stroke=\"#e9efe6\" stroke-width=\"2\"/><rect x=\"72\" y=\"34\" width=\"52\" height=\"52\" rx=\"8\" fill=\"#f3efe4\" transform=\"rotate(-12 98 60)\"/><g fill=\"#111214\" transform=\"rotate(-12 98 60)\"><circle cx=\"86\" cy=\"48\" r=\"5\"/><circle cx=\"110\" cy=\"48\" r=\"5\"/><circle cx=\"98\" cy=\"60\" r=\"5\"/><circle cx=\"86\" cy=\"72\" r=\"5\"/><circle cx=\"110\" cy=\"72\" r=\"5\"/></g><path d=\"M138 82L186 66\" stroke=\"#d9b56e\" stroke-width=\"4\" stroke-linecap=\"round\"/>" }
+    },
+    {
       "file": "labs/rocket.html",
       "cat": "mech",
       "name": "Model rocket",

@@ -69,6 +69,10 @@ prawdziwe błędy: zaślepione otwory w odlewach (zły kierunek obiegu zarysu), 
 toczone. Zamkniętych brył wymaga też przekrój w laboratorium (zaślepki z bufora szablonu), więc nowa część musi przejść bez `seethrough`.
 Pary części (popychacze, drążki, dźwigienki) dają ostrzeżenie `floating`, bo druga sztuka leży osobno — tak ma być.
 
+## Losowość (`random/…`)
+
+`python3 tools/doctor.py random/` — cała kostka, trzy ścięte i wykałaczka. Nowy rodzaj ścięcia dopisać do listy.
+
 ## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
 
 - `userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników

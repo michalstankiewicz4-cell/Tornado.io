@@ -1,0 +1,17 @@
+/* Laboratorium losowości: ustawienia rzutu, wykresy, mapa wyników */
+.bar button.on, .panel .seg button.on, .panel .tBtn.on { border-color: var(--accent); color: var(--accent); }
+.bar #status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }
+.set .row { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) auto; align-items: center; gap: 6px; margin-block-end: 5px; font-size: 12px; }
+.set .row input { inline-size: 100%; min-inline-size: 0; }
+.set .row output { font-family: var(--mono); min-inline-size: 5.6em; text-align: end; }
+.set .seg, .btns { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 4px 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; margin-block-end: 6px; }
+.row3 select { min-inline-size: 0; font-size: 12px; }
+.chart { inline-size: 100%; block-size: auto; border: 1px solid var(--line, #333); border-radius: 6px; margin-block: 4px; }
+#map { cursor: crosshair; }
+.face { font-size: 26px; font-weight: 700; color: var(--accent); margin-block-end: 4px; font-variant-numeric: tabular-nums; }
+.face small { font-size: 12px; font-weight: 400; color: var(--dim); display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; margin-block: 2px 6px; }
+.legend i { display: inline-block; inline-size: 12px; block-size: 12px; border-radius: 3px; margin-inline-end: 4px; vertical-align: -1px; }
+.legend .c1 { background: #e69f00; } .legend .c2 { background: #56b4e9; } .legend .c3 { background: #009e73; } .legend .c4 { background: #f0e442; } .legend .c5 { background: #0072b2; } .legend .c6 { background: #d55e00; } .legend .c7 { background: #9aa3ab; }
+[hidden] { display: none !important; }

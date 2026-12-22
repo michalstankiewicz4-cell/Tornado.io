@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.127.0 — 2026-12-22
+- Nowe laboratorium: **Laboratorium losowości** (`labs/randomness.html` 0.1.0, prośba właściciela). Kostka jako bryła sztywna rzucana przez
+  powietrze na stół: miejsce, kierunek, siła, ustawienie i podkręcenie w trzech osiach, pięć stołów, trzy gazy, niedokładność ręki.
+  Serie do 10 000 rzutów, wykres powtarzalności, mapa wyników ze zbliżeniem.
+- **Ścinanie boków kostki** pod dowolnym kątem; środek ciężkości i bezwładność liczone z bryły, prześwietlenie.
+- **Wykałaczki i π**: igła Buffona z prawdziwie spadających wykałaczek, do 100 000 naraz.
+- Zielony stół z zamszu (`js/render/materials/suede.js`) i klasyczna biała kostka. Opis: `docs/labs/randomness.md`.
+- Doktor modeli: `random/`.
+
 ## 0.126.0 — 2026-12-22
 - Nowe laboratorium: **Genetyka zwierząt** (`labs/animal-genetics.html` 0.1.0, prośba właściciela). Dziewięć genów dziesięciu gatunków:
   pokrój, przednie kończyny, tylne nogi, głowa, ogon, pokrycie, barwy, chód, wielkość. Losowanie genów, zapis DNA literami, DNA gatunku.

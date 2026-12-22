@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Randomness — dice throws and Buffon's needle in 3D | Tornado.io">Laboratorium losowości — rzut kostką i igła Buffona w 3D | Tornado.io</title>
+<meta name="description" content="Tornado.io: czy rzut kostką jest losowy? Kostka jako bryła sztywna w powietrzu i na stole, ścinanie boków, środek ciężkości, powtarzalność, mapa wyników. Oraz π z upuszczonych wykałaczek.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/randomness.css">
+</head>
+<!-- Laboratorium losowości (js/labs/randomness/randomness.js): fizyka js/behaviors/random/, kostka js/models/random/. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Shaking the cup…">Mieszanie w kubku…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <div class="seg" id="mode"><button type="button" data-m="die" data-en="Die">Kostka</button><button type="button" data-m="picks" data-en="Toothpicks and π">Wykałaczki i π</button></div>
+  <button type="button" id="go" title="Spacja" data-title-en="Space"></button>
+  <button type="button" id="xray" class="dieOnly" title="Prześwietlenie: złota kula to środek ciężkości, szary punkt — środek całego sześcianu" data-title-en="X-ray: the gold ball is the centre of gravity, the grey dot the centre of the whole cube" data-en="Centre of gravity">Środek ciężkości</button>
+  <div class="seg" id="tempo" title="Tempo oglądania" data-title-en="Playback speed"></div>
+  <button type="button" id="fit" data-en="Whole view">Cały widok</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Randomness">Laboratorium losowości</h2>
+  <p class="stdText" data-en="The die is a rigid body with its own centre of gravity, thrown through air onto a table with friction. The same throw always ends the same way: all the chance sits in the inaccuracy of the hand. Toothpicks fall onto ruled lines, and π comes out of counting how many of them cross a line.">Kostka jest bryłą sztywną z własnym środkiem ciężkości, rzucaną przez powietrze na stół z tarciem. Ten sam rzut zawsze kończy się tak samo: cały przypadek siedzi w niedokładności ręki. Wykałaczki spadają na podłogę w linie, a z tego, ile z nich przecina linię, wychodzi π.</p>
+  <p class="note" data-en="Drag — rotate, right button or Shift — move, wheel — distance, Space — throw. Click the map to take its settings.">Przeciąganie — obrót, prawy przycisk albo Shift — przesuwanie, kółko — odległość, Spacja — rzut. Kliknięcie mapy ustawia rzut z tego miejsca.</p>
+</aside>
+<aside class="panel" data-window="throw" data-title="Throw" data-title-pl="Rzut" data-side="left"><div id="setDie" class="set"></div><div id="setPicks" class="set"></div></aside>
+<aside class="panel" data-window="cuts" data-title="Cutting the die" data-title-pl="Ścinanie kostki" data-side="left"><div id="setCuts" class="set"></div></aside>
+<aside class="panel" data-window="results" data-title="Results" data-title-pl="Wyniki" data-side="right">
+  <div id="resDie">
+    <div class="face" id="lastFace"></div>
+    <h3 data-en="Series">Seria</h3>
+    <div class="btns" id="serBtns"></div>
+    <canvas id="hist" class="chart" width="600" height="250" aria-label="Histogram"></canvas>
+    <p class="note" id="serTxt"></p>
+    <h3 data-en="Is it repeatable?">Czy rzut jest powtarzalny?</h3>
+    <div class="btns"><button type="button" class="tBtn" id="repTables" data-en="Compare tables">Porównaj stoły</button><button type="button" class="tBtn" id="repAir" data-en="Compare air">Porównaj powietrze</button></div>
+    <canvas id="rep" class="chart" width="600" height="380" aria-label="Powtarzalność"></canvas>
+    <p class="note" id="repTxt"></p>
+    <h3 data-en="Map of results">Mapa wyników</h3>
+    <div class="row3"><select id="mapX" aria-label="Oś pozioma"></select><select id="mapY" aria-label="Oś pionowa"></select><select id="mapZ" aria-label="Zbliżenie"></select></div>
+    <canvas id="map" class="chart" width="600" height="400" aria-label="Mapa"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="btns"><button type="button" class="tBtn" id="mapGo" data-en="Draw the map">Rysuj mapę</button></div>
+    <p class="note" id="mapTxt"></p>
+  </div>
+  <div id="resPicks">
+    <div class="face" id="piBig"></div>
+    <div class="btns" id="pickBtns"></div>
+    <canvas id="piChart" class="chart" width="600" height="340" aria-label="π"></canvas>
+    <p class="note" id="piTxt"></p>
+    <div class="stats" id="piStats"></div>
+  </div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/randomness/randomness.js"></script>
+</body>
+</html>

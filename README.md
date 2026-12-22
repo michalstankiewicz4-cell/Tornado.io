@@ -31,6 +31,8 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Terrarium w słoiku (obieg wody, tlen i CO₂, rośliny, dżdżownice i ślimaki): `labs/terrarium.html`
   - Rakieta modelarska (składanie z części w hangarze, start, wytrzymałość, zniszczenia, spadochron): `labs/rocket.html`
   - Silnik spalinowy (składanie z 22 części, rozruch linką, przekrój i prześwietlenie w trakcie pracy, regulowany tłok): `labs/engine.html`
+  - Losowość (rzut kostką jako bryłą sztywną, ścinanie boków, środek ciężkości, powtarzalność, mapa wyników; π z wykałaczek):
+    `labs/randomness.html`
   - Zwierzęta (wymiary, barwy i ruch z badań; tylko dorosłe):
     - ssaki: chomik `labs/hamster.html`, wiewiórka `labs/squirrel.html`
     - ptaki: gołąb `labs/pigeon.html`, kura `labs/hen.html`, kaczka `labs/mallard.html`
