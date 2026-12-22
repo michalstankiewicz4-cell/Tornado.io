@@ -172,7 +172,7 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Blackjack do nauki liczenia kart (2026-12-22): `labs/blackjack.html` (`js/labs/blackjack/`, opis, źródła i sprawdzenie
   `docs/labs/blackjack.md`) — karty i szanse `js/behaviors/cards/` (bez Three.js), modele `js/models/cards/card-mesh.js`. Strategia i progi
   wynikają z rachunku w `odds.js`, nie wpisywać tabel. Nowe tasowanie = wpis w `SHUFFLES` (skład buta bez zmian), nowa lekcja = wpis w
-  `lessons.js`. Objaśnienia w trakcie gry i zasady dla początkujących: `coach.js` (`coach`, `event`, `RULES`, `COUNTING`). Bez pieniędzy i bez zachęcania do hazardu. Po zmianie: przewaga kasyna ok. 0,4% (6 talii, 3 do 2, S17), gra i symulacja
+  `lessons.js`. Objaśnienia w trakcie gry i zasady dla początkujących: `coach.js` (`coach`, `event`, `RULES`, `COUNTING`), dymki `tiptext.js` i zestaw `js/labs/shared/tips.js` (`data-tip`, `tipAt`, `terms`). Bez pieniędzy i bez zachęcania do hazardu. Po zmianie: przewaga kasyna ok. 0,4% (6 talii, 3 do 2, S17), gra i symulacja
   zgodne. Doktor `cards/`.
 
 ## DestructKit — zniszczenie wynikające z budowy modelu

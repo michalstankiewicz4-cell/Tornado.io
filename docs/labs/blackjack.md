@@ -24,6 +24,8 @@ bez pieniędzy.
   Teksty: `js/labs/blackjack/coach.js`. Krupier gra wtedy wolniej.
 - **Podpowiedź** nie tylko podświetla ruch, ale go uzasadnia: powód w grze, porównanie z następnym ruchem na 100 rozdań i część „z
   liczenia” — co prawdziwa liczba zmienia w szansach (skład typowy dla tej liczby) i od jakiej liczby lepszy byłby inny ruch.
+- **Dymki:** po najechaniu na przycisk, ustawienie, podkreślone słowo, wykres albo rzecz na stole (na telefonie po stuknięciu; przyciski
+  mają opis pod nazwą). Teksty: `js/labs/blackjack/tiptext.js`, zestaw: `js/labs/shared/tips.js`.
 - **Zasady:** okno dla początkujących — gra od zera i osobno liczenie kart od zera, ze ściągą i słowniczkiem.
 - **Wartości** (+1, 0, −1), **Ukryj liczbę** i **Sprawdź mnie** — od liczenia z pomocą do liczenia z głowy.
 - **Lekcje:** dziesięć, każda z analogią, przykładem albo wzorem i przyciskiem, który ustawia stół i tasowanie.

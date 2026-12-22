@@ -1,0 +1,17 @@
+// Dymki z objaśnieniami (właściciel, 2026-12-22: „dodaj jeszcze tooltipy”). Element z data-tip pokazuje dymek po najechaniu i po wejściu
+// klawiaturą; element z polem tipAt(x, y) (0…1, miejsce kursora) sam podaje tekst — wykresy, scena 3D. terms(tekst, słownik) — tekst
+// z podkreślonymi trudnymi słowami. Wygląd: #tip w CSS strony. Na dotyk: stuknięcie w słowo albo wykres (nie w przycisk).
+export function makeTips() {
+  const box = document.createElement('div'); box.id = 'tip'; box.setAttribute('role', 'tooltip'); box.hidden = true; document.body.append(box); let on = null, timer = 0, off = 0;
+  const hide = () => { clearTimeout(timer); clearTimeout(off); on = null; box.hidden = true; }, put = (x, y, below) => { const w = box.offsetWidth, h = box.offsetHeight, X = Math.max(6, Math.min(innerWidth - w - 6, x - w / 2)), Y = y - h - 12 < 6 || below ? y + 18 : y - h - 12; box.style.transform = `translate(${Math.round(X)}px, ${Math.round(Math.min(innerHeight - h - 6, Y))}px)`; };
+  const show = (text, x, y) => { if (!text) { box.hidden = true; return; } if (box.textContent !== text) box.textContent = text; box.hidden = false; put(x, y); };
+  const from = (t) => (t && t.closest ? t.closest('[data-tip]') : null), live = (e) => { const r = e.target.getBoundingClientRect(); return e.target.tipAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+  document.addEventListener('pointermove', (e) => { if (e.buttons) { hide(); return; } if (e.target.tipAt) { on = e.target; show(live(e), e.clientX, e.clientY); return; } const t = from(e.target); if (t === on && t) return; hide(); if (!t || e.pointerType === 'touch') return; on = t; timer = setTimeout(() => { if (!t.isConnected) return; const r = t.getBoundingClientRect(); show(t.dataset.tip, r.left + r.width / 2, r.top); }, 320); });
+  document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') return; if (e.target.tipAt) show(live(e), e.clientX, e.clientY); else { const t = from(e.target); if (!t || t.closest('button')) { hide(); return; } const r = t.getBoundingClientRect(); show(t.dataset.tip, r.left + r.width / 2, r.top); } clearTimeout(off); off = setTimeout(hide, 5000); });
+  document.addEventListener('focusin', (e) => { const t = from(e.target); if (!t || !t.matches(':focus-visible')) return; on = t; const r = t.getBoundingClientRect(); show(t.dataset.tip, r.left + r.width / 2, r.top); }); document.addEventListener('focusout', hide); document.addEventListener('pointerdown', hide); document.addEventListener('pointerleave', hide); addEventListener('scroll', hide, true); addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  setInterval(() => { if (on && !on.isConnected) hide(); }, 200); return { hide };
+}
+/** słownik: [[wyrażenie regularne, objaśnienie]] → węzły do wstawienia; każde słowo podkreślone raz w tekście */
+export function terms(text, dict) {
+  const hits = []; for (const [re, tip] of dict) { const m = re.exec(text); if (m && !hits.some((h) => m.index < h.b && m.index + m[0].length > h.a)) hits.push({ a: m.index, b: m.index + m[0].length, tip }); } hits.sort((x, y) => x.a - y.a); const o = []; let p = 0; for (const h of hits) { if (h.a > p) o.push(text.slice(p, h.a)); const e = document.createElement('span'); e.className = 'term'; e.dataset.tip = h.tip; e.textContent = text.slice(h.a, h.b); o.push(e); p = h.b; } if (p < text.length) o.push(text.slice(p)); return o;
+}

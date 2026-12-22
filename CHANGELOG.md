@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.130.0 — 2026-12-22
+- Blackjack 0.3.0 (prośba właściciela): **dymki z objaśnieniami** przy przyciskach, ustawieniach i trudnych słowach, na wykresach i na kartach,
+  bucie, tacy i żetonach. Zestaw do użycia w innych laboratoriach: `js/labs/shared/tips.js`.
+- Na niskim ekranie stół oddala się, żeby zmieścić się między objaśnieniem a przyciskami.
+
 ## 0.129.0 — 2026-12-22
 - Blackjack 0.2.0 (prośba właściciela: „więcej informacji na ekranie z wyjaśnieniami, ogólne zasady gry dla początkujących”, także „o tzw.
   liczeniu”): **Wyjaśnienia** nad stołem przez całe rozdanie — suma, szansa na furę, najlepszy ruch z powodem, skąd wynik i jak zmieniła się
