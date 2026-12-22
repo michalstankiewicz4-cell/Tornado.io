@@ -1,0 +1,13 @@
+/* Duże rakiety (sondażowa, orbitalna): ustawienia, przebieg lotu, wykresy, mapa */
+#view canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; touch-action: none; }
+.bar button.on, .panel .seg button.on { border-color: var(--accent); color: var(--accent); }
+.seg.wrap { flex-wrap: wrap; gap: 4px; margin-block-end: 10px; }
+#rocketSet .row { display: grid; grid-template-columns: 9.4em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; font-size: 12px; }
+#rocketSet .row output { font-family: var(--mono); min-inline-size: 5.2em; text-align: end; }
+#rocketSet .row input[type="range"], #rocketSet .row select { inline-size: 100%; min-inline-size: 0; }
+.chart { inline-size: 100%; block-size: auto; border: 1px solid var(--line, #333); border-radius: 6px; margin-block: 6px; }
+.stats .bad, .ev.bad, .note.bad { color: #ff8a6b; }
+.stats.meters meter { inline-size: 100%; }
+#events { max-block-size: 190px; overflow-y: auto; }
+#events .ev { display: grid; grid-template-columns: 5.4em 1fr; gap: 6px; margin-block: 2px; font-size: 12px; }
+#events .evT { font-family: var(--mono); opacity: .75; }

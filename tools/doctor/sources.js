@@ -351,3 +351,13 @@ const EN_PARTS = ['block', 'crank', 'piston', 'rings', 'cap', 'tappets', 'cam', 
 // solidy zebrane z brył, które mają się przenikać (żebra w cylindrze, śruby w gniazdach) — jak spawane i odlane w całości
 for (const id of EN_PARTS) models.push({ id: `engine/${id}`, label: `Silnik: ${id}`, family: 'engine', build: () => { const k = buildEngine(), n = k.byId[id].node; n.removeFromParent(); return done(G_(n), { planeEps: 0.0001 }); } });
 for (const deg of [8, 100, 250, 470]) models.push({ id: `engine/all-${deg}`, label: `Silnik złożony, ${deg}° cyklu`, family: 'engine', build: () => { const k = buildEngine(), e = createEngine(); Object.assign(e.S, { th: deg * Math.PI / 180, cyc: deg * Math.PI / 180, cycAbs: deg * Math.PI / 180 }); e.place(); e.advance(0.02, 1e9); k.pose(e); return done(G_(k.root), { planeEps: 0.0001 }); } });
+
+// duże rakiety (js/models/launch/): każdy człon osobno, spadochron, stanowiska startowe
+import { vehicle as launchVehicle } from '../../js/behaviors/launch/vehicles.js';
+import { buildUnit as launchUnit, buildChute as launchChute } from '../../js/models/launch/rockets.js';
+import { makePad as launchPad } from '../../js/models/launch/site.js';
+{ const LM = () => { const m = {}; return new Proxy({}, { get: (o, k) => (m[k] ??= new THREE.MeshStandardMaterial({ color: 0x888888, name: String(k) })) }); };
+  const lu = (kind, id, label, d = {}, sfx = '') => models.push({ id: `launch/${id}${sfx}`, label: `Duże rakiety: ${label}`, family: 'rocket', build: () => { const V = launchVehicle(kind, d), g = G_(launchUnit(V.units.find((u) => u.id === id), V, LM())); return done(g, { planeEps: 0.00005 }); } });
+  lu('sounding', 'core', 'człon główny'); lu('sounding', 'core', 'człon główny, wysokie stateczniki', { span: 380, chord: 480, finT: 14, coreProp: 110 }, '-big'); lu('sounding', 'boost0', 'silnik pomocniczy'); lu('sounding', 'payload', 'zasobnik'); lu('sounding', 'nose', 'głowica'); lu('sounding', 'nose', 'głowica z tępym czubkiem', { noseR: 40 }, '-blunt');
+  lu('orbital', 's1', 'pierwszy człon'); lu('orbital', 's2', 'drugi człon'); lu('orbital', 'kick', 'człon szczytowy'); lu('orbital', 'payload', 'satelita', {}, '-sat'); lu('orbital', 'fair', 'osłona ładunku');
+  models.push({ id: 'launch/chute', label: 'Duże rakiety: spadochron', family: 'rocket', build: () => done(G_(launchChute(3.4).group)) }); for (const [k, e] of [['sounding', 83], ['orbital', 90]]) models.push({ id: `launch/pad-${k}`, label: `Duże rakiety: stanowisko ${k}`, family: 'rocket', build: () => { const a = e * Math.PI / 180, dir = [0, 0, 1], rail = [0, Math.sin(a), Math.cos(a)]; return done(G_(launchPad(launchVehicle(k, {}), rail, dir, LM()).group), { planeEps: 0.002, ground: 0 }); } }); }

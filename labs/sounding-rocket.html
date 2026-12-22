@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Sounding rocket — to the edge of space | Tornado.io">Rakieta sondażowa — na skraj kosmosu | Tornado.io</title>
+<meta name="description" content="Tornado.io: rakieta sondażowa na wzór polskiego Bursztyna 2K — silniki pomocnicze, silnik hybrydowy, stateczniki, nagrzewanie przy Mach 4, stan nieważkości nad 100 km i powrót na spadochronie.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/launch.css">
+</head>
+<!-- Duże rakiety (js/labs/launch/launch.js, data-kind — rodzaj): fizyka js/behaviors/launch/, modele js/models/launch/, Ziemia i płomień js/render/launch/. -->
+<body class="lab viewFits" data-kind="sounding">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Rolling out the launcher…">Ustawianie wyrzutni…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <button type="button" id="fire" title="Start (Spacja); po starcie — ta sama rakieta znowu na wyrzutni" data-title-en="Launch (Space); after launch — the same rocket back on the pad"></button>
+  <select id="camSel" title="Kamera: leci za rakietą, stoi przy wyrzutni, leci z boku, jest na kadłubie albo pokazuje cały lot" data-title-en="Camera: follows the rocket, stands by the pad, flies alongside, sits on the body or shows the whole flight" aria-label="Kamera" data-aria-en="Camera"></select>
+  <span class="seg" id="tempo" title="Tempo lotu" data-title-en="Flight speed"></span>
+  <span class="seg" id="viewSeg" title="Wygląd, naprężenia (niebieski 0 — czerwony 100% wytrzymałości) albo temperatura (0–500 °C)" data-title-en="Look, stress (blue 0 — red 100% of strength) or temperature (0–500 °C)"></span>
+  <button type="button" id="xray" title="Pokaż wnętrze: zbiorniki, paliwo, elektronikę" data-title-en="Show the inside: tanks, propellant, electronics" data-en="X-ray">Prześwietlenie</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Sounding rocket">Rakieta sondażowa</h2>
+  <p class="stdText" data-en="A rocket modelled on the Polish ILR-33 AMBER 2K: two solid boosters, a hybrid main motor (hydrogen peroxide and polyethylene), fins and no steering. It flies above 100 km, gives a few minutes of weightlessness and brings the payload back by parachute. Air, gravity and the turning Earth act on every part separately; the nose heats up, thin fins flutter, a weak body breaks. Sources and assumptions are in the lab description.">Rakieta na wzór polskiego ILR-33 Bursztyn 2K: dwa silniki pomocnicze na paliwo stałe, główny silnik hybrydowy (nadtlenek wodoru i polietylen), stateczniki i żadnego sterowania. Wznosi się ponad 100 km, daje kilka minut nieważkości, a ładunek wraca na spadochronie. Powietrze, ciążenie i obrót Ziemi działają na każdą część osobno; czubek się nagrzewa, cienkie stateczniki wpadają w trzepotanie, za słaby kadłub pęka. Źródła i założenia są w opisie laboratorium.</p>
+  <p class="note" data-en="Drag — rotate the camera, wheel — distance, Space — launch. A long flight is easier to watch at a higher speed.">Przeciągnij — obrót kamery, kółko — odległość, Spacja — start. Długi lot wygodniej oglądać w szybszym tempie.</p>
+</aside>
+<aside class="panel" data-window="rocket" data-title="Rocket" data-title-pl="Rakieta" data-side="left"><div id="rocketSet"></div><h3 data-en="Forecast">Prognoza</h3><div id="forecast"></div></aside>
+<aside class="panel" data-window="flight" data-title="Flight" data-title-pl="Lot" data-side="right"><div class="seg wrap"><button type="button" class="tBtn" id="sound"></button></div><div id="live"></div><h3 data-en="Events">Przebieg</h3><div id="events"></div><canvas id="chart" class="chart" width="560" height="220"></canvas><canvas id="chart2" class="chart" width="560" height="220"></canvas></aside>
+<aside class="panel" data-window="map" data-title="Map" data-title-pl="Mapa" data-side="right"><canvas id="map" class="chart" width="640" height="480"></canvas><p class="note" data-en="Orange — the path flown, dashed — the forecast, red points — fallen parts.">Pomarańczowy — tor przebyty, przerywana — prognoza, czerwone punkty — części, które spadły.</p></aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span data-en="Earth: NASA Blue Marble and Black Marble, coastlines: Natural Earth">Ziemia: NASA Blue Marble i Black Marble, linie brzegowe: Natural Earth</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/launch/launch.js"></script>
+</body>
+</html>

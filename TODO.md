@@ -64,7 +64,7 @@ Dopasowanie:
 ## Rakiety (właściciel, 2026-12-22; `labs/rocket.html`, opis `docs/labs/rocket.md`)
 
 Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według propozycji, którą właściciel przyjął:
-- **Większe rakiety** — sondażowa, potem orbitalna.
+- Większe rakiety — zrobione 2026-12-23: `labs/sounding-rocket.html`, `labs/orbital-rocket.html` (opis `docs/labs/launch.md`).
 
 ## Nowe laboratoria — pomysły
 

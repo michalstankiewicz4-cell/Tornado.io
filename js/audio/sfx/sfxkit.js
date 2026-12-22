@@ -44,6 +44,7 @@ export const SOUNDS = {
   squeal: { label: 'Wheel on rail (squeal)', labelPl: 'Koło na szynie (pisk)', cat: 'machine', loop: true, params: { strength: P('Strength', 0, 1, 0.01, 0.5) } },
   degauss: { label: 'CRT degauss', labelPl: 'Rozmagnesowanie kineskopu', cat: 'machine', params: { time: P('Time (s)', 0.6, 4, 0.1, 2), thunk: P('Relay thunk', 0, 1, 0.01, 0.7), level: P('Level', 0.1, 1.5, 0.01, 1) } },
   stonesaw: { label: 'Wet stone saw', labelPl: 'Piła do kamienia na mokro', cat: 'machine', loop: true, params: { rpm: P('Blade (rpm)', 0, 3000, 10, 2900), load: P('Cutting (load)', 0, 1, 0.01, 0), water: P('Water', 0, 1, 0.01, 0.6) } },
+  bigrocket: { label: 'Large rocket', labelPl: 'Duża rakieta', cat: 'machine', loop: true, params: { thrust: P('Thrust', 0, 1, 0.01, 0.8), near: P('Closeness', 0, 1, 0.01, 0.5) } },
   rocketmotor: { label: 'Small rocket motor', labelPl: 'Mały silnik rakietowy', cat: 'machine', loop: true, params: { thrust: P('Thrust', 0, 1, 0.01, 0.5) } },
   hum: { label: 'Electric hum', labelPl: 'Buczenie prądu', cat: 'machine', loop: true, params: { freq: P('Mains (Hz)', 50, 60, 10, 50), level: P('Level', 0, 1, 0.01, 0.4) } },
 };
@@ -407,6 +408,12 @@ const LOOP = {
     w.connect(hp); hp.connect(hg); hg.connect(g); b.connect(bp); bp.connect(bg); bg.connect(g); m.connect(mp); mp.connect(mg); mg.connect(g); for (const n of [w, b, m]) n.start();
     const apply = (tc = 0.03) => { const t = ctx.currentTime, k = Math.sqrt(p.thrust); hg.gain.setTargetAtTime(0.22 * k, t, tc); hp.frequency.setTargetAtTime(700 + 1500 * k, t, tc); bg.gain.setTargetAtTime(1.1 * k, t, tc); bp.frequency.setTargetAtTime(110 + 160 * k, t, tc); mg.gain.setTargetAtTime(0.5 * k, t, tc); };
     apply(0.001); return { set(q) { p = q; apply(); }, tick() {}, nodes: [w, b, m] };
+  },
+  // duża rakieta: niski huk mieszania się strumienia z powietrzem i trzaski (strome fronty ciśnienia); z daleka zostają niskie tony
+  bigrocket(ctx, out, p) {
+    const g = gainN(ctx, 1); g.connect(out); const b = src(ctx, 'brown', true), lp = filt(ctx, 'lowpass', 160, 0.7), bg = gainN(ctx, 0), m = src(ctx, 'pink', true), mp = filt(ctx, 'lowpass', 900, 0.4), mg = gainN(ctx, 0), N = Math.floor(ctx.sampleRate * 3), buf = ctx.createBuffer(1, N, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < 260; i++) { const o = Math.floor(Math.random() * (N - 900)), a = 0.25 + Math.random() ** 3 * 0.75, n = 120 + Math.random() * 700; for (let k = 0; k < n; k++) d[o + k] += a * (1 - 2.2 * k / n) * Math.exp(-3 * k / n); } const c = ctx.createBufferSource(); c.buffer = buf; c.loop = true; const cp = filt(ctx, 'lowpass', 2600, 0.5), cg = gainN(ctx, 0);
+    b.connect(lp); lp.connect(bg); bg.connect(g); m.connect(mp); mp.connect(mg); mg.connect(g); c.connect(cp); cp.connect(cg); cg.connect(g); for (const n of [b, m, c]) n.start(); const apply = (tc = 0.08) => { const t = ctx.currentTime, k = Math.sqrt(p.thrust), q = p.near; bg.gain.setTargetAtTime(1.5 * k, t, tc); lp.frequency.setTargetAtTime(90 + 170 * q, t, tc); mg.gain.setTargetAtTime(0.55 * k * (0.15 + 0.85 * q), t, tc); mp.frequency.setTargetAtTime(250 + 2200 * q, t, tc); cg.gain.setTargetAtTime(0.5 * k * (0.2 + 0.8 * q), t, tc); cp.frequency.setTargetAtTime(500 + 5000 * q, t, tc); };
+    apply(0.001); return { set(q) { p = q; apply(); }, tick() {}, nodes: [b, m, c] };
   },
   stonesaw(ctx, out, p) {
     const g = gainN(ctx, 1); g.connect(out);

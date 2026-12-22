@@ -30,6 +30,8 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Kuźnia (stal z pierwiastków, kucie, damast, hartowanie, róg kowadła, szlifierka, ocena wyrobu): `labs/forge.html`
   - Terrarium w słoiku (obieg wody, tlen i CO₂, rośliny, dżdżownice i ślimaki): `labs/terrarium.html`
   - Rakieta modelarska (składanie z części w hangarze, start, wytrzymałość, zniszczenia, spadochron): `labs/rocket.html`
+  - Rakieta sondażowa (silniki pomocnicze, silnik hybrydowy, ponad 100 km, powrót na spadochronie): `labs/sounding-rocket.html`
+  - Rakieta orbitalna (dwa człony, sterowanie dyszami, satelita na orbicie, Ziemia z kosmosu): `labs/orbital-rocket.html`
   - Silnik spalinowy (składanie z 22 części, rozruch linką, przekrój i prześwietlenie w trakcie pracy, regulowany tłok): `labs/engine.html`
   - Losowość (rzut kostką jako bryłą sztywną, ścinanie boków, środek ciężkości, powtarzalność, mapa wyników; π z wykałaczek):
     `labs/randomness.html`

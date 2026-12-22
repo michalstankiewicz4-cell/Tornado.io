@@ -62,6 +62,11 @@ kolanach, poniżej 1 % widoków).
 złożony spadochron. Nowy rodzaj części — dopisać projekt, który go używa. Stan 2026-12-22: 0 błędów, 0 ostrzeżeń. Czasza w locie i dym
 nie są badane: ich kształt powstaje dopiero podczas lotu.
 
+## Duże rakiety (`launch/…`)
+
+`python3 tools/doctor.py launch/` — 14 modeli: każdy człon obu rakiet osobno, skrajne stateczniki i czubek, satelita, czasza, dwa stanowiska.
+Budynki stanowisk mają zwolnienie `floating` (stoją na wspólnym gruncie, który rysuje shader). Stan 2026-12-23: 0 błędów, 0 ostrzeżeń.
+
 ## Silnik spalinowy (`engine/…`)
 
 `python3 tools/doctor.py engine/` — 26 modeli: każda z 22 części osobno i cały silnik w czterech położeniach wału. Doktor znalazł tu

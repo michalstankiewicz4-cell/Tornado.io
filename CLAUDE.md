@@ -158,6 +158,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `js/models/rocket/`, dym `js/render/rocket/plume.js`. Siły liczone osobno dla głowicy, pasków korpusu i każdego statecznika — skutki
   uszkodzeń mają wynikać z sił, nie ze skryptu. Nowa część, materiał lub silnik = dane w `parts.js` (z polem w `DEFAULTS`, `RANGE` albo
   `CHOICE`). Po zmianie fizyki sprawdzić całki krzywych i lot domyślny (ok. 340 m na C6). Doktor `rocket/`.
+- Duże rakiety (2026-12-23): `labs/sounding-rocket.html`, `labs/orbital-rocket.html` (wspólne `js/labs/launch/launch.js`, opis i źródła
+  `docs/labs/launch.md`) — fizyka `js/behaviors/launch/` (bez Three.js; `createLaunch(rodzaj, projekt)`, `ignite()`, `advance(s)`, `flyAll`),
+  modele `js/models/launch/`, Ziemia i niebo `js/render/launch/earth-sky.js`, płomień i dym `jet.js`. Układ obraca się z Ziemią; początek sceny
+  jest zawsze w rakiecie (precyzja). Nowy projekt = dane w `vehicles.js`. Po zmianie fizyki sprawdzić loty domyślne: sondażowa ok. 109 km,
+  1270 m/s, 14 g; orbitalna ok. 493 × 516 km, 97,4°. Obrazy Ziemi robi `tools/earth/build-earth.py`. Doktor `launch/`.
 - Silnik spalinowy (2026-12-22): `labs/engine.html` (`js/labs/engine/engine.js`, opis i źródła `docs/labs/engine.md`) — EngineKit: fizyka
   `js/behaviors/engine/` (bez Three.js; `createEngine()`, `pull()`, `advance(s)`), części `js/models/engine/` (mm w `solids.js`, metry na
   wyjściu), powierzchnie i przekrój `js/render/engine/metal.js`. Każda bryła musi być zamknięta (zaślepki przekroju z bufora szablonu);

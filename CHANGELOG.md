@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.131.0 — 2026-12-23
+- Dwa nowe laboratoria (prośba właściciela: „większe rakiety: sondażowa, potem orbitalna”, „pamiętaj o grafice”):
+  **Rakieta sondażowa** (`labs/sounding-rocket.html` 0.1.0, na wzór Bursztyna 2K — ponad 100 km i powrót na spadochronie) i **Rakieta
+  orbitalna** (`labs/orbital-rocket.html` 0.1.0, na wzór Electrona — dwa człony, człon szczytowy i satelita).
+- Niebo liczone od ziemi po orbitę: krzywizna, zdjęcia NASA, dokładne wybrzeża wokół wyrzutni, chmury, gwiazdy, światła miast nocą.
+- Płomień, który rozszerza się w rzadkim powietrzu, dym, pięć kamer, prześwietlenie, naprężenia, temperatura, mapa, prognoza całego lotu.
+- SfxKit: nowy dźwięk `bigrocket`.
+
 ## 0.130.0 — 2026-12-22
 - Blackjack 0.3.0 (prośba właściciela): **dymki z objaśnieniami** przy przyciskach, ustawieniach i trudnych słowach, na wykresach i na kartach,
   bucie, tacy i żetonach. Zestaw do użycia w innych laboratoriach: `js/labs/shared/tips.js`.

@@ -117,6 +117,34 @@ window.GameLabCatalog =
       "art": { "bg": ["#9cc3dd", "#3f6f8f"], "svg": "<path d=\"M100 14Q114 34 114 52V86H86V52Q86 34 100 14Z\" fill=\"#f3efe6\"/><path d=\"M100 14Q110 28 112.5 42H87.5Q90 28 100 14Z\" fill=\"#d8472b\"/><path d=\"M86 66L68 94H86ZM114 66L132 94H114Z\" fill=\"#d8472b\"/><path d=\"M93 88H107L103 108L100 116L97 108Z\" fill=\"#ffb454\"/>" }
     },
     {
+      "file": "labs/sounding-rocket.html",
+      "cat": "mech",
+      "name": "Sounding rocket",
+      "namePl": "Rakieta sondażowa",
+      "doc": "docs/labs/launch.md",
+      "desc": "A rocket modelled on the Polish AMBER 2K: solid boosters, a hybrid motor, fins, Mach 4 heating, weightlessness above 100 km and a parachute landing. The sky is computed from the ground to the blackness of space.",
+      "descPl": "Rakieta na wzór polskiego Bursztyna 2K: silniki pomocnicze, silnik hybrydowy, stateczniki, nagrzewanie przy Mach 4, nieważkość nad 100 km i powrót na spadochronie. Niebo liczone od ziemi po czerń kosmosu.",
+      "kind": "lab",
+      "kit": "LaunchKit",
+      "phrases": ["rakieta sondażowa", "Bursztyn", "ILR-33", "kosmos", "nieważkość", "atmosfera", "spadochron", "sounding rocket"],
+      "saved": ["tornado.launch.sounding."],
+      "art": { "bg": ["#0b1a3a", "#5d97cf"], "svg": "<path d=\"M0 100Q100 62 200 100V120H0Z\" fill=\"#2d6fa8\"/><path d=\"M0 100Q100 62 200 100\" fill=\"none\" stroke=\"#bfe0ff\" stroke-width=\"2.5\"/><g transform=\"rotate(14 100 56)\"><path d=\"M100 8Q106 20 106 30V78H94V30Q94 20 100 8Z\" fill=\"#f1eee6\"/><path d=\"M100 8Q106 20 106 30H94Q94 20 100 8Z\" fill=\"#d0432a\"/><path d=\"M94 62L84 80H94ZM106 62L116 80H106Z\" fill=\"#c9c6bd\"/><path d=\"M96 79H104L100 106Z\" fill=\"#ffc163\"/></g>" }
+    },
+    {
+      "file": "labs/orbital-rocket.html",
+      "cat": "mech",
+      "name": "Orbital rocket",
+      "namePl": "Rakieta orbitalna",
+      "doc": "docs/labs/launch.md",
+      "desc": "A two-stage rocket modelled on Electron puts a satellite into orbit: nine engines, steering by nozzles, stage separation, fairing, orbit circularisation above a turning Earth with real continents and city lights.",
+      "descPl": "Rakieta dwuczłonowa na wzór Electrona wynosi satelitę: dziewięć silników, sterowanie dyszami, rozdzielenie członów, osłona ładunku i ukołowienie orbity nad obracającą się Ziemią z prawdziwymi kontynentami i światłami miast.",
+      "kind": "lab",
+      "kit": "LaunchKit",
+      "phrases": ["rakieta orbitalna", "orbita", "satelita", "Electron", "kosmos", "Ziemia", "człon", "orbital rocket"],
+      "saved": ["tornado.launch.orbital."],
+      "art": { "bg": ["#050914", "#0e1f3f"], "svg": "<circle cx=\"100\" cy=\"150\" r=\"84\" fill=\"#2766a0\"/><path d=\"M52 92Q74 78 92 86T118 96Q104 112 84 108T52 92ZM128 76Q146 80 158 96Q142 100 128 90Z\" fill=\"#5f8a4e\"/><circle cx=\"100\" cy=\"150\" r=\"85\" fill=\"none\" stroke=\"#a9d6ff\" stroke-width=\"2.5\"/><path d=\"M14 74Q100 -14 186 74\" fill=\"none\" stroke=\"#ffb454\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/><g transform=\"translate(100 31) rotate(8)\"><rect x=\"-7\" y=\"-7\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#d9a441\"/><rect x=\"-33\" y=\"-5\" width=\"23\" height=\"10\" fill=\"#3f6fd0\"/><rect x=\"10\" y=\"-5\" width=\"23\" height=\"10\" fill=\"#3f6fd0\"/></g>" }
+    },
+    {
       "file": "labs/strandbeest.html",
       "cat": "mech",
       "name": "Strandbeest lab",
