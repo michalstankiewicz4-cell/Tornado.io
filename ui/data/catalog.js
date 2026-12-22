@@ -61,6 +61,20 @@ window.GameLabCatalog =
       "art": { "bg": ["#2e2a22", "#121110"], "svg": "<circle cx=\"78\" cy=\"60\" r=\"26\" fill=\"#c09a4a\"/><circle cx=\"78\" cy=\"60\" r=\"8\" fill=\"#121110\"/><circle cx=\"124\" cy=\"60\" r=\"18\" fill=\"#8e959b\"/><circle cx=\"124\" cy=\"60\" r=\"6\" fill=\"#121110\"/>" }
     },
     {
+      "file": "labs/rocket.html",
+      "cat": "mech",
+      "name": "Model rocket",
+      "namePl": "Rakieta modelarska",
+      "doc": "docs/labs/rocket.md",
+      "desc": "Build a model rocket from parts in a hangar and launch it in Earth's atmosphere: certified thrust curves, drag and stability, wind, stress, fin flutter, heat and thermal expansion, breakage and a parachute. The camera flies behind the rocket.",
+      "descPl": "Złóż rakietę modelarską z części w hangarze i odpal ją w ziemskiej atmosferze: certyfikowane krzywe ciągu, opór i stateczność, wiatr, naprężenia, trzepotanie stateczników, ciepło i rozszerzalność, zniszczenia i spadochron. Kamera leci za rakietą.",
+      "kind": "lab",
+      "kit": "RocketKit",
+      "phrases": ["rakieta", "rakieta modelarska", "silnik rakietowy", "lot", "stateczność", "trzepotanie", "spadochron", "hangar", "rocket"],
+      "saved": ["tornado.rocket."],
+      "art": { "bg": ["#9cc3dd", "#3f6f8f"], "svg": "<path d=\"M100 14Q114 34 114 52V86H86V52Q86 34 100 14Z\" fill=\"#f3efe6\"/><path d=\"M100 14Q110 28 112.5 42H87.5Q90 28 100 14Z\" fill=\"#d8472b\"/><path d=\"M86 66L68 94H86ZM114 66L132 94H114Z\" fill=\"#d8472b\"/><path d=\"M93 88H107L103 108L100 116L97 108Z\" fill=\"#ffb454\"/>" }
+    },
+    {
       "file": "labs/strandbeest.html",
       "cat": "mech",
       "name": "Strandbeest lab",

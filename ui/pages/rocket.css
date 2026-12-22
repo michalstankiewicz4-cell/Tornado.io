@@ -1,0 +1,12 @@
+/* Rakieta modelarska: ustawienia części, przebieg lotu, wykresy */
+.bar button.on, .panel .seg button.on { border-color: var(--accent); color: var(--accent); }
+.seg.wrap { flex-wrap: wrap; gap: 4px; margin-block-end: 10px; }
+#rocketSet .row { display: grid; grid-template-columns: 8.6em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; font-size: 12px; }
+#rocketSet .row output { font-family: var(--mono); min-inline-size: 5.2em; text-align: end; }
+#rocketSet .row input[type="range"], #rocketSet .row select { inline-size: 100%; min-inline-size: 0; }
+#rocketSet .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-block-end: 6px; }
+.chart { inline-size: 100%; block-size: auto; border: 1px solid var(--line, #333); border-radius: 6px; margin-block: 6px; }
+.stats .bad, .ev.bad { color: #ff8a6b; }
+.stats.meters meter { inline-size: 100%; }
+#events { max-block-size: 190px; overflow-y: auto; }
+#events .ev { margin-block: 2px; font-size: 12px; }

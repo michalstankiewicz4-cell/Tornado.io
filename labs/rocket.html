@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Model rocket — build, launch, break | Tornado.io">Rakieta modelarska — składanie, start i wytrzymałość | Tornado.io</title>
+<meta name="description" content="Tornado.io: rakieta modelarska z części w hangarze i lot w ziemskiej atmosferze — krzywe ciągu silników, opór i stateczność, wiatr, naprężenia, trzepotanie stateczników, rozszerzalność cieplna, zniszczenia i spadochron.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/rocket.css">
+</head>
+<!-- Rakieta modelarska (js/labs/rocket/rocket.js): części i fizyka js/behaviors/rocket/, modele js/models/rocket/, dym js/render/rocket/plume.js. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Opening the hangar…">Otwieranie hangaru…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <button type="button" id="go" title="Hangar — składanie; wyrzutnia — start" data-title-en="Hangar — building; pad — launch"></button>
+  <button type="button" id="fire" title="Zapłon (Spacja); po locie — ta sama rakieta znowu na wyrzutni" data-title-en="Ignition (Space); after a flight — the same rocket back on the pad"></button>
+  <button type="button" id="explode" title="Rozłóż rakietę na części (w hangarze)" data-title-en="Take the rocket apart (in the hangar)" data-en="Take apart">Rozłóż</button>
+  <span class="seg" id="tempo" title="Tempo oglądania" data-title-en="Playback speed"></span>
+  <span class="seg" id="viewSeg" title="Wygląd, naprężenia (niebieski 0 — czerwony 100% wytrzymałości) albo temperatura (0–120 °C)" data-title-en="Look, stress (blue 0 — red 100% of strength) or temperature (0–120 °C)"></span>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Model rocket">Rakieta modelarska</h2>
+  <p class="stdText" data-en="Build a rocket from parts in the hangar, then launch it. Thrust curves come from certified motor data; drag and stability from the Barrowman method and the OpenRocket documentation. Air loads act on the nose, the tube and every fin separately, so a lost fin really turns the rocket. Strength, flutter, heat and thermal expansion can break it: fins tear off, the tube folds, the nose jams or slips off, the parachute melts. Sources and assumptions are in the lab description.">Złóż rakietę z części w hangarze, a potem ją odpal. Krzywe ciągu pochodzą z certyfikowanych danych silników, a opór i stateczność z metody Barrowmana i dokumentacji OpenRocket. Siły powietrza działają osobno na głowicę, korpus i każdy statecznik, więc utrata statecznika naprawdę obraca rakietę. Zniszczyć ją mogą naprężenia, trzepotanie, ciepło i rozszerzalność: stateczniki się urywają, korpus łamie, głowica klinuje albo zsuwa, spadochron topi. Źródła i założenia są w opisie laboratorium.</p>
+  <p class="note" data-en="Drag — rotate the camera, wheel — distance, Space — launch.">Przeciągnij — obrót kamery, kółko — odległość, Spacja — start.</p>
+</aside>
+<aside class="panel" data-window="rocket" data-title="Rocket" data-title-pl="Rakieta" data-side="left"><div id="rocketSet"></div><h3 data-en="Forecast">Prognoza</h3><div id="forecast"></div></aside>
+<aside class="panel" data-window="flight" data-title="Flight" data-title-pl="Lot" data-side="right"><div class="seg wrap"><button type="button" class="tBtn" id="amp" title="Pokaż ugięcie korpusu 20 razy większe niż prawdziwe" data-title-en="Show the tube deflection 20 times larger than real" data-en="Bending ×20">Ugięcie ×20</button><button type="button" class="tBtn" id="sound"></button></div><div id="live"></div><h3 data-en="Events">Przebieg</h3><div id="events"></div><canvas id="chart" class="chart" width="560" height="240"></canvas></aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/rocket/rocket.js"></script>
+</body>
+</html>

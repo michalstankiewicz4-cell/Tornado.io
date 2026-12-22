@@ -44,6 +44,7 @@ export const SOUNDS = {
   squeal: { label: 'Wheel on rail (squeal)', labelPl: 'Koło na szynie (pisk)', cat: 'machine', loop: true, params: { strength: P('Strength', 0, 1, 0.01, 0.5) } },
   degauss: { label: 'CRT degauss', labelPl: 'Rozmagnesowanie kineskopu', cat: 'machine', params: { time: P('Time (s)', 0.6, 4, 0.1, 2), thunk: P('Relay thunk', 0, 1, 0.01, 0.7), level: P('Level', 0.1, 1.5, 0.01, 1) } },
   stonesaw: { label: 'Wet stone saw', labelPl: 'Piła do kamienia na mokro', cat: 'machine', loop: true, params: { rpm: P('Blade (rpm)', 0, 3000, 10, 2900), load: P('Cutting (load)', 0, 1, 0.01, 0), water: P('Water', 0, 1, 0.01, 0.6) } },
+  rocketmotor: { label: 'Small rocket motor', labelPl: 'Mały silnik rakietowy', cat: 'machine', loop: true, params: { thrust: P('Thrust', 0, 1, 0.01, 0.5) } },
   hum: { label: 'Electric hum', labelPl: 'Buczenie prądu', cat: 'machine', loop: true, params: { freq: P('Mains (Hz)', 50, 60, 10, 50), level: P('Level', 0, 1, 0.01, 0.4) } },
 };
 export const SOUND_IDS = Object.keys(SOUNDS);
@@ -400,6 +401,13 @@ const LOOP = {
   // 100 Hz z sieci 50 Hz i składowa obrotowa n/60 z harmonicznymi), szum wentylatora silnika, „śpiew” tarczy (wysoki
   // ton rośnie z obrotami), szlifowanie kamienia ziarnem diamentowym (szum w paśmie 2,5–6 kHz, chropowaty — modulacja
   // nieregularna; obroty spadają lekko pod obciążeniem), syk i chlupot wody z dysz i z tarczy
+  // silnik na czarny proch: szeroki syk gazów z dyszy i niższy, nierówny huk spalania
+  rocketmotor(ctx, out, p) {
+    const g = gainN(ctx, 1); g.connect(out); const w = src(ctx, 'white', true), hp = filt(ctx, 'highpass', 900, 0.5), hg = gainN(ctx, 0), b = src(ctx, 'brown', true), bp = filt(ctx, 'bandpass', 180, 0.6), bg = gainN(ctx, 0), m = src(ctx, 'pink', true), mp = filt(ctx, 'bandpass', 1100, 0.5), mg = gainN(ctx, 0);
+    w.connect(hp); hp.connect(hg); hg.connect(g); b.connect(bp); bp.connect(bg); bg.connect(g); m.connect(mp); mp.connect(mg); mg.connect(g); for (const n of [w, b, m]) n.start();
+    const apply = (tc = 0.03) => { const t = ctx.currentTime, k = Math.sqrt(p.thrust); hg.gain.setTargetAtTime(0.22 * k, t, tc); hp.frequency.setTargetAtTime(700 + 1500 * k, t, tc); bg.gain.setTargetAtTime(1.1 * k, t, tc); bp.frequency.setTargetAtTime(110 + 160 * k, t, tc); mg.gain.setTargetAtTime(0.5 * k, t, tc); };
+    apply(0.001); return { set(q) { p = q; apply(); }, tick() {}, nodes: [w, b, m] };
+  },
   stonesaw(ctx, out, p) {
     const g = gainN(ctx, 1); g.connect(out);
     const hum = ctx.createOscillator(), hg = gainN(ctx, 0); hum.type = 'sawtooth'; hum.frequency.value = 100; const hlp = filt(ctx, 'lowpass', 420); hum.connect(hlp); hlp.connect(hg); hg.connect(g);

@@ -61,19 +61,10 @@ Dopasowanie:
   - rośliny: szkodliwość wysokiego CO₂, liście przy szkle z siłą i sprężystością (dziś sama geometria);
   - pleśń: gatunki zamiast jednej puli.
 
-## Następne: budowanie rakiet z części (właściciel, 2026-12-22)
+## Rakiety (właściciel, 2026-12-22; `labs/rocket.html`, opis `docs/labs/rocket.md`)
 
-Właściciel: „następne będzie budowanie rakiet z części w ziemskiej atmosferze, prawdziwa fizyka, realistyczne efekty,
-rozszerzalność termiczna i inne, model zniszczeń, wytrzymałości i deformacji”. Najpierw research.
-
-- Rakieta składana z części; lot w ziemskiej atmosferze.
-- Prawdziwa fizyka i realistyczne efekty.
-- Rozszerzalność termiczna i inne zjawiska.
-- Model wytrzymałości, deformacji i zniszczeń.
-
-Co mamy do użycia: DestructKit (`js/destruct/`), DeformKit (`js/deform/`), bryły sztywne XPBD
-(`js/behaviors/mech/rigid.js`), dane pierwiastków i stali (`js/models/atoms/`, `js/behaviors/forge/steel.js`), ogień FireKit
-(`js/render/effects/fire/`).
+Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według propozycji, którą właściciel przyjął:
+- **Większe rakiety** — sondażowa, potem orbitalna.
 
 ## Nowe laboratoria — pomysły
 

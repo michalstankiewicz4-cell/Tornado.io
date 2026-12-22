@@ -1,5 +1,14 @@
 # Zmiany
 
+## 0.120.0 — 2026-12-22
+- Nowe laboratorium: **Rakieta modelarska** (`labs/rocket.html` 0.1.0; prośba właściciela: „budowanie rakiet z części w ziemskiej
+  atmosferze”, „zacznijmy od modelarskiej i dalej w/g propozycji”). Hangar z częściami na suwakach, wyrzutnia, start z kamerą lecącą za
+  rakietą, spadochron, przebieg lotu i wykres. Opis, źródła i założenia: `docs/labs/rocket.md`.
+- RocketKit: fizyka `js/behaviors/rocket/` (krzywe ciągu, siły osobno na każdą część, wytrzymałość, trzepotanie stateczników, ciepło
+  i rozszerzalność, wyrzut, zderzenie z ziemią), modele `js/models/rocket/`, dym i płomień `js/render/rocket/plume.js`.
+- SfxKit: dźwięk ciągły `rocketmotor` (do przeniesienia do GameLaboratory).
+- Doktor modeli: 9 modeli `rocket/`, bez błędów.
+
 ## 0.119.1 — 2026-12-22
 - Doktor na całym poligonie (prośba właściciela): 472 modele, 0 błędów; 103 ostrzeżenia, głównie tekstury elementów mechanicznych
   i rośliny. U zwierząt dwa: oko zwinki i padalca leży ok. 0,1–0,2 mm od oczodołu, czyli na progu doktora — na obrazie

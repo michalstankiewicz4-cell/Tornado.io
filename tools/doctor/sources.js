@@ -310,3 +310,14 @@ for (const [kind, name, id, st, sec] of [['hen', 'Kura', 'stand', { act: 'stand'
   id: `life/${kind}-${id}`, label: `${name} (${id})`, family: 'life',
   build: () => { const c = LifeKit.build(kind, kind === 'squirrel' ? { seed: 1, shells: 8 } : { seed: 1 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); (c.shells || []).forEach((m) => c.group.remove(m)); return frozen(c); },
 });
+
+// rakieta modelarska (js/models/rocket/): różne projekty w całości i po rozpadzie, wyrzutnia, podpórki, hangar
+import { geometry as rocketGeometry } from '../../js/behaviors/rocket/parts.js';
+import { rocketMaterials, buildBody as buildRocket } from '../../js/models/rocket/rocket-mesh.js';
+import { makePad, makeCradle, makeHangar } from '../../js/models/rocket/site.js';
+const rkMats = () => { const m = new THREE.MeshStandardMaterial({ color: 0x888888 }); return new Proxy({ boxes: [m] }, { get: (o, k) => (k in o ? o[k] : m) }); };
+const rk = (id, label, d, body = null) => models.push({ id: `rocket/${id}`, label: `Rakieta: ${label}`, family: 'rocket', build: () => { const G = rocketGeometry(d), M = rocketMaterials(G); return done(G_(buildRocket(G, M, body ? body(G) : { ids: new Set([...G.list.map((q) => q.id), 'motor']), y0: 0, y1: G.L })), { planeEps: 0.00005 }); } });
+const G_ = (o) => { const g = new THREE.Group(); g.add(o); return g; };
+rk('default', 'domyślna (C6)', {}); rk('big', 'E12, kanciaste stateczniki ×4', { motor: 'E12', tubeD: 42, tubeL: 600, noseShape: 'cone', finN: 4, finEdge: 'square', finRoot: 90, finSpan: 70, noseMat: 'styrene' }); rk('d12', 'D12 w najciaśniejszym korpusie', { motor: 'D12', tubeD: 20 }); rk('foil', 'opływowe stateczniki, elipsa', { noseShape: 'ellipse', finEdge: 'airfoil', finT: 4, finTip: 0 });
+rk('nose', 'sama głowica', {}, () => ({ ids: new Set(['nose']), y0: 0, y1: 0 })); rk('rear', 'tył po złamaniu', {}, (G) => ({ ids: new Set(['mount', 'motor', 'fin0', 'fin2']), y0: 0, y1: G.L * 0.4 }));
+models.push({ id: 'rocket/pad', label: 'Wyrzutnia', family: 'rocket', build: () => done(G_(makePad(rocketGeometry({}), rkMats(), 0.9, 0.035)), { planeEps: 0.0002, ground: 0 }) }, { id: 'rocket/cradle', label: 'Podpórki', family: 'rocket', build: () => done(G_(makeCradle(rocketGeometry({}), rkMats())), { planeEps: 0.0002, ground: 0 }) }, { id: 'rocket/hangar', label: 'Hangar', family: 'rocket', build: () => done(G_(makeHangar(rkMats()).group), { planeEps: 0.002, ground: 0 }) });

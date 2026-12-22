@@ -148,6 +148,12 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   (pasy, prążki, lusterko) to pola piór w shaderze (`glsl` gatunku). Strona: `js/labs/shared/animal-lab.js` (chomik ma jeszcze
   własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`. SkinKit i `quad.js` skopiowane z GameLaboratory, nieużywane.
 
+- Rakieta modelarska (2026-12-22): `labs/rocket.html` (`js/labs/rocket/rocket.js`, opis i źródła `docs/labs/rocket.md`) — RocketKit:
+  fizyka `js/behaviors/rocket/` (bez Three.js, da się liczyć w node: `createFlight(projekt)`, `ignite()`, `run(s)`), modele
+  `js/models/rocket/`, dym `js/render/rocket/plume.js`. Siły liczone osobno dla głowicy, pasków korpusu i każdego statecznika — skutki
+  uszkodzeń mają wynikać z sił, nie ze skryptu. Nowa część, materiał lub silnik = dane w `parts.js` (z polem w `DEFAULTS`, `RANGE` albo
+  `CHOICE`). Po zmianie fizyki sprawdzić całki krzywych i lot domyślny (ok. 340 m na C6). Doktor `rocket/`.
+
 ## DestructKit — zniszczenie wynikające z budowy modelu
 
 - Budynek = części (HouseKit): każda to wielokąt wypukły wyciągnięty na grubość, z materiałem i podporami.
