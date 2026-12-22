@@ -1,5 +1,17 @@
 # Zmiany
 
+## 0.119.0 — 2026-12-22
+- Pięć nowych laboratoriów (prośba właściciela: „jaszczurki x2 i żaba x2”, „dodajmy też kameleona”): **Jaszczurka zwinka**
+  (`labs/sand-lizard.html`), **Padalec** (`labs/slow-worm.html`), **Żaba trawna** (`labs/common-frog.html`), **Rzekotka**
+  (`labs/tree-frog.html`) i **Kameleon** (`labs/chameleon.html`). Opisy, źródła i założenia w `docs/labs/`.
+- Kameleon zmienia barwę pod otoczenie: oczy mierzą kolor tła, a skóra (odstęp nanokryształów, żółty barwnik, melanina —
+  `js/behaviors/life/chameleon-skin.js`) dochodzi do najbliższej barwy, jaką umie pokazać. Sześć otoczeń, tempo prawdziwe
+  (1–2 min), 10× i 30×.
+- HerpKit (`js/models/life/herpkit.js`) składa gady i płazy z pliku gatunku; ruch `js/models/life/move/herp.js`: kłus z falą
+  tułowia, pełzanie po własnym torze, skok z mechaniki, chód po gałęzi.
+- Wspólna strona zwierząt: własna scena (`setup`), jednostka suwaka (`fmt`), cienie i mgła także dla małych zwierząt.
+- Doktor modeli: 11 nowych poz (`life/`).
+
 ## 0.118.0 — 2026-12-22
 - Trzy nowe laboratoria (prośba właściciela: „jakiś gryzoń proszę jeszcze, kura, i jeszcze jakiś ptak”): **Kura** zielononóżka
   (`labs/hen.html`), **Kaczka** krzyżówka (`labs/mallard.html`, chodzi, pływa i lata) i **Wiewiórka** (`labs/squirrel.html`,

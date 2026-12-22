@@ -293,9 +293,20 @@ for (const [id, st, sec] of [['stand', { act: 'stand' }, 1], ['walk', { act: 'wa
 import '../../js/models/life/creatures/hen.js';
 import '../../js/models/life/creatures/mallard.js';
 import '../../js/models/life/creatures/squirrel.js';
+// gady i płazy (js/models/life/herpkit.js): spoczynek i ruch, żaba w odbiciu, w locie i przy lądowaniu
+import '../../js/models/life/creatures/sand-lizard.js';
+import '../../js/models/life/creatures/slow-worm.js';
+import '../../js/models/life/creatures/common-frog.js';
+import '../../js/models/life/creatures/tree-frog.js';
+import '../../js/models/life/creatures/chameleon.js';
 for (const [kind, name, id, st, sec] of [['hen', 'Kura', 'stand', { act: 'stand' }, 1], ['hen', 'Kura', 'walk', { act: 'walk', speed: 0.4, curv: 0.4 }, 2.1], ['hen', 'Kura', 'peck', { act: 'peck' }, 2.4],
   ['mallard', 'Kaczka', 'stand', { act: 'stand' }, 1], ['mallard', 'Kaczka', 'walk', { act: 'walk', speed: 0.35, curv: 0.4 }, 2.1], ['mallard', 'Kaczka', 'swim', { act: 'swim', speed: 0.3, curv: 0.4 }, 3], ['mallard', 'Kaczka', 'fly', { act: 'fly', speed: 14 }, 4.02],
-  ['squirrel', 'Wiewiórka', 'sit', { act: 'sit' }, 3], ['squirrel', 'Wiewiórka', 'stand', { act: 'stand' }, 1], ['squirrel', 'Wiewiórka', 'run', { act: 'run', speed: 1.5, curv: 0.45 }, 2.1]]) models.push({
+  ['squirrel', 'Wiewiórka', 'sit', { act: 'sit' }, 3], ['squirrel', 'Wiewiórka', 'stand', { act: 'stand' }, 1], ['squirrel', 'Wiewiórka', 'run', { act: 'run', speed: 1.5, curv: 0.45 }, 2.1],
+  ['sand-lizard', 'Jaszczurka zwinka', 'stand', { act: 'stand' }, 1], ['sand-lizard', 'Jaszczurka zwinka', 'run', { act: 'run', speed: 0.4, curv: 1.1 }, 1.3],
+  ['slow-worm', 'Padalec', 'crawl', { act: 'walk', speed: 0.08 }, 2],
+  ['common-frog', 'Żaba trawna', 'sit', { act: 'sit' }, 1], ['common-frog', 'Żaba trawna', 'push', { act: 'hop', speed: 0.45 }, 0.95], ['common-frog', 'Żaba trawna', 'fly', { act: 'hop', speed: 0.45 }, 1.03], ['common-frog', 'Żaba trawna', 'land', { act: 'hop', speed: 0.45 }, 1.3],
+  ['tree-frog', 'Rzekotka', 'sit', { act: 'sit' }, 1], ['tree-frog', 'Rzekotka', 'fly', { act: 'hop', speed: 0.35 }, 1.0],
+  ['chameleon', 'Kameleon', 'stand', { act: 'stand' }, 4], ['chameleon', 'Kameleon', 'walk', { act: 'walk', speed: 0.05 }, 2]]) models.push({
   id: `life/${kind}-${id}`, label: `${name} (${id})`, family: 'life',
   build: () => { const c = LifeKit.build(kind, kind === 'squirrel' ? { seed: 1, shells: 8 } : { seed: 1 }); for (let t = 0; t < sec; t += 1 / 120) c.animate(t, 1 / 120, st); (c.shells || []).forEach((m) => c.group.remove(m)); return frozen(c); },
 });

@@ -137,12 +137,14 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   Dżdżownice i ślimaki (2026-12-22): bilans osobnika w `animals()` (liczby ze źródeł w docs), wygląd
   `js/models/terrarium/fauna.js`; rośliny opierają się o szkło (`chain`, `ellipse` z `wall` w terrarium-mesh.js).
 
-- Zwierzęta (2026-12-22): chomik, wiewiórka, gołąb, kura, kaczka — `labs/{hamster,squirrel,pigeon,hen,mallard}.html`, opisy
+- Zwierzęta (2026-12-22): chomik, wiewiórka, gołąb, kura, kaczka, zwinka, padalec, żaba trawna, rzekotka,
+  kameleon — `labs/{hamster,squirrel,pigeon,hen,mallard,sand-lizard,slow-worm,common-frog,tree-frog,chameleon}.html`, opisy
   i źródła `docs/labs/<nazwa>.md`, tylko dorosłe (właściciel). **Gatunek to dane** w `js/models/life/creatures/<nazwa>.js`; zwierzę
   składa zestaw: BirdKit `js/models/life/birdkit.js` (ptaki; wymiary w jednostkach gołębia, `u` — ile razy większy) albo
-  MammalKit `js/models/life/mammalkit.js` (małe ssaki, sierść w warstwach). Nowe zwierzę = nowy plik danych, nie kopia zestawu —
+  MammalKit `js/models/life/mammalkit.js` (małe ssaki, sierść w warstwach) albo HerpKit `js/models/life/herpkit.js` (gady i płazy; metry, łuski w shaderze). Nowe zwierzę = nowy plik danych, nie kopia zestawu —
   z tego ma powstać mieszanie genów (TODO.md). Zmiana zestawu nie może zmienić pozostałych gatunków (porównać zrzuty przed i po).
-  Ruch: `js/models/life/move/bird.js` (chód, pływanie, lot; postawa z `pose`) i `rodent.js` (chód, kłus, skoki, siad). Wzory piór
+  Ruch: `js/models/life/move/bird.js` (chód, pływanie, lot; postawa z `pose`) i `rodent.js` (chód, kłus, skoki, siad), `herp.js` (jaszczurka, pełzanie, skok żaby,
+  gałąź). Barwa kameleona: `js/behaviors/life/chameleon-skin.js` — zmieniać stan skóry (odstęp kryształów, melanina), nie kolor. Wzory piór
   (pasy, prążki, lusterko) to pola piór w shaderze (`glsl` gatunku). Strona: `js/labs/shared/animal-lab.js` (chomik ma jeszcze
   własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`. SkinKit i `quad.js` skopiowane z GameLaboratory, nieużywane.
 

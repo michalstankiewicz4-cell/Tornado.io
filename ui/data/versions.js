@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const V = {
-    app: "0.118.0",
+    app: "0.119.0",
     labs: {
       "labs/destruction.html": "0.3.3",
       "labs/deformation.html": "0.4.1",
@@ -30,6 +30,11 @@
       "labs/hen.html": "0.1.0",
       "labs/mallard.html": "0.1.0",
       "labs/squirrel.html": "0.1.0",
+      "labs/chameleon.html": "0.1.0",
+      "labs/sand-lizard.html": "0.1.0",
+      "labs/slow-worm.html": "0.1.0",
+      "labs/common-frog.html": "0.1.0",
+      "labs/tree-frog.html": "0.1.0",
     },
   };
   window.GameLabVersions = V;

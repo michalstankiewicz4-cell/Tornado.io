@@ -3,6 +3,8 @@
 //   id — nazwa w LifeKit i w zapisie ustawień; api — nazwa API na window (np. PigeonApi); size — ile razy większy od gołębia;
 //   acts — czynności { id: { range: [min, max, krok] (m/s), key, air, water } }; defaults — { act, <key>: prędkość };
 //   gaits — nazwy stanów; info(i, mm) — wiersze o osobniku; live(q, num) — wiersze „Teraz”; params(S) — parametry modelu;
+//   A.fmt(v) — napis przy suwaku (domyślnie km/h); setup(ctx) — własna scena (gałąź, liście), zwraca { light(k), step(dt) };
+//   groundY — wysokość ziemi;
 //   curv — { ground, air } (1/m); extra(S, api) — własne pola okna ustawień; onDraw(zwierzę, px) — przed klatką.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
@@ -32,7 +34,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'h
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('view').append(renderer.domElement);
-const scene = new THREE.Scene(), persp = new THREE.PerspectiveCamera(30, 1, 0.02, 80), iso = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
+const scene = new THREE.Scene(), persp = new THREE.PerspectiveCamera(30, 1, Math.min(0.02, 0.05 * Z), 80), iso = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
 let camera = persp;
 const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.1, vignette: 0.25, grain: 0.03 });
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -57,7 +59,7 @@ const ground = (() => {
   m.rotation.x = -Math.PI / 2; m.receiveShadow = true; scene.add(m); return m;
 })();
 const sun = new THREE.DirectionalLight(0xffffff, 3), fill = new THREE.HemisphereLight(0xbcd0ea, 0x8a7256, 0.5);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.0006; sun.shadow.radius = 4;
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.0006 * Math.min(1, Z); sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -0.42 * Z, right: 0.42 * Z, top: 0.42 * Z, bottom: -0.42 * Z, near: 0.1, far: 8 * Z }); sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target, fill);
 let envRT = null;
@@ -65,7 +67,7 @@ function setLight(k) {
   S.light = k; save(); if (envRT) envRT.dispose();
   if (k === 'day') { envRT = skyEnv('#5f8fd0', '#dfe6ea', '#8f7a5e', '#fff2dc', 12); scene.background = new THREE.Color('#cfd6d8'); sun.color.set('#fff1dc'); sun.intensity = 3.4; fill.intensity = 0.35; scene.environmentIntensity = 0.8; }
   else { envRT = skyEnv('#1b2a4c', '#c98a5c', '#4a3c30', '#ffb070', 5); scene.background = new THREE.Color('#7f6a62'); sun.color.set('#ffb57c'); sun.intensity = 1.7; fill.intensity = 0.2; scene.environmentIntensity = 0.7; }
-  scene.fog = new THREE.Fog(scene.background, 3 * Z, 14 * Z); scene.environment = envRT.texture;
+  scene.fog = new THREE.Fog(scene.background, 3 * Z, 14 * Z); scene.environment = envRT.texture; if (own && own.light) own.light(k);
   for (const b of document.querySelectorAll('#lightSeg button')) b.classList.toggle('on', b.dataset.l === k);
 }
 
@@ -94,7 +96,7 @@ function setBones(on) { S.bones = on; save(); $('bones').classList.toggle('on', 
 $('bones').onclick = () => setBones(!S.bones);
 const state = () => ({ act: S.act, speed: speed(), sleep: S.act === 'sleep' ? 1 : 0, curv: flying() || (bird && bird.q && bird.q.air > 0.5) ? CURV.air : CURV.ground });
 function step(dt) {
-  time += dt; bird.animate(time, dt, state()); const q = bird.q, d = q.v * dt; dist += d;
+  time += dt; bird.animate(time, dt, state()); if (own && own.step) own.step(dt, bird); const q = bird.q, d = q.v * dt; dist += d;
   walker.rotation.y += d * q.curv; walker.rotation.z = -(q.bank || 0);
   walker.position.x += Math.sin(walker.rotation.y) * d; walker.position.z += Math.cos(walker.rotation.y) * d; walker.position.y = q.h || 0;
   if (wet) pond.on += ((ACTS[S.act].water ? 1 : 0) - pond.on) * (1 - Math.exp(-dt * 2.2));
@@ -102,12 +104,14 @@ function step(dt) {
   if (Math.abs(walker.position.x) > 200) walker.position.x -= Math.sign(walker.position.x) * 200; if (Math.abs(walker.position.z) > 200) walker.position.z -= Math.sign(walker.position.z) * 200;
 }
 function setTempo(v) { S.tempo = v; save(); setUI(); }
+const own = cfg.setup ? cfg.setup({ THREE, scene, renderer, S, ground, walker, save, el, T, num, get animal() { return bird; }, orbit: () => orbit, camera: () => camera, setUI: () => setUI() }) : null;
 function setAct(a) { const was = flying(); S.act = a; save(); setUI(); if (was !== flying()) fit(); }
 
 /* ---------------- okna ---------------- */
+const spd = (v) => (ACTS[S.act].fmt ? ACTS[S.act].fmt(v, num) : `${num(v * 3.6, v < 0.1 ? 2 : 1)} km/h`);
 function setUI() {
   for (const b of document.querySelectorAll('#acts button')) b.classList.toggle('on', b.dataset.a === S.act);
-  const A = ACTS[S.act], sp = $('speed'), R = A.range || [0, 1, 0.01]; Object.assign(sp, { min: R[0], max: R[1], step: R[2], disabled: !A.range }); sp.value = A.range ? speed() : 0; $('speedOut').textContent = A.range ? `${num(+sp.value * 3.6, 1)} km/h` : '—';
+  const A = ACTS[S.act], sp = $('speed'), R = A.range || [0, 1, 0.01]; Object.assign(sp, { min: R[0], max: R[1], step: R[2], disabled: !A.range }); sp.value = A.range ? speed() : 0; $('speedOut').textContent = A.range ? spd(+sp.value) : '—';
   const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { S.seed = Math.max(1, Math.round(+seed.value || 1)); save(); build(); };
   const lseg = el('div', { className: 'seg', id: 'lightSeg' }); for (const [id, [pl, en]] of Object.entries(LIGHTS)) { const b = el('button', { type: 'button', textContent: T(pl, en), className: id === S.light ? 'tBtn on' : 'tBtn' }); b.dataset.l = id; b.onclick = () => setLight(id); lseg.append(b); }
   const tseg = el('div', { className: 'seg', id: 'tempoSeg' }); for (const [v, name] of TEMPO) { const b = el('button', { type: 'button', textContent: name, className: v === S.tempo ? 'tBtn on' : 'tBtn' }); b.dataset.t = v; b.onclick = () => setTempo(v); tseg.append(b); }
@@ -121,12 +125,12 @@ function info() {
 const GAIT = cfg.gaits;
 function status() {
   const q = bird.q; if (!q || !q.G) return; const mv = q.v > 0.01;
-  $('status').textContent = `${T(...GAIT[q.gait])}${mv ? ` · ${num(q.v * 3.6, 1)} km/h` : ''}`;
+  $('status').textContent = `${T(...GAIT[q.gait])}${mv ? ` · ${num(q.v * 3.6, q.v < 0.1 ? 2 : 1)} km/h` : ''}`;
   const rows = cfg.live(q, num); rows.push([T('Przebyta droga', 'Distance covered'), `${num(dist, 1)} m`]);
-  const L = $('live'); if (L) L.replaceChildren(...rows.flatMap(([x, y]) => [el('span', { textContent: x }), el('b', { textContent: y })]));
+  const L = $('live'); if (L) L.replaceChildren(...rows.flatMap(([x, y]) => [el('span', { textContent: x }), y instanceof Node ? el('b', {}, y) : el('b', { textContent: y })]));
 }
 for (const b of document.querySelectorAll('#acts button')) b.onclick = () => setAct(b.dataset.a);
-$('speed').oninput = () => { const k = ACTS[S.act].key; if (!k) return; S[k] = +$('speed').value; $('speedOut').textContent = `${num(S[k] * 3.6, 1)} km/h`; save(); };
+$('speed').oninput = () => { const k = ACTS[S.act].key; if (!k) return; S[k] = +$('speed').value; $('speedOut').textContent = spd(S[k]); save(); };
 
 /* ---------------- kamera ---------------- */
 const orbit = { dist: 0.85 * Z, yaw: 0.9, pitch: 0.2, up: 0.1 * Z }, target = new THREE.Vector3();
@@ -139,9 +143,9 @@ $('fit').onclick = fit;
 const cv = renderer.domElement; let drag = null;
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; });
-cv.addEventListener('pointermove', (e) => { if (!drag) return; if (S.cam === 'iso') isoYaw -= (e.clientX - drag.x) * 0.006; else orbit.yaw -= (e.clientX - drag.x) * 0.006; if (S.cam !== 'iso') orbit.pitch = Math.max(flying() ? -0.6 : 0.02, Math.min(1.5, orbit.pitch + (e.clientY - drag.y) * 0.005)); drag = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; if (S.cam === 'iso') isoYaw -= (e.clientX - drag.x) * 0.006; else orbit.yaw -= (e.clientX - drag.x) * 0.006; if (S.cam !== 'iso') orbit.pitch = Math.max(flying() || cfg.groundY ? -0.6 : 0.02, Math.min(1.5, orbit.pitch + (e.clientY - drag.y) * 0.005)); drag = { x: e.clientX, y: e.clientY }; });
 cv.addEventListener('pointerup', () => { drag = null; });
-cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(4 * Z, Math.max(0.15, orbit.dist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(4 * Z, Math.max(0.15 * Math.min(1, Z), orbit.dist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
 function resize() { const v = VS(); renderer.setSize(v.w, v.h, false); persp.aspect = v.w / v.h; persp.updateProjectionMatrix(); look.resize(v.w, v.h); }
 addEventListener('resize', resize); resize();
 
@@ -151,12 +155,12 @@ function draw() {
   const isIso = S.cam === 'iso', y = isIso ? isoYaw : orbit.yaw + walker.rotation.y, pit = isIso ? ISO_PITCH : orbit.pitch, c = Math.cos(pit), D = isIso ? 4 : orbit.dist, half = orbit.dist * Math.tan(persp.fov * Math.PI / 360);
   if (isIso) { Object.assign(iso, { left: -half * persp.aspect, right: half * persp.aspect, top: half, bottom: -half }); iso.updateProjectionMatrix(); }
   target.copy(walker.position); target.y += orbit.up;
-  camera.position.set(target.x + Math.sin(y) * c * D, Math.max(0.01, target.y + Math.sin(pit) * D), target.z + Math.cos(y) * c * D); camera.lookAt(target);
-  ground.position.set(Math.round(target.x * 2) / 2, 0, Math.round(target.z * 2) / 2);
+  camera.position.set(target.x + Math.sin(y) * c * D, Math.max(cfg.groundY ? -9 : 0.01 * Math.min(1, Z), target.y + Math.sin(pit) * D), target.z + Math.cos(y) * c * D); camera.lookAt(target);
+  ground.position.set(Math.round(target.x * 2) / 2, cfg.groundY || 0, Math.round(target.z * 2) / 2);
   if (wet) { ground.position.y = -0.45 * pond.on; pond.mesh.visible = pond.on > 0.01; pond.mesh.position.set(ground.position.x, -0.004 + 0.004 * pond.on, ground.position.z); pond.map.offset.set((time * 0.013) % 1, (time * 0.009) % 1); }
-  sun.target.position.copy(target); sun.position.copy(target).addScaledVector(_sun, 3);
+  sun.target.position.copy(target); sun.position.copy(target).addScaledVector(_sun, 3 * Math.min(1, Z));
   const px = 2 * half / renderer.domElement.height;
-  if (cfg.onDraw) cfg.onDraw(bird, px);
+  if (cfg.onDraw) cfg.onDraw(bird, px); if (own && own.draw) own.draw(bird, px);
   boneView.update(S.bones, walker, bird.skeleton, bird.tips, px);
   if (window.LabPerf) window.LabPerf.begin(renderer);
   look.render(scene, camera);
