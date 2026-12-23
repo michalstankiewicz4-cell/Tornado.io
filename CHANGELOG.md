@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.137.1 — 2026-12-23
+- Ziemia na stronie startowej wypełnia okno prawie na całą wysokość, z marginesem ok. 1 cm (prośba właściciela).
+
 ## Dokumentacja — 2026-12-23
 - Mapa `docs/README.md` i brakujące opisy: laboratorium zniszczeń, gra, DestructKit, HouseKit, CityKit, przedmioty, elementy maszyn, ludzie
   i dłonie, zwierzęta, dźwięk, warstwy wspólne, skrypty budujące dane. Kod bez zmian.
