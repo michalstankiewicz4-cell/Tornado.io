@@ -219,8 +219,9 @@ export function createTreeView(tree) {
   let cap = 0, P, Nn, U, A, M, I, icap = 0;
   let VN = new Int32Array(0);   // węzeł każdego wierzchołka kory — do wskazywania gałęzi myszą
   function ensure(v, ix) {
-    if (v > cap) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); M = new Float32Array(cap); VN = new Int32Array(cap); }
-    if (ix > icap) { icap = Math.ceil(ix * 1.4); I = new Uint32Array(icap); }
+    // !P, !I: nasiono bez ani jednej gałęzi też potrzebuje (pustych) tablic — bez nich karta dostawała undefined
+    if (v > cap || !P) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); M = new Float32Array(cap); VN = new Int32Array(cap); }
+    if (ix > icap || !I) { icap = Math.ceil(ix * 1.4); I = new Uint32Array(icap); }
   }
   const tip = new Float32Array(N * 3), vis = new Uint8Array(N), cur = new Float32Array(N), rad = new Float32Array(N);
   const m4 = new THREE.Matrix4(), col = new THREE.Color();

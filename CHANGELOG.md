@@ -2,6 +2,7 @@
 
 ## 0.137.1 — 2026-12-23
 - Ziemia na stronie startowej wypełnia okno prawie na całą wysokość, z marginesem ok. 1 cm (prośba właściciela).
+- GrowKit: roślina w wieku 0 (samo nasiono) nie wysyła już na kartę nieistniejących tablic kory (`mesh.js`; błąd znaleziony w GameLaboratory).
 
 ## Dokumentacja — 2026-12-23
 - Mapa `docs/README.md` i brakujące opisy: laboratorium zniszczeń, gra, DestructKit, HouseKit, CityKit, przedmioty, elementy maszyn, ludzie
