@@ -3,7 +3,8 @@
 const H = ['H', 'Hide / show the windows', 'Chowa i pokazuje okna'];
 
 export const PAGES = {
-  'index.html': [
+  'index.html': [{ title: ['Globe', 'Glob'], keys: [[['Drag', 'Przeciągnij'], 'Turn the globe; close to a place — look around', 'Obrót globu; blisko miejsca — rozglądanie się'], [['Wheel', 'Kółko'], 'Closer, farther; at a place, closer still opens the scene', 'Bliżej, dalej; na miejscu jeszcze bliżej otwiera scenę'], ['Enter', 'Open the scene', 'Otwarcie sceny'], ['Esc', 'Back to orbit', 'Powrót na orbitę']] }],
+  'game.html': [
     { title: ['Tornado', 'Trąba'], keys: [
       ['W / A / S / D', 'Move the tornado', 'Ruch trąby'],
       [['Arrows', 'Strzałki'], 'Move the camera', 'Przesuwanie kamery'],

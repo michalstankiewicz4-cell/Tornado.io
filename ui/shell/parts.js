@@ -10,7 +10,7 @@ if (window.LabParts) return;
 const PL = window.LabMenu && window.LabMenu.LANG === "pl";
 const t = (en, pl) => (PL ? pl : en);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
+const REPO = "https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/";
 const SECS = [["recipe", "Parts", "Części", "⚙"], ["material", "Materials (MatKit)", "Materiały (MatKit)", "◼"]];
 let src = null, pick = null, added = false, visible = false;
 const root = el("div", "lsPanel"), head = el("div", "lsHead"), grid = el("div", "lsGrid"), side = el("div", "lsSide");

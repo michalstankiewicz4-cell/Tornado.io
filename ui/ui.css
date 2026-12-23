@@ -12,3 +12,4 @@
 @import url("shell/menubar.css");
 @import url("shell/console.css");
 @import url("shell/scripts.css");
+@import url("pages/poligon.css");   /* tylko w Tornado.io: przyciski bez klasy w oknach laboratoriów */

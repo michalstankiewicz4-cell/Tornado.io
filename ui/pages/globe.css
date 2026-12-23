@@ -1,0 +1,42 @@
+/* Strona startowa z globem: dopisek do ui/pages/start.css (układ i wygląd ze strony startowej GameLaboratory) */
+html, body.globePage { block-size: 100%; overflow: hidden; background: #04060a; }
+#globe { position: fixed; inset: 0; }
+#globe canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; touch-action: none; cursor: grab; }
+#globe canvas:active { cursor: grabbing; }
+#marks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.gMark { position: absolute; inset-block-start: 0; inset-inline-start: 0; margin: -12px 0 0 -12px; display: flex; align-items: center; gap: 6px; block-size: 24px; padding: 0; border: 0; background: none; color: var(--head); font: 600 12.5px/1 var(--font); cursor: pointer; pointer-events: auto; white-space: nowrap; }
+.gMark i { flex: none; display: grid; place-items: center; inline-size: 14px; block-size: 14px; margin: 5px; border-radius: 50%; background: var(--cat); border: 2px solid #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .55); font: 700 11px/1 var(--font); color: var(--onAccent); transition: transform .15s; }
+.gMark.many i { inline-size: 24px; block-size: 24px; margin: 0; background: var(--card); color: var(--head); border-color: var(--accent); }
+.gMark:hover i, .gMark:focus-visible i, .gMark.on i { transform: scale(1.25); }
+.gMark span { padding: 4px 9px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); box-shadow: var(--shadowSoft); }
+.gMark.noName span { display: none; }
+.gMark:hover { z-index: 3; }
+.gMark:hover span { display: inline; }
+/* lista scen w bocznej kolumnie */
+.sideList { display: flex; flex-direction: column; gap: 1px; }
+.sideList button { display: grid; grid-template-columns: 7px 1fr; column-gap: 9px; align-items: center; padding: 5px 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 500 13px/1.25 var(--font); text-align: start; cursor: pointer; }
+.sideList button::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--cat); }
+.sideList button small { grid-column: 2; color: var(--dim); font-size: 11px; }
+.sideList button:hover { background: var(--accentSoft); color: var(--head); }
+.sideList button.on { background: var(--accentSoft); color: var(--head); font-weight: 600; }
+.sideList p { margin: 4px 10px; color: var(--dim); font-size: 13px; }
+/* karta wybranego miejsca */
+.gCard { position: fixed; z-index: 4; inset-inline-end: 20px; inset-block-end: 20px; inline-size: min(350px, calc(100vw - 32px)); max-block-size: calc(100vh - 110px); overflow: auto; padding: 0 0 16px; background: var(--card); border: 1px solid var(--line); border-block-start: 3px solid var(--cat); border-radius: 20px; box-shadow: var(--shadowBig); }
+.gCard[hidden], .gScene[hidden] { display: none; }
+.gCard .art { block-size: 112px; margin: 10px 10px 0; }
+.gCard .txt { padding: 12px 18px 0; }
+.gCard h1 { font-size: 21px; }
+.gCard .where { margin: 3px 0 0; color: var(--dim); font-size: 13px; }
+.gCard .lead { font-size: 13.5px; }
+.gCard .cta a { cursor: pointer; }
+.gHint { position: fixed; z-index: 3; inset-block-end: 22px; inset-inline-start: calc(var(--sideW) + 2 * var(--sideGap) + 8px); color: #e8edf2; font-size: 13px; text-shadow: 0 1px 4px #000; pointer-events: none; }
+/* scena otwarta na globie */
+.gScene { position: fixed; inset: 0; z-index: 40; background: var(--bg); opacity: 0; transition: opacity .45s; }
+.gScene.on { opacity: 1; }
+.gScene iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+@media (max-width: 900px) { .gHint { inset-inline-start: 16px; inset-inline-end: 16px; inset-block-end: 10px; } .gCard { inset-inline: 12px; inset-block-end: 12px; inline-size: auto; max-block-size: 56vh; } .gCard .art { block-size: 72px; } }
+@media (prefers-reduced-motion: reduce) { .gScene { transition: none; } }
+.sideNav a[hidden] { display: none; }
+.gCard .lead { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+body.globePage::before { display: none; }   /* pasek pod wyszukiwarką zasłaniał kafelki przy przewijaniu; tu nic się nie przewija */
+body.sceneOpen :is(#labMenu, .topSearch, .sideTog) { display: none; }

@@ -1,0 +1,7 @@
+/* Tornado.io — dopisek do wspólnego UI z GameLaboratory (ui/style, ui/shell są jego kopią 1:1): przyciski bez klasy w oknach naszych
+   laboratoriów wyglądają jak przyciski tego UI. :where — każda reguła strony albo wspólnego UI jest ważniejsza. */
+:where(.panel, .labWin) :where(button:not([aria-label])) { padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--field); color: var(--text); font: 500 12.5px/1.3 var(--font); cursor: pointer; }
+:where(.panel, .labWin) :where(button:not([aria-label]):hover) { border-color: var(--line2); color: var(--head); }
+:where(.panel, .labWin) :where(button.on:not([aria-label])) { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+:where(.panel, .labWin) :where(button:disabled) { opacity: .5; cursor: default; }
+.bar :where(input[type="text"], input:not([type])) { block-size: 30px; padding-inline: 10px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--field); color: var(--text); font: 13px var(--font); }

@@ -11,7 +11,7 @@ const PL = window.LabMenu && window.LabMenu.LANG === "pl";
 const t = (en, pl) => (PL ? pl : en);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const KINDS = [["animation", "Animations", "Animacje"], ["lights", "Lights", "Światła"], ["physics", "Physics", "Fizyka"], ["other", "Other", "Inne"]];
-const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
+const REPO = "https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/";
 let src = null, pick = null, added = false, timer = 0, visible = false;
 // biblioteka zwinięta albo rozwinięta — zapamiętane w tej przeglądarce (domyślnie zwinięta)
 const LIB_KEY = "gamelab.scripts.library";

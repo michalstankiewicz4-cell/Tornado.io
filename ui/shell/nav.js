@@ -11,7 +11,7 @@ function mount() {
   const seg = document.createElement("div"); seg.className = "navSeg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", t("Navigation", "Nawigacja"));
   const mk = (txt, title, go) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.title = title; b.setAttribute("aria-label", title); b.addEventListener("click", go); seg.appendChild(b); return b; };
   const back = mk("←", t("Back", "Cofnij"), () => history.back());
-  const home = mk("", t("Start page", "Strona startowa"), () => { location.href = ((window.LabMenu && window.LabMenu.ROOT) || "") + "index.html"; });
+  const home = mk("", t("Start page", "Strona startowa"), () => { let g = null; try { g = window.parent !== window && window.parent.GlobeHome; } catch (e) { /* inna strona */ } if (g) { g(); return; } location.href = ((window.LabMenu && window.LabMenu.ROOT) || "") + "index.html"; });
   home.classList.add("navHome");
   const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
   svg.setAttribute("viewBox", "0 0 16 16"); svg.setAttribute("aria-hidden", "true");

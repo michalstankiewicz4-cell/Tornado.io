@@ -6,7 +6,7 @@
 .seg.wrap { flex-wrap: wrap; gap: 4px; margin-block-end: 10px; align-items: center; }
 #progress { white-space: nowrap; font-family: var(--mono); color: var(--accent); margin-inline-start: 6px; font-size: 12px; }
 #parts { display: grid; gap: 3px; }
-#say { position: absolute; inset-inline: 12px; inset-block-end: 14px; margin: 0 auto; inline-size: fit-content; max-inline-size: 46em; padding: 8px 14px; border-radius: 8px; background: rgba(12, 16, 22, 0.86); color: var(--text); font-size: 13px; text-align: center; pointer-events: none; z-index: 2; }
+#say { position: absolute; inset-inline: 12px; inset-block-end: 14px; margin: 0 auto; inline-size: fit-content; max-inline-size: 46em; padding: 8px 14px; border-radius: 8px; background: rgba(12, 16, 22, 0.86); color: #d0d5dd; font-size: 13px; text-align: center; pointer-events: none; z-index: 2; }
 #say[hidden] { display: none; }
 .bar #status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }
 .partBtn { background: transparent; border: 1px solid var(--line, #333); border-radius: 6px; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; text-align: start; font-size: 12px; padding: 4px 8px; }

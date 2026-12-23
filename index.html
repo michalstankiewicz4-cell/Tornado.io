@@ -3,65 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Tornado.io — jesteś trąbą powietrzną</title>
-<meta name="description" content="Tornado.io: sterujesz małą trąbą powietrzną. Zjadasz drobne rzeczy i rośniesz, cięższe nosisz w wirze i rzucasz nimi w budynki, które rozpadają się tak, jak są zbudowane.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tornado.io — laboratoria na prawdziwym globie</title>
+<meta name="description" content="Tornado.io: glob Ziemi, a na nim laboratoria i gry osadzone w prawdziwych miejscach. Podlatujesz i dopiero wtedy scena się wczytuje.">
 <link rel="icon" type="image/png" href="assets/favicon-32.png">
-<link rel="stylesheet" href="ui/style/sea.css">
-<link rel="stylesheet" href="ui/ui.css">
-<link rel="stylesheet" href="ui/pages/game.css">
+<link rel="stylesheet" href="ui/style/tokens.css">
+<link rel="stylesheet" href="ui/style/base.css">
+<link rel="stylesheet" href="ui/shell/bars.css">
+<link rel="stylesheet" href="ui/shell/windows.css">
+<link rel="stylesheet" href="ui/shell/loader.css">
+<link rel="stylesheet" href="ui/shell/menubar.css">
+<link rel="stylesheet" href="ui/style/controls.css">
+<link rel="stylesheet" href="ui/pages/start.css">
+<link rel="stylesheet" href="ui/pages/globe.css">
 </head>
-<!-- Gra (js/game/game.js): teren, wioska z budynków HouseKit w świecie DestructKit, drzewa PlantKit, przedmioty JunkKit i RockKit, trąba gracza. -->
-<body class="lab viewFits">
-<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b>Wioska się buduje…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<!-- Strona startowa (js/globe/globe.js): glob zamiast kafelków, układ i wygląd ze strony startowej GameLaboratory (ui/pages/start.css).
+     Miejsca scen: js/globe/places.js. Gra „trąba powietrzna” jest w game.html. -->
+<body class="globePage">
 <script src="ui/shell/log.js"></script>
 <script src="ui/data/versions.js"></script>
 <script src="ui/data/catalog.js"></script>
 <script src="ui/shell/menubar.js"></script>
-<script src="ui/shell/loader.js"></script>
-<div id="view"></div>
-<div class="viewLayer hudLayer" id="hud">
-  <div class="hudBig" id="big"></div>
-  <div class="hudFeed" id="feed"></div>
-  <div class="hudMeterLbl" id="meterLbl"></div>
-  <div class="hudMeter"><i id="meter"></i></div>
-</div>
-<div class="bar">
-  <button type="button" id="newGame" title="Nowa gra (R)">Nowa gra</button>
-  <button type="button" id="pauseBtn" title="Pauza (P)">Pauza</button>
-  <button type="button" id="labLink" title="Laboratorium zniszczeń">Laboratorium</button>
-  <span class="sp"></span>
-  <span class="dimtxt" id="status"></span>
-</div>
-<aside class="panel" data-std="info">
-  <h2 class="stdName">Tornado.io</h2>
-  <p class="stdText">Jesteś małą trąbą powietrzną. Zjadaj drobne rzeczy — puszki, gazety, kartony, opony, gruz — i rośnij. Cięższe rzeczy (beczki, opony traktorowe, głazy, drzewa) nosisz w wirze: kliknij, żeby rzucić najcięższą w cel. Budynki pękają tak, jak są zbudowane: szyby, ramy, dachówki, mury, stropy.</p>
+<div id="globe"><div id="marks"></div></div>
+<aside class="side">
+  <a class="brand" href="#"><span class="mark"></span><span><b>Tornado.io</b><small data-lab-version="app"></small></span></a>
+  <nav class="sideNav" id="sideNav">
+    <a href="#" id="navOrbit" class="on"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 8 9 2.5 15.5 8v7.5h-4.2v-4.5H6.7v4.5H2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Home">Strona główna</span></a>
+    <a href="#" id="navLast" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2.5h4M7.8 2.5v4.6L3.2 14.3a1 1 0 0 0 .9 1.4h9.8a1 1 0 0 0 .9-1.4l-4.6-7.2V2.5M5 11h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>
+  </nav>
+  <div class="sideLabel" data-en="Categories">Kategorie</div>
+  <div class="sideCats" id="sideCats"></div>
+  <div class="sideLabel" data-en="Scenes">Sceny</div>
+  <div class="sideList" id="sideList"></div>
 </aside>
-<aside class="panel" data-window="twister" data-title="Tornado" data-title-pl="Trąba">
-  <h3>Trąba</h3>
-  <div class="stats" id="tStats"></div>
-  <h3>Wioska</h3>
-  <div class="stats" id="vStats"></div>
-</aside>
-<aside class="panel" data-window="controls" data-title="Controls" data-title-pl="Sterowanie">
-  <h3>Sterowanie</h3>
-  <div class="stats" id="keys"></div>
-</aside>
-<aside class="panel" data-std="light">
-  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
-  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
-</aside>
-<aside class="panel" data-std="perf">
-  <div class="stats" id="stats"></div>
-</aside>
-<div class="foot">
-  <span id="fps"></span>
-  <span class="sp"></span>
-  <span>Tornado.io</span>
-</div>
-<script src="ui/shell/perf.js"></script>
-<script src="ui/shell/labwin.js"></script>
-<script src="ui/shell/windows.js"></script>
-<script type="module" src="js/game/game.js"></script>
+<!-- a narrow screen (up to 900 px): the side menu is a drawer opened by ☰ beside the search -->
+<button type="button" class="sideTog" id="sideTog"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+<div class="sideBack" id="sideBack"></div>
+<label class="topSearch" for="fSearch"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 13.5A5.5 5.5 0 1 0 8 2.5a5.5 5.5 0 0 0 0 11ZM12 12l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="fSearch" type="search" autocomplete="off"></label>
+<section class="gCard" id="card" hidden></section>
+<div class="gHint" id="hint"></div>
+<div class="gScene" id="sceneBox" hidden></div>
+<script type="module" src="js/globe/globe.js"></script>
 </body>
 </html>

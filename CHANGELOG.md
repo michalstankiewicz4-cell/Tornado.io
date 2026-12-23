@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.135.0 — 2026-12-23
+- Nowa strona startowa, test (prośba właściciela: „mamy jeden glob prawdziwy, a na nim osadzone wszystkie nasze sceny”, „ziemia zamiast
+  kafelków na stronie startowej”): **glob** z 39 miejscami. Podlatujesz i wczytuje się tylko ta jedna scena. Opis: `docs/globe.md`.
+- Gra „trąba powietrzna” jest teraz pod adresem `game.html`.
+- Wspólne UI skopiowane 1:1 z GameLaboratory (motyw dzienny i nocny, paski, okna, kategorie) — we wszystkich laboratoriach.
+
 ## 0.134.0 — 2026-12-23
 - Nowe laboratorium (prośba właściciela: „z naszej ziemi zróbmy grę RTS […] każdy ma 100k żołnierzy […] wszystko dzieje się samo, ale można
   pauzować”): **Gra strategiczna** (`labs/war.html` 0.1.0) — sześć krajów z równymi, umownymi armiami na prawdziwej mapie Europy. Czas od 1:1 do

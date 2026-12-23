@@ -4,7 +4,8 @@ Gra w przeglądarce: jesteś małą trąbą powietrzną. Zjadasz drobne rzeczy i
 nimi w budynki, które rozpadają się tak, jak są zbudowane — szyby pękają promieniście, mur sypie się cegłami,
 dachówki odlatują, a dach spada, gdy zabraknie ścian.
 
-- Gra: `index.html` — https://michalstankiewicz4-cell.github.io/Tornado.io/
+- Glob z wszystkimi scenami (strona startowa): `index.html` — https://michalstankiewicz4-cell.github.io/Tornado.io/ (opis `docs/globe.md`)
+- Gra: `game.html` — https://michalstankiewicz4-cell.github.io/Tornado.io/game.html
 - Laboratoria (poligon GameLaboratory — tu powstają, potem są przenoszone; opisy w `docs/labs/`):
   - Laboratorium zniszczeń: `labs/destruction.html`
   - Laboratorium deformacji: `labs/deformation.html`

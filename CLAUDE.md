@@ -17,7 +17,7 @@ silnika (ścieżki, wspólna scena bazowa, zapis ustawień, doktor modeli). Popr
 
 Na początku miała to być gra przeglądarkowa: sterujesz małą trąbą powietrzną, która rośnie, gdy zjada rzeczy. Małe
 i średnie lekkie rzeczy zjada (rośnie), średnie ciężkie podnosi i nosi w wirze — można nimi rzucać w budynki, które
-pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/game/`, `index.html`) zostaje tutaj.
+pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/game/`, `game.html`) zostaje tutaj.
 
 ## Skąd jest kod
 
@@ -170,6 +170,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   tylko, gdy coś świeci (`shadowMap.needsUpdate`), niebo tylko po ruchu kamery. Doktor `fireworks/`.
   Kreator (2026-12-23): projekt i magnes `js/behaviors/fireworks/design.js` (kula o promieniu 1 = kształt na niebie; nowy efekt = wpis w `FX`),
   pracownia `js/labs/fireworks/creator.js`. To układanka z barw i kształtów: bez prawdziwej budowy ładunku, zapalania i mieszanin.
+- Glob, strona startowa (2026-12-23, test): `index.html` (`js/globe/globe.js`, opis `docs/globe.md`) — wszystkie sceny w miejscach na prawdziwej Ziemi.
+  **Nowe laboratorium = wpis także w `js/globe/places.js`** (miejsce, powód, co tam stoi — `sights.js`). Laboratorium wczytuje się dopiero po wejściu,
+  w ramce; powrót przez `window.parent.GlobeHome` (`ui/shell/menubar.js`, `nav.js`). Na orbicie nie wczytywać niczego poza globem.
 - Gra strategiczna (2026-12-23): `labs/war.html` (`js/labs/war/war.js`, opis i źródła `docs/labs/war.md`) — przebieg `js/behaviors/war/` (bez
   Three.js, w wątku `worker.js`; w node: `createWar(map)`, `step(maxStep())`), liczby tylko w `rules.js`, dane mapy `assets/war/` robi `tools/war/`.
   Wzory terenu, lasu i domów są w `map.js` **i** w shaderze `js/render/war/ground.js` — zmieniać oba naraz. Bez udawanej skali: z daleka znaki i punkty,
@@ -213,7 +216,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 
 ## Wygląd
 
-- Jeden wygląd: UI z GameLaboratory (ciemne szkło, złote nagłówki), tokeny w `ui/style/tokens.css`.
+- Jeden wygląd: UI z GameLaboratory, kopia 1:1 (`ui/style`, `ui/shell`; motyw dzienny i nocny), tokeny w `ui/style/tokens.css`. Nasze dopiski tylko
+  w `ui/pages/` (wspólny: `poligon.css`). Barwy z tokenów, a napis na własnym ciemnym tle — barwą stałą, bo motyw dzienny ma ciemny tekst.
 - Bez `<style>` i `style=` w stronach (CSP `style-src 'self'`); własne reguły strony w `ui/pages/<strona>.css`.
 - Nowy CSS właściwościami logicznymi (`inset-inline-start`, `margin-inline-end`…).
 - Grafika realistyczna: tekstury z MatKit, prawdziwe wymiary i masy (metry, kg).

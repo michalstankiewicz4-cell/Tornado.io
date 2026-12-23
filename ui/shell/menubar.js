@@ -23,8 +23,8 @@ const ROOT = (document.currentScript && document.currentScript.src || "").replac
 const PARTS = location.pathname.split("/"), HERE = PARTS.pop() || "index.html", DIR = PARTS.pop() || "";
 const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" || DIR === "wiki" || DIR === "blog" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html", "wiki/index.html"
 const START = PAGE === "index.html";
-const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
-const DOCS = "https://github.com/michalstankiewicz4-cell/GameLaboratory/tree/main/docs";   // HELP → Documentation
+const REPO = "https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/";
+const DOCS = "https://github.com/michalstankiewicz4-cell/Tornado.io/tree/main/docs";   // HELP → Documentation
 
 // LANGUAGE — English or Polish. Chosen with the language button, a globe on the bar (kept in this browser, gamelab.lang:
 // "auto" | "en" | "pl"); ?lang=pl / ?lang=en in the address wins (links for search engines);
@@ -281,10 +281,10 @@ function options() {
     ...windowItems(),
     el("div", "lmSep"),
     action(t("Reset saved settings…", "Wyczyść zapisane ustawienia…"), () => {
-      if (!confirm(t("Forget everything GameLaboratory keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
-        "Zapomnieć wszystko, co GameLaboratory trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
+      if (!confirm(t("Forget everything Tornado.io keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
+        "Zapomnieć wszystko, co Tornado.io trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
       wipeBrowser().then((kept) => {   // baza otwarta w innej karcie zostaje: powiedzieć, zanim strona się odświeży
-        if (kept.length) alert(t(`Not deleted (open in another tab): ${kept.join(", ")}. Close the other GameLaboratory tabs and reset again.`, `Nie usunięto (otwarte w innej karcie): ${kept.join(", ")}. Zamknij inne karty GameLaboratory i wyczyść jeszcze raz.`));
+        if (kept.length) alert(t(`Not deleted (open in another tab): ${kept.join(", ")}. Close the other Tornado.io tabs and reset again.`, `Nie usunięto (otwarte w innej karcie): ${kept.join(", ")}. Zamknij inne karty GameLaboratory i wyczyść jeszcze raz.`));
       }, () => {}).finally(() => location.reload());
     }),
   ];
@@ -330,48 +330,31 @@ function tools() {
   TOOLS.filter((x) => x.kind !== "wiki" && x.kind !== "blog").forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));   // the wiki and the blog are in Help
   return d;
 }
-// SCENES: the scene editor's ready scenes (catalog "scenes" — the same ids as editor/js/scenes/scenes.js); each opens
-// the editor with that scene (editor/index.html?scene=<id>); the first item opens it with the last scene
-function scenes() {
-  const ed = ROOT + "editor/index.html";
-  return [link(t("Scene editor (your last scene)", "Edytor sceny (ostatnia scena)"), ed, { on: PAGE === "editor/index.html" }),
-    el("div", "lmSep"), el("div", "lmLabel", t("Ready scenes", "Gotowe sceny")),
-    ...(CAT.scenes || []).map((sc) => link(PL ? sc.namePl || sc.name : sc.name, ed + "?scene=" + encodeURIComponent(sc.id)))];
-}
-// podziękowania dla forum 4Programmers.net: logo (assets/4programmers.png, bez czarnego tła) i tekst
-function thanks4p() {
-  const s = el("span", "lmThanks"), img = el("img"); img.src = ROOT + "assets/4programmers.png"; img.alt = ""; img.width = 20; img.height = 22;
-  s.append(img, document.createTextNode(t("to the whole team of the 4Programmers.net programming forum", "dla całej ekipy forum programistycznego 4Programmers.net")));
-  return s;
-}
 function help() {
   return [
     // a narrow screen (a phone upright): the versions, not on the bar there, at the top of Help
     el("div", "lmLabel lmVerNarrow", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? DIR : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")),
-    link(t("Wiki", "Wiki"), ROOT + "wiki/index.html", { on: PAGE === "wiki/index.html" }),   // wiki projektu (wiki/index.html)
-    link(t("Blog", "Blog"), ROOT + "blog/index.html", { on: DIR === "blog" }),   // dziennik projektu (blog/, tools/blog/build.mjs)
     link(t("Documentation", "Dokumentacja"), DOCS, { blank: true }),
     link(t("What's new", "Co nowego"), REPO + "CHANGELOG.md", { blank: true }),
-    link(t("Repository (GitHub)", "Repozytorium (GitHub)"), "https://github.com/michalstankiewicz4-cell/GameLaboratory", { blank: true }),
+    link(t("Repository (GitHub)", "Repozytorium (GitHub)"), "https://github.com/michalstankiewicz4-cell/Tornado.io", { blank: true }),
     link(t("License (MIT)", "Licencja (MIT)"), REPO + "LICENSE", { blank: true }),
     el("div", "lmSep"),
     action(t("Keyboard shortcuts", "Klawiszologia"), keysDialog),
     action(t("Engine diagram", "Schemat silnika"), engineMap),
-    action(t("About the labs", "O laboratoriach"), () => dialog("GameLaboratory", [[t("What", "Co to"), t("an engine for AI in the browser: laboratories of models and worlds — space, land and water", "silnik dla AI w przeglądarce: laboratoria modeli i światów — kosmos, ląd i woda")],
-      [t("Program", "Program"), "v" + APP_VERSION], ...(me && V.labs[me.file] ? [[isTool ? t("This tool", "To narzędzie") : t("This lab", "To laboratorium"), "v" + V.labs[me.file]]] : []), [t("Code", "Kod"), "MIT, github.com/michalstankiewicz4-cell/GameLaboratory"],
-      [t("Made by", "Autorzy"), t("created entirely with vibe coding by Michał Stankiewicz, Claude Opus 5.5 and GPT 6 Luna", "aplikacja stworzona w całości przy pomocy vibe codingu przez Michała Stankiewicza, Claude Opus 5.5 i GPT 6 Luna")],
-      [t("Production cost", "Koszt produkcji"), t("~450 PLN", "~450 zł")],
-      [t("Contact", "Kontakt"), "+48 797 486 355"],
-      [t("Thanks", "Podziękowania"), thanks4p()]],
+    action(t("About the labs", "O laboratoriach"), () => dialog("Tornado.io", [[t("What", "Co to"), t("GameLaboratory's proving ground: laboratories, models and a game, placed on a real globe", "poligon GameLaboratory: laboratoria, modele i gra osadzone na prawdziwym globie")],
+      [t("Program", "Program"), "v" + APP_VERSION], ...(me && V.labs[me.file] ? [[isTool ? t("This tool", "To narzędzie") : t("This lab", "To laboratorium"), "v" + V.labs[me.file]]] : []), [t("Code", "Kod"), "MIT, github.com/michalstankiewicz4-cell/Tornado.io"]],
       t("Every lab has its own version; the program has one too.", "Każde laboratorium ma własną wersję; program też ma swoją."))),
   ];
 }
 
 const bar = el("div"); bar.id = "labMenu"; bar.lang = LANG;
 const home = el("a", "lmHome"); home.href = ROOT + "index.html"; home.title = t("Start screen", "Strona startowa");
-home.append(el("span", "lmMark"), el("span", "lmBrand", "GameLaboratory"));
+// scena otwarta z globu (index.html, js/globe/globe.js) siedzi w ramce: powrót do globu zamiast drugiego globu w środku
+const globe = () => { try { return window.parent !== window && window.parent.GlobeHome || null; } catch (e) { return null; } };
+home.addEventListener("click", (e) => { const g = globe(); if (g) { e.preventDefault(); g(); } });
+home.append(el("span", "lmMark"), el("span", "lmBrand", "Tornado.io"));
 bar.appendChild(home);
-const menus = [["options", t("Options", "Opcje"), options], ["tools", t("Tools", "Narzędzia"), tools], ["scenes", t("Scenes", "Sceny"), scenes], ["help", t("Help", "Pomoc"), help]];
+const menus = [["options", t("Options", "Opcje"), options], ["tools", t("Tools", "Narzędzia"), tools], ["help", t("Help", "Pomoc"), help]];
 menus.forEach(([key, name, make]) => {
   const top = el("div", "lmTop"), btn = el("button", null, name); btn.type = "button"; top.dataset.menu = key;
   const drop = el("div", "lmDrop");
@@ -429,12 +412,6 @@ themeIcon();
   iconBtn(help.querySelector("button"), ICO("M9 16.2A7.2 7.2 0 1 0 9 1.8a7.2 7.2 0 0 0 0 14.4ZM6.9 6.9a2.2 2.2 0 1 1 3 2c-.6.3-.9.8-.9 1.4v.4M9 13v.1"), t("Help", "Pomoc"));
   help.classList.add("lmHelp");
   bar.append(help, themeBtn, lang);   // in this order: Help, day / night / automatic, the language
-  // the start page: the blog first, before Help (właściciel, 2026-12-14)
-  if (START) {
-    const blog = el("a", "lmBlog"); blog.href = ROOT + "blog/index.html";
-    iconBtn(blog, ICO("M3.5 2.5h8l3 3v10h-11ZM11.5 2.5v3h3M6 8h6M6 10.5h6M6 13h3.5"), t("Blog — the GameLaboratory journal", "Blog — dziennik GameLaboratory"));
-    bar.insertBefore(blog, help);
-  }
 }
 // the start page has no bars (ui/pages/start.css): the menu bar is only these icons at the top right (the logo, Tools,
 // Scenes and the version are on the page itself; OPTIONS and the console in the labs)
