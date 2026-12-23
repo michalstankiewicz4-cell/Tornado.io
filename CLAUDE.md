@@ -218,6 +218,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 
 - Jeden wygląd: UI z GameLaboratory, kopia 1:1 (`ui/style`, `ui/shell`; motyw dzienny i nocny), tokeny w `ui/style/tokens.css`. Nasze dopiski tylko
   w `ui/pages/` (wspólny: `poligon.css`). Barwy z tokenów, a napis na własnym ciemnym tle — barwą stałą, bo motyw dzienny ma ciemny tekst.
+- Zapisy przeglądarki osobno od GameLaboratory (właściciel, 2026-12-23): `localStorage` i `sessionStorage` tylko `tornado.*`, IndexedDB
+  `tornado-*` — obie strony są pod jednym adresem github.io i mają wspólną pamięć. Czyścić tylko swoje, nigdy `localStorage.clear()`.
+  Przy kopiowaniu UI z GameLaboratory (`gamelab.*`, `labsHub.*`) zmienić nazwy i zachować naszą wersję `wipeBrowser`.
 - Bez `<style>` i `style=` w stronach (CSP `style-src 'self'`); własne reguły strony w `ui/pages/<strona>.css`.
 - Nowy CSS właściwościami logicznymi (`inset-inline-start`, `margin-inline-end`…).
 - Grafika realistyczna: tekstury z MatKit, prawdziwe wymiary i masy (metry, kg).

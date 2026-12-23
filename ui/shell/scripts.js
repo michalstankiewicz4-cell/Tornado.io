@@ -14,7 +14,7 @@ const KINDS = [["animation", "Animations", "Animacje"], ["lights", "Lights", "Ś
 const REPO = "https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/";
 let src = null, pick = null, added = false, timer = 0, visible = false;
 // biblioteka zwinięta albo rozwinięta — zapamiętane w tej przeglądarce (domyślnie zwinięta)
-const LIB_KEY = "gamelab.scripts.library";
+const LIB_KEY = "tornado.scripts.library";
 let libOpen = false; try { libOpen = localStorage.getItem(LIB_KEY) === "1"; } catch (e) { /* bez zapisu */ }
 const root = el("div", "lsPanel"), head = el("div", "lsHead"), grid = el("div", "lsGrid"), side = el("div", "lsSide");
 const main = el("div", "lsMain"); main.append(head, grid); root.append(main, side);

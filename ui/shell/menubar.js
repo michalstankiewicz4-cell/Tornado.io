@@ -26,12 +26,21 @@ const START = PAGE === "index.html";
 const REPO = "https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/";
 const DOCS = "https://github.com/michalstankiewicz4-cell/Tornado.io/tree/main/docs";   // HELP → Documentation
 
-// LANGUAGE — English or Polish. Chosen with the language button, a globe on the bar (kept in this browser, gamelab.lang:
+// LANGUAGE — English or Polish. Chosen with the language button, a globe on the bar (kept in this browser, tornado.lang:
 // "auto" | "en" | "pl"); ?lang=pl / ?lang=en in the address wins (links for search engines);
 // "auto" = the browser's languages, and English when none of them is supported — unless the page names its own
 // default (<html data-lang-default="en">: the scene editor starts in English until Polish is chosen).
 const LANGS = { en: "English", pl: "Polski" };
-const LANG_KEY = "gamelab.lang";
+// Zapisy Tornado.io mają przedrostek „tornado.” (właściciel, 2026-12-23: „aby oba projekty były niezależne”): GameLaboratory jest pod tym samym
+// adresem github.io, więc przeglądarka daje obu stronom jedną pamięć. Dawne wspólne ustawienia (gamelab.*) kopiujemy raz, bez ruszania oryginałów.
+const OWN_KEY = "tornado.own";
+try {
+  if (!localStorage.getItem(OWN_KEY)) {
+    for (const k of Object.keys(localStorage)) { if (!k.startsWith("gamelab.")) continue; const nk = "tornado." + k.slice(8); if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k)); }
+    localStorage.setItem(OWN_KEY, "1");
+  }
+} catch (e) { /* storage blocked */ }
+const LANG_KEY = "tornado.lang";
 function storedLang() { try { return localStorage.getItem(LANG_KEY) || "auto"; } catch (e) { return "auto"; } }
 function browserLang() {
   for (const l of navigator.languages || [navigator.language || ""]) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS[c]) return c; }
@@ -53,10 +62,10 @@ function reloadLang() {
 const t = (en, pl) => (PL ? pl : en);   // the bar's own words
 
 // THEME — day (the light canvas) or night (dark glass): ui/style/tokens.css, <html data-theme="day|night">. Chosen in
-// with the sun / moon on the bar (OPTIONS → Look removed, owner 2026-11-30) (kept in this browser, gamelab.theme: "auto" | "day" | "night");
+// with the sun / moon on the bar (OPTIONS → Look removed, owner 2026-11-30) (kept in this browser, tornado.theme: "auto" | "day" | "night");
 // "auto" follows the system's light / dark setting, live. Set here, before the page draws. A page that draws its
 // own colours (a canvas) listens to the "gamelab-theme" event on window (detail: "day" | "night").
-const THEME_KEY = "gamelab.theme";
+const THEME_KEY = "tornado.theme";
 let themeBtn = null;   // the sun / moon on the bar (below)
 const themeChoice = () => { try { const v = localStorage.getItem(THEME_KEY); return v === "day" || v === "night" ? v : "auto"; } catch (e) { return "auto"; } };
 const sysLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
@@ -74,9 +83,9 @@ applyTheme();
 if (sysLight && sysLight.addEventListener) sysLight.addEventListener("change", () => { if (themeChoice() === "auto") { applyTheme(); if (themeBtn) themeIcon(); } });
 window.addEventListener("storage", (e) => { if (e.key === THEME_KEY) { applyTheme(); if (themeBtn) themeIcon(); } });   // another tab chose
 // the side panels' widths, early: the scene keeps room for the panels from the first frame (ui/shell/windows.css, before
-// ui/shell/windows.js runs at the end of the page) — the same widths windows.js keeps (gamelab.dockw; 240 px … 45 %)
+// ui/shell/windows.js runs at the end of the page) — the same widths windows.js keeps (tornado.dockw; 240 px … 45 %)
 try {
-  const dw = JSON.parse(localStorage.getItem("gamelab.dockw") || "{}") || {}, max = Math.max(240, Math.round(innerWidth * 0.45));
+  const dw = JSON.parse(localStorage.getItem("tornado.dockw") || "{}") || {}, max = Math.max(240, Math.round(innerWidth * 0.45));
   for (const [side, v] of [["left", "--dockL"], ["right", "--dockR"]]) if (dw[side] > 0) document.documentElement.style.setProperty(v, Math.round(Math.min(max, Math.max(240, dw[side]))) + "px");
 } catch (e) { /* storage blocked: the default widths */ }
 
@@ -85,19 +94,6 @@ try {
 const CAT = window.GameLabCatalog || { labs: [], tools: [], start: {} };
 const item = (c) => Object.assign({}, c, { nameEn: c.name, name: PL ? c.namePl || c.name : c.name });
 const LABS = CAT.labs.map(item), TOOLS = CAT.tools.map(item);
-// Settings saved under the old games' names (Battle: steelSalvo.*, Space: roj-*) move once to gameLab.* (0.13.0).
-const RENAMED = [["steelSalvo.pixelStudio.", "gameLab.pixel."], ["steelSalvo.zombieGen.", "gameLab.zombies."], ["steelSalvo.lookLab.", "gameLab.look."],
-  ["steelSalvo.waterLab.", "gameLab.water."], ["steelSalvo.landLab.", "gameLab.land."], ["steelSalvo.plantsLab.", "gameLab.plants."],
-  ["steelSalvo.structuresLab.", "gameLab.structures."], ["roj-skinlab", "gameLab.skins"], ["roj-bases", "gameLab.bases"]];
-try {
-  for (let i = localStorage.length - 1; i >= 0; i--) {
-    const k = localStorage.key(i), r = k && RENAMED.find(([o]) => k.startsWith(o));
-    if (!r) continue;
-    const nk = r[1] + k.slice(r[0].length);
-    if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
-    localStorage.removeItem(k);
-  }
-} catch (e) { /* storage blocked */ }
 const all = LABS.concat(TOOLS);
 const isTool = DIR === "tools", isWiki = DIR === "wiki" || DIR === "blog";   // wiki i blog: bez słowa „laboratorium”
 const me = all.find((x) => x.file === PAGE) || (DIR === "blog" ? all.find((x) => x.file === "blog/index.html") : null) || null;   // wpis bloga — jak spis
@@ -116,7 +112,7 @@ const me = all.find((x) => x.file === PAGE) || (DIR === "blog" ? all.find((x) =>
 }
 if (!START) document.body.classList.add("lmLab");
 // the lab's two bars (ui/shell/bars.css), shown or hidden for every page (OPTIONS → Bars); both on by default
-const BARS = [["bar", "gamelab.bars.tool", "lmNoBar"], ["foot", "gamelab.bars.info", "lmNoFoot"]];
+const BARS = [["bar", "tornado.bars.tool", "lmNoBar"], ["foot", "tornado.bars.info", "lmNoFoot"]];
 const barOn = (key) => { try { return localStorage.getItem(key) !== "off"; } catch (e) { return true; } };
 BARS.forEach(([, key, cls]) => document.body.classList.toggle(cls, !barOn(key)));
 
@@ -251,23 +247,21 @@ function engineMap() {
 }
 
 // ---------- the menus ----------
-// OPTIONS → Reset saved settings: everything this site keeps in this browser — local and session storage (settings of
-// every page, window layouts, named assets, scenes, the language), IndexedDB, Cache Storage, service workers, cookies
+// OPTIONS → Reset saved settings: everything Tornado.io keeps in this browser — local and session storage („tornado.”) and IndexedDB
+// („tornado-”). Only its own: the same memory holds GameLaboratory and the owner's other pages on this address.
 async function wipeBrowser() {
-  try { localStorage.clear(); } catch (e) { /* storage blocked */ }
+  const own = (st) => { for (const k of Object.keys(st)) if (k.startsWith("tornado.")) st.removeItem(k); };
+  try { own(localStorage); localStorage.setItem(OWN_KEY, "1"); } catch (e) { /* storage blocked */ }   // OWN_KEY: nie kopiować znowu z gamelab.*
   if (window.LabLog) window.LabLog.clear();   // the log saves itself on pagehide: empty first
-  try { sessionStorage.clear(); } catch (e) { /* storage blocked */ }
+  try { own(sessionStorage); } catch (e) { /* storage blocked */ }
   // bazy IndexedDB: czekamy na wynik każdego usunięcia (blocked — otwarta w innej karcie); zwraca nazwy, których nie usunięto
   const kept = [];
   try {
-    if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) {
+    if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name && d.name.startsWith("tornado-")) {
       const ok = await new Promise((res) => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = () => res(true); r.onerror = () => res(false); r.onblocked = () => res(false); });
       if (!ok) kept.push(d.name);
     }
   } catch (e) { /* none or blocked */ }
-  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* none or blocked */ }
-  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* none */ }
-  try { for (const c of document.cookie.split(";")) { const n = c.split("=")[0].trim(); if (n) document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"; } } catch (e) { /* none */ }
   return kept;
 }
 function options() {
@@ -284,7 +278,7 @@ function options() {
       if (!confirm(t("Forget everything Tornado.io keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
         "Zapomnieć wszystko, co Tornado.io trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
       wipeBrowser().then((kept) => {   // baza otwarta w innej karcie zostaje: powiedzieć, zanim strona się odświeży
-        if (kept.length) alert(t(`Not deleted (open in another tab): ${kept.join(", ")}. Close the other Tornado.io tabs and reset again.`, `Nie usunięto (otwarte w innej karcie): ${kept.join(", ")}. Zamknij inne karty GameLaboratory i wyczyść jeszcze raz.`));
+        if (kept.length) alert(t(`Not deleted (open in another tab): ${kept.join(", ")}. Close the other Tornado.io tabs and reset again.`, `Nie usunięto (otwarte w innej karcie): ${kept.join(", ")}. Zamknij inne karty Tornado.io i wyczyść jeszcze raz.`));
       }, () => {}).finally(() => location.reload());
     }),
   ];

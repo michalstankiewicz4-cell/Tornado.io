@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.137.0 — 2026-12-23
+- Pamięć przeglądarki całkiem osobna od GameLaboratory (prośba właściciela): motyw, język, paski, konsola, układ i szerokość okien
+  zapisują się jako `tornado.*`. Dotychczasowe ustawienia kopiują się raz, przy pierwszym wejściu.
+- „Wyczyść zapisane ustawienia…” usuwa tylko zapisy Tornado.io (wcześniej całą pamięć adresu, także GameLaboratory).
+- Usunięte przenoszenie zapisów dawnych gier (`steelSalvo.*`, `roj-*`) — należy do GameLaboratory.
+
 ## 0.136.1 — 2026-12-23
 - Szybki dostęp, pinezka i kolejność kafelków mają własne nazwy zapisów (`tornado.hub.*`). GameLaboratory jest pod tym samym adresem
   github.io, więc wspólne nazwy (`labsHub.*`) nadpisywały się między stronami.

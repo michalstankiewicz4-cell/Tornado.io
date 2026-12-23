@@ -9,7 +9,7 @@
    heading, read as the lab fills it; dragged to move it), ✕ to close,
    the element itself as the body. A click brings a window to the front.
    Which windows are open and where they stand is kept in this browser
-   (gamelab.windows:<page>); the first visit opens them where the panels
+   (tornado.windows:<page>); the first visit opens them where the panels
    stood (data-side="left" | "right"). Styles: ui/shell/windows.css and
    ui/style/controls.css (sliders fill in the accent colour up to their value: --fill, set here). No inline style attributes — only the CSSOM,
    so pages with a strict CSP work.
@@ -35,7 +35,7 @@
    ======================================================================= */
 (function () {
 "use strict";
-const MENU_H = 32, TOP = MENU_H + 52, KEY = "gamelab.windows:" + location.pathname.replace(/^.*\/(labs|tools)\//, "$1/");
+const MENU_H = 32, TOP = MENU_H + 52, KEY = "tornado.windows:" + location.pathname.replace(/^.*\/(labs|tools)\//, "$1/");
 const lang = () => (window.LabMenu && window.LabMenu.LANG) || "en";
 const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };   // tylko obiekt (5, "tekst", true — od nowa)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked: lasts this visit */ } };
@@ -166,8 +166,8 @@ function setDocked(w, on, quiet) {
   if (!quiet) { (state[w.id] = state[w.id] || {}).docked = on; save(); }
 }
 // the panels' widths: dragged by the grip on a panel's inner edge (--dockL, --dockR on <html>; the same on every page,
-// kept in this browser: gamelab.dockw { left, right }); 240 px up to 45 % of the window
-const DW_KEY = "gamelab.dockw", DW_MIN = 240;
+// kept in this browser: tornado.dockw { left, right }); 240 px up to 45 % of the window
+const DW_KEY = "tornado.dockw", DW_MIN = 240;
 const dockW = (() => { try { return JSON.parse(localStorage.getItem(DW_KEY) || "{}") || {}; } catch (e) { return {}; } })();
 const dwMax = () => Math.max(DW_MIN, Math.round(innerWidth * 0.45));
 function setDockW(side, w) {

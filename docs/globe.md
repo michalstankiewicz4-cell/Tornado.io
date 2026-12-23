@@ -20,8 +20,7 @@ frazy, kafelki do przypinania i przestawiania (`js/globe/ui-view.js`). Nowa wizy
 z laboratorium zostaje wybrany widok. Widoki przełącza `js/globe/start.js` i wczytuje je dopiero, gdy są potrzebne; ukryty glob nie rysuje.
 Kategorie są w obu widokach. Kafelek otwiera laboratorium jako zwykłą stronę, glob — w ramce.
 
-Zapisy przeglądarki tego widoku mają nazwy `tornado.hub.*`, nie `labsHub.*` jak w GameLaboratory: obie strony są pod jednym adresem github.io,
-więc dzielą pamięć. Przy kopiowaniu UI z GameLaboratory (`ui/shell/menubar.js`) zachować tę różnicę.
+Zapisy przeglądarki: CLAUDE.md → „Wygląd” (tylko `tornado.*`).
 
 ## Trzy stopnie wczytywania
 

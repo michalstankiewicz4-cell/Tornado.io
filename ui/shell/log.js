@@ -11,8 +11,8 @@
 (function () {
 "use strict";
 if (window.LabLog) return;
-  // kept for this tab until it is closed (sessionStorage gamelab.log), so the log follows you from lab to lab
-  const KEY = "gamelab.log", MAX = 600, page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  // kept for this tab until it is closed (sessionStorage tornado.log), so the log follows you from lab to lab
+  const KEY = "tornado.log", MAX = 600, page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
   const entries = [], subs = new Set();
   // wpisy z zapisu: tylko poprawne (data, napis) — jeden zły ({} itp.) psuł potem zapis całego dziennika
   try {
