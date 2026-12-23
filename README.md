@@ -32,6 +32,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Rakieta modelarska (składanie z części w hangarze, start, wytrzymałość, zniszczenia, spadochron): `labs/rocket.html`
   - Rakieta sondażowa (silniki pomocnicze, silnik hybrydowy, ponad 100 km, powrót na spadochronie): `labs/sounding-rocket.html`
   - Rakieta orbitalna (dwa człony, sterowanie dyszami, satelita na orbicie, Ziemia z kosmosu): `labs/orbital-rocket.html`
+  - Fajerwerki (nocny pokaz z barki, 15 gotowych wzorów, światło, cienie i odbicia w wodzie): `labs/fireworks.html`
   - Silnik spalinowy (składanie z 22 części, rozruch linką, przekrój i prześwietlenie w trakcie pracy, regulowany tłok): `labs/engine.html`
   - Losowość (rzut kostką jako bryłą sztywną, ścinanie boków, środek ciężkości, powtarzalność, mapa wyników; π z wykałaczek):
     `labs/randomness.html`

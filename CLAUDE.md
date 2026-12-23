@@ -163,6 +163,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   modele `js/models/launch/`, Ziemia i niebo `js/render/launch/earth-sky.js`, płomień i dym `jet.js`. Układ obraca się z Ziemią; początek sceny
   jest zawsze w rakiecie (precyzja). Nowy projekt = dane w `vehicles.js`. Po zmianie fizyki sprawdzić loty domyślne: sondażowa ok. 109 km,
   1270 m/s, 14 g; orbitalna ok. 493 × 516 km, 97,4°. Obrazy Ziemi robi `tools/earth/build-earth.py`. Doktor `launch/`.
+- Fajerwerki (2026-12-23): `labs/fireworks.html` (`js/labs/fireworks/fireworks.js`, opis i źródła `docs/labs/fireworks.md`) — wzory jako dane
+  `js/behaviors/fireworks/catalog.js` (nowy fajerwerk = wpis w `FW`; kreator ma używać tych samych pól), przebieg `show.js` (bez Three.js; tor
+  z jawnego wzoru, ten sam w shaderze `js/render/fireworks/stars.js` — zmieniać oba naraz), poświata `post.js`, modele
+  `js/models/fireworks/`. Barwy to świecenie pierwiastków; **nie podawać składów mieszanin ani proporcji** — także w kreatorze. Cienie liczone
+  tylko, gdy coś świeci (`shadowMap.needsUpdate`), niebo tylko po ruchu kamery. Doktor `fireworks/`.
 - Silnik spalinowy (2026-12-22): `labs/engine.html` (`js/labs/engine/engine.js`, opis i źródła `docs/labs/engine.md`) — EngineKit: fizyka
   `js/behaviors/engine/` (bez Three.js; `createEngine()`, `pull()`, `advance(s)`), części `js/models/engine/` (mm w `solids.js`, metry na
   wyjściu), powierzchnie i przekrój `js/render/engine/metal.js`. Każda bryła musi być zamknięta (zaślepki przekroju z bufora szablonu);

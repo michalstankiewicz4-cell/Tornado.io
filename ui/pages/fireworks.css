@@ -1,0 +1,21 @@
+/* Fajerwerki: wybór wzoru, ustawienia */
+#view canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; touch-action: none; }
+.bar button.on, .seg button.on { border-color: var(--accent); color: var(--accent); }
+#pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-block-end: 12px; }
+.fwCard { display: grid; gap: 4px; padding: 4px; block-size: auto; text-align: center; font-size: 11px; line-height: 1.2; border: 1px solid var(--line, #333); border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+.fwCard canvas { inline-size: 100%; block-size: auto; border-radius: 5px; }
+.fwCard.on { border-color: var(--accent); color: var(--accent); }
+#fwSet .row, #envSet .row { display: grid; grid-template-columns: 8em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; font-size: 12px; }
+#fwSet .row select, #envSet .row select, #envSet .row input { inline-size: 100%; min-inline-size: 0; }
+#envSet .row output { font-family: var(--mono); min-inline-size: 4.6em; text-align: end; }
+#envSet .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.sw { display: block; inline-size: 16px; block-size: 16px; border-radius: 50%; background: #fff; }
+.sw[data-c="sr"] { background: #ff3b33; box-shadow: 0 0 8px #ff3b33; }
+.sw[data-c="ca"] { background: #ff8c2e; box-shadow: 0 0 8px #ff8c2e; }
+.sw[data-c="na"] { background: #ffd04a; box-shadow: 0 0 8px #ffd04a; }
+.sw[data-c="ba"] { background: #59ff6d; box-shadow: 0 0 8px #59ff6d; }
+.sw[data-c="cu"] { background: #4b8dff; box-shadow: 0 0 8px #4b8dff; }
+.sw[data-c="pu"] { background: #cf5bff; box-shadow: 0 0 8px #cf5bff; }
+.sw[data-c="mg"] { background: #fff8ea; box-shadow: 0 0 8px #fff8ea; }
+.sw[data-c="ti"] { background: #e9f3ff; box-shadow: 0 0 8px #e9f3ff; }
+.sw[data-c="fe"] { background: #ffb04d; box-shadow: 0 0 8px #ffb04d; }

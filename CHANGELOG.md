@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.132.0 — 2026-12-23
+- Nowe laboratorium (prośba właściciela: „fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden z gotowych”):
+  **Fajerwerki** (`labs/fireworks.html` 0.1.0) — nocny pokaz z barki na mapie dużych rakiet. Piętnaście gotowych wzorów, barwy
+  z pierwiastków, kaliber, wiatr, trzy kamery, zwolnione tempo.
+- „Światło i cienie powinny być <3”: każdy rozprysk jest źródłem światła, barwa i jasność idą za gwiazdkami, a na plaży i barce są cienie.
+  Odbicia w falującej wodzie, podświetlony dym, poświata jasnych punktów.
+- SfxKit: nowy dźwięk `firework` (wystrzał, wybuch, trzaski, gwizd); huk dociera z opóźnieniem zależnym od odległości.
+
 ## 0.131.0 — 2026-12-23
 - Dwa nowe laboratoria (prośba właściciela: „większe rakiety: sondażowa, potem orbitalna”, „pamiętaj o grafice”):
   **Rakieta sondażowa** (`labs/sounding-rocket.html` 0.1.0, na wzór Bursztyna 2K — ponad 100 km i powrót na spadochronie) i **Rakieta

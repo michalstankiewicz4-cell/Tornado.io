@@ -66,6 +66,13 @@ Dopasowanie:
 Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według propozycji, którą właściciel przyjął:
 - Większe rakiety — zrobione 2026-12-23: `labs/sounding-rocket.html`, `labs/orbital-rocket.html` (opis `docs/labs/launch.md`).
 
+## Fajerwerki (właściciel, 2026-12-23; `labs/fireworks.html`, opis `docs/labs/fireworks.md`)
+
+Zrobiony pierwszy etap: gotowe fajerwerki do wyboru. Dalej, według prośby właściciela:
+- **Kreator fajerwerków** — składanie ładunku z części, które się do siebie przyciągają (snap), wsypywanie różnych materiałów i rozkładanie ich
+  w różnych miejscach; układ w środku ma decydować o kształcie na niebie. Podstawa: wzór to już dane (warstwy w `catalog.js`).
+- **Odpowiednie wyrzutnie** do tego, co się zbuduje.
+
 ## Nowe laboratoria — pomysły
 
 - **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Fireworks — a night show over the sea | Tornado.io">Fajerwerki — nocny pokaz nad morzem | Tornado.io</title>
+<meta name="description" content="Tornado.io: nocny pokaz fajerwerków z barki — piętnaście gotowych wzorów, barwy z pierwiastków, iskry, dym, odbicia w wodzie i huk, który dociera z opóźnieniem.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/fireworks.css">
+</head>
+<!-- Fajerwerki (js/labs/fireworks/fireworks.js): wzory js/behaviors/fireworks/, gwiazdki js/render/fireworks/, barka js/models/fireworks/, Ziemia i niebo js/render/launch/. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Towing the barge out…">Wyprowadzanie barki…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <button type="button" id="fire" title="Odpal wybrany fajerwerk (Spacja); można odpalać następne, zanim zgaśnie poprzedni" data-title-en="Launch the chosen firework (Space); you can fire more before the last one fades" data-en="Launch">Odpal</button>
+  <select id="fwSel" title="Gotowy fajerwerk" data-title-en="Ready-made firework" aria-label="Fajerwerk" data-aria-en="Firework"></select>
+  <button type="button" id="repeat" title="Odpalaj od nowa, gdy zgaśnie" data-title-en="Launch again when it fades" data-en="Repeat">Powtarzaj</button>
+  <select id="camSel" title="Skąd oglądasz" data-title-en="Where you watch from" aria-label="Kamera" data-aria-en="Camera"></select>
+  <span class="seg" id="tempo" title="Tempo" data-title-en="Speed"></span>
+  <button type="button" id="sound" title="Włącz albo wyłącz dźwięk" data-title-en="Sound on or off" data-en="Sound">Dźwięk</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Fireworks">Fajerwerki</h2>
+  <p class="stdText" data-en="A night show from a barge on the same map as the large rockets. Choose one of the ready-made fireworks, its colours and calibre, and launch it. Every star flies on its own path — drag, gravity and wind — and its colour is the glow of a chemical element. The light reaches you at once, the bang only after a moment, because sound covers about 340 metres a second. Sources and assumptions are in the lab description.">Nocny pokaz z barki, na tej samej mapie co duże rakiety. Wybierz jeden z gotowych fajerwerków, jego barwy i kaliber, a potem go odpal. Każda gwiazdka leci własnym torem — opór, ciążenie, wiatr — a jej barwa to świecenie pierwiastka. Światło widać od razu, huk dociera dopiero po chwili, bo dźwięk pokonuje ok. 340 metrów na sekundę. Źródła i założenia są w opisie laboratorium.</p>
+  <p class="note" data-en="Drag — look around, wheel — zoom, Space — launch.">Przeciągnij — rozglądanie, kółko — zbliżenie, Spacja — odpalenie.</p>
+</aside>
+<aside class="panel" data-window="pick" data-title="Choose a firework" data-title-pl="Wybierz fajerwerk" data-side="left"><div id="pick"></div><div id="fwSet"></div></aside>
+<aside class="panel" data-window="night" data-title="Night" data-title-pl="Noc" data-side="right"><div id="envSet"></div></aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span data-en="Earth: NASA Blue Marble and Black Marble, coastlines: Natural Earth">Ziemia: NASA Blue Marble i Black Marble, linie brzegowe: Natural Earth</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/fireworks/fireworks.js"></script>
+</body>
+</html>

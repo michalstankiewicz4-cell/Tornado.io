@@ -20,6 +20,7 @@ export const CATS = { boom: ['Explosions and shots', 'Wybuchy i strzały'], wate
   weather: ['Weather', 'Pogoda'], nature: ['Nature', 'Przyroda'], machine: ['Machines and city', 'Maszyny i miasto'], mech: ['Mechanisms', 'Mechanizmy'], ui: ['Interface', 'Interfejs'] };
 export const SOUNDS = {
   explosion: { label: 'Explosion', labelPl: 'Wybuch', cat: 'boom', params: { size: P('Size', 0, 1, 0.01, 0.6), distance: P('Distance', 0, 1, 0.01, 0.2), debris: P('Debris', 0, 1, 0.01, 0.5) } },
+  firework: { label: 'Firework', labelPl: 'Fajerwerk', cat: 'boom', params: { kind: P('Kind (lift · burst · crackle · whistle)', 0, 3, 1, 1), size: P('Size', 0, 1, 0.01, 0.5), distance: P('Distance', 0, 1, 0.01, 0.3) } },
   gunshot: { label: 'Gunshot / cannon', labelPl: 'Strzał / działo', cat: 'boom', params: { calibre: P('Calibre', 0, 1, 0.01, 0.2), distance: P('Distance', 0, 1, 0.01, 0.1), room: P('Echo', 0, 1, 0.01, 0.3) } },
   thunder: { label: 'Thunder', labelPl: 'Grzmot', cat: 'weather', params: { distance: P('Distance', 0, 1, 0.01, 0.4) } },
   splash: { label: 'Splash', labelPl: 'Plusk', cat: 'water', params: { size: P('Size', 0, 1, 0.01, 0.5) } },
@@ -51,7 +52,7 @@ export const SOUNDS = {
 export const SOUND_IDS = Object.keys(SOUNDS);
 // odległość pełnej głośności [m] dźwięku w miejscu (dalej cichnie jak 1/odległość): głośne słychać daleko, ciche —
 // z bliska; reszta 6 m
-export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8, degauss: 4,
+export const REF = { explosion: 40, firework: 60, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8, degauss: 4,
   engine: 10, stonesaw: 4, fire: 6, sea: 30, wind: 30, rain: 30, stream: 10, crickets: 10, city: 40, squeal: 15 };
 export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
@@ -122,6 +123,13 @@ const ONE = {
     const n = Math.round(p.debris * (8 + sz * 22));   // odłamki opadające
     for (let i = 0; i < n; i++) noiseHit(ctx, o, t + 0.3 + Math.random() * (1 + sz * 2), 1500 + Math.random() * 3500, 3, 0.03 + Math.random() * 0.05, 0.08 + Math.random() * 0.12);
     return 3 + sz * 4;
+  },
+  // fajerwerk: wystrzał z moździerza (głuche „bum”), wybuch z echem, trzaski, gwizd
+  firework(ctx, out, t, p) {
+    const o = far(ctx, out, p.distance), s = p.size; if (p.kind < 0.5) { burst(ctx, o, t, { kind: 'brown', freq: 260 - s * 110, dur: 0.35 + s * 0.3, gain: 0.8, attack: 0.004, sweep: 0.4 }); tone(ctx, o, t, 95 - s * 35, 0.3 + s * 0.2, 0.6, 'sine', 38); return 1.2; }
+    if (p.kind < 1.5) { burst(ctx, o, t, { freq: 2600, type: 'highpass', dur: 0.06, gain: 0.45 * (1 - p.distance * 0.7), attack: 0.001 }); burst(ctx, o, t, { kind: 'brown', freq: 520 - s * 300, dur: 0.6 + s * 0.8, gain: 1, attack: 0.003, sweep: 0.3 }); tone(ctx, o, t, 82 - s * 34, 0.5 + s * 0.5, 0.75, 'sine', 24); for (const [d, g] of [[0.38, 0.22], [0.83, 0.13], [1.5, 0.07]]) burst(ctx, o, t + d, { kind: 'brown', freq: 170, dur: 1.1 + s, gain: g * (0.6 + s), attack: 0.12, rate: 0.6 }); return 4 + s; }
+    if (p.kind < 2.5) { const n = Math.round(26 + s * 60); for (let i = 0; i < n; i++) noiseHit(ctx, o, t + Math.random() ** 0.8 * (0.9 + s), 1800 + Math.random() * 4200, 2.5, 0.012 + Math.random() * 0.03, 0.10 + Math.random() * 0.2); return 2.5; }
+    tone(ctx, o, t, 1500 + s * 900, 1.1, 0.10, 'sine', 3400 + s * 600); return 1.6;
   },
   gunshot(ctx, out, t, p) {   // Battle: gun(cal) — szum z opadającym filtrem i niskie uderzenie; trzask i pogłos
     const o = far(ctx, out, p.distance), c = p.calibre;
