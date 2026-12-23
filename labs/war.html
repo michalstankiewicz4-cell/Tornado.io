@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Strategy game — six armies on a real map | Tornado.io">Gra strategiczna — sześć armii na prawdziwej mapie | Tornado.io</title>
+<meta name="description" content="Tornado.io: gra strategiczna, która toczy się sama — sześć krajów Europy po 100 tysięcy żołnierzy, prawdziwe odległości, drogi, tory, zapasy i czas.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/war.css">
+</head>
+<!-- Gra strategiczna (js/labs/war/war.js): przebieg js/behaviors/war/ (w wątku), ziemia js/render/war/ i js/render/launch/, modele js/models/war/. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="Mustering the armies…">Zbiórka wojsk…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <button type="button" id="play" title="Start i pauza (Spacja)" data-title-en="Play and pause (Space)" data-en="Play">Graj</button>
+  <span class="seg" id="speed" title="Tempo czasu (klawisze , i .)" data-title-en="Speed of time (, and . keys)"></span>
+  <select id="sideSel" title="Czyimi oczami patrzysz: wybrany kraj widzi przeciwnika tylko wtedy, gdy zobaczą go jego żołnierze" data-title-en="Whose eyes you look through: a chosen country sees an enemy only when its soldiers do" aria-label="Widok" data-aria-en="View"></select>
+  <select id="goSel" title="Przelot kamery" data-title-en="Fly the camera" aria-label="Leć do" data-aria-en="Fly to"></select>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Strategy game">Gra strategiczna</h2>
+  <p class="stdText" data-en="A war that runs by itself on our planet. Six neighbouring countries have equal, made-up armies of 100,000 soldiers each, starting in barracks outside the capital. Everyone travels at real speed, by truck, by train or on foot, and carries three days of food, water and ammunition. Commanders at every level decide where to go; soldiers look for cover themselves. An enemy is only known once someone has actually seen him — hills, forests and houses hide him, binoculars help. A region is taken when 500 soldiers of one country reach its centre. There is no aviation yet. Sources and assumptions are in the lab description.">Wojna, która toczy się sama na naszej planecie. Sześć sąsiednich krajów ma równe, umowne armie po 100 tysięcy żołnierzy; każda zaczyna w koszarach pod stolicą. Wszyscy poruszają się z prawdziwą prędkością — samochodem, pociągiem albo pieszo — i niosą zapas jedzenia na trzy dni, wodę i naboje. O tym, dokąd iść, decydują dowódcy na każdym szczeblu, a żołnierze sami szukają osłony. O przeciwniku wiadomo dopiero wtedy, gdy ktoś naprawdę go zobaczy: zasłaniają go wzgórza, lasy i domy, pomaga lornetka. Region zdobywa 500 żołnierzy jednego kraju, którzy dotrą do jego środka. Lotnictwa na razie nie ma. Źródła i założenia są w opisie laboratorium.</p>
+  <p class="note" data-en="Drag — move, right button or Shift — turn and tilt, wheel — zoom, Space — pause, click — choose a unit or a soldier.">Przeciągnij — przesuwanie, prawy przycisk albo Shift — obrót i nachylenie, kółko — zbliżenie, Spacja — pauza, kliknięcie — wybór oddziału albo żołnierza.</p>
+</aside>
+<aside class="panel" data-window="war" data-title="War" data-title-pl="Wojna" data-side="left"><div id="warBox"></div></aside>
+<aside class="panel" data-window="unit" data-title="Unit" data-title-pl="Oddział" data-side="right"><div id="unitBox"></div></aside>
+<aside class="panel" data-window="log" data-title="Events" data-title-pl="Wydarzenia" data-side="left"><div id="logBox"></div></aside>
+<aside class="panel" data-window="set" data-title="Settings" data-title-pl="Ustawienia" data-side="right"><div id="setBox"></div></aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span data-en="Earth: NASA; borders, roads, railways: Natural Earth; heights: NOAA ETOPO1">Ziemia: NASA; granice, drogi, koleje: Natural Earth; wysokości: NOAA ETOPO1</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/war/war.js"></script>
+</body>
+</html>

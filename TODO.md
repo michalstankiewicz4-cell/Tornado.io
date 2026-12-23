@@ -71,6 +71,12 @@ Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według pr
 Zrobione: gotowe fajerwerki do wyboru i kreator (układanie w kuli z magnesem, wsypywanie garści). Dalej, według prośby właściciela:
 - **Odpowiednie wyrzutnie** do tego, co się zbuduje.
 
+## Gra strategiczna (właściciel, 2026-12-23; `labs/war.html`, opis `docs/labs/war.md`)
+
+Zrobione: sześć krajów, wojna toczy się sama. Dalej, według prośby właściciela („na początek”, „na ten czas bez lotnictwa”):
+- więcej krajów;
+- lotnictwo.
+
 ## Nowe laboratoria — pomysły
 
 - **Dmuchanie szkła** (właściciel, 2026-12-21: „intryguje mnie, ale na potem”).

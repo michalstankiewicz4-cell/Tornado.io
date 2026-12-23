@@ -170,6 +170,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   tylko, gdy coś świeci (`shadowMap.needsUpdate`), niebo tylko po ruchu kamery. Doktor `fireworks/`.
   Kreator (2026-12-23): projekt i magnes `js/behaviors/fireworks/design.js` (kula o promieniu 1 = kształt na niebie; nowy efekt = wpis w `FX`),
   pracownia `js/labs/fireworks/creator.js`. To układanka z barw i kształtów: bez prawdziwej budowy ładunku, zapalania i mieszanin.
+- Gra strategiczna (2026-12-23): `labs/war.html` (`js/labs/war/war.js`, opis i źródła `docs/labs/war.md`) — przebieg `js/behaviors/war/` (bez
+  Three.js, w wątku `worker.js`; w node: `createWar(map)`, `step(maxStep())`), liczby tylko w `rules.js`, dane mapy `assets/war/` robi `tools/war/`.
+  Wzory terenu, lasu i domów są w `map.js` **i** w shaderze `js/render/war/ground.js` — zmieniać oba naraz. Bez udawanej skali: z daleka znaki i punkty,
+  nie powiększone modele. Armie są umowne i równe — nie wpisywać prawdziwych wojsk. Po zmianie: doktor `war/`, kilka dni wojny w node (regiony
+  zmieniają właściciela, zapasy maleją, nikt nie stoi bez końca).
 - Silnik spalinowy (2026-12-22): `labs/engine.html` (`js/labs/engine/engine.js`, opis i źródła `docs/labs/engine.md`) — EngineKit: fizyka
   `js/behaviors/engine/` (bez Three.js; `createEngine()`, `pull()`, `advance(s)`), części `js/models/engine/` (mm w `solids.js`, metry na
   wyjściu), powierzchnie i przekrój `js/render/engine/metal.js`. Każda bryła musi być zamknięta (zaślepki przekroju z bufora szablonu);

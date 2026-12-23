@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.134.0 — 2026-12-23
+- Nowe laboratorium (prośba właściciela: „z naszej ziemi zróbmy grę RTS […] każdy ma 100k żołnierzy […] wszystko dzieje się samo, ale można
+  pauzować”): **Gra strategiczna** (`labs/war.html` 0.1.0) — sześć krajów z równymi, umownymi armiami na prawdziwej mapie Europy. Czas od 1:1 do
+  1 h/s i więcej, pauza, kamera od całej planety do 150 m nad ziemią.
+- Każdy z 600 tysięcy żołnierzy ma zdrowie, energię, plecak i naboje, sam szuka osłony i ma dowódcę. Koszary mieszczą wszystkich.
+- Drogi, tory i odległości z Natural Earth, wysokości z ETOPO1; ciężarówki, pociągi i marsz w prawdziwym tempie, zapasy ograniczone.
+- Przeciwnika widać dopiero, gdy ktoś go zobaczy: wzgórza, lasy i domy zasłaniają, noc skraca wzrok, lornetka wydłuża.
+
 ## 0.133.0 — 2026-12-23
 - Fajerwerki 0.2.0 (prośba właściciela: „kreator budowy i składu fajerwerka ze snapowaniem, ale i żeby można było lekko przesuwać
   i dowolnie”): **Kreator** — przezroczysta kula, w której układa się gwiazdki, pierścienie, kule i serca albo wsypuje garść. Układ z kuli

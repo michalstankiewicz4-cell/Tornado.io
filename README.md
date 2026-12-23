@@ -33,6 +33,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Rakieta sondażowa (silniki pomocnicze, silnik hybrydowy, ponad 100 km, powrót na spadochronie): `labs/sounding-rocket.html`
   - Rakieta orbitalna (dwa człony, sterowanie dyszami, satelita na orbicie, Ziemia z kosmosu): `labs/orbital-rocket.html`
   - Fajerwerki (nocny pokaz z barki, 15 gotowych wzorów, kreator własnych, światło, cienie i odbicia w wodzie): `labs/fireworks.html`
+  - Gra strategiczna (sześć armii po 100 tysięcy żołnierzy na prawdziwej mapie Europy, toczy się sama): `labs/war.html`
   - Silnik spalinowy (składanie z 22 części, rozruch linką, przekrój i prześwietlenie w trakcie pracy, regulowany tłok): `labs/engine.html`
   - Losowość (rzut kostką jako bryłą sztywną, ścinanie boków, środek ciężkości, powtarzalność, mapa wyników; π z wykałaczek):
     `labs/randomness.html`
