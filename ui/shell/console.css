@@ -6,29 +6,59 @@ body > .bar .sp + .lcBtn{margin-left:0}
 .labConsole[hidden]{display:none}
 .labConsole .lcBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px 8px}
 .labConsole .lcTools{display:flex;gap:6px;align-items:center}
+.labConsole .lcTools[hidden]{display:none}
+/* the kinds as tabs (ui/shell/console.js): an icon in the kind's colour, the name, the count; the chosen one on a soft accent */
+.labConsole .lcKinds{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.labConsole .lcKt[hidden]{display:none}
+.labConsole .lcClear{margin-inline-start:auto;height:28px}
+.labConsole .lcKt{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border:1px solid transparent;border-radius:var(--r2);
+  background:none;color:var(--text);font:500 12.5px var(--font);cursor:pointer;transition:background .15s, color .15s}
+.labConsole .lcKt:hover{color:var(--head);background:var(--field)}
+.labConsole .lcKt.on{color:var(--accent);background:var(--accentSoft);border-color:color-mix(in srgb, var(--accent) 30%, transparent)}
+.labConsole .lcKt b{font:400 11px var(--mono);color:var(--dim)}
+.labConsole .lcIco{display:inline-flex;color:var(--dim)}
+.labConsole .lcIco svg{width:15px;height:15px;display:block}
+.labConsole .lcIco .g{fill:none;stroke:var(--onAccent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.labConsole :is(.lk-all .lcIco, .lcIco.lk-all){color:var(--accent)}
+.labConsole :is(.lk-error .lcIco, .lcIco.lk-error){color:var(--err)}
+.labConsole :is(.lk-warn .lcIco, .lcIco.lk-warn){color:var(--accent)}
+.labConsole :is(.lk-load .lcIco, .lcIco.lk-load){color:var(--ok)}
+.labConsole :is(.lk-info .lcIco, .lcIco.lk-info){color:var(--info)}
+.labConsole :is(.lk-log .lcIco, .lcIco.lk-log){color:var(--dim)}
 .labConsole .lcTools input{flex:1;min-width:0}
 .labConsole .lcTools .btn{flex:none}
 .labConsole .lcList{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg);
   font:11.5px/1.45 var(--mono);color:var(--text)}
-.labConsole .lcRow{display:grid;grid-template-columns:auto auto auto 1fr;gap:8px;padding:3px 8px;border-bottom:1px solid var(--line);align-items:baseline}
+.labConsole .lcRow{display:grid;grid-template-columns:auto auto auto 1fr;gap:8px;padding:4px 8px;border-bottom:1px solid var(--line);align-items:center}
+.labConsole .lcRow .lcIco svg{width:14px;height:14px}
 .labConsole .lcTime{color:var(--dim);white-space:nowrap}
-.labConsole .lcKind{min-width:62px;color:var(--dim);text-transform:uppercase;font-size:10px;letter-spacing:.6px}
 .labConsole .lcPage{color:var(--dim);white-space:nowrap}
 .labConsole .lcMsg{white-space:pre-wrap;word-break:break-word}
-.labConsole .lc-error .lcKind, .labConsole .lc-error .lcMsg{color:var(--err)}
-.labConsole .lc-warn .lcKind{color:var(--accent)}
-.labConsole .lc-load .lcKind{color:var(--ok)}
-.labConsole .lcCount{font:11px var(--mono);color:var(--dim);text-align:right}
+.labConsole .lc-error .lcMsg{color:var(--err)}
 /* tabs in the title bar: the log and the page's own (window.LabConsole.addTab) */
 .labConsole .labWinTitle{flex:none}
-.labConsole .lcTabs{display:flex;gap:2px;margin-left:12px;margin-right:auto}
+.labConsole .lcTabs{display:flex;gap:2px;margin-inline-start:12px}
+/* window | panel (the pin) and close: at the right end of the title bar */
+.labConsole .labWinHead > .labWinPin{margin-inline-start:auto}
 .labConsole .lcTabs[hidden]{display:none}
 .labConsole .lcTab{padding:2px 9px;border:1px solid transparent;border-radius:6px;background:none;color:var(--dim);font:inherit;font-size:11.5px;cursor:pointer}
 .labConsole .lcTab:hover{color:var(--text);border-color:var(--line)}
 .labConsole .lcTab.on{color:var(--accent);border-color:var(--accent)}
 .labConsole .lcBody[hidden]{display:none}
 /* docked at the bottom between the side panels (Panels: ui/shell/windows.js) */
-.labConsole.lcDocked{left:var(--viewL,0px) !important;right:var(--viewR,0px) !important;top:auto !important;bottom:var(--footH);width:auto;height:30vh;
-  min-height:140px;border-radius:0;border-width:1px 0 0;box-shadow:none;resize:vertical;z-index:18;background:var(--menuBg)}
-body.lmNoFoot .labConsole.lcDocked{bottom:0}
+/* a card like the side panels: a gap around it, rounded corners (ui/shell/windows.css; owner, 2026-11-30) */
+.labConsole.lcDocked{left:calc(var(--viewL,0px) + var(--gap)) !important;right:calc(var(--viewR,0px) + var(--gap)) !important;top:auto !important;
+  bottom:calc(var(--footH) + var(--gap));width:auto;height:var(--conH,30vh) !important;min-height:90px;border-radius:var(--rp);border-width:1px;
+  box-shadow:var(--shadow);resize:none;z-index:18;background:var(--card);overflow:hidden}
+/* the grip on its top edge when docked (ui/shell/console.js): drag to resize, a thin accent line under the pointer */
+.labConsole .lcGrip{display:none;position:absolute;inset-inline:0;top:0;height:6px;z-index:3;cursor:ns-resize;touch-action:none}
+.labConsole.lcDocked .lcGrip{display:block}
+.labConsole .lcGrip::after{content:"";position:absolute;inset-inline:0;top:0;height:2px;background:transparent;transition:background .15s}
+.labConsole .lcGrip:hover::after, .labConsole .lcGrip.on::after{background:var(--accent)}
+body.lmResizingV{cursor:ns-resize;user-select:none}
+body.lmResizingV :is(#view, .labDock){pointer-events:none}
+body.lmNoFoot .labConsole.lcDocked{bottom:var(--gap)}
 .labConsole.lcDocked .labWinHead{cursor:default}
+/* a narrow screen: the docked console sits on the windows' drawer (ui/shell/windows.js, --drawerH) */
+body.lmNarrow .labConsole.lcDocked{bottom:calc(var(--footH) + var(--drawerH,0px))}
+body.lmNarrow.lmNoFoot .labConsole.lcDocked{bottom:var(--drawerH,0px)}

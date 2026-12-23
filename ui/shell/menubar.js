@@ -1,6 +1,6 @@
 /* =======================================================================
    LABKIT · MENU BAR — the labs' and tools' common menu (OPTIONS,
-   TOOLS, HELP), always visible at the top of every lab and tool page
+   TOOLS, SCENES, HELP), always visible at the top of every lab and tool page
    =======================================================================
    A classic script with no dependencies, at the top of <body> right after ui/shell/log.js:
      a <script> of ../ui/shell/menubar.js   (a lab or a tool; the start page: ui/shell/menubar.js)
@@ -21,12 +21,12 @@ const APP_VERSION = V.app;
 const MENU_H = 32;
 const ROOT = (document.currentScript && document.currentScript.src || "").replace(/ui\/shell\/menubar\.js.*$/, "");
 const PARTS = location.pathname.split("/"), HERE = PARTS.pop() || "index.html", DIR = PARTS.pop() || "";
-const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html"
+const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" || DIR === "wiki" || DIR === "blog" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html", "wiki/index.html"
 const START = PAGE === "index.html";
-const REPO = "https://github.com/michalstankiewicz4-cell/tornado.io/blob/main/";
-const DOCS = "https://github.com/michalstankiewicz4-cell/tornado.io/tree/main/docs";   // HELP → Documentation
+const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
+const DOCS = "https://github.com/michalstankiewicz4-cell/GameLaboratory/tree/main/docs";   // HELP → Documentation
 
-// LANGUAGE — English or Polish. Chosen in OPTIONS → Language (kept in this browser, gamelab.lang:
+// LANGUAGE — English or Polish. Chosen with the language button, a globe on the bar (kept in this browser, gamelab.lang:
 // "auto" | "en" | "pl"); ?lang=pl / ?lang=en in the address wins (links for search engines);
 // "auto" = the browser's languages, and English when none of them is supported — unless the page names its own
 // default (<html data-lang-default="en">: the scene editor starts in English until Polish is chosen).
@@ -44,7 +44,41 @@ const LANG = LANGS[URL_LANG] ? URL_LANG : LANGS[LANG_CHOICE] ? LANG_CHOICE : LAN
 // the start page is translated whole; a lab keeps its own language (its panels: <html lang>) and the bar gets LANG
 if (START) document.documentElement.lang = LANG;
 const PL = LANG === "pl";
+// after a language is chosen: the page again, without ?lang= — reloaded when the address stays the same (an address
+// with only a #section differs in nothing else, and going to it would only scroll, not load the page in the new language)
+function reloadLang() {
+  const u = new URL(location.href); u.searchParams.delete("lang");
+  if (u.href === location.href) location.reload(); else location.href = u.href;
+}
 const t = (en, pl) => (PL ? pl : en);   // the bar's own words
+
+// THEME — day (the light canvas) or night (dark glass): ui/style/tokens.css, <html data-theme="day|night">. Chosen in
+// with the sun / moon on the bar (OPTIONS → Look removed, owner 2026-11-30) (kept in this browser, gamelab.theme: "auto" | "day" | "night");
+// "auto" follows the system's light / dark setting, live. Set here, before the page draws. A page that draws its
+// own colours (a canvas) listens to the "gamelab-theme" event on window (detail: "day" | "night").
+const THEME_KEY = "gamelab.theme";
+let themeBtn = null;   // the sun / moon on the bar (below)
+const themeChoice = () => { try { const v = localStorage.getItem(THEME_KEY); return v === "day" || v === "night" ? v : "auto"; } catch (e) { return "auto"; } };
+const sysLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+const themeNow = () => { const c = themeChoice(); return c !== "auto" ? c : sysLight && sysLight.matches ? "day" : "night"; };
+function applyTheme() {
+  const th = themeNow(); if (document.documentElement.dataset.theme === th) return;
+  document.documentElement.dataset.theme = th;
+  window.dispatchEvent(new CustomEvent("gamelab-theme", { detail: th }));
+}
+function setTheme(v) {
+  try { if (v === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) { /* storage blocked: this page only */ }
+  applyTheme(); if (themeBtn) themeIcon();
+}
+applyTheme();
+if (sysLight && sysLight.addEventListener) sysLight.addEventListener("change", () => { if (themeChoice() === "auto") { applyTheme(); if (themeBtn) themeIcon(); } });
+window.addEventListener("storage", (e) => { if (e.key === THEME_KEY) { applyTheme(); if (themeBtn) themeIcon(); } });   // another tab chose
+// the side panels' widths, early: the scene keeps room for the panels from the first frame (ui/shell/windows.css, before
+// ui/shell/windows.js runs at the end of the page) — the same widths windows.js keeps (gamelab.dockw; 240 px … 45 %)
+try {
+  const dw = JSON.parse(localStorage.getItem("gamelab.dockw") || "{}") || {}, max = Math.max(240, Math.round(innerWidth * 0.45));
+  for (const [side, v] of [["left", "--dockL"], ["right", "--dockR"]]) if (dw[side] > 0) document.documentElement.style.setProperty(v, Math.round(Math.min(max, Math.max(240, dw[side]))) + "px");
+} catch (e) { /* storage blocked: the default widths */ }
 
 // The labs and tools: ui/data/catalog.js (loaded before this script), shared with the start screen (window.LabMenu.ITEMS).
 // The names follow the language; nameEn keeps the English one.
@@ -65,16 +99,20 @@ try {
   }
 } catch (e) { /* storage blocked */ }
 const all = LABS.concat(TOOLS);
-const isTool = DIR === "tools";
-const me = all.find((x) => x.file === PAGE) || null;
+const isTool = DIR === "tools", isWiki = DIR === "wiki" || DIR === "blog";   // wiki i blog: bez słowa „laboratorium”
+const me = all.find((x) => x.file === PAGE) || (DIR === "blog" ? all.find((x) => x.file === "blog/index.html") : null) || null;   // wpis bloga — jak spis
 
 // styles: ui/shell/menubar.css and ui/shell/console.css come with the page (ui/ui.css; the start page links them), so the
 // bar is drawn at once with everything else — a sheet added from here arrived late and the bar showed after the page's bars.
-// the console window and its button on the bar (ui/shell/console.js, its sheet ui/shell/console.css), on every page
+// the console window and its button on the bar (ui/shell/console.js, its sheet ui/shell/console.css; not on the blog — właściciel, 2026-12-14), on every lab and
+// tool page — not on the start page (the log, window.LabLog, still keeps its entries there)
 {
-  const cj = document.createElement("script"); cj.src = ROOT + "ui/shell/console.js"; document.head.appendChild(cj);
+  if (!START && DIR !== "blog") { for (const f of ["console.js", "scripts.js", "parts.js"]) { const cj = document.createElement("script"); cj.src = ROOT + "ui/shell/" + f; cj.async = false; document.head.appendChild(cj); } }   // panele Skrypty i Części: karty konsoli
   // back / forward at the start of the toolbar (ui/shell/nav.js), on every page
   const nj = document.createElement("script"); nj.src = ROOT + "ui/shell/nav.js"; document.head.appendChild(nj);
+  // Polish for the windows of a lab or tool page written in English (ui/shell/i18n.js with ui/i18n/pl/ dictionaries);
+  // a page with its own Polish says so with <html data-own-pl>
+  if (!START && PL && !document.documentElement.hasAttribute("data-own-pl")) { const ij = document.createElement("script"); ij.src = ROOT + "ui/shell/i18n.js"; ij.async = false; document.head.appendChild(ij); }
 }
 if (!START) document.body.classList.add("lmLab");
 // the lab's two bars (ui/shell/bars.css), shown or hidden for every page (OPTIONS → Bars); both on by default
@@ -112,7 +150,7 @@ function dialog(title, rows, note) {
   box.appendChild(el("h3", null, title));
   if (rows && rows.length) {
     const t = el("table");
-    rows.forEach(([k, v]) => { const tr = el("tr"); tr.append(el("td", null, k), el("td", null, v)); t.appendChild(tr); });
+    rows.forEach(([k, v]) => { const tr = el("tr"), td = el("td"); if (v instanceof Node) td.appendChild(v); else td.textContent = v; tr.append(el("td", null, k), td); t.appendChild(tr); });   // wartość: tekst albo węzeł (logo)
     box.appendChild(t);
   }
   if (note) box.appendChild(el("p", null, note));
@@ -159,7 +197,7 @@ function engineMap() {
   labs.appendChild(el("div", "emTitle", t("LABS: editors of the engine's parts", "LABORATORIA: edytory części silnika")));
   const lrow = el("div", "emLabRow");
   lrow.append(
-    node("emLab", t("Models ▶ prefabs", "Modele ▶ prefabrykaty"), t("vehicles (space, water, land), celestial bodies, base, structures, city buildings, junkyard (machines, items), plants, caves, creatures, humans, weapons; far versions (LOD)", "pojazdy (kosmos, woda, ląd), ciała niebieskie, baza, budowle, budynki miasta, złomowisko (maszyny, przedmioty), rośliny, jaskinie, stwory, ludzie, broń; wersje dalekie (LOD)")),
+    node("emLab", t("Models ▶ prefabs", "Modele ▶ prefabrykaty"), t("vehicles (space, water, land), celestial bodies, base, structures, city buildings, buildings of parts, streets, junkyard (machines, items), machine elements and the engine layout, plants, rocks, caves, creatures, humans, weapons; far versions (LOD)", "pojazdy (kosmos, woda, ląd), ciała niebieskie, baza, budowle, budynki miasta, budynki z części, ulice, złomowisko (maszyny, przedmioty), elementy maszyn i układ silnika, rośliny, skały, jaskinie, stwory, ludzie, broń; wersje dalekie (LOD)")),
     node("emLab", t("Settings ▶ named assets", "Ustawienia ▶ zasoby z nazwą"), t("sea (water), land, weather and light (look), camera look (filters), space sky (bodies), game UI, cave, plant, blocks, building (city), effect, sound effect, ambience, voice, tech tree, picture (art)", "morze (woda), ląd, pogoda i światło (wygląd), wygląd kamery (filtry), niebo kosmosu (ciała niebieskie), UI gry, jaskinia, roślina, bryła z bloków, budynek (miasto), efekt, efekt dźwiękowy, tło dźwiękowe, głos, drzewko, obraz (sztuka)")),
     node("emLab", t("Materials (MatKit)", "Materiały (MatKit)"), t("saved as assets; the junkyard's and the blocks' textures and the city's walls use them, other models not yet", "zapisywane jako zasoby; korzystają z nich tekstury złomowiska i bloków oraz mury budynków miasta, inne modele jeszcze nie"), "part"),
     node("emLab", t("Not connected yet", "Jeszcze niepołączone"), t("systems, skins, surface, gear, creature editor, transformer, SDF and pixel art, scale", "układy, skórki, powierzchnia, przedmioty bohatera, edytor stworów, transformator, SDF i pixel art, skala"), "plan"));
@@ -170,20 +208,20 @@ function engineMap() {
   const top = el("div", "emTop");
   top.append(node("emInput", t("Input", "Wejście"), t("actions, not keys: keyboard (keys set in the game's Controls), mouse sensitivity (pad, touch: planned)", "czynności, nie klawisze: klawiatura (klawisze z menu Sterowanie gry), czułość myszy (pad, dotyk: w planie)"), "part"), arrow(t("events ▶", "zdarzenia ▶")));
   const eng = el("div", "emEngine");
-  eng.appendChild(el("div", "emTitle", t("ENGINE: loop, time, life cycle", "ENGINE: pętla, czas, cykl życia")));
+  eng.appendChild(el("div", "emTitle", t("ENGINE: loop, time, life cycle (load, start, pause, stop, dispose)", "ENGINE: pętla, czas, cykl życia (wczytaj, start, pauza, stop, zwolnij)")));
   const pipe = el("div", "emPipe");
-  [["Rules", t("game rules", "reguły gry"), "plan"], [t("Behaviours", "Zachowania"), t("drive, sail, fly, thrust, orbit, land, build, grapple loader, junkyard machines", "jazda, pływanie, lot, ciąg, orbita, lądowanie, budowa, przeładowarka, maszyny złomowiska")],
-    [t("Physics", "Fizyka"), t("of the environment: vacuum, water, land; rail; rigid bodies on land (items: tumbling, rolling, stacking)", "środowiska: próżnia, woda, ląd; szyny; bryły sztywne na lądzie (przedmioty: przewracanie, toczenie, stosy)"), "part"], [t("Animation", "Animacje"), t("idle; bending in a shader", "postój; wyginanie w shaderze"), "part"],
+  [["Rules", t("game rules in the scene: when → if → then, numbers, win and lose, behaviour signals (player roles: planned)", "reguły gry w scenie: gdy → jeśli → wtedy, liczby, wygrana i przegrana, sygnały zachowań (role graczy: w planie)"), "part"], [t("Behaviours", "Zachowania"), t("drive, sail, fly, thrust, orbit, land, build, grapple loader, junkyard machines, destruction of buildings (the weather's tornado), the engine layout (drive, physics, circuit; mouse on the models)", "jazda, pływanie, lot, ciąg, orbita, lądowanie, budowa, przeładowarka, maszyny złomowiska, zniszczenie budynków (tornado z pogody), układ silnika (napęd, fizyka, obwód; mysz na modelach)")],
+    [t("Physics", "Fizyka"), t("of the environment: vacuum, water, land; rail; rigid bodies on land (items: tumbling, rolling, stacking; debris of buildings); sheet-metal deformation; machine physics (backlash, elasticity, belt slip) and electric circuits", "środowiska: próżnia, woda, ląd; szyny; bryły sztywne na lądzie (przedmioty: przewracanie, toczenie, stosy; odłamki budynków); deformacja blachy; fizyka maszyn (luz, sprężystość, poślizg pasa) i obwody elektryczne"), "part"], [t("Animation", "Animacje"), t("idle; bending in a shader", "postój; wyginanie w shaderze"), "part"],
     ["Render", t("Three.js r186 · quality level (LOD, textures, effects, water, range, shadows) · baked facades with parallax", "Three.js r186 · poziom jakości (LOD, tekstury, efekty, woda, zasięg, cienie) · wypalone fasady z paralaksą")], [t("Camera look", "Wygląd kamery"), t("tone, glow, lens, space effects", "ton, poświata, obiektyw, efekty kosmosu")], [t("screen", "ekran")]]
     .forEach(([a, b, st], i, all) => { if (i) pipe.appendChild(arrow("▶")); pipe.appendChild(node(i === all.length - 1 ? "emScreen" : "", a, b, st)); });
   eng.appendChild(pipe);
   const over = el("div", "emOver");
   over.append(node("emUi", t("Game UI", "UI gry"), t("menu, HUD, windows, dialogue, tech trees, Options: graphics, controls and sound — over the screen, from the game state and events", "menu, HUD, okna, dialogi, drzewka, Opcje: grafika, sterowanie i dźwięk — nad ekranem, ze stanu gry i zdarzeń")),
-    node("", "Audio", t("mixer: music, ambience, effects, speech buses with the player's volumes, 3D sound; music, effects and voices made live (labs) — sound sources in the scene: planned", "mikser: szyny muzyki, otoczenia, efektów i mowy z głośnościami gracza, dźwięk przestrzenny; muzyka, efekty i głosy tworzone na żywo (laboratoria) — źródła dźwięku w scenie: w planie"), "part"));
+    node("", "Audio", t("mixer: music, ambience, effects, speech buses with the player's volumes, 3D sound; music, effects and voices made live (labs); in the scene: sound sources at objects, engines, shots, model sounds, the scene's music and action music", "mikser: szyny muzyki, otoczenia, efektów i mowy z głośnościami gracza, dźwięk przestrzenny; muzyka, efekty i głosy tworzone na żywo (laboratoria); w scenie: źródła dźwięku przy obiektach, silniki, strzały, dźwięki modeli, muzyka sceny i muzyka akcji")));
   eng.appendChild(over);
   eng.appendChild(el("div", "emFlow", t("▼ behaviours and physics change the scene · render draws it ▲", "▼ zachowania i fizyka zmieniają scenę · render ją rysuje ▲")));
   const scene = node("emScene", t("SCENE (data, JSON)", "SCENA (dane, JSON)"));
-  scene.append(el("span", null, t("objects: prefab, position, behaviour (collision, particles, sound source: planned)", "obiekty: prefabrykat, położenie, zachowanie (kolizja, cząsteczki, źródło dźwięku: w planie)")),
+  scene.append(el("span", null, t("objects: prefab, position, behaviour, sound source, materials (collision and particles: partly — rigid bodies on land, effects)", "obiekty: prefabrykat, położenie, zachowanie, źródło dźwięku, materiały (kolizja i cząsteczki: częściowo — bryły na lądzie, efekty)")),
     el("span", null, t("environment: surface, sky, sea, land, light and weather, camera look, game UI", "środowisko: powierzchnia, niebo, morze, ląd, światło i pogoda, wygląd kamery, UI gry")));
   eng.appendChild(scene);
   top.appendChild(eng);
@@ -192,11 +230,11 @@ function engineMap() {
   m.appendChild(el("div", "emBus"));
   const mods = el("div", "emMods");
   [["Assets", t("kits, prefabs, named assets, materials, loading progress", "kity, prefabrykaty, zasoby z nazwą, materiały, postęp ładowania")],
-    ["Events", t("one bus: actions of ships, the game UI", "jedna szyna: akcje statków, UI gry")],
+    ["Events", t("one bus: model actions, effects, behaviour signals, rules, game phase, game UI, save and load", "jedna szyna: akcje modeli, efekty, sygnały zachowań, reguły, stan gry, UI gry, zapis i wczytanie")],
     ["Network", t("scene state, events (WebRTC, Supabase…)", "stan sceny, zdarzenia (WebRTC, Supabase…)"), "plan"],
-    ["Save/Load", t("scene as JSON: file and the browser; player's settings (graphics, controls); game state: planned", "scena jako JSON: plik i przeglądarka; ustawienia gracza (grafika, sterowanie); stan gry: w planie"), "part"],
-    ["Jobs/Workers", t("physics, AI, terrain generation", "fizyka, AI, generowanie terenu"), "plan"],
-    [t("Editor + API for AI", "Edytor + API dla AI"), t("hierarchy, properties, ▶ Play, console; AI builds and plays the scene through the API", "hierarchia, właściwości, ▶ Graj, konsola; AI buduje i gra scenę przez API")],
+    ["Save/Load", t("scene as JSON: file and the browser; player's settings (graphics, controls); game state: slots, autosave, F5 / F9", "scena jako JSON: plik i przeglądarka; ustawienia gracza (grafika, sterowanie); stan gry: sloty, zapis automatyczny, F5 / F9"), "on"],
+    ["Jobs/Workers", t("own threads: physics of building debris and sheet-metal deformation, training networks (language, images, SDF Walkers); AI and terrain generation: planned", "własne wątki: fizyka odłamków budynków i deformacji blachy, nauka sieci (język, obrazy, SDF Walkers); AI i generowanie terenu: w planie"), "part"],
+    [t("Editor + API for AI", "Edytor + API dla AI"), t("hierarchy, properties, ▶ Play, console, ready scenes (Harbour, Tornado over Warsaw, Engine layout); AI builds and plays the scene through the API", "hierarchia, właściwości, ▶ Graj, konsola, gotowe sceny (Port, Tornado nad Warszawą, Układ silnika); AI buduje i gra scenę przez API")],
     [t("Doctors", "Lekarze"), t("model doctor (one model), scene doctor (the whole scene)", "doktor modeli (jeden model), lekarz sceny (cała scena)")]]
     .forEach(([a, b, st]) => mods.appendChild(node("emMod", a, b, st)));
   m.appendChild(mods);
@@ -219,10 +257,18 @@ async function wipeBrowser() {
   try { localStorage.clear(); } catch (e) { /* storage blocked */ }
   if (window.LabLog) window.LabLog.clear();   // the log saves itself on pagehide: empty first
   try { sessionStorage.clear(); } catch (e) { /* storage blocked */ }
-  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) indexedDB.deleteDatabase(d.name); } catch (e) { /* none or blocked */ }
+  // bazy IndexedDB: czekamy na wynik każdego usunięcia (blocked — otwarta w innej karcie); zwraca nazwy, których nie usunięto
+  const kept = [];
+  try {
+    if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) {
+      const ok = await new Promise((res) => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = () => res(true); r.onerror = () => res(false); r.onblocked = () => res(false); });
+      if (!ok) kept.push(d.name);
+    }
+  } catch (e) { /* none or blocked */ }
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* none or blocked */ }
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* none */ }
   try { for (const c of document.cookie.split(";")) { const n = c.split("=")[0].trim(); if (n) document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"; } } catch (e) { /* none */ }
+  return kept;
 }
 function options() {
   return [
@@ -230,20 +276,16 @@ function options() {
       { on: !!document.fullscreenElement }),
     action(t("Reload this page", "Odśwież stronę"), () => location.reload()),
     ...barItems(),
+    ...consoleItems(),
     // this page's windows (ui/shell/windows.js): its options, each in a window you open and close here
     ...windowItems(),
     el("div", "lmSep"),
-    el("div", "lmLabel", t("Language", "Język")),
-    ...[["auto", t("Automatic (browser)", "Automatycznie (przeglądarka)")], ["en", "English"], ["pl", "Polski"]].map(([k, label]) =>
-      action(label, () => {
-        try { if (k === "auto") localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, k); } catch (e) { /* storage blocked */ }
-        const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.href;
-      }, { on: LANG_CHOICE === k && !LANGS[URL_LANG] })),
-    el("div", "lmSep"),
     action(t("Reset saved settings…", "Wyczyść zapisane ustawienia…"), () => {
-      if (!confirm(t("Forget everything Tornado.io keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
-        "Zapomnieć wszystko, co Tornado.io trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
-      wipeBrowser().finally(() => location.reload());
+      if (!confirm(t("Forget everything GameLaboratory keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
+        "Zapomnieć wszystko, co GameLaboratory trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
+      wipeBrowser().then((kept) => {   // baza otwarta w innej karcie zostaje: powiedzieć, zanim strona się odświeży
+        if (kept.length) alert(t(`Not deleted (open in another tab): ${kept.join(", ")}. Close the other GameLaboratory tabs and reset again.`, `Nie usunięto (otwarte w innej karcie): ${kept.join(", ")}. Zamknij inne karty GameLaboratory i wyczyść jeszcze raz.`));
+      }, () => {}).finally(() => location.reload());
     }),
   ];
 }
@@ -256,6 +298,13 @@ function barItems() {
       try { if (on) localStorage.removeItem(key); else localStorage.setItem(key, "off"); } catch (e) { /* storage blocked */ }
       document.body.classList.toggle(cls, !on);
     }, { on: barOn(key) }))];
+}
+// the console (ui/shell/console.js): its text filter's row shown or hidden, for every page
+function consoleItems() {
+  const C = window.LabConsole; if (!C || !C.filterOn) return [];
+  return [el("div", "lmSep"), el("div", "lmLabel", t("Console", "Konsola")),
+    action(t("Show the console", "Pokaż konsolę"), () => C.toggle(), { on: C.isOpen() }),
+    action(t("Text filter", "Filtr tekstu"), () => C.setFilter(!C.filterOn()), { on: C.filterOn() })];
 }
 function windowItems() {
   const W = window.LabWindows; if (!W || !W.list().length) return [];
@@ -278,30 +327,53 @@ function tools() {
   const light = (g, on) => d.forEach((x) => { if (x.dataset && x.dataset.group === g) x.classList.toggle("lmGrpOn", on); });
   d.forEach((x) => { if (x.dataset && x.dataset.group) { x.addEventListener("mouseenter", () => light(x.dataset.group, true)); x.addEventListener("mouseleave", () => light(x.dataset.group, false)); } });
   d.push(el("div", "lmSep"), el("div", "lmLabel", t("Tools", "Narzędzia")));
-  TOOLS.forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));
+  TOOLS.filter((x) => x.kind !== "wiki" && x.kind !== "blog").forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));   // the wiki and the blog are in Help
   return d;
+}
+// SCENES: the scene editor's ready scenes (catalog "scenes" — the same ids as editor/js/scenes/scenes.js); each opens
+// the editor with that scene (editor/index.html?scene=<id>); the first item opens it with the last scene
+function scenes() {
+  const ed = ROOT + "editor/index.html";
+  return [link(t("Scene editor (your last scene)", "Edytor sceny (ostatnia scena)"), ed, { on: PAGE === "editor/index.html" }),
+    el("div", "lmSep"), el("div", "lmLabel", t("Ready scenes", "Gotowe sceny")),
+    ...(CAT.scenes || []).map((sc) => link(PL ? sc.namePl || sc.name : sc.name, ed + "?scene=" + encodeURIComponent(sc.id)))];
+}
+// podziękowania dla forum 4Programmers.net: logo (assets/4programmers.png, bez czarnego tła) i tekst
+function thanks4p() {
+  const s = el("span", "lmThanks"), img = el("img"); img.src = ROOT + "assets/4programmers.png"; img.alt = ""; img.width = 20; img.height = 22;
+  s.append(img, document.createTextNode(t("to the whole team of the 4Programmers.net programming forum", "dla całej ekipy forum programistycznego 4Programmers.net")));
+  return s;
 }
 function help() {
   return [
+    // a narrow screen (a phone upright): the versions, not on the bar there, at the top of Help
+    el("div", "lmLabel lmVerNarrow", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? DIR : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")),
+    link(t("Wiki", "Wiki"), ROOT + "wiki/index.html", { on: PAGE === "wiki/index.html" }),   // wiki projektu (wiki/index.html)
+    link(t("Blog", "Blog"), ROOT + "blog/index.html", { on: DIR === "blog" }),   // dziennik projektu (blog/, tools/blog/build.mjs)
     link(t("Documentation", "Dokumentacja"), DOCS, { blank: true }),
     link(t("What's new", "Co nowego"), REPO + "CHANGELOG.md", { blank: true }),
-    link(t("Repository (GitHub)", "Repozytorium (GitHub)"), "https://github.com/michalstankiewicz4-cell/tornado.io", { blank: true }),
+    link(t("Repository (GitHub)", "Repozytorium (GitHub)"), "https://github.com/michalstankiewicz4-cell/GameLaboratory", { blank: true }),
+    link(t("License (MIT)", "Licencja (MIT)"), REPO + "LICENSE", { blank: true }),
     el("div", "lmSep"),
     action(t("Keyboard shortcuts", "Klawiszologia"), keysDialog),
     action(t("Engine diagram", "Schemat silnika"), engineMap),
-    action(t("About the labs", "O laboratoriach"), () => dialog("Tornado.io", [[t("What", "Co to"), t("an engine for AI in the browser: laboratories of models and worlds — space, land and water", "silnik dla AI w przeglądarce: laboratoria modeli i światów — kosmos, ląd i woda")],
-      [t("Program", "Program"), "v" + APP_VERSION], ...(me && V.labs[me.file] ? [[isTool ? t("This tool", "To narzędzie") : t("This lab", "To laboratorium"), "v" + V.labs[me.file]]] : []), [t("Code", "Kod"), "MIT, github.com/michalstankiewicz4-cell/tornado.io"]],
+    action(t("About the labs", "O laboratoriach"), () => dialog("GameLaboratory", [[t("What", "Co to"), t("an engine for AI in the browser: laboratories of models and worlds — space, land and water", "silnik dla AI w przeglądarce: laboratoria modeli i światów — kosmos, ląd i woda")],
+      [t("Program", "Program"), "v" + APP_VERSION], ...(me && V.labs[me.file] ? [[isTool ? t("This tool", "To narzędzie") : t("This lab", "To laboratorium"), "v" + V.labs[me.file]]] : []), [t("Code", "Kod"), "MIT, github.com/michalstankiewicz4-cell/GameLaboratory"],
+      [t("Made by", "Autorzy"), t("created entirely with vibe coding by Michał Stankiewicz, Claude Opus 5.5 and GPT 6 Luna", "aplikacja stworzona w całości przy pomocy vibe codingu przez Michała Stankiewicza, Claude Opus 5.5 i GPT 6 Luna")],
+      [t("Production cost", "Koszt produkcji"), t("~450 PLN", "~450 zł")],
+      [t("Contact", "Kontakt"), "+48 797 486 355"],
+      [t("Thanks", "Podziękowania"), thanks4p()]],
       t("Every lab has its own version; the program has one too.", "Każde laboratorium ma własną wersję; program też ma swoją."))),
   ];
 }
 
 const bar = el("div"); bar.id = "labMenu"; bar.lang = LANG;
 const home = el("a", "lmHome"); home.href = ROOT + "index.html"; home.title = t("Start screen", "Strona startowa");
-home.append(el("span", "lmMark"), document.createTextNode("Tornado.io"));
+home.append(el("span", "lmMark"), el("span", "lmBrand", "GameLaboratory"));
 bar.appendChild(home);
-const menus = [[t("Options", "Opcje"), options], [t("Tools", "Narzędzia"), tools], [t("Help", "Pomoc"), help]];
-menus.forEach(([name, make]) => {
-  const top = el("div", "lmTop"), btn = el("button", null, name); btn.type = "button";
+const menus = [["options", t("Options", "Opcje"), options], ["tools", t("Tools", "Narzędzia"), tools], ["scenes", t("Scenes", "Sceny"), scenes], ["help", t("Help", "Pomoc"), help]];
+menus.forEach(([key, name, make]) => {
+  const top = el("div", "lmTop"), btn = el("button", null, name); btn.type = "button"; top.dataset.menu = key;
   const drop = el("div", "lmDrop");
   top.append(btn, drop);
   let hoverOpened = 0;
@@ -318,12 +390,55 @@ menus.forEach(([name, make]) => {
   bar.appendChild(top);
 });
 const where = el("div", "lmWhere");
-where.append(document.createTextNode(isTool ? t("Tool · ", "Narzędzie · ") : t("Lab · ", "Laboratorium · ")), el("b", null, me ? me.name : t("Start screen", "Strona startowa")));
+where.append(el("span", null, isWiki ? "" : isTool ? t("Tool · ", "Narzędzie · ") : t("Lab · ", "Laboratorium · ")), el("b", null, me ? me.name : t("Start screen", "Strona startowa")));
 if (me) bar.appendChild(where);
 // the labs' version, linked to what changed
-const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")); ver.href = REPO + "CHANGELOG.md"; ver.target = "_blank"; ver.rel = "noopener";
+const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? DIR : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")); ver.href = REPO + "CHANGELOG.md"; ver.target = "_blank"; ver.rel = "noopener";
 ver.title = t("Program version · this page's version — what's new", "Wersja programu · wersja tej strony — co nowego");
 bar.appendChild(ver);
+// the right end of the bar, on every page (as on the start page, in this order): Help, the look, the language — round
+// icon buttons with tooltips. The look: three modes, one click each — automatic (the system's) → day → night; the language: automatic (the browser's) → Polski → English, the chip on the globe shows the mode
+const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+themeBtn = el("button", "lmTheme lmIcon"); themeBtn.type = "button";
+const AUTO = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg>';
+const THEME_NEXT = { auto: "day", day: "night", night: "auto" };
+const THEME_NAME = { auto: t("automatic (the system's)", "automatycznie (jak w systemie)"), day: t("day (light)", "dzień (jasny)"), night: t("night (dark)", "noc (ciemny)") };
+function themeIcon() {
+  const c = themeChoice();
+  themeBtn.innerHTML = c === "day" ? SUN : c === "night" ? MOON : AUTO;
+  themeBtn.title = t("Look: ", "Wygląd: ") + THEME_NAME[c] + t(" — click: ", " — kliknij: ") + THEME_NAME[THEME_NEXT[c]];
+  themeBtn.setAttribute("aria-label", themeBtn.title);
+}
+themeBtn.addEventListener("click", () => setTheme(THEME_NEXT[themeChoice()]));
+themeIcon();
+{
+  const ICO = (d) => `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const iconBtn = (b, svg, tip) => { b.innerHTML = svg; b.title = tip; b.setAttribute("aria-label", tip); b.classList.add("lmIcon"); };
+  const choice = LANGS[URL_LANG] ? URL_LANG : LANG_CHOICE, next = { auto: "pl", pl: "en", en: "auto" }[choice] || "auto";
+  const LNAME = { auto: t("automatic (the browser's)", "automatycznie (jak w przeglądarce)"), pl: "polski", en: "English" };
+  const lang = el("button", "lmLang"); lang.type = "button";
+  iconBtn(lang, ICO("M9 1.8a7.2 7.2 0 1 0 0 14.4A7.2 7.2 0 0 0 9 1.8ZM1.8 9h14.4M9 1.8c2 2 2.9 4.4 2.9 7.2S11 14.2 9 16.2C7 14.2 6.1 11.8 6.1 9S7 3.8 9 1.8Z"),
+    t("Language: ", "Język: ") + LNAME[choice] + t(" — click: ", " — kliknij: ") + LNAME[next]);
+  lang.append(el("span", "lmLangCode", choice === "auto" ? "AUTO" : choice.toUpperCase()));
+  lang.addEventListener("click", () => {
+    try { if (next === "auto") localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, next); } catch (e) { /* storage blocked */ }
+    reloadLang();
+  });
+  const help = bar.querySelector('.lmTop[data-menu="help"]');   // the Help menu: its button becomes the icon, it opens the same menu
+  iconBtn(help.querySelector("button"), ICO("M9 16.2A7.2 7.2 0 1 0 9 1.8a7.2 7.2 0 0 0 0 14.4ZM6.9 6.9a2.2 2.2 0 1 1 3 2c-.6.3-.9.8-.9 1.4v.4M9 13v.1"), t("Help", "Pomoc"));
+  help.classList.add("lmHelp");
+  bar.append(help, themeBtn, lang);   // in this order: Help, day / night / automatic, the language
+  // the start page: the blog first, before Help (właściciel, 2026-12-14)
+  if (START) {
+    const blog = el("a", "lmBlog"); blog.href = ROOT + "blog/index.html";
+    iconBtn(blog, ICO("M3.5 2.5h8l3 3v10h-11ZM11.5 2.5v3h3M6 8h6M6 10.5h6M6 13h3.5"), t("Blog — the GameLaboratory journal", "Blog — dziennik GameLaboratory"));
+    bar.insertBefore(blog, help);
+  }
+}
+// the start page has no bars (ui/pages/start.css): the menu bar is only these icons at the top right (the logo, Tools,
+// Scenes and the version are on the page itself; OPTIONS and the console in the labs)
+if (START) bar.classList.add("lmStart");
 function closeAll() { bar.querySelectorAll(".lmTop.open").forEach((t) => t.classList.remove("open")); }
 document.addEventListener("pointerdown", (e) => { if (!bar.contains(e.target)) closeAll(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAll(); dlg.classList.remove("open"); } });
@@ -340,10 +455,10 @@ if (getComputedStyle(bar).position !== "fixed") {
 // the newest first)
 if (me) {
   try {
-    const visits = JSON.parse(localStorage.getItem("labsHub.visits") || "{}") || {};
+    const v0 = JSON.parse(localStorage.getItem("labsHub.visits") || "{}"), visits = v0 && typeof v0 === "object" && !Array.isArray(v0) ? v0 : {};   // zły zapis — od nowa
     visits[me.file] = (visits[me.file] || 0) + 1;
     localStorage.setItem("labsHub.visits", JSON.stringify(visits));
-    const recent = (JSON.parse(localStorage.getItem("labsHub.recent") || "[]") || []).filter((f) => f !== me.file);
+    const r0 = JSON.parse(localStorage.getItem("labsHub.recent") || "[]"), recent = (Array.isArray(r0) ? r0 : []).filter((f) => typeof f === "string" && f !== me.file);
     recent.unshift(me.file);
     localStorage.setItem("labsHub.recent", JSON.stringify(recent.slice(0, 8)));
   } catch (e) { /* storage blocked: no counting */ }
@@ -351,5 +466,5 @@ if (me) {
 document.body.appendChild(dlg);
 
 // the game's version, for "About"
-window.LabMenu = { ITEMS: { LABS, TOOLS }, CATALOG: CAT, ROOT, MENU_H, APP_VERSION, VERSIONS: V, version: null, LANG, t };
+window.LabMenu = { ITEMS: { LABS, TOOLS }, CATALOG: CAT, ROOT, MENU_H, APP_VERSION, VERSIONS: V, version: null, LANG, t, theme: themeNow, setTheme };
 })();

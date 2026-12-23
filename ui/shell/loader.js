@@ -8,16 +8,22 @@
    - LabLoad.run(title, async (step) => { await step('Heightmap', 0.1); …; await step('Sea', 0.8); … }) shows the
      card over a running lab while something long is done, then fades it. A function that reports no steps gets a
      bar that runs back and forth. Returns the function's result.
-   Every finished card and every step is written to the console window (ui/shell/console.js) with its time. */
+   Every finished card and every step is written to the console window (ui/shell/console.js) with its time.
+   The card's title may carry its Polish in data-pl (<b data-pl="Ładowanie laboratorium…">Loading the lab…</b>): with
+   Polish chosen on the menu bar it is shown at once, also on pages with their own Polish (no dictionary there); the card's
+   own step names (Loading…, Building the scene, Drawing the first frame, Ready) are written in Polish too. */
 (function () {
 "use strict";
 const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 const log = (msg) => { if (window.LabLog) window.LabLog.add("load", msg); };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+const PL = window.LabMenu && window.LabMenu.LANG === "pl";
+const L = (en) => (!PL ? en : { "Loading the page": "Ładowanie strony", "Building the scene": "Budowanie sceny", "Drawing the first frame": "Rysowanie pierwszej klatki", "Ready": "Gotowe" }[en] || en.replace(/^Loading /, "Ładowanie "));
 let cur = null;   // the card that is up: { el, title, step, bar, pct, own (the lab reports its steps), t0, last }
 
 function take(card) {
-  const box = card.querySelector(".labLoadCard");
+  const box = card.querySelector(".labLoadCard"), b = box.querySelector(":scope > b");
+  if (b && b.dataset.pl && PL) b.textContent = b.dataset.pl;
   let pct = card.querySelector(".labLoadPct");
   if (!pct) { pct = el("span", "labLoadPct"); box.append(pct); }
   return { el: card, title: (card.querySelector(".labLoadCard > b") || {}).textContent || "", step: card.querySelector(".labLoadStep"),
@@ -46,12 +52,12 @@ if (start) {
     if (!c || c.el !== start || !start.isConnected) return clearInterval(tick);
     if (c.own) return;
     const all = document.querySelectorAll("script[src]").length || 1;
-    if (document.readyState === "complete") show(c, "Drawing the first frame", 0.95);
-    else if (document.readyState === "interactive" && loaded.size >= all) show(c, "Building the scene", 0.85);
-    else show(c, lastFile ? "Loading " + lastFile : "Loading the page", 0.05 + 0.75 * Math.min(1, loaded.size / all));
+    if (document.readyState === "complete") show(c, L("Drawing the first frame"), 0.95);
+    else if (document.readyState === "interactive" && loaded.size >= all) show(c, L("Building the scene"), 0.85);
+    else show(c, L(lastFile ? "Loading " + lastFile : "Loading the page"), 0.05 + 0.75 * Math.min(1, loaded.size / all));
   }, 100);
   if (start.hasAttribute("data-auto")) {
-    const hide = () => frames().then(() => { if (cur && cur.el === start) { show(cur, "Ready", 1); fade(cur); cur = null; } });
+    const hide = () => frames().then(() => { if (cur && cur.el === start) { show(cur, L("Ready"), 1); fade(cur); cur = null; } });
     if (document.readyState === "complete") hide(); else addEventListener("load", hide);
   }
 }
@@ -63,7 +69,7 @@ window.LabLoad = {
     if (name && name !== cur.last) { cur.last = name; log(`${cur.title.replace(/…$/, "")} · ${name}`); }
     return frames();
   },
-  done() { if (cur) { show(cur, "Ready", 1); fade(cur); cur = null; } },
+  done() { if (cur) { show(cur, L("Ready"), 1); fade(cur); cur = null; } },
   async run(title, fn) {
     const c = el("div", "labLoad labLoadOver"), box = el("div", "labLoadCard"), bar = el("span", "labLoadBar");
     bar.append(el("i")); box.append(el("i", "labSpin"), el("b", null, title), el("span", "labLoadStep"), bar); c.append(box);
@@ -72,7 +78,7 @@ window.LabLoad = {
     const me = cur = take(c); me.own = true;
     await frames();
     try { return await fn((name, frac) => (cur === me ? window.LabLoad.step(name, frac) : Promise.resolve())); }
-    finally { if (cur === me) { show(me, "Ready", 1); fade(me); cur = null; } }
+    finally { if (cur === me) { show(me, L("Ready"), 1); fade(me); cur = null; } }
   },
 };
 })();

@@ -1,7 +1,6 @@
 /* The labs from Space (ship, bodies, systems, surface, buildings, vehicles, sound, life, human, creator):
    the page, the panels (#hud, #opt, .hudPanel) and what is in them, in the look of ui/ (ui/style/tokens.css).
    Load after ui/ui.css. Each page adds its own rules in ui/pages/<lab>.css. */
-*{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 body{font:14px/1.45 var(--font);color:var(--text)}
 canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -39,9 +38,6 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 :is(select, input, textarea).lab, #hud input[type=number], #opt input[type=number]{min-width:0;height:28px;padding:0 6px;border:1px solid var(--line);
   border-radius:6px;background:var(--field);color:var(--text);font:13px var(--font)}
 
-/* hidden after a few idle seconds (LabKit.autoHideWindows) */
-.labIdle{opacity:0}
-.labIdle, .labIdle *{pointer-events:none !important}
 /* the camera look panel (js/labkit/look-panel.js) */
 .pkNote{margin:2px 0 6px;font-size:11.5px;color:var(--dim)}
 .pkRow{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}

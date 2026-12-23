@@ -1,31 +1,39 @@
-/* GameLaboratory UI — design tokens: colours, fonts, radii. Every other file in ui/ uses these.
-   The look of the labs from Battle: dark glass, a thin line, gold headings and controls.
+/* GameLaboratory UI — design tokens: colours, fonts, radii, shadows. Every other file in ui/ uses these.
+   Two themes (OPTIONS → Look; ui/shell/menubar.js sets <html data-theme="day|night">, automatic: the system's):
+   night — the dark canvas: deep navy glass, a thin line, the orange accent of the day theme, warm white titles;
+   day — the light canvas: warm paper, white panels, an orange accent, dark navy text.
    In a cascade layer, so a page with its own theme (SDF Walkers, the start page) keeps its own values on :root;
    the menu bar, its dialog and the lab's two bars always get these. */
 @layer gamelab.tokens{
 :root, #labMenu, #lmDialog, body > .bar, body > .foot{
-  --bg:#0c0f13;            /* page behind the scene */
-  --glass:rgba(13,17,23,.9);/* windows, cards, the loader */
-  --card:#141922;          /* drop-downs, dialogs */
-  --field:#18202b;         /* buttons, fields */
-  --line:#26303d;          /* borders, separators */
-  --line2:#3a4658;         /* stronger border, scrollbar */
-  --text:#c8d0da;
-  --head:#eef2f6;          /* titles, values */
-  --dim:#7f8a98;           /* notes, labels */
-  --accent:#f2b84b;        /* gold: headings, active, sliders, ticks */
+  --bg:#13161c;            /* page behind the scene */
+  --glass:rgba(26,30,38,.94);/* windows, cards, the loader */
+  --card:#1b1f28;          /* drop-downs, dialogs */
+  --field:#222733;         /* buttons, fields */
+  --line:#2d333f;          /* borders, separators */
+  --line2:#434b5a;         /* stronger border */
+  --text:#d0d5dd;
+  --head:#f6f1ea;          /* titles, values (warm white) */
+  --dim:#8a91a0;           /* notes, labels */
+  --accent:#f47d50;        /* orange: headings, active, sliders, ticks */
   --plum:#c68ae8;          /* the space labs' group (bodies, systems, scale): its glow in the menu */
   /* categories of labs (ui/data/catalog.js "cats"): the dot in the menu and on the tile */
   --cat-vehicles:var(--accent);
   --cat-space:var(--plum);
   --cat-world:#36d6b5;
+  --cat-geology:#e48fae;   /* geologia (skały, minerały): róż agatu, jak grupa geologii */
+  --cat-machines:#c4a77a;   /* maszyny i mechanika (laboratorium mechaniki): mosiądz */
   --cat-life:#8fd45e;
   --cat-matter:#e8925a;
-  --cat-film:#ff6b6b;      /* film: kamera, studio, animacja */
-  --cat-mech:#c9a45a;
   --cat-voxels:#5fb8f0;
-  --terrain:#d08a4e;
-  --sound:#9a8cff;     /* grupa laboratoriów dźwięku (muzyka · efekty · mowa): poświata w menu, podświetlenie kafelków */   /* grupa laboratoriów terenu (ląd · jaskinie): poświata w menu, podświetlenie kafelków */
+  --terrain:#d08a4e;   /* grupa laboratoriów terenu (ląd · jaskinie · powierzchnia): poświata w menu, podświetlenie kafelków */
+  --sound:#9a8cff;     /* grupa laboratoriów dźwięku (muzyka · efekty · mowa): poświata w menu, podświetlenie kafelków */
+  --sdf:#7fd6ff;       /* grupa postaci SDF i pixel art (Kostnica · Walkers · generator zombie): poświata, podświetlenie kafelków */
+  --geology:#e48fae;   /* grupa geologii (skały · minerały): poświata w menu, podświetlenie kafelków — róż agatu */
+  --chem:#5fd0a0;      /* grupa chemii (laboratorium · tryb gry): poświata w menu, podświetlenie kafelków — zieleń fluorescencji */
+  --bio:#a6d65a;       /* grupa biologii (biologia · genetyka): poświata w menu, podświetlenie kafelków — zieleń młodego liścia */
+  --film:#f0be4e;      /* grupa filmu (kamera · studio): poświata w menu, podświetlenie kafelków — bursztyn taśmy filmowej */
+  --cat-film:#f0be4e;  /* film (kamera filmowa, studio filmowe) */
   --cat-effects:#ff7a5c;
   /* odznaki efektów (laboratorium efektów): lot, w miejscu, punktowy, obszarowy */
   --badge-flight:#ffb35a;
@@ -35,18 +43,86 @@
   --cat-ui:#8b9cff;
   --cat-ai:#e86a9a;
   --cat-tools:#9aa6b4;
+  --cat-wiki:#f2c94c;      /* wiki (wiki/index.html): złoto stron */
   /* pogody (zmienna pogoda, laboratorium wyglądu): od pogodnej do burzy */
   --wx-clear:#7fc8f2; --wx-fair:#a8d6ee; --wx-broken:#a3aebb; --wx-overcast:#76818f; --wx-rain:#5d88bd; --wx-fog:#c3c9d1; --wx-storm:#8d6fd0;
-  --ok:#5fd0a0;
+  --ok:#5fd0a0;            /* works, done */
   --err:#e04b50;
+  --info:#4fa3d8;          /* technical information */
+  --onAccent:#ffffff;      /* text and ticks on the accent */
+  --accentSoft:rgba(250,115,35,.24);   /* the background of what is chosen: a saturated orange tint, not a salmon pink */
+  --off:#4a5363;           /* disabled */
+  --hoverText:#fff;        /* a menu item under the pointer */
+  --chip:rgba(19,22,28,.82);/* a label over the 3D view (dimensions, split line) */
+  --overlay:rgba(5,6,9,.55);/* behind a dialog, over a busy page */
+  /* shadows: light from the top left — above and on the left about half as strong as below and on the right */
+  --shadow:5px 17px 32px -6px rgba(0,0,0,.5), 2px 4px 6px rgba(0,0,0,.3);
+  --shadowHi:8px 25px 44px -8px rgba(0,0,0,.6), 3px 5px 10px rgba(0,0,0,.35);
+  --shadowBig:8px 28px 50px -8px rgba(0,0,0,.6), 3px 6px 10px rgba(0,0,0,.35);
+  --shadowSoft:1px 3px 10px -2px rgba(0,0,0,.55);   /* a light shadow: small round buttons */   /* a big panel (the start page's banner) */
+  --scroll:color-mix(in srgb, var(--accent) 55%, var(--line2));   /* the scrollbar's thumb: the accent, softened */
+  --scrollHover:var(--accent);
+  --hero1:#1c212b;         /* the start page's banner: a soft gradient */
+  --hero2:#36211a;
+  color-scheme:dark;
   --font:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;   /* numbers */
-  --r:12px;                /* windows, cards */
-  --r2:7px;                /* buttons, fields */
+  --r:14px;                /* windows, cards */
+  --r2:9px;                /* buttons, fields */
+  --rp:16px;               /* the side panels and the scene's card (ui/shell/windows.css) */
+  --gap:10px;              /* between the side panels, the scene's card and the bars */
   --menuH:32px;            /* the menu bar (ui/shell/menubar.js) */
   --barH:44px;             /* the bar under it (ui/shell/bars.css) */
   --footH:34px;            /* the bottom bar */
-  --menuBg:#0d1117;        /* the menu bar's background, opaque */
-  --barBg:#0b0e12;         /* the two bars' background, opaque */
+  --menuBg:#181c24;        /* the menu bar's background, opaque */
+  --barBg:#15181f;         /* the two bars' background, opaque */
+}
+/* day: the light canvas (#F5F0E9 page, #FFF9F2 panels, #F47D50 accent, #273247 text) */
+:root[data-theme="day"], :root[data-theme="day"] :is(#labMenu, #lmDialog, body > .bar, body > .foot){
+  --bg:#f5f0e9;
+  --glass:rgba(255,249,242,.95);
+  --card:#fff9f2;
+  --field:#ffffff;
+  --line:#eadfd2;
+  --line2:#d6c5b2;
+  --text:#3a4354;
+  --head:#273247;
+  --dim:#7a8191;
+  --accent:#f47d50;
+  --plum:#9a5cc6;
+  --cat-world:#1fae90;
+  --cat-geology:#c25d82;
+  --cat-machines:#a8865a;
+  --cat-life:#5ea83a;
+  --sdf:#2b8bbf;
+  --geology:#c25d82;
+  --chem:#2e9e78;
+  --bio:#5e8f1c;
+  --film:#b5841a;
+  --cat-film:#b5841a;
+  --cat-voxels:#2f93d6;
+  --cat-tools:#7d8896;
+  --cat-wiki:#b98d12;
+  --badge-point:#8794a8;
+  --ok:#2e9e6a;
+  --err:#d9443f;
+  --info:#3a7bd5;
+  --onAccent:#ffffff;
+  --accentSoft:rgba(250,115,35,.20);
+  --off:#bdb4a8;
+  --hoverText:var(--head);
+  --chip:rgba(255,249,242,.92);
+  --overlay:rgba(60,45,30,.28);
+  --shadow:3px 10px 26px -4px rgba(110,72,40,.17), 1px 3px 6px rgba(110,72,40,.08);
+  --shadowHi:5px 18px 40px -6px rgba(110,72,40,.24), 2px 4px 10px rgba(110,72,40,.10);
+  --shadowBig:6px 21px 44px -6px rgba(110,72,40,.26), 2px 4px 10px rgba(110,72,40,.12);
+  --shadowSoft:1px 3px 10px -2px rgba(110,72,40,.24);
+  --scroll:color-mix(in srgb, var(--accent) 45%, var(--line2));
+  --scrollHover:var(--accent);
+  --hero1:#ffefdc;
+  --hero2:#ffcd9f;
+  --menuBg:#fff9f2;
+  --barBg:#fbf6f0;
+  color-scheme:light;
 }
 }

@@ -14,7 +14,16 @@ if (window.LabLog) return;
   // kept for this tab until it is closed (sessionStorage gamelab.log), so the log follows you from lab to lab
   const KEY = "gamelab.log", MAX = 600, page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
   const entries = [], subs = new Set();
-  try { for (const e of JSON.parse(sessionStorage.getItem(KEY) || "[]")) entries.push({ time: new Date(e.time), level: e.level, msg: e.msg, page: e.page }); } catch (e) { /* storage blocked */ }
+  // wpisy z zapisu: tylko poprawne (data, napis) — jeden zły ({} itp.) psuł potem zapis całego dziennika
+  try {
+    const old = JSON.parse(sessionStorage.getItem(KEY) || "[]");
+    for (const e of Array.isArray(old) ? old : []) {
+      const time = new Date(e && e.time);
+      if (!e || isNaN(time) || typeof e.msg !== "string") continue;
+      entries.push({ time, level: typeof e.level === "string" ? e.level : "info", msg: e.msg, page: typeof e.page === "string" ? e.page : "" });
+    }
+    entries.splice(0, Math.max(0, entries.length - MAX));
+  } catch (e) { /* storage blocked */ }
   let saveT = 0;
   const save = () => { clearTimeout(saveT); saveT = 0; try { sessionStorage.setItem(KEY, JSON.stringify(entries.map((e) => ({ time: e.time.toISOString(), level: e.level, msg: e.msg.slice(0, 600), page: e.page })))); } catch (e) { /* full or blocked */ } };
   addEventListener("pagehide", save);

@@ -30,8 +30,9 @@
     const cat = window.GameLabCatalog, menu = window.LabMenu || {};
     if (!cat) return;
     box.dataset.ready = "1";
-    box.setAttribute("role", "group"); box.setAttribute("aria-label", "Labs of this group");
-    const pl = menu.LANG === "pl", root = menu.ROOT || "../", here = location.pathname.split("/").pop() || "index.html";
+    const pl = menu.LANG === "pl";
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", pl ? "Laboratoria tej grupy" : "Labs of this group");   // też na stronach z własnym polskim (bez słownika)
+    const root = menu.ROOT || "../", here = location.pathname.split("/").pop() || "index.html";
     for (const l of cat.labs.filter((x) => x.group === box.dataset.group)) {
       const cur = l.file.split("/").pop() === here, el = document.createElement(cur ? "span" : "a");
       el.className = "envOpt" + (cur ? " on" : "");

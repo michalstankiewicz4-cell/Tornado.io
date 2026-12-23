@@ -17,33 +17,42 @@
   box-shadow: none; transform: none; letter-spacing: normal; text-transform: none; outline-offset: 0; }
 #labMenu button, #labMenu a { box-shadow: none; text-shadow: none; letter-spacing: normal; text-transform: none; }
 #labMenu button:active { transform: none; }
-#labMenu .lmTop > button:hover, #labMenu .lmTop.open > button { background: var(--line); color: #fff; }
+#labMenu .lmTop > button:hover, #labMenu .lmTop.open > button { background: var(--line); color: var(--hoverText); }
 #labMenu .lmDrop { position: absolute; left: 0; top: 28px; min-width: 240px; padding: 6px; border-radius: 10px; background: var(--card);
-  border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); display: none;
-  max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  border: 1px solid var(--line); box-shadow: var(--shadow); display: none;
+  max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; }
 #labMenu .lmDrop::-webkit-scrollbar { width: 6px; }
 #labMenu .lmDrop::-webkit-scrollbar-button { display: none; }
-#labMenu .lmDrop::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 3px; }
+#labMenu .lmDrop::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 3px; }
+#labMenu .lmDrop::-webkit-scrollbar-thumb:hover { background: var(--scrollHover); }
 #labMenu .lmTop.open .lmDrop { display: block; }
 #labMenu .lmItem { display: flex; align-items: center; gap: 10px; width: 100%; height: 28px; padding: 0 10px; box-sizing: border-box; border: 0;
   border-radius: 6px; background: none; color: var(--text); font: inherit; font-weight: 400; text-align: left; text-decoration: none; cursor: pointer; }
 #labMenu .lmItem:hover { background: var(--field); color: var(--head); }
-/* labs that belong together (catalog "group"): the vehicles gold, the space labs (bodies, systems, scale) plum */
+/* labs that belong together (catalog "group"): each group glows in its colour — the vehicles the accent, space plum, terrain,
+   sound, effects, life, SDF characters, geology, chemistry, biology, film their tokens */
 #labMenu .lmItem.lmGlow { --glow: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 16px color-mix(in srgb, var(--glow) 35%, transparent); }
 #labMenu .lmItem.lmGlow[data-group="space"] { --glow: var(--plum); }
 #labMenu .lmItem.lmGlow[data-group="terrain"] { --glow: var(--terrain); }
 #labMenu .lmItem.lmGlow[data-group="sound"] { --glow: var(--sound); }
+#labMenu .lmItem.lmGlow[data-group="effects"] { --glow: var(--cat-effects); }
+#labMenu .lmItem.lmGlow[data-group="life"] { --glow: var(--cat-life); }
+#labMenu .lmItem.lmGlow[data-group="sdf"] { --glow: var(--sdf); }
+#labMenu .lmItem.lmGlow[data-group="geology"] { --glow: var(--geology); }
+#labMenu .lmItem.lmGlow[data-group="chemistry"] { --glow: var(--chem); }
+#labMenu .lmItem.lmGlow[data-group="biology"] { --glow: var(--bio); }
+#labMenu .lmItem.lmGlow[data-group="film"] { --glow: var(--film); }
 #labMenu .lmItem.lmGrpOn { background: var(--field); color: var(--head); }
 #labMenu .lmItem.lmGrpOn .lmChk:empty::before { content: "●"; color: var(--glow); }
 #labMenu .lmItem .lmChk { width: 12px; color: var(--accent); }
-#labMenu .lmItem[aria-disabled="true"] { color: #4a5363; cursor: default; background: none; }
+#labMenu .lmItem[aria-disabled="true"] { color: var(--off); cursor: default; background: none; }
 #labMenu .lmSep { height: 1px; margin: 5px 6px; background: var(--line); }
 /* the category of a lab (catalog "cat"): a heading and a coloured dot at each item, its name in the tooltip */
 #labMenu .lmDot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--dim)); }
 #labMenu .lmDot[data-cat="vehicles"] { --dot: var(--cat-vehicles); } #labMenu .lmDot[data-cat="space"] { --dot: var(--cat-space); }
-#labMenu .lmDot[data-cat="world"] { --dot: var(--cat-world); } #labMenu .lmDot[data-cat="life"] { --dot: var(--cat-life); }
-#labMenu .lmDot[data-cat="matter"] { --dot: var(--cat-matter); } #labMenu .lmDot[data-cat="ui"] { --dot: var(--cat-ui); }
-#labMenu .lmDot[data-cat="voxels"] { --dot: var(--cat-voxels); } #labMenu .lmDot[data-cat="effects"] { --dot: var(--cat-effects); } #labMenu .lmDot[data-cat="ai"] { --dot: var(--cat-ai); } #labMenu .lmDot[data-cat="tools"] { --dot: var(--cat-tools); } #labMenu .lmDot[data-cat="film"] { --dot: var(--cat-film); } #labMenu .lmDot[data-cat="sound"] { --dot: var(--sound); }
+#labMenu .lmDot[data-cat="world"] { --dot: var(--cat-world); } #labMenu .lmDot[data-cat="geology"] { --dot: var(--cat-geology); } #labMenu .lmDot[data-cat="machines"] { --dot: var(--cat-machines); } #labMenu .lmDot[data-cat="life"] { --dot: var(--cat-life); }
+#labMenu .lmDot[data-cat="matter"] { --dot: var(--cat-matter); } #labMenu .lmDot[data-cat="ui"] { --dot: var(--cat-ui); } #labMenu .lmDot[data-cat="film"] { --dot: var(--cat-film); }
+#labMenu .lmDot[data-cat="voxels"] { --dot: var(--cat-voxels); } #labMenu .lmDot[data-cat="effects"] { --dot: var(--cat-effects); } #labMenu .lmDot[data-cat="ai"] { --dot: var(--cat-ai); } #labMenu .lmDot[data-cat="tools"] { --dot: var(--cat-tools); }
 #labMenu .lmItem .lmDot { margin-left: -4px; }
 #labMenu .lmCat { display: flex; align-items: center; gap: 7px; padding: 7px 10px 2px 24px; color: var(--dim); font-size: 10.5px; letter-spacing: .4px; }
 #labMenu .lmCat .lmDot { width: 6px; height: 6px; }
@@ -54,11 +63,23 @@
   text-decoration: none; font-weight: 500; }
 #labMenu .lmVer:hover { color: var(--head); border-color: var(--line2); }
 #labMenu .lmWhere + .lmVer { margin-left: 12px; }
-#labMenu .lmTop:last-of-type + .lmVer { margin-left: auto; }
-#lmDialog { position: fixed; inset: 0; z-index: 1001; display: none; align-items: center; justify-content: center; background: rgba(5, 6, 9, .55); }
+#labMenu .lmTop + .lmVer { margin-left: auto; }
+/* the right end of the bar (every page): Help, the look, the language — round icon buttons as on the start page, smaller */
+#labMenu .lmHelp { margin-inline-start: 10px; }
+#labMenu .lmIcon, #labMenu .lmTop > button.lmIcon { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 24px; height: 24px; margin: 0; margin-inline-start: 6px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+  color: var(--head); box-shadow: var(--shadowSoft); cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+#labMenu .lmTop > button.lmIcon { margin: 0; }
+#labMenu .lmIcon svg { width: 14px; height: 14px; display: block; }
+#labMenu .lmIcon:hover, #labMenu .lmTop > button.lmIcon:hover, #labMenu .lmTop.open > button.lmIcon { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--card); }
+/* the language's code on its globe, a small chip at the lower right */
+#labMenu .lmLangCode { position: absolute; inset-inline-end: -5px; bottom: -4px; padding: 0 3px; border-radius: 5px; background: var(--accent);
+  color: var(--onAccent); font: 600 7.5px/1.25 var(--mono); letter-spacing: .2px; }
+#labMenu .lmHelp .lmDrop { left: auto; inset-inline-end: 0; }
+#lmDialog { position: fixed; inset: 0; z-index: 1001; display: none; align-items: center; justify-content: center; background: var(--overlay); }
 #lmDialog.open { display: flex; }
 #lmDialog .lmBox { width: min(460px, calc(100vw - 32px)); padding: 20px 22px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .5); font: 14px/1.5 var(--font); color: var(--text); }
+  box-shadow: var(--shadowHi); font: 14px/1.5 var(--font); color: var(--text); }
 #lmDialog h3 { margin: 0 0 12px; font-size: 17px; color: var(--head); }
 #lmDialog table { width: 100%; border-collapse: collapse; }
 #lmDialog td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -77,7 +98,7 @@
 #lmDialog .lmBox.lmWide { width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
 #lmDialog .emMap { display: flex; flex-direction: column; gap: 0; font-size: 12.5px; }
 #lmDialog .emTop { display: flex; align-items: center; gap: 8px; }
-#lmDialog .emNode { display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border: 1px solid var(--line2); border-radius: var(--r2); background: var(--field); }
+#lmDialog .emNode { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border: 1px solid var(--line2); border-radius: var(--r2); background: var(--field); }
 #lmDialog .emNode b { color: var(--head); font-weight: 600; }
 #lmDialog .emNode span { color: var(--dim); font-size: 11.5px; line-height: 1.35; }
 #lmDialog .emInput { width: 128px; flex: none; }
@@ -87,7 +108,6 @@
 #lmDialog .emPipe { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 #lmDialog .emPipe .emNode { flex: 1 1 0; min-width: 72px; }
 #lmDialog .emScreen { border-style: dashed; }
-#lmDialog .emSide { align-self: flex-end; color: var(--dim); font-family: var(--mono); font-size: 11.5px; }
 #lmDialog .emFlow { color: var(--accent); text-align: center; font-size: 11.5px; }
 #lmDialog .emScene { border-color: var(--accent); background: var(--card); align-items: center; text-align: center; padding: 10px 14px; }
 #lmDialog .emScene b { color: var(--accent); letter-spacing: .08em; }
@@ -98,7 +118,6 @@
 #lmDialog .emDown { color: var(--accent); text-align: center; font-size: 11.5px; margin: 4px 0 6px 136px; }
 #lmDialog .emOver { display: grid; grid-template-columns: 3fr 1fr; gap: 6px; }
 #lmDialog .emUi { border-color: var(--accent); }
-#lmDialog .emNode { position: relative; }
 #lmDialog .emNode.st-part { border-style: dashed; }
 #lmDialog .emNode.st-plan { border-style: dotted; opacity: .72; }
 #lmDialog .emSt { order: -1; font-style: normal; line-height: 1; font-size: 10px; color: var(--dim); font-family: var(--mono); }
@@ -111,4 +130,33 @@
   #lmDialog .emMods { grid-template-columns: repeat(2, 1fr); }
   #lmDialog .emLabs, #lmDialog .emDown { margin-left: 0; }
   #lmDialog .emLabRow, #lmDialog .emOver { grid-template-columns: 1fr 1fr; }
+}
+/* O laboratoriach: podziękowania z logo */
+#lmDialog .lmThanks { display: inline-flex; align-items: center; gap: 8px; }
+#lmDialog .lmThanks img { flex: none; }
+/* the start page (no bars): the menu bar is a few round icon buttons at the top right, each with a tooltip and a light
+   shadow — the language, Help, day / night (ui/shell/menubar.js); the logo, Tools, Scenes and the version are on the
+   page itself, OPTIONS and the console in the labs */
+#labMenu.lmStart { left: auto; right: auto; inset-inline-end: 20px; top: 16px; height: 40px; padding: 0; gap: 10px; border: 0; background: none;
+  box-shadow: none; }
+#labMenu.lmStart :is(.lmHome, .lmVer, .lmTop[data-menu="options"], .lmTop[data-menu="tools"], .lmTop[data-menu="scenes"]) { display: none; }
+#labMenu.lmStart .lmIcon, #labMenu.lmStart .lmTop > button.lmIcon { width: 40px; height: 40px; margin: 0; }
+#labMenu.lmStart .lmHelp { margin: 0; }
+#labMenu.lmStart .lmIcon svg { width: 19px; height: 19px; }
+#labMenu.lmStart .lmLangCode { inset-inline-end: -4px; bottom: -3px; padding: 1px 4px; border-radius: 6px; font-size: 9px; line-height: 1.2; letter-spacing: .3px; }
+#labMenu.lmStart .lmDrop { left: auto; inset-inline-end: 0; top: 46px; width: max-content; max-width: min(380px, calc(100vw - 40px)); }
+/* a narrow screen (a phone upright, up to 640 px): the logo without the name, the lab's name cut short with "…", the
+   versions at the top of Help (.lmVerNarrow); the menus open across the screen under the bar; Help, the look and the
+   language stay at the right end */
+#labMenu .lmVerNarrow { display: none; }
+@media (max-width: 640px) {
+  #labMenu:not(.lmStart) { padding: 0 6px; }
+  #labMenu:not(.lmStart) .lmBrand, #labMenu:not(.lmStart) .lmVer { display: none; }
+  #labMenu:not(.lmStart) .lmHome { margin-right: 4px; padding: 0 4px; }
+  #labMenu:not(.lmStart) .lmTop > button:not(.lmIcon) { padding: 0 7px; }
+  #labMenu:not(.lmStart) .lmWhere { flex: 1 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: end; }
+  #labMenu:not(.lmStart) .lmWhere > :not(b) { display: none; }
+  #labMenu:not(.lmStart) .lmHelp { margin-inline-start: 6px; }
+  #labMenu:not(.lmStart) .lmVerNarrow { display: block; text-transform: none; letter-spacing: 0; font-family: var(--mono); }
+  #labMenu:not(.lmStart) .lmDrop { position: fixed; left: 8px; right: 8px; top: calc(var(--menuH) + 2px); min-width: 0; max-height: calc(100vh - var(--menuH) - 16px); }
 }
