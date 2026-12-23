@@ -168,6 +168,8 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   z jawnego wzoru, ten sam w shaderze `js/render/fireworks/stars.js` — zmieniać oba naraz), poświata `post.js`, modele
   `js/models/fireworks/`. Barwy to świecenie pierwiastków; **nie podawać składów mieszanin ani proporcji** — także w kreatorze. Cienie liczone
   tylko, gdy coś świeci (`shadowMap.needsUpdate`), niebo tylko po ruchu kamery. Doktor `fireworks/`.
+  Kreator (2026-12-23): projekt i magnes `js/behaviors/fireworks/design.js` (kula o promieniu 1 = kształt na niebie; nowy efekt = wpis w `FX`),
+  pracownia `js/labs/fireworks/creator.js`. To układanka z barw i kształtów: bez prawdziwej budowy ładunku, zapalania i mieszanin.
 - Silnik spalinowy (2026-12-22): `labs/engine.html` (`js/labs/engine/engine.js`, opis i źródła `docs/labs/engine.md`) — EngineKit: fizyka
   `js/behaviors/engine/` (bez Three.js; `createEngine()`, `pull()`, `advance(s)`), części `js/models/engine/` (mm w `solids.js`, metry na
   wyjściu), powierzchnie i przekrój `js/render/engine/metal.js`. Każda bryła musi być zamknięta (zaślepki przekroju z bufora szablonu);

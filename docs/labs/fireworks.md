@@ -2,7 +2,8 @@
 
 `labs/fireworks.html` — nocny pokaz z barki, na tej samej mapie co duże rakiety. Właściciel, 2026-12-23: „jak są rakiety to i mogą być
 fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden z gotowych fajerwerków”, potem „światło i cienie powinny być
-<3”. Kreator i wyrzutnie do niego — następny etap (`TODO.md`).
+<3” i „kreator budowy i składu fajerwerka ze snapowaniem, ale i żeby można było lekko przesuwać i dowolnie”. Wyrzutnie do kreatora —
+następny etap (`TODO.md`).
 
 | Plik | Co robi |
 |---|---|
@@ -11,6 +12,8 @@ fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden
 | `js/render/fireworks/stars.js` | gwiazdki, smugi, iskry — tor liczy karta z danych początkowych |
 | `js/render/fireworks/post.js` | poświata i krzywa jasności |
 | `js/models/fireworks/barge.js`, `beach.js` | barka z wyrzutniami, plaża z łodzią, koszami, ostrogami i trawą |
+| `js/behaviors/fireworks/design.js` | kreator: projekt jako dane, magnes, zamiana na wzór dla `show.js` |
+| `js/labs/fireworks/creator.js` | kreator: pracownia z kulą, mysz, klawisze, okno |
 | `js/labs/fireworks/fireworks.js` | strona: światło, woda, kamery, dźwięk, okna |
 
 ## Obsługa
@@ -20,6 +23,21 @@ fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden
 - **Kamera:** z plaży, z drona (dookoła), z barki. Tempo ¼× i 1×.
 - Okno **Noc**: miejsce, wiatr, słońce pod horyzontem, chmury, dym.
 - Dla AI: `FireworksApi` — `list`, `set`, `choose`, `launch`, `advance`, `frame`, `pause`, `clear`, `view`, `ready`, `state`.
+
+## Kreator
+
+Przezroczysta kula to układ gwiazdek w chwili rozprysku: miejsce w kuli wyznacza kierunek i prędkość, więc kształt z kuli powiększa się na
+niebie. Przód kuli jest zawsze zwrócony do widza na plaży. Kreator jest umowny: nie pokazuje prawdziwej budowy ładunku ani składów mieszanin.
+
+- **Elementy:** gwiazdka, pierścień, kula, serce, garść (przytrzymaj i ruszaj myszą, żeby wsypywać). Razem do 600 gwiazdek.
+- **Skład:** dwie barwy (pierwiastek, który tak świeci) i efekt: zwykła, ze smugą iskier, migocąca, opadająca, mrugająca, trzaskająca, pękająca.
+- **Płaszczyzna pracy:** przód, z góry, bok, z odsunięciem (suwak albo Shift i kółko). Nowe elementy kładą się na niej.
+- **Magnes lekki** przyciąga tylko z bliska (0,036 promienia; do środka innego elementu 0,06): do węzłów siatki (5 kręgów, co 15°), do innych
+  elementów i do ich linii. **Mocny** zawsze ląduje na węźle. **Wyłączony** albo klawisz Alt — ruch zupełnie swobodny.
+- **Drobny ruch:** strzałki o 0,01 (z Shift 0,05), Page Up / Page Down w głąb, suwaki co 0,005.
+- Ctrl+Z cofa, Ctrl+Y ponawia, Ctrl+D powiela, Delete usuwa. Przeciąganie obok gwiazdek obraca kulę, kółko przybliża.
+- **Odpal projekt** przenosi na plażę. Projekt zostaje na liście fajerwerków; **Zapisz** odkłada go w tej przeglądarce (do 30).
+- Przy wielu gwiazdkach iskier na każdą jest mniej (razem do ok. 30 tys.).
 
 ## Co liczy
 
@@ -54,6 +72,7 @@ fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden
 ## Sprawdzenie (2026-12-23)
 
 - Wszystkie 15 wzorów przeliczone w node: bez wartości nieskończonych, czasy lotu zgodne z podanymi wyżej.
+- Kreator sprawdzony prawdziwą myszą i klawiszami: magnes, Alt, przeciąganie, strzałki, cofanie, garść, zapis i odczyt po odświeżeniu.
 - Doktor `fireworks/`: 2 modele, 0 błędów, 0 ostrzeżeń.
 
 ## Źródła

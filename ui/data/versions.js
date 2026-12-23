@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const V = {
-    app: "0.132.0",
+    app: "0.133.0",
     labs: {
       "labs/destruction.html": "0.3.3",
       "labs/deformation.html": "0.4.1",
@@ -35,7 +35,7 @@
       "labs/rocket.html": "0.2.0",
       "labs/sounding-rocket.html": "0.1.0",
       "labs/orbital-rocket.html": "0.1.0",
-      "labs/fireworks.html": "0.1.0",
+      "labs/fireworks.html": "0.2.0",
       "labs/engine.html": "0.4.0",
       "labs/randomness.html": "0.1.0",
       "labs/blackjack.html": "0.3.0",

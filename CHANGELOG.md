@@ -1,5 +1,12 @@
 # Zmiany
 
+## 0.133.0 — 2026-12-23
+- Fajerwerki 0.2.0 (prośba właściciela: „kreator budowy i składu fajerwerka ze snapowaniem, ale i żeby można było lekko przesuwać
+  i dowolnie”): **Kreator** — przezroczysta kula, w której układa się gwiazdki, pierścienie, kule i serca albo wsypuje garść. Układ z kuli
+  pojawia się na niebie. Skład to barwa i efekt gwiazdek.
+- Magnes w trzech stopniach (mocny, lekki, wyłączony; Alt wyłącza na chwilę): siatka, inne elementy, wyrównanie. Przesuwanie myszą,
+  strzałkami po 0,01 albo suwakami. Cofanie, powielanie, zapis projektów w przeglądarce.
+
 ## 0.132.0 — 2026-12-23
 - Nowe laboratorium (prośba właściciela: „fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden z gotowych”):
   **Fajerwerki** (`labs/fireworks.html` 0.1.0) — nocny pokaz z barki na mapie dużych rakiet. Piętnaście gotowych wzorów, barwy

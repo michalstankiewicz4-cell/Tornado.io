@@ -19,3 +19,13 @@
 .sw[data-c="mg"] { background: #fff8ea; box-shadow: 0 0 8px #fff8ea; }
 .sw[data-c="ti"] { background: #e9f3ff; box-shadow: 0 0 8px #e9f3ff; }
 .sw[data-c="fe"] { background: #ffb04d; box-shadow: 0 0 8px #ffb04d; }
+/* kreator */
+#view canvas.grab { cursor: grab; }
+#view canvas.cross { cursor: crosshair; }
+#crBox .seg.wrap { flex-wrap: wrap; gap: 4px; margin-block-end: 8px; }
+#crBox .row { display: grid; grid-template-columns: 7.6em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; font-size: 12px; }
+#crBox .row input, #crBox .row select, #crBox .row meter { inline-size: 100%; min-inline-size: 0; }
+#crBox .row output { font-family: var(--mono); min-inline-size: 3.6em; text-align: end; }
+.crSay { min-block-size: 1.3em; margin: 0 0 6px; font-size: 12px; color: var(--accent); }
+.crSave { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-block-end: 4px; }
+.crSave input { min-inline-size: 0; }

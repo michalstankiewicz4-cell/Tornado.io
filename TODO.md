@@ -68,9 +68,7 @@ Zrobiona rakieta modelarska („zacznijmy od modelarskiej”). Dalej, według pr
 
 ## Fajerwerki (właściciel, 2026-12-23; `labs/fireworks.html`, opis `docs/labs/fireworks.md`)
 
-Zrobiony pierwszy etap: gotowe fajerwerki do wyboru. Dalej, według prośby właściciela:
-- **Kreator fajerwerków** — składanie ładunku z części, które się do siebie przyciągają (snap), wsypywanie różnych materiałów i rozkładanie ich
-  w różnych miejscach; układ w środku ma decydować o kształcie na niebie. Podstawa: wzór to już dane (warstwy w `catalog.js`).
+Zrobione: gotowe fajerwerki do wyboru i kreator (układanie w kuli z magnesem, wsypywanie garści). Dalej, według prośby właściciela:
 - **Odpowiednie wyrzutnie** do tego, co się zbuduje.
 
 ## Nowe laboratoria — pomysły

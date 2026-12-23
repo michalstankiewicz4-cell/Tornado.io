@@ -27,15 +27,17 @@
   <select id="camSel" title="Skąd oglądasz" data-title-en="Where you watch from" aria-label="Kamera" data-aria-en="Camera"></select>
   <span class="seg" id="tempo" title="Tempo" data-title-en="Speed"></span>
   <button type="button" id="sound" title="Włącz albo wyłącz dźwięk" data-title-en="Sound on or off" data-en="Sound">Dźwięk</button>
+  <button type="button" id="build" title="Ułóż własny fajerwerk w przezroczystej kuli" data-title-en="Lay out your own firework in a clear ball" data-en="Creator">Kreator</button>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
 </div>
 <aside class="panel" data-std="info">
   <h2 class="stdName" data-en="Fireworks">Fajerwerki</h2>
-  <p class="stdText" data-en="A night show from a barge on the same map as the large rockets. Choose one of the ready-made fireworks, its colours and calibre, and launch it. Every star flies on its own path — drag, gravity and wind — and its colour is the glow of a chemical element. The light reaches you at once, the bang only after a moment, because sound covers about 340 metres a second. Sources and assumptions are in the lab description.">Nocny pokaz z barki, na tej samej mapie co duże rakiety. Wybierz jeden z gotowych fajerwerków, jego barwy i kaliber, a potem go odpal. Każda gwiazdka leci własnym torem — opór, ciążenie, wiatr — a jej barwa to świecenie pierwiastka. Światło widać od razu, huk dociera dopiero po chwili, bo dźwięk pokonuje ok. 340 metrów na sekundę. Źródła i założenia są w opisie laboratorium.</p>
+  <p class="stdText" data-en="A night show from a barge on the same map as the large rockets. Choose one of the ready-made fireworks, its colours and calibre, and launch it. Every star flies on its own path — drag, gravity and wind — and its colour is the glow of a chemical element. The light reaches you at once, the bang only after a moment, because sound covers about 340 metres a second. In the creator you lay out your own stars in a clear ball: what you see in the ball is what opens in the sky. Sources and assumptions are in the lab description.">Nocny pokaz z barki, na tej samej mapie co duże rakiety. Wybierz jeden z gotowych fajerwerków, jego barwy i kaliber, a potem go odpal. Każda gwiazdka leci własnym torem — opór, ciążenie, wiatr — a jej barwa to świecenie pierwiastka. Światło widać od razu, huk dociera dopiero po chwili, bo dźwięk pokonuje ok. 340 metrów na sekundę. W kreatorze układasz własne gwiazdki w przezroczystej kuli: układ z kuli rozkwita potem na niebie. Źródła i założenia są w opisie laboratorium.</p>
   <p class="note" data-en="Drag — look around, wheel — zoom, Space — launch.">Przeciągnij — rozglądanie, kółko — zbliżenie, Spacja — odpalenie.</p>
 </aside>
 <aside class="panel" data-window="pick" data-title="Choose a firework" data-title-pl="Wybierz fajerwerk" data-side="left"><div id="pick"></div><div id="fwSet"></div></aside>
+<aside class="panel" data-window="build" data-title="Creator" data-title-pl="Kreator" data-side="left"><p id="crSay" class="crSay" role="status"></p><div id="crBox"></div></aside>
 <aside class="panel" data-window="night" data-title="Night" data-title-pl="Noc" data-side="right"><div id="envSet"></div></aside>
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>
