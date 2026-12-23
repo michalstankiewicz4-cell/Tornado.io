@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.136.1 — 2026-12-23
+- Szybki dostęp, pinezka i kolejność kafelków mają własne nazwy zapisów (`tornado.hub.*`). GameLaboratory jest pod tym samym adresem
+  github.io, więc wspólne nazwy (`labsHub.*`) nadpisywały się między stronami.
+
 ## 0.136.0 — 2026-12-23
 - Strona startowa: przełącznik „Glob” / „UI” zamiast „Strona główna” (prośba właściciela). „UI” to kafelki, szybki dostęp i filtr ze strony
   startowej GameLaboratory z naszymi laboratoriami. Każda nowa wizyta zaczyna się od globu, a Ziemia jest większa.

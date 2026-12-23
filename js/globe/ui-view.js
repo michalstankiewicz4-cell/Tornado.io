@@ -106,7 +106,7 @@ function groupLight(e, on) {
 document.addEventListener("mouseover", (e) => groupLight(e, true));
 document.addEventListener("mouseout", (e) => groupLight(e, false));
 // ---------- the order: yours, dragged by the six-dot grip, kept in this browser ----------
-const ORDER_KEY = "labsHub.order";
+const ORDER_KEY = "tornado.hub.order";
 function loadOrder() { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function saveOrder(o) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked: the order lasts this visit */ } }
 // a saved order first, anything new (a lab added later) at the end
@@ -117,7 +117,7 @@ function ordered(items, ids) {
 // ---------- QUICK ACCESS: the pinned one, the last opened, the three most opened (five: one row) ----------
 // The visits are counted by the menu bar on every lab and tool page
 // (ui/shell/menubar.js); the pin is chosen here. Nothing shows twice.
-const PIN_KEY = "labsHub.pin";
+const PIN_KEY = "tornado.hub.pin";
 const ALL = LABS.concat(TOOLS);
 const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const PIN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 1.6 14.4 5.8 12.9 6.4 10.6 8.7 10.9 12 9.4 13.5 6.9 11 3.4 14.5 2.6 13.7 2.5 13.5 6 10 3.5 7.5 5 6 8.3 6.3 10.6 4 Z" fill="currentColor"/></svg>';
@@ -138,7 +138,7 @@ function pinButton(file) {
 function quick() {
   const box = document.getElementById("quick"); box.textContent = "";
   // zapis innego kształtu (5, obiekt zamiast listy…) — jak pusty: strona startowa rysuje się dalej
-  const pinned = store(PIN_KEY, null), recent0 = store("labsHub.recent", []), visits0 = store("labsHub.visits", {});
+  const pinned = store(PIN_KEY, null), recent0 = store("tornado.hub.recent", []), visits0 = store("tornado.hub.visits", {});
   const recent = Array.isArray(recent0) ? recent0 : [], visits = visits0 && typeof visits0 === "object" && !Array.isArray(visits0) ? visits0 : {};
   const known = (f) => ALL.some((x) => x.file === f), used = new Set();
   const slots = [];

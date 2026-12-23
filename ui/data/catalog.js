@@ -6,7 +6,7 @@
    ======================================================================= */
 window.GameLabCatalog =
 /*JSON*/{
-  "start": { "saved": ["tornado.start.", "labsHub."] },
+  "start": { "saved": ["tornado.start.", "tornado.hub."] },
   "cats": {
     "vehicles": {
       "name": "Vehicles",

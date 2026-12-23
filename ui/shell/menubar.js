@@ -428,16 +428,16 @@ if (getComputedStyle(bar).position !== "fixed") {
 }
 
 // the start screen's QUICK ACCESS row: every visit to a lab or tool is counted
-// here, in this browser (labsHub.visits: { file: count }, labsHub.recent:
+// here, in this browser (tornado.hub.visits: { file: count }, tornado.hub.recent:
 // the newest first)
 if (me) {
   try {
-    const v0 = JSON.parse(localStorage.getItem("labsHub.visits") || "{}"), visits = v0 && typeof v0 === "object" && !Array.isArray(v0) ? v0 : {};   // zły zapis — od nowa
+    const v0 = JSON.parse(localStorage.getItem("tornado.hub.visits") || "{}"), visits = v0 && typeof v0 === "object" && !Array.isArray(v0) ? v0 : {};   // zły zapis — od nowa
     visits[me.file] = (visits[me.file] || 0) + 1;
-    localStorage.setItem("labsHub.visits", JSON.stringify(visits));
-    const r0 = JSON.parse(localStorage.getItem("labsHub.recent") || "[]"), recent = (Array.isArray(r0) ? r0 : []).filter((f) => typeof f === "string" && f !== me.file);
+    localStorage.setItem("tornado.hub.visits", JSON.stringify(visits));
+    const r0 = JSON.parse(localStorage.getItem("tornado.hub.recent") || "[]"), recent = (Array.isArray(r0) ? r0 : []).filter((f) => typeof f === "string" && f !== me.file);
     recent.unshift(me.file);
-    localStorage.setItem("labsHub.recent", JSON.stringify(recent.slice(0, 8)));
+    localStorage.setItem("tornado.hub.recent", JSON.stringify(recent.slice(0, 8)));
   } catch (e) { /* storage blocked: no counting */ }
 }
 document.body.appendChild(dlg);
