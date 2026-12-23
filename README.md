@@ -48,7 +48,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
     - płazy: żaba trawna `labs/common-frog.html`, rzekotka `labs/tree-frog.html`
     - genetyka zwierząt (jedno DNA dziesięciu gatunków, zachowania wynikające z ciała): `labs/animal-genetics.html`
 
-Silnik rozpadu (DestructKit, `js/destruct/`) i budynki z części (HouseKit, `js/models/houses/`) — opis w `CLAUDE.md`.
+Dokumentacja: `docs/README.md`. Silnik rozpadu (DestructKit) — `docs/behaviors/destruct.md`, budynki z części (HouseKit) — `docs/models/houses.md`.
 UI, niebo, materiały, rośliny, skały i przedmioty skopiowane z GameLaboratory.
 Zwierzęta: gatunek to plik danych (`js/models/life/creatures/`), a składa go BirdKit, MammalKit albo HerpKit
 (`js/models/life/`); szczegóły w `docs/labs/` i `CLAUDE.md`.
