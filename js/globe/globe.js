@@ -7,10 +7,10 @@ import { site } from '../behaviors/launch/earth.js';
 import { createEarthSky } from '../render/launch/earth-sky.js';
 import { PLACES } from './places.js';
 import { buildSight } from './sights.js';
+import { drawer } from './drawer.js';
 
 const $ = (id) => document.getElementById(id), MENU = window.LabMenu, PL = MENU.LANG === 'pl', t = (pl, en) => (PL ? pl : en), CAT = MENU.CATALOG, RE = 6371000, D2R = Math.PI / 180;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-if (!PL) { document.querySelectorAll('[data-en]').forEach((e) => { e.textContent = e.dataset.en; }); document.title = 'Tornado.io — laboratories on a real globe'; }
 const P = PLACES.map((p, i) => { const c = CAT.labs.find((x) => x.file === p.file); return { ...p, i, cat: c.cat, name: PL ? c.namePl : c.name, desc: PL ? c.descPl : c.desc, art: c.art, kit: c.kit, phrases: c.phrases || [], en0: c.name, pl0: c.namePl, place: t(p.pl, p.en), why: t(p.whyPl, p.whyEn), v: [Math.cos(p.lat * D2R) * Math.cos(p.lon * D2R), Math.cos(p.lat * D2R) * Math.sin(p.lon * D2R), Math.sin(p.lat * D2R)] }; });
 const catName = (id) => (CAT.cats[id] ? t(CAT.cats[id].namePl, CAT.cats[id].name) : '');
 
@@ -22,7 +22,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 9); sun.castShadow = true; sun.
 let W = 1, HH = 1; const fit = () => { W = host.clientWidth; HH = host.clientHeight; renderer.setSize(W, HH, false); camera.aspect = W / HH; camera.updateProjectionMatrix(); dirty = true; }; let dirty = true; new ResizeObserver(fit).observe(host);
 
 /* ---------------- kamera: miejsce, na które patrzy (szer., dł.), odległość, obrót i nachylenie ---------------- */
-const FAR = 2.35e7, NEAR = 4e4, HOME = { lat: 40, lon: 14, d: FAR, yaw: 0, pitch: 1.5 }, V = { ...HOME, up: 0 }, goal = { ...HOME, up: 0 }; let fly = null, at = -1, here = -1, sight = null, sightN = 0, envKey = '', night = 0, open = null;
+const FAR = innerWidth > 900 ? 1.72e7 : 2.2e7, NEAR = 4e4, HOME = { lat: 40, lon: 14, d: FAR, yaw: 0, pitch: 1.5 }, V = { ...HOME, up: 0 }, goal = { ...HOME, up: 0 }; let fly = null, at = -1, here = -1, sight = null, sightN = 0, envKey = '', night = 0, open = null;
 const wrap = (a) => ((a + 540) % 360) - 180, ll = (v) => [Math.asin(Math.max(-1, Math.min(1, v[2]))) / D2R, Math.atan2(v[1], v[0]) / D2R], vec = (la, lo) => [Math.cos(la * D2R) * Math.cos(lo * D2R), Math.cos(la * D2R) * Math.sin(lo * D2R), Math.sin(la * D2R)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function flyTo(o, sec) { const a = { ...V }, b = { ...goal, up: 0, ...o }, va = vec(a.lat, a.lon), vb = vec(b.lat, b.lon), ang = Math.acos(Math.max(-1, Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]))); b.yaw = a.yaw + ((b.yaw - a.yaw + Math.PI * 9) % (Math.PI * 2)) - Math.PI; Object.assign(goal, b); fly = { a, b, va, vb, ang, t: 0, top: Math.max(0, Math.log(ang * RE * 1.3 / Math.max(a.d, b.d))), sec: calm.matches ? 0.01 : sec || 1.4 + 1.5 * Math.min(1, ang * 1.4) + 0.16 * Math.abs(Math.log(a.d / b.d)) }; dirty = true; }
@@ -63,16 +63,15 @@ function tip(b, p) { clearTimeout(tipT); tipT = setTimeout(() => { const m = el(
 function tipOff() { clearTimeout(tipT); tipEl.classList.remove('on'); }
 
 /* ---------------- boczna kolumna: kategorie, lista, szukanie ---------------- */
-let catOn = null; const chosen = $('fSearch'), fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+let catOn = null; const globeOn = () => document.body.dataset.view === 'globe', chosen = $('fSearch'), fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
 function filter() { const w = fold(chosen.value.trim()).split(/\s+/).filter(Boolean); list = P.filter((p) => (!catOn || p.cat === catOn) && w.every((q) => fold([p.name, p.en0, p.pl0, p.pl, p.en, p.desc, p.file, ...p.phrases].join(' ')).includes(q))); side(); dirty = true; }
 function side() {
-  $('sideCats').replaceChildren(...Object.keys(CAT.cats).map((id) => [id, P.filter((p) => p.cat === id).length]).filter((q) => q[1]).map(([id, n]) => { const b = el('button', catOn === id ? 'on' : ''); b.type = 'button'; b.dataset.cat = id; b.append(el('span', 'dot'), catName(id)); b.title = `${catName(id)}: ${n}`; b.onclick = () => { catOn = catOn === id ? null : id; filter(); }; return b; }));
-  $('sideList').replaceChildren(...(list.length ? list.map((p) => { const b = el('button', p.i === at ? 'on' : ''); b.type = 'button'; b.dataset.cat = p.cat; b.append(el('span', '', p.name.replace(/^Laboratorium\s+(\S)/, (_, c) => c.toUpperCase())), el('small', '', p.place)); b.onclick = () => { visit(p.i); drawer(false); }; return b; }) : [el('p', '', t('Żadna scena nie pasuje.', 'No scene matches.'))])); $('navOrbit').classList.toggle('on', at < 0);
+  $('globeCats').replaceChildren(...Object.keys(CAT.cats).map((id) => [id, P.filter((p) => p.cat === id).length]).filter((q) => q[1]).map(([id, n]) => { const b = el('button', catOn === id ? 'on' : ''); b.type = 'button'; b.dataset.cat = id; b.append(el('span', 'dot'), catName(id)); b.title = `${catName(id)}: ${n}`; b.onclick = () => { catOn = catOn === id ? null : id; filter(); }; return b; }));
+  $('sideList').replaceChildren(...(list.length ? list.map((p) => { const b = el('button', p.i === at ? 'on' : ''); b.type = 'button'; b.dataset.cat = p.cat; b.append(el('span', '', p.name.replace(/^Laboratorium\s+(\S)/, (_, c) => c.toUpperCase())), el('small', '', p.place)); b.onclick = () => { visit(p.i); drawer(false); }; return b; }) : [el('p', '', t('Żadna scena nie pasuje.', 'No scene matches.'))]));
   let r = null; try { r = JSON.parse(localStorage.getItem('labsHub.recent') || '[]')[0]; } catch { /* prywatny tryb */ } const p = P.find((q) => q.file === r); $('navLast').hidden = !p; if (p) { $('navLast').querySelector('span').textContent = t('Ostatnio: ', 'Last: ') + p.name.replace(/^Laboratorium\s+/, ''); $('navLast').onclick = (e) => { e.preventDefault(); visit(p.i); drawer(false); }; }
 }
-chosen.placeholder = t('Szukaj scen i miejsc…', 'Search scenes and places…'); chosen.setAttribute('aria-label', t('Szukaj', 'Search')); chosen.oninput = filter; chosen.onkeydown = (e) => { if (e.key === 'Enter' && list[0]) { e.stopPropagation(); chosen.blur(); visit(list[0].i); } };
-for (const a of [$('navOrbit'), document.querySelector('.side .brand')]) a.onclick = (e) => { e.preventDefault(); catOn = null; chosen.value = ''; filter(); orbit({ home: true }); drawer(false); };
-const tog = $('sideTog'); function drawer(on) { document.body.classList.toggle('sideOpen', on); tog.setAttribute('aria-expanded', String(on)); tog.title = on ? t('Zamknij menu', 'Close the menu') : 'Menu'; tog.setAttribute('aria-label', tog.title); } drawer(false); tog.onclick = () => drawer(!document.body.classList.contains('sideOpen')); $('sideBack').onclick = () => drawer(false);
+chosen.addEventListener('input', () => { if (globeOn()) filter(); }); chosen.onkeydown = (e) => { if (globeOn() && e.key === 'Enter' && list[0]) { e.stopPropagation(); chosen.blur(); visit(list[0].i); } };
+document.querySelector('.side .brand').addEventListener('click', (e) => { e.preventDefault(); if (!globeOn()) return; catOn = null; chosen.value = ''; filter(); orbit({ home: true }); drawer(false); });
 function card() {
   const c = $('card'); c.hidden = at < 0; hint(); if (at < 0) return; const p = P[at], art = el('div', 'art'), id = 'gg'; c.dataset.cat = p.cat; art.innerHTML = `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fb4ff"/></linearGradient></defs>${p.art.svg.replace(/url\(#g\)/g, `url(#${id})`)}</svg>`; art.style.background = `linear-gradient(135deg, ${p.art.bg[0]}, ${p.art.bg[1]})`;
   const x = el('div', 'txt'), go = el('a', 'primary', t('Wejdź do sceny →', 'Enter the scene →')), back = el('a', '', t('Na orbitę', 'To orbit')), cta = el('div', 'cta'); go.href = p.file; go.onclick = (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); enter(p.i); }; back.href = '#'; back.onclick = (e) => { e.preventDefault(); orbit(); }; cta.append(go, back); x.append(el('h1', '', p.name), el('p', 'where', `${p.place} · ${p.why}`), el('p', 'lead', p.desc), cta); c.replaceChildren(art, x); c.scrollTop = 0;
@@ -98,7 +97,7 @@ function zoom(f) {
 }
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; tipOff(); }); cv.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) return; if (ptr.size === 2) { const o = [...ptr].find(([k]) => k !== e.pointerId)[1], d = Math.hypot(e.clientX - o[0], e.clientY - o[1]); if (pinch) zoom(pinch / d); pinch = d; } else drag(e.clientX - p[0], e.clientY - p[1]); p[0] = e.clientX; p[1] = e.clientY; }); for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, (e) => { ptr.delete(e.pointerId); pinch = 0; });
 const wheel = (e) => { e.preventDefault(); zoom(Math.exp(Math.max(-0.35, Math.min(0.35, e.deltaY * (e.deltaMode ? 0.05 : 0.0016))))); }; cv.addEventListener('wheel', wheel, { passive: false }); marks.addEventListener('wheel', wheel, { passive: false });
-addEventListener('keydown', (e) => { if (open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'Escape') { if (document.body.classList.contains('sideOpen')) drawer(false); else if (at >= 0) orbit(); } else if (e.key === 'Enter' && at >= 0 && !/^(A|BUTTON)$/.test(document.activeElement.tagName)) enter(at); });
+addEventListener('keydown', (e) => { if (open || !globeOn() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'Escape') { if (at >= 0) orbit(); } else if (e.key === 'Enter' && at >= 0 && !/^(A|BUTTON)$/.test(document.activeElement.tagName)) enter(at); });
 
 /* ---------------- pętla: rysuje tylko wtedy, gdy coś się zmienia; pod otwartą sceną stoi ---------------- */
 let last = performance.now(), frozen = false, idle = 0;
@@ -109,3 +108,5 @@ addEventListener('gamelab-theme', () => { dirty = true; });
 // API: places(), visit('labs/forge.html' | numer), orbit(), enter(…), leave(), state(), freeze(true), frame(sekundy)
 const idx = (f) => { const i = typeof f === 'number' ? f : P.findIndex((p) => p.file === f || p.file === `labs/${f}.html`); if (!P[i]) throw new Error(`Nie ma takiej sceny: ${f}`); return i; };
 window.GlobeApi = { places: () => P.map((p) => ({ file: p.file, lat: p.lat, lon: p.lon, place: p.place })), visit: (f) => visit(idx(f)), orbit, enter: (f = at) => enter(idx(f)), leave: () => window.GlobeHome(), state: () => ({ ...V, at: at < 0 ? null : P[at].file, flying: !!fly, sight: here >= 0 ? P[here].file : null, open: open ? P[open.i].file : null, shown: list.length, ready: sky.ready }), freeze(on) { frozen = on; last = performance.now(); }, frame(s = 0) { for (let q = s; q > 0; q -= 0.05) place(0.05); place(0); if (sight && sight.step) sight.step(0.02); night = at >= 0 && P[at].sight.night ? 1 : 0; envKey = ''; draw(); } };
+/** powrót z widoku „UI” (js/globe/start.js) */
+export function show() { fit(); filter(); }

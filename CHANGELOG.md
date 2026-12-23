@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.136.0 — 2026-12-23
+- Strona startowa: przełącznik „Glob” / „UI” zamiast „Strona główna” (prośba właściciela). „UI” to kafelki, szybki dostęp i filtr ze strony
+  startowej GameLaboratory z naszymi laboratoriami. Każda nowa wizyta zaczyna się od globu, a Ziemia jest większa.
+
 ## 0.135.0 — 2026-12-23
 - Nowa strona startowa, test (prośba właściciela: „mamy jeden glob prawdziwy, a na nim osadzone wszystkie nasze sceny”, „ziemia zamiast
   kafelków na stronie startowej”): **glob** z 39 miejscami. Podlatujesz i wczytuje się tylko ta jedna scena. Opis: `docs/globe.md`.

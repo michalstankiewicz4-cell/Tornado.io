@@ -8,8 +8,17 @@ wszystkie nasze sceny, przecież nie muszą się wszystkie wczytywać naraz”, 
 |---|---|
 | `js/globe/places.js` | miejsca: scena → szerokość, długość, nazwa, powód, co tam stoi. **Nowa scena = wpis tutaj** i w `ui/data/catalog.js` |
 | `js/globe/sights.js` | to, co widać na miejscu: zwierzęta, rakiety, strandbeest i agat to modele z laboratoriów; pozostałe sceny mają budynek |
+| `js/globe/start.js`, `drawer.js` | przełącznik widoków, wysuwana kolumna na telefonie |
+| `js/globe/ui-view.js` | widok „UI”: kafelki |
 | `js/globe/globe.js` | glob, przeloty, znaczniki, karta, scena w ramce, `GlobeApi` |
 | `ui/pages/start.css`, `globe.css` | wygląd strony startowej GameLaboratory i dopisek dla globu |
+
+## Dwa widoki: „Glob” i „UI”
+
+Przełącznik jest na górze bocznej kolumny (właściciel, 2026-12-23). „UI” to strona startowa GameLaboratory z naszymi laboratoriami: szybki dostęp,
+frazy, kafelki do przypinania i przestawiania (`js/globe/ui-view.js`). Nowa wizyta zaczyna się od globu; w tej samej karcie po powrocie
+z laboratorium zostaje wybrany widok. Widoki przełącza `js/globe/start.js` i wczytuje je dopiero, gdy są potrzebne; ukryty glob nie rysuje.
+Kategorie są w obu widokach. Kafelek otwiera laboratorium jako zwykłą stronę, glob — w ramce.
 
 ## Trzy stopnie wczytywania
 

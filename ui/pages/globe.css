@@ -1,5 +1,11 @@
 /* Strona startowa z globem: dopisek do ui/pages/start.css (układ i wygląd ze strony startowej GameLaboratory) */
-html, body.globePage { block-size: 100%; overflow: hidden; background: #04060a; }
+body.globePage[data-view="globe"] { block-size: 100vh; overflow: hidden; background: #04060a; }
+body[data-view="globe"] .onUi, body[data-view="ui"] :is(.onGlobe, #globe, .gCard, .gHint) { display: none; }
+/* przełącznik widoku na górze bocznej kolumny */
+.viewSeg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-block-end: 6px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.viewSeg button { block-size: 32px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 600 14px var(--font); cursor: pointer; }
+.viewSeg button:hover { color: var(--head); background: var(--accentSoft); }
+.viewSeg button.on { background: var(--accent); color: var(--onAccent); }
 #globe { position: fixed; inset: 0; }
 #globe canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; touch-action: none; cursor: grab; }
 #globe canvas:active { cursor: grabbing; }
@@ -38,5 +44,5 @@ html, body.globePage { block-size: 100%; overflow: hidden; background: #04060a; 
 @media (prefers-reduced-motion: reduce) { .gScene { transition: none; } }
 .sideNav a[hidden] { display: none; }
 .gCard .lead { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-body.globePage::before { display: none; }   /* pasek pod wyszukiwarką zasłaniał kafelki przy przewijaniu; tu nic się nie przewija */
+body[data-view="globe"]::before { display: none; }   /* pasek pod wyszukiwarką zasłaniał kafelki przy przewijaniu; tu nic się nie przewija */
 body.sceneOpen :is(#labMenu, .topSearch, .sideTog) { display: none; }

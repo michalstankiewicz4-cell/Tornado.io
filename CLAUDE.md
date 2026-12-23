@@ -172,7 +172,7 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   pracownia `js/labs/fireworks/creator.js`. To układanka z barw i kształtów: bez prawdziwej budowy ładunku, zapalania i mieszanin.
 - Glob, strona startowa (2026-12-23, test): `index.html` (`js/globe/globe.js`, opis `docs/globe.md`) — wszystkie sceny w miejscach na prawdziwej Ziemi.
   **Nowe laboratorium = wpis także w `js/globe/places.js`** (miejsce, powód, co tam stoi — `sights.js`). Laboratorium wczytuje się dopiero po wejściu,
-  w ramce; powrót przez `window.parent.GlobeHome` (`ui/shell/menubar.js`, `nav.js`). Na orbicie nie wczytywać niczego poza globem.
+  w ramce; przełącznik „Glob” / „UI” (kafelki z GameLaboratory) `js/globe/start.js`; powrót przez `window.parent.GlobeHome` (`ui/shell/menubar.js`, `nav.js`). Na orbicie nie wczytywać niczego poza globem.
 - Gra strategiczna (2026-12-23): `labs/war.html` (`js/labs/war/war.js`, opis i źródła `docs/labs/war.md`) — przebieg `js/behaviors/war/` (bez
   Three.js, w wątku `worker.js`; w node: `createWar(map)`, `step(maxStep())`), liczby tylko w `rules.js`, dane mapy `assets/war/` robi `tools/war/`.
   Wzory terenu, lasu i domów są w `map.js` **i** w shaderze `js/render/war/ground.js` — zmieniać oba naraz. Bez udawanej skali: z daleka znaki i punkty,

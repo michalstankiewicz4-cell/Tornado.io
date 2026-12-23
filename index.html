@@ -17,9 +17,10 @@
 <link rel="stylesheet" href="ui/pages/start.css">
 <link rel="stylesheet" href="ui/pages/globe.css">
 </head>
-<!-- Strona startowa (js/globe/globe.js): glob zamiast kafelków, układ i wygląd ze strony startowej GameLaboratory (ui/pages/start.css).
+<!-- Strona startowa (js/globe/start.js): przełącznik „Glob” (js/globe/globe.js) / „UI” (kafelki, js/globe/ui-view.js); układ i wygląd
+     ze strony startowej GameLaboratory (ui/pages/start.css).
      Miejsca scen: js/globe/places.js. Gra „trąba powietrzna” jest w game.html. -->
-<body class="globePage">
+<body class="globePage" data-view="globe">
 <script src="ui/shell/log.js"></script>
 <script src="ui/data/versions.js"></script>
 <script src="ui/data/catalog.js"></script>
@@ -27,22 +28,58 @@
 <div id="globe"><div id="marks"></div></div>
 <aside class="side">
   <a class="brand" href="#"><span class="mark"></span><span><b>Tornado.io</b><small data-lab-version="app"></small></span></a>
-  <nav class="sideNav" id="sideNav">
-    <a href="#" id="navOrbit" class="on"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 8 9 2.5 15.5 8v7.5h-4.2v-4.5H6.7v4.5H2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Home">Strona główna</span></a>
-    <a href="#" id="navLast" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2.5h4M7.8 2.5v4.6L3.2 14.3a1 1 0 0 0 .9 1.4h9.8a1 1 0 0 0 .9-1.4l-4.6-7.2V2.5M5 11h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>
-  </nav>
-  <div class="sideLabel" data-en="Categories">Kategorie</div>
-  <div class="sideCats" id="sideCats"></div>
-  <div class="sideLabel" data-en="Scenes">Sceny</div>
-  <div class="sideList" id="sideList"></div>
+  <div class="viewSeg" id="viewSeg" role="group" aria-label="Widok"><button type="button" data-v="globe" data-en="Globe">Glob</button><button type="button" data-v="ui">UI</button></div>
+  <div class="onGlobe">
+    <nav class="sideNav">
+      <a href="#" id="navLast" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2.5h4M7.8 2.5v4.6L3.2 14.3a1 1 0 0 0 .9 1.4h9.8a1 1 0 0 0 .9-1.4l-4.6-7.2V2.5M5 11h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>
+    </nav>
+    <div class="sideLabel" data-en="Categories">Kategorie</div>
+    <div class="sideCats" id="globeCats"></div>
+    <div class="sideLabel" data-en="Scenes">Sceny</div>
+    <div class="sideList" id="sideList"></div>
+  </div>
+  <div class="onUi">
+    <nav class="sideNav" id="uiNav">
+    <a href="#labsSec"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2.5h4M7.8 2.5v4.6L3.2 14.3a1 1 0 0 0 .9 1.4h9.8a1 1 0 0 0 .9-1.4l-4.6-7.2V2.5M5 11h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Laboratories">Laboratoria</span></a>
+    <a href="#toolsSec"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 2.8a3.4 3.4 0 0 0-3.9 4.6L2.8 12.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.4 3.4 0 0 0 4.6-3.9l-2 2-1.9-.4-.4-1.9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Tools">Narzędzia</span></a>
+    </nav>
+    <div class="sideLabel" data-en="Categories">Kategorie</div>
+    <div class="sideCats" id="sideCats"></div>
+  </div>
 </aside>
 <!-- a narrow screen (up to 900 px): the side menu is a drawer opened by ☰ beside the search -->
 <button type="button" class="sideTog" id="sideTog"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 <div class="sideBack" id="sideBack"></div>
 <label class="topSearch" for="fSearch"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 13.5A5.5 5.5 0 1 0 8 2.5a5.5 5.5 0 0 0 0 11ZM12 12l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="fSearch" type="search" autocomplete="off"></label>
+<main id="top" class="onUi">
+  <section class="hero">
+    <div class="txt">
+      <h1>Tornado<span>.io</span></h1>
+      <p class="lead" data-en="GameLaboratory's proving ground: laboratories, models and a game. New ideas start here.">Poligon GameLaboratory: laboratoria, modele i gra. Tu powstają nowe pomysły.</p>
+      <div class="cta">
+        <a class="primary" href="#" data-view-to="globe" data-en="Show on the globe →">Pokaż na globie →</a>
+        <a href="#labsSec" data-en="Browse the labs">Przeglądaj laboratoria</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="nLabs">–</b><span data-en="scenes">sceny</span></div>
+        <div class="stat"><b id="nTools">–</b><span data-en="tools">narzędzia</span></div>
+        <div class="stat"><b id="labsVer">–</b><span data-en="program">program</span></div>
+      </div>
+    </div>
+    <div class="pic"><img src="assets/globe.jpg" alt=""></div>
+  </section>
+  <h2 data-en="Quick access">Szybki dostęp</h2>
+  <div class="grid quick" id="quick"></div>
+  <h2 id="labsSec" data-en="Laboratories">Laboratoria</h2>
+  <div class="filter" id="filter"><div class="chips" id="fChips"></div></div>
+  <div class="noMatch" id="noMatch" hidden></div>
+  <div class="grid" id="labs"></div>
+  <h2 id="toolsSec" data-en="Tools">Narzędzia</h2>
+  <div class="grid" id="tools"></div>
+</main>
 <section class="gCard" id="card" hidden></section>
 <div class="gHint" id="hint"></div>
 <div class="gScene" id="sceneBox" hidden></div>
-<script type="module" src="js/globe/globe.js"></script>
+<script type="module" src="js/globe/start.js"></script>
 </body>
 </html>
