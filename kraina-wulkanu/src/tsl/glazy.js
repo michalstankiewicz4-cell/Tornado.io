@@ -1,0 +1,214 @@
+/* TSL: przeniesione z wersji WebGL 2 */
+import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, pow, abs, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
+import { uO, uK_l, uN_l, uBi_l, hL, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk } from '../dane.js';
+import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
+import { vn } from './szum.js';
+import { sunT, irr, PI } from './atmosfera.js';
+import { sunSh } from './swiatlo.js';
+
+
+export const h4 = /*@__PURE__*/ Fn( ( [ c ] ) => {
+
+	const p = vec4( fract( vec4( c.xyxy ).mul( vec4( .1031, .1030, .0973, .1099 ) ) ) ).toVar();
+	p.addAssign( dot( p, p.wzxy.add( 33.33 ) ) );
+
+	return fract( p.xxyz.add( p.yzzw ).mul( p.zywx ) );
+
+}, { c: 'vec2', return: 'vec4' } );
+
+export const Rv = struct( {
+	P: 'vec3',
+	N: 'vec3',
+	C: 'vec3',
+	rel: 'vec3',
+	S: 'float',
+	W: 'float'
+}, 'Rv' );
+
+export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
+
+	const r_ = Rv().toVar();
+	r_.get( 'P' ).assign( vec3( 0. ) );
+	r_.get( 'N' ).assign( vec3( 0., 0., 1. ) );
+	r_.get( 'C' ).assign( vec3( 0. ) );
+	r_.get( 'S' ).assign( 0. );
+	r_.get( 'W' ).assign( 0. );
+	r_.get( 'rel' ).assign( vec3( 0., 0., - 1e7 ) );
+	const g = ivec2( ivec2( iid.mod( uNn ), iid.div( uNn ) ).sub( uNn.div( 2 ) ) ).toVar();
+	const c = vec2( floor( uO.xy.div( uCe ) ).add( vec2( g ) ) ).toVar();
+	const h = vec4( h4( mod( c, 4096. ).add( uCe ) ) ).toVar(), k = vec4( h4( mod( c, 4096. ).mul( 1.37 ).add( uCe ).add( 7. ) ) ).toVar();
+	const p = vec2( c.add( .5 ).add( h.xy.sub( .5 ).mul( .9 ) ).mul( uCe ) ).toVar();
+
+	If( inn( p ).lessThan( .6 ), () => {
+
+		return r_;
+
+	} );
+
+	const u = vec2( iu( p ) ).toVar();
+	const K = vec4( uK_l( u, 0. ) ).toVar();
+
+	If( K.b.greaterThan( .02 ), () => {
+
+		return r_;
+
+	} );
+
+	const n = vec3( nrmOf( uN_l( u, 0. ) ) ).toVar();
+	const sl = float( length( n.xy ).div( n.z ) ).toVar();
+	const q = float( length( p.sub( VO ) ).mul( 1e-3 ) ).toVar();
+	const den = float( add( .10, mul( .30, smoothstep( .45, .7, vn( p.div( 190. ) ) ) ) ).add( mul( .55, smoothstep( .16, .45, sl ) ).mul( sub( 1., smoothstep( .95, 1.25, sl ) ) ) ) ).toVar();
+	const sz = float( 1. ).toVar();
+	den.mulAssign( mix( 1., 1.25, smoothstep( 9., 4., q ) ) );
+
+	If( p.y.greaterThan( 24600. ), () => {
+
+		const b = vec2( p.sub( vec2( 0., 49152. ) ).div( SZ ).add( .5 ) ).toVar();
+		const A = vec4( uBi_l( b, 0., 0. ) ).toVar(), B = vec4( uBi_l( b, 1., 0. ) ).toVar();
+
+		If( A.b.greaterThan( .05 ), () => {
+
+			return r_;
+
+		} );
+
+		If( A.r.greaterThan( .2 ), () => {
+
+			den.assign( mul( .75, smoothstep( .45, .75, A.g ) ) );
+
+		} ).Else( () => {
+
+			den.assign( mix( den, .85, A.g ) );
+
+		} );
+
+		den.mulAssign( sub( 1., mul( .93, max( A.a, B.g ) ) ) );
+		den.assign( mix( den, .55, B.r.mul( smoothstep( .12, .4, sl ) ) ) );
+		den.mulAssign( mix( 1., .55, B.r.mul( sub( 1., smoothstep( .12, .3, sl ) ) ) ) );
+
+		If( B.b.lessThan( .52 ).and( B.b.greaterThan( .04 ) ), () => {
+
+			den.assign( mix( den, .8, B.b.mul( 2. ) ) );
+			sz.assign( add( 1., mul( .9, B.b ).mul( 2. ) ) );
+
+		} ).ElseIf( B.b.greaterThanEqual( .52 ), () => {
+
+			den.assign( .22 );
+
+		} );
+
+	} );
+
+	If( h.z.greaterThan( den ), () => {
+
+		return r_;
+
+	} );
+
+	const wl = float( hL( u ) ).toVar();
+	const z = float( hgt( p, 0. ) ).toVar();
+
+	If( wl.greaterThan( 401. ).and( z.lessThan( wl.add( .15 ) ) ), () => {
+
+		return r_;
+
+	} );
+
+	If( q.lessThan( 7.6 ).and( uLn_l( p.sub( vec2( 8400., 6400. ) ).div( 12288. ).add( .5 ), 1. ).r.greaterThan( .004 ) ), () => {
+
+		return r_;
+
+	} );
+
+	const s = float( uCe.mul( add( .045, mul( .24, pow( h.w, 4.5 ) ) ) ).mul( sz ) ).toVar();
+	const d = float( length( vec3( p, z ).sub( uO ) ) ).toVar();
+	const ed = float( smoothstep( .5, .40, max( abs( p.x.sub( uO.x ) ), abs( p.y.sub( uO.y ) ) ).div( uCe.mul( float( uNn ) ) ) ) ).toVar();
+	s.mulAssign( ed );
+
+	If( s.lessThan( d.mul( uPix ).mul( 1.5 ) ), () => {
+
+		return r_;
+
+	} );
+
+	const a = float( k.x.mul( 6.283 ) ).toVar(), t = float( k.y.mul( 1.2 ).sub( .6 ) ).toVar();
+	const v = vec3( aV ).toVar();
+	const bump = float( add( .72, mul( .55, vn( v.xy.mul( 1.7 ).add( k.zw.mul( 50. ) ) ) ) ).add( mul( .30, vn( v.yz.mul( 3.1 ).add( k.xy.mul( 70. ) ) ) ) ) ).toVar();
+	v.mulAssign( bump );
+	v.mulAssign( vec3( 1., add( .62, mul( .38, k.z ) ), add( .50, mul( .35, k.w ) ) ) );
+	v.yz.assign( mat2( cos( t ), sin( t ), sin( t ).negate(), cos( t ) ).mul( v.yz ) );
+	v.xy.assign( mat2( cos( a ), sin( a ), sin( a ).negate(), cos( a ) ).mul( v.xy ) );
+	const P = vec3( vec3( p, z.sub( s.mul( .18 ) ) ).add( v.mul( s ) ) ).toVar();
+
+	If( uSh.greaterThan( .5 ), () => {
+
+		const ls = float( dot( uKs, n ) ).toVar();
+
+		If( ls.lessThan( .03 ), () => {
+
+			return r_;
+
+		} );
+
+		const t_ = float( dot( P.sub( vec3( p, z ) ), n ).div( ls ) ).toVar();
+		t_.assign( clamp( t_, 0., s.mul( 7. ) ) );
+		P.subAssign( uKs.mul( t_ ) );
+		P.addAssign( n.mul( add( .03, d.mul( .0006 ) ) ) );
+
+	} );
+
+	r_.get( 'N' ).assign( normalize( aV ) );
+	r_.get( 'P' ).assign( P );
+	r_.get( 'S' ).assign( s );
+	const ao4 = vec4( uOr_l( u, 0. ) ).toVar();
+	const al = vec3( ao4.rgb.mul( ao4.rgb ) ).toVar();
+	r_.get( 'W' ).assign( max( smoothstep( - 60., 170., ao4.a.mul( 5100. ).sub( 2600. ).sub( uSn ) ), smoothstep( .28, .62, uSw.mul( add( 1., mul( .3, smoothstep( 900., 2400., z ) ) ) ) ) ) );
+	r_.get( 'C' ).assign( mix( al, vec3( dot( al, vec3( .33 ) ) ).mul( vec3( 1.05, 1., .95 ) ).add( .02 ), .45 ).mul( add( .72, mul( .6, k.x ) ) ) );
+
+	If( p.y.greaterThan( 24600. ).and( uBi_l( p.sub( vec2( 0., 49152. ) ).div( SZ ).add( .5 ), 0., 0. ).r.greaterThan( .2 ) ), () => {
+
+		r_.get( 'C' ).assign( vec3( .19, .175, .16 ).mul( add( .8, mul( .6, k.x ) ) ) );
+
+	} );
+
+	const e = vec2( P.xy.sub( uO.xy ) ).toVar();
+	r_.get( 'rel' ).assign( vec3( e, P.z.sub( dot( e, e ).div( 12742000. ) ).sub( uO.z ) ) );
+
+	return r_;
+
+}, { aV: 'vec3', iid: 'int', uCe: 'float', uNn: 'int', uSh: 'float', return: 'Rv' } );
+
+export const glazF = /*@__PURE__*/ Fn( ( [ vP, vN, vC, vS, vW ] ) => {
+
+	const n = vec3( normalize( cross( dFdx( vP ), dFdy( vP ) ) ) ).toVar();
+	const v = vec3( normalize( uO.sub( vP ) ) ).toVar();
+
+	If( dot( n, v ).lessThan( 0. ), () => {
+
+		n.assign( n.negate() );
+
+	} );
+
+	const w = vec3( pow( abs( n ), vec3( 3. ) ) ).toVar();
+	w.divAssign( w.x.add( w.y ).add( w.z ) );
+	const q = vec3( vP.div( max( vS.mul( 1.6 ), 1.2 ) ) ).toVar();
+	const t = vec4( uD_s( q.yz, 0. ).mul( w.x ).add( uD_s( q.xz, 0. ).mul( w.y ) ).add( uD_s( q.xy, 0. ).mul( w.z ) ) ).toVar();
+	const g = vec2( t.rg.mul( 2. ).sub( 1. ) ).toVar();
+	n.assign( normalize( n.add( vec3( g.x.mul( w.y ).add( g.y.mul( w.z ) ), g.x.mul( w.x ).add( g.x.mul( w.z ) ), g.y.mul( w.x.add( w.y ) ) ).mul( .8 ) ) ) );
+	const a = vec3( vC.mul( add( .45, mul( 1.1, t.b ) ) ).mul( mix( 1., .58, uMk ) ) ).toVar();
+	a.assign( mix( a, vec3( .86, .885, .93 ), vW.mul( smoothstep( .30, .62, n.z.add( mul( .30, t.b.sub( .5 ) ) ) ) ) ) );
+	const ao = float( clamp( add( .45, mul( .55, vN.z.mul( .5 ).add( .5 ) ).mul( 1.5 ) ), 0., 1. ) ).toVar();
+	const E = vec3( sunT( vP.z ).mul( max( dot( n, uKs ), 0. ) ).mul( sunSh( vP.add( vec3( 0., 0., 2.5 ) ) ) ) ).toVar();
+	const Ek = vec3( irr( vP.z ).mul( add( .55, mul( .45, n.z ) ) ).mul( ao ).add( vec3( .017, .024, .036 ).mul( add( .5, mul( .5, n.z ) ) ) ).add( sunT( vP.z ).mul( max( uKs.z, 0. ) ).mul( .5 ).mul( .24 ).mul( sub( 1., n.z.mul( .5 ) ) ).mul( vec3( 1.1, 1., .85 ) ) ) ).toVar();
+
+	return vec4( a.div( PI ).mul( E.add( Ek ) ), 1. );
+
+}, { vP: 'vec3', vN: 'vec3', vC: 'vec3', vS: 'float', vW: 'float', return: 'vec4' } );
+
+export const cienF = /*@__PURE__*/ Fn( ( [ vP ] ) => {
+
+	const k = float( sunSh( vP.add( vec3( 0., 0., 3. ) ) ).mul( smoothstep( .01, .12, uKs.z ) ) ).toVar();
+
+	return vec4( mix( vec3( 1. ), vec3( .30, .36, .46 ), k ), 1. );
+
+}, { vP: 'vec3', return: 'vec4' } );

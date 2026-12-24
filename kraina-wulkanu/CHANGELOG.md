@@ -1,0 +1,15 @@
+# Zmiany — Kraina wulkanu
+
+## 0.2.0 — 2026-12-24
+- Ciągły cykl doby (doba w 10, 3 albo 1 min) z Księżycem, jego fazami i światłem oraz z niebem obracającym się wokół bieguna.
+- Cztery pory roku: linia śniegu, śnieg na równinie, lód na jeziorze, wyschnięte solnisko i potoki latem, wysokość Słońca, długość dnia;
+  także rok w 4 min.
+- Pogoda: bezchmurnie, pogodnie, pochmurno, deszcz, burza, śnieżyca, mgła, burza piaskowa i tryb zmienny. Chmury objętościowe z cieniem na ziemi
+  i odbiciem w wodzie, morze mgieł w dolinach, mokra ziemia i kałuże, kręgi na wodzie, tęcza, grzmoty z opóźnieniem 343 m/s.
+- Okienko informacji (klawisz I).
+- Tarcze Słońca i Księżyca w prawdziwej wielkości.
+- Mapa cieni liczy się w tle po dwa kroki na klatkę, więc ruch Słońca nie przycina obrazu.
+- Projekt podzielony na pliki i foldery w repozytorium.
+
+## 0.1.0 — 2026-12-24
+- Cała kraina przepisana z czystego WebGL 2 na three.js r188 i WebGPU, z shaderami w TSL i mapami liczonymi w shaderach obliczeniowych.

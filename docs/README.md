@@ -6,6 +6,7 @@ Układ folderów jest taki jak w kodzie.
 | Dokument | O czym |
 |---|---|
 | [globe.md](globe.md) | strona startowa: glob, widok „UI”, miejsca scen |
+| [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) | Kraina wulkanu: osobny projekt (krajobraz 1:1, WebGPU), poza poligonem |
 | [game.md](game.md) | gra: trąba powietrzna |
 | [behaviors/destruct.md](behaviors/destruct.md) | DestructKit: pękanie, statyka, pożary |
 | [render/README.md](render/README.md) | scena bazowa, niebo, materiały, obraz, wydajność |

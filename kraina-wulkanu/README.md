@@ -1,0 +1,64 @@
+# Kraina wulkanu
+
+Realistyczny krajobraz 1:1 w przeglądarce: 49 × 98 km gór, jeziora, rzeki, pustyni, lodowca, kanionu i wybuchającego wulkanu, z cyklem doby,
+czterema porami roku i pogodą. Bez życia: rośliny i zwierzęta dojdą osobno.
+
+Strona: https://michalstankiewicz4-cell.github.io/Tornado.io/kraina-wulkanu/
+
+**Osobny projekt w osobnym folderze** (właściciel, 2026-12-24): nic tu nie korzysta z plików poligonu i poligon nie korzysta z niczego stąd.
+Ma własne three.js (r188, poligon ma r186), własny wygląd, wersję, [`CHANGELOG.md`](CHANGELOG.md) i listę zadań [`TODO.md`](TODO.md).
+
+## Uruchomienie
+
+Potrzebna przeglądarka z WebGPU (aktualny Chrome, Edge, Firefox albo Safari). Strona używa modułów ES, więc z dysku otwiera się ją przez serwer,
+np. `py -m http.server` w tym folderze.
+
+## Układ folderów
+
+| Miejsce | Co tam jest |
+|---|---|
+| `index.html`, `css/kraina.css` | strona i wygląd interfejsu |
+| `src/kraina.js` | kamera, miejsca, film, sterowanie, okienko informacji, pętla |
+| `src/scena.js` | renderer WebGPU, siatki, materiały, kolejne przebiegi obrazu |
+| `src/mapy.js` | przygotowanie terenu, cieni i dymu w shaderach obliczeniowych |
+| `src/pogoda.js` | Słońce, Księżyc, temperatura, śnieg, lód, stany pogody |
+| `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
+| `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
+| `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
+| `lib/` | three.js r188 (MIT), zmniejszone |
+| `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały |
+| `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
+| `narzedzia/` | generator shaderów, programy wypiekające teren i dym, zrzuty testowe |
+
+## Shadery
+
+Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
+`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+
+```
+cd narzedzia
+npm i three@0.188.0
+node enc.mjs
+```
+
+Pierwsza linia wyniku ma zaczynać się od `braki 0`: każda podmiana trafiła w swoje miejsce. Lista „nieznane” obok to nazwy lokalne, nie błędy.
+Folderu `node_modules` nie wysyłamy.
+
+## Skala i uproszczenia
+
+- 1 jednostka = 1 metr, X na wschód, Y na północ, Z w górę; szerokość geograficzna 34° N.
+- Mapa wysokości ma punkt co 12 m. Drobniejsza rzeźba to detal z szumu i tekstur, a nie pomiar.
+- Słońce i Księżyc mają prawdziwą średnicę na niebie, tor z deklinacji i kąta godzinnego, a Księżyc fazę z miesiąca 29,53 dnia.
+- Światło Księżyca jest silniejsze niż w naturze, żeby noc dało się oglądać.
+- Błyskawice i krople są pogrubione do szerokości ok. piksela lub kilku.
+- Erupcja, chmury i fronty pogody płyną szybciej niż w naturze. Burza piaskowa przechodzi w pół minuty.
+- Temperatura to prosty wzór: pora roku, godzina, 6,5°C na kilometr wysokości i ocieplenie albo ochłodzenie od frontu.
+
+## Test bez karty graficznej
+
+`python3 narzedzia/zrzut.py SZER WYS nazwa KLATKI "x.go('jezioro',true)"` robi zrzut w Chrome z programowym WebGPU (Playwright). Zmienna `WY`
+wskazuje folder wyniku. W skrypcie `x` to `window.__e`, np. `x.pog('burza', 196, 16)` ustawia burzę 15 lipca o 16:00.
+
+## Zapisy przeglądarki
+
+Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).

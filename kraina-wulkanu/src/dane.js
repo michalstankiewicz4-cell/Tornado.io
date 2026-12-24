@@ -1,0 +1,68 @@
+/* ============================================================
+   DANE: tekstury, jednorodne i próbkowanie wspólne dla wszystkich materiałów
+   Układ: metry, X na wschód, Y na północ, Z w górę
+   ============================================================ */
+import * as THREE from 'three/webgpu';
+import { uniform, texture, texture3D, Fn, vec2, vec4, ivec2, ivec3, int, float, floor, fract, mix, clamp, max, min, pow, instancedArray, storage } from 'three/tsl';
+
+export const RE = 6371000, SIZE = 49152, WORLD = 245760, VOL = [10000, 9000], VENT = 3150, WIND = .35;
+
+/* ---------- jednorodne ---------- */
+export const uO = uniform(new THREE.Vector3()), uCz = uniform(0), uSun = uniform(new THREE.Vector3(0, 0, 1)), uVP = uniform(new THREE.Matrix4()), uPV = uniform(new THREE.Matrix4()), uPo = uniform(new THREE.Vector3()), uBs = uniform(new THREE.Matrix3()), uTan = uniform(new THREE.Vector2(1, 1)), uRes = uniform(new THREE.Vector2(1, 1)), uVs = uniform(new THREE.Vector2(1, 1)), uPix = uniform(.001), uRg = uniform(5), uProj = uniform(new THREE.Vector2(0, 1));
+export const uTm = uniform(0), uTs = uniform(0), uLt = uniform(1.02), uLk = uniform(1), uPl = uniform(1), uLf = uniform(0), uKt = uniform(0), uJt = uniform(0), uHi = uniform(0), uSt = uniform(46), uBo = uniform(new THREE.Vector4()), uSzybko = uniform(0);
+/* pogoda i pory roku */
+const v3 = (...a) => uniform(new THREE.Vector3(...a)), v4 = (...a) => uniform(new THREE.Vector4(...a)), v2 = (...a) => uniform(new THREE.Vector2(...a));
+export const uKs = v3(0, 0, 1), uKc = v3(1, 1, 1), uMo = v3(), uMd = v3(0, 0, -1), uGw = uniform(new THREE.Matrix3()); // światło kluczowe (Słońce lub Księżyc), Księżyc, obrót nieba
+export const uCh = v4(0, 1, 3000, 4500), uWv = v2(), uCi = uniform(1), uOv = uniform(0), uOd = uniform(1); // chmury: pokrycie, gęstość, spód, wierzch; wiatr; pierzaste; zachmurzenie i jego jasność
+export const uMg = v4(0, 1000, 0, 0), uFr = v4(1, 0, 0, 0), uHz = v4(1, 1, 1, 0), uHh = uniform(1500); // mgła i pył przy gruncie, czoło burzy piaskowej, zamglenie
+export const uOp = v2(), uOt = v2(), uTe = uniform(0), uEj = uniform(1), uMk = uniform(0), uSn = uniform(0), uSw = uniform(0), uLo = uniform(0), uPn = uniform(1), uPt = uniform(1), uWi = uniform(1); // deszcz i śnieg, przechył, tęcza, mokro, linia śniegu, świeży śnieg, lód, solnisko, potoki, wiatr na wodzie
+/* ekspozycja liczona i trzymana na karcie */
+export const bufEx = instancedArray(1, 'float'), uEx = storage(bufEx.value, 'float', 1).toReadOnly().element(0);
+
+/* ---------- tekstury liczone na karcie ---------- */
+const N = THREE.NearestFilter, L = THREE.LinearFilter, LL = THREE.LinearMipmapLinearFilter;
+export function mapa(w, h, { fmt = THREE.RGBAFormat, typ = THREE.UnsignedByteType, mip = false, rep = false, d = 0, v3 = false } = {}) {
+	const t = v3 ? new THREE.Storage3DTexture(w, h, d) : d ? new THREE.StorageArrayTexture(w, h, d) : new THREE.StorageTexture(w, h);
+	t.format = fmt; t.type = typ; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = mip; const f32 = typ === THREE.FloatType;
+	t.magFilter = f32 ? N : L; t.minFilter = f32 ? N : mip ? LL : L; t.wrapS = t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; if (v3) t.wrapR = t.wrapS; if (mip && !v3) t.anisotropy = 8; return t;
+}
+const R32 = { fmt: THREE.RedFormat, typ: THREE.FloatType }, F16 = { typ: THREE.HalfFloatType };
+export const M = {
+	H: mapa(4096, 8192, R32), Ha: mapa(3072, 5120, R32), Hw: mapa(2048, 2048, R32), W: mapa(1024, 2048, R32),
+	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 3 }), D: mapa(512, 512, { mip: true, rep: true, d: 7 }),
+	S0: mapa(2048, 4096, R32), S1: mapa(2048, 4096, R32), Sw0: mapa(2048, 2048, R32), Sw1: mapa(2048, 2048, R32), S2: mapa(2048, 4096, R32), Sw2: mapa(2048, 2048, R32), Ln: mapa(1024, 1024, { ...F16, mip: true }),
+	Tr: mapa(256, 64, F16), Ms: mapa(32, 32, F16), Ir: mapa(128, 2, F16),
+	V: mapa(192, 112, { d: 160, v3: true }), Q: mapa(48, 28, { d: 40, v3: true }), L: mapa(96, 56, { d: 80, v3: true }), Nz: mapa(96, 96, { d: 96, v3: true, rep: true }),
+};
+/* z plików i z przebiegów ekranu (podmieniane przez .value) */
+const pusta = (f16) => { const t = new THREE.DataTexture(f16 ? new Uint16Array(4) : new Uint8Array(4), 1, 1, THREE.RGBAFormat, f16 ? THREE.HalfFloatType : THREE.UnsignedByteType); t.minFilter = t.magFilter = L; t.needsUpdate = true; return t; };
+export const uT = texture(M.Tr), uM = texture(M.Ms), uI = texture(M.Ir), uN = texture(M.N), uNw = texture(M.Nw), uK = texture(M.K), uD = texture(M.D), uBi = texture(M.Bi), uLn = texture(M.Ln), uLv = texture(pusta()), uNu = texture(pusta()), uOr = texture(pusta());
+export const uH = texture(M.H), uHa = texture(M.Ha), uHw = texture(M.Hw), uW = texture(M.W), uS = texture(M.S2), uSs = texture(M.Sw2);
+export const uV = texture3D(M.V), uQ = texture3D(M.Q), uL = texture3D(M.L), uNz = texture3D(M.Nz);
+export const uSc = texture(pusta(true)), uDe = texture(new THREE.DepthTexture(1, 1)), uVo = texture(pusta(true)), uVd = texture(pusta(true)), uPr = texture(pusta(true)), uPd = texture(pusta(true)), uCo = texture(pusta(true)), uCd = texture(pusta(true)), uCr = texture(pusta(true)), uCp = texture(pusta(true)), uX = texture(pusta()), uFx = texture(pusta()), uBl = texture(pusta(true));
+
+const s_ = (t) => (u) => t.sample(u), l_ = (t) => (u, l) => t.sample(u).level(l), f_ = (t) => (c, l) => t.load(c).level(int(l === undefined ? 0 : l));
+export const uT_s = (u) => uT.sample(u).level(0), uM_s = (u) => uM.sample(u).level(0), uI_s = (u) => uI.sample(u).level(0);
+export const uN_s = s_(uN), uN_l = l_(uN), uNw_s = s_(uNw), uK_s = s_(uK), uK_l = l_(uK), uNu_s = s_(uNu), uOr_s = (u) => uOr.sample(u).level(0), uOr_l = l_(uOr), uLn_l = l_(uLn), uLv_s = (u) => uLv.sample(u).level(0), uSc_s = (u) => uSc.sample(u).level(0), uVo_s = (u) => uVo.sample(u).level(0), uPr_s = (u) => uPr.sample(u).level(0), uPd_s = (u) => uPd.sample(u).level(0).mul(32), uCr_s = (u) => uCr.sample(u).level(0), uCp_s = (u) => uCp.sample(u).level(0).mul(32), uX_s = (u) => uX.sample(u).level(0), uFx_s = (u) => uFx.sample(u).level(0), uBl_s = (u) => uBl.sample(u).level(0);
+export const uD_s = (u, k) => uD.sample(u).depth(int(k)), uD_l = (u, k, l) => uD.sample(u).depth(int(k)).level(l), uD_g = (u, k, x, y) => uD.sample(u).depth(int(k)).grad(x, y), uBi_s = (u, k) => uBi.sample(u).depth(int(k)), uBi_l = (u, k, l) => uBi.sample(u).depth(int(k)).level(l);
+export const uV_l = (u) => uV.sample(u).level(0), uQ_l = (u) => uQ.sample(u).level(0), uL_l = (u) => uL.sample(u).level(0), uNz_l = (u) => uNz.sample(u).level(0);
+export const uH_f = (c) => uH.load(c).r, uDe_f = (c) => uDe.load(c), uSc_f = f_(uSc), uVo_f = f_(uVo), uVd_f = (c) => uVd.load(c).mul(32), uCo_f = f_(uCo), uCd_f = (c) => uCd.load(c).mul(32);
+
+/* głębia odwrócona (bliskie = 1, niebo = 0) -> odległość wzdłuż osi patrzenia */
+export const lind = Fn(([d]) => uProj.y.div(d.add(uProj.x)), { d: 'float', return: 'float' });
+
+/* ręczne filtrowanie map wysokości: działa też na kartach bez filtrowania float32 */
+const dwu = (t, w, h, nazwa) => Fn(([uv]) => {
+	const q = uv.mul(vec2(w, h)).sub(.5).toVar(), a = ivec2(floor(q)).toVar(), f = fract(q).toVar(), hi = ivec2(w - 1, h - 1), g = (x, y) => t.load(clamp(a.add(ivec2(x, y)), ivec2(0, 0), hi)).r;
+	return mix(mix(g(0, 0), g(1, 0), f.x), mix(g(0, 1), g(1, 1), f.x), f.y);
+}).setLayout({ name: nazwa, type: 'float', inputs: [{ name: 'uv', type: 'vec2' }] });
+export const hL = dwu(uW, 1024, 2048, 'hL'), hS = dwu(uS, 2048, 4096, 'hS'), hSw = dwu(uSs, 2048, 2048, 'hSw'), hW0 = dwu(uHw, 2048, 2048, 'hW0');
+/* poziomy 1.. leżą obok siebie w jednym atlasie */
+const poziom = (t, W, H, ox, base, dol, nazwa) => Fn(([uv, l]) => {
+	const s = pow(.5, l).toVar(), sz = vec2(W, H).mul(s).toVar(), o = vec2(l.greaterThan(1.5).select(float(ox), 0), l.greaterThan(1.5).select(float(base).sub(float(base * 4).mul(s)), 0).add(dol)).toVar(), q = uv.mul(sz).sub(.5).toVar(), a = floor(q).toVar(), f = fract(q).toVar(), g = (x, y) => t.load(ivec2(clamp(a.add(vec2(x, y)), vec2(0), sz.sub(1)).add(o))).r;
+	return mix(mix(g(0, 0), g(1, 0), f.x), mix(g(0, 1), g(1, 1), f.x), f.y);
+}).setLayout({ name: nazwa, type: 'float', inputs: [{ name: 'uv', type: 'vec2' }, { name: 'l', type: 'float' }] });
+const pH = poziom(uHa, 4096, 8192, 2048, 4096, 0, 'pH'), pW = poziom(uHa, 2048, 2048, 1024, 1024, 4096, 'pW');
+export const hH = Fn(([uv, l_i]) => { const l = clamp(l_i, 1, 8).toVar(), i = floor(l).toVar(), f = l.sub(i).toVar(), a = pH(uv, i).toVar(); return mix(a, pH(uv, min(i.add(1), 8)), f); }).setLayout({ name: 'hH', type: 'float', inputs: [{ name: 'uv', type: 'vec2' }, { name: 'l_i', type: 'float' }] });
+export const hW = Fn(([uv, l_i]) => { const l = clamp(l_i, 0, 7).toVar(), a = hW0(uv).toVar(), b = pW(uv, max(floor(l), 1)).toVar(), c = pW(uv, min(floor(l).add(1), 7)).toVar(); return l.lessThan(1).select(mix(a, c, l), mix(b, c, fract(l))); }).setLayout({ name: 'hW', type: 'float', inputs: [{ name: 'uv', type: 'vec2' }, { name: 'l_i', type: 'float' }] });
+export { THREE };
