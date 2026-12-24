@@ -1,0 +1,55 @@
+:root{color-scheme:dark;--ink:#fbf6e9;--bg:#1b1d12e0;--ln:#fbf6e930;--ac:#e9b44c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1d12;overflow:hidden;color:var(--ink);font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;left:max(22px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));width:min(312px,calc(100vw - 44px));background:var(--bg);border-radius:14px;padding:13px 18px 14px;pointer-events:none;transition:opacity .6s}
+#age{font:600 clamp(34px,4.2vw,50px)/1 Alegreya,Georgia,serif;margin:0}
+#stage{font-weight:700;font-size:18px;color:var(--ac);margin:6px 0 1px}
+#desc{margin:0;text-wrap:pretty}
+#top dl{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;margin:9px 0 0;font-variant-numeric:tabular-nums}
+#top dt{color:#d6d0b8}
+#top dd{margin:0;text-align:right}
+#note{margin:6px 0 0;font-size:14px;color:#d6d0b8}
+#note:empty{display:none}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:0 14px max(14px,env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none;transition:opacity .6s}
+#pan{pointer-events:auto;width:min(1010px,100%);background:var(--bg);border-radius:16px;padding:9px 14px 12px;display:grid;gap:4px}
+.row{display:flex;gap:10px;align-items:center}
+.row:nth-child(2){align-items:flex-start}
+.row:nth-child(2) label{padding-top:7px}
+.row label{flex:none;width:64px}
+.row input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--ac);cursor:pointer}
+#sv{flex:none;width:196px;font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums}
+.ax{position:relative;flex:1;min-width:0}
+.ax input{width:100%;display:block}
+.ax div{position:relative;height:17px;margin:0 8px;font-size:13px;color:#d6d0b8}
+.ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:#ffffff12;border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:0 13px;cursor:pointer}
+button:hover,select:hover{background:#ffffff26}
+option{background:#1b1d12}
+button[aria-pressed=true]{background:var(--ink);color:#1b1d12;border-color:var(--ink)}
+#film[aria-pressed=true]{background:var(--ac);border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sq{flex:none;width:44px;padding:0;font-size:22px;line-height:1}
+.bt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#fps{margin:4px 0 0;color:#d6d0b8;font-size:14px;font-variant-numeric:tabular-nums}
+.idle #ui{opacity:0}
+.idle #pan{pointer-events:none}
+.idle #c{cursor:none}
+.clean #ui,.clean #top{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#1b1d12;transition:opacity 1.2s;padding:24px}
+#load h1{font:600 clamp(48px,9vw,96px)/1 Alegreya,Georgia,serif;margin:0}
+#load p{margin:0}
+#tr{width:min(300px,70vw);height:5px;border-radius:3px;background:var(--ln);margin:auto;overflow:hidden}
+#bar{height:100%;width:3%;background:var(--ac);transition:width .3s}
+.on #load{opacity:0;pointer-events:none}
+@media (max-width:700px){#top{left:12px;top:max(12px,env(safe-area-inset-top));padding:10px 14px;width:auto;max-width:calc(100vw - 24px)}
+#desc{display:none}
+#pan{padding:10px 11px;gap:7px}
+#ui{padding:0 8px max(8px,env(safe-area-inset-bottom))}
+button,select{padding:0 10px;min-height:38px;font-size:15px}
+.sp{flex-wrap:wrap}
+#sv{order:-1;width:100%;text-align:center}
+.sp label,.row label{width:auto}
+.ax .hs{display:none}
+#fps{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

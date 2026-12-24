@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Miód i Śruby</title>
+<meta name="description" content="Animowany film 3D liczony na żywo w przeglądarce (Three.js, WebGL): puchata pszczoła Pola i robot Trybik, były ekspres do kawy, prowadzą w studiu odcinek kanału „Miód i Śruby” i zastanawiają się, czy są prawdziwi. Dialogi po polsku z napisami, muzyka, taniec, tryb siatki i 8 bitów. Kreskówka, sitcom, demo grafiki 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js","three/addons/":"../lib/three-0.180/addons/"}}</script>
+</head>
+<body>
+<div id="stage"><canvas id="c" aria-label="Film animowany: Pola i Trybik w studiu"></canvas>
+<div class="nm" id="n1">Pola<small>pszczoła, prowadząca</small></div><div class="nm" id="n2">Trybik<small>robot, były ekspres</small></div><div id="rec">REC</div><div id="sub" aria-live="off"></div>
+<div id="start"><button id="big" aria-label="Odtwórz film"></button><p>Miód i Śruby, odcinek 100. Włącz głośniki.</p></div></div>
+<div id="ui"><p id="note" role="status"></p><button id="play">Odtwórz</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Pozycja filmu"><button id="snd">Wycisz</button><button id="cc" aria-pressed="true">Napisy</button><select id="q" aria-label="Jakość obrazu"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button><span id="fps"></span></div>
+<div id="load"><h1>Miód i Śruby</h1><div id="track_"><div id="bar"></div></div><p id="lt" role="status">Wczytuję Three.js</p></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

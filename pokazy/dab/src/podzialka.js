@@ -1,0 +1,1 @@
+{const w=(t)=>Math.log(1+t/1.5),M=w(400);document.getElementById('tick').innerHTML=[[0,'0'],[1,'1 rok'],[5,'5','hs'],[10,'10'],[25,'25','hs'],[50,'50'],[100,'100','hs'],[200,'200'],[400,'400']].map(([t,s,c])=>`<span class="${c||''}" style="left:${w(t)/M*100}%">${s}</span>`).join('')}

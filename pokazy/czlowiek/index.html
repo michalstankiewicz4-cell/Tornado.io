@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Człowiek</title>
+<meta name="description" content="Realistyczny model człowieka 3D na żywo w przeglądarce (Three.js, WebGL): szkielet 76 kości, ruch z motion capture, odwrotna kinematyka, symulacja tkaniny, skóra i mimika. Film i 13 animacji: chód, bieg, skok, salto, gwiazda, boks, taniec. Digital human, character animation, rigging demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js"}}</script></head><body>
+<canvas id="c" aria-label="Animacja 3D: człowiek na promenadzie nad morzem"></canvas><canvas id="hud" width="1" height="1" aria-hidden="true"></canvas><p id="cap" role="status"></p>
+<div id="ui"><div id="acts" role="group" aria-label="Ruch"></div><div id="opt"><div id="views" role="group" aria-label="Widok"><button data-v="0" aria-pressed="true">Gotowy</button><button data-v="1" aria-pressed="false">Siatka</button><button data-v="2" aria-pressed="false">Szkielet</button></div><button id="kin" aria-pressed="false">Kinematyka</button><button id="slow" aria-pressed="false">Zwolnione tempo</button><button id="pau" aria-pressed="false">Pauza</button><button id="snd" aria-pressed="false">Dźwięk</button><select id="q" aria-label="Jakość obrazu"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button></div></div>
+<div id="load"><h1>Człowiek</h1><div id="tr"><div id="bar"></div></div><p id="lt" role="status">Wczytuję Three.js</p></div>
+<script src="dane/dane.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

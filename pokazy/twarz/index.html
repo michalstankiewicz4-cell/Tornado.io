@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twarz</title>
+<meta name="description" content="Realistyczna ludzka głowa 3D na żywo w przeglądarce (Three.js, WebGL): skóra z porami i rozpraszaniem światła, oczy, włosy, zarost i mimika. Dwanaście min, mruganie, wzrok śledzi kursor. Fikcyjna osoba, animacja twarzy, digital human, facial animation demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js"}}</script></head><body>
+<canvas id="c" aria-label="Animacja 3D ludzkiej twarzy z mimiką"></canvas><p id="msg" role="status"></p>
+<div id="ui"><div id="acts" role="group" aria-label="Mina"></div><div><label class="sl">Siła miny <input id="amt" type="range" min="0" max="130" value="100"></label><button id="zoom" aria-pressed="false">Zbliżenie</button><button id="slow" aria-pressed="false">Zwolnione tempo</button><select id="q" aria-label="Jakość obrazu"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button></div></div>
+<div id="load"><h1>Twarz</h1><div id="tr"><div id="bar"></div></div><p id="lt" role="status">Wczytuję Three.js</p></div>
+<script src="dane/dane.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

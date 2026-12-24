@@ -1,0 +1,36 @@
+# Pokazy
+
+Dziewięć osobnych scen 3D w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
+
+**Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
+z plików poligonu i poligon nie korzysta z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180, `lib/three-0.180/`; poligon ma r186).
+
+| Folder | Co to jest | Technika |
+|---|---|---|
+| [`pszczola/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pszczola/) | Lot pszczoły: film i własne sterowanie | three.js |
+| [`miod-i-sruby/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/miod-i-sruby/) | „Miód i Śruby”: film o dwójce prowadzącej kanał na YT | three.js, dźwięk z pliku |
+| [`czlowiek/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/czlowiek/) | Człowiek: szkielet, ruch, tkanina, film i animacje | three.js |
+| [`twarz/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/twarz/) | Twarz i mimika | three.js |
+| [`pelikan/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pelikan/) | Pelikan różowy z zachowaniami | three.js |
+| [`golab/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/golab/) | Gołąb miejski ze stadkiem | three.js |
+| [`dab/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
+| [`mikroskop/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek | samo WebGL 2 |
+| [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
+
+## Układ folderu
+
+- `index.html` — strona, `css/styl.css` — wygląd, `src/*.js` — kod w modułach ES (zaczyna plik wskazany na końcu `index.html`).
+- `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
+  których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
+- Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
+- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość).
+- Funkcje `set…` na końcu części plików (np. `setHistOK`): zmienną modułu może zmienić tylko jej plik, a inne robią to przez taką funkcję.
+- W filmie „Miód i Śruby” monitor w studiu pokazuje prawdziwy kod filmu — strona pobiera w tym celu własne pliki `src/`.
+
+## Pochodzenie danych
+
+- `czlowiek/`, `twarz/`: siatka bazowa MakeHuman (CC0), osoba wymyślona; ruch w `czlowiek/` z bazy CMU Motion Capture
+  (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
+- `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
+- `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
+- Reszta (pszczoła, pelikan, gołąb, dąb, komórki) jest liczona kodem.

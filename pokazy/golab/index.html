@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Gołąb miejski</title>
+<meta name="description" content="Realistyczny gołąb 3D liczony na żywo w przeglądarce (Three.js, WebGL): gołąb miejski, Columba livia, na rynku z fontanną, ze stadkiem pięciu ptaków. Chodzi kiwając głową, dziobie, grucha, czyści pióra, kąpie się w kałuży, drzemie, startuje i krąży. Kliknięcie w bruk sypie okruszki, jest zwolnione tempo. Symulator ptaka, animal viewer, demo grafiki 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js","three/addons/":"../lib/three-0.180/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Animacja 3D gołębia na rynku. Kliknij bruk, żeby sypnąć okruszki."></canvas>
+<div id="top"><h1>Gołąb miejski</h1><p id="msg" role="status"></p></div>
+<div id="ui"><div id="acts"><button data-a="pokaz" aria-pressed="true">Pokaz</button><button data-a="stoi">Rozgląda się</button><button data-a="idzie">Chodzi</button><button data-a="dziobie">Dziobie</button><button data-a="grucha">Grucha</button><button data-a="piora">Czyści pióra</button><button data-a="kapiel">Kąpie się</button><button data-a="spi">Drzemie</button><button data-a="lot">Leci</button></div>
+<div><button id="feed">Sypnij okruszki</button><button id="slow" aria-pressed="false">Zwolnione tempo</button><button id="pau">Pauza</button><button id="kam">Kamera filmowa</button><button id="snd">Dźwięk</button><select id="q" aria-label="Jakość obrazu"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button><span id="fps"></span></div></div>
+<div id="load"><h1>Gołąb miejski</h1><div id="tr"><div id="bar"></div></div><p id="lt" role="status">Wczytuję Three.js</p></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

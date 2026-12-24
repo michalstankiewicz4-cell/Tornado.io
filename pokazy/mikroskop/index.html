@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pod mikroskopem</title>
+<meta name="description" content="Żywe komórki na cały ekran: dzielą się i budują sześć tkanek.">
+<link rel="stylesheet" href="css/styl.css"></head><body>
+<canvas id="c" aria-label="Animacja: żywe komórki pod mikroskopem dzielą się i tworzą tkanki"></canvas>
+<div id="top" class="hud"><h1 id="ttl"></h1><p id="cap" role="status"></p></div><div id="bar" class="hud"><div id="sb"></div><div id="sbt"></div><div id="info"></div></div>
+<div class="lab" id="lab"><i></i><span><b></b><em></em></span></div>
+<div id="ui" class="hud"><div id="tis" role="group" aria-label="Tkanka"></div>
+<div><span id="stn" role="group" aria-label="Obrazowanie"><button data-s="auto">Obraz: auto</button><button data-s="dic">DIC</button><button data-s="flu">Fluorescencja</button><button data-s="he">H&amp;E</button></span></div>
+<div><button id="ran">Zrób ranę</button><button id="tmp">Tempo 1×</button><button id="pau">Pauza</button><button id="pod" aria-pressed="true">Podpisy</button><select id="q" aria-label="Jakość"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button></div></div>
+<div id="load"><h1>Pod mikroskopem</h1><p id="lt">Ustawiam ostrość</p></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Lot pszczoły</title>
+<meta name="description" content="Film 3D liczony na żywo w przeglądarce (Three.js, WebGL): pszczoła startuje z kwiatu, leci przez trawę, muska staw, wpada w ulicę między kamienice, okrąża fontannę i ląduje na dachu. Można przewijać film, włączyć dźwięk i samemu sterować lotem. Symulator pszczoły, bee flight simulator, demo grafiki 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@500&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js","three/addons/":"../lib/three-0.180/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Animacja 3D lotu pszczoły"></canvas>
+<div id="load"><h1>Lot pszczoły</h1><div id="track"><div id="bar"></div></div><p id="lt" role="status">Wczytuję Three.js</p></div>
+<div id="ui"><p id="help">Mysz steruje, W przyspiesza, S hamuje, przytrzymany klik lub Shift to sprint. Na telefonie: przeciągnij palcem.</p>
+<button id="play">Pauza</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Pozycja filmu"><button id="fly">Leć sam</button><button id="snd">Dźwięk</button><select id="q" aria-label="Jakość obrazu"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button><span id="fps"></span></div>
+<script type="module" src="src/film.js"></script>
+</body>
+</html>

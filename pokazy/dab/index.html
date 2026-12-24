@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Dąb</title>
+<meta name="description" content="Rosnący dąb 3D na żywo w przeglądarce (Three.js, WebGL): od żołędzia przez siewkę do czterystuletniego drzewa. Suwak tempa przyspiesza czas od jednego dnia do 60 lat na sekundę, jest oś czasu, pory roku, opadanie liści, śnieg, widok pod koroną i kory z bliska. Symulator wzrostu drzewa, growing oak tree time lapse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:wght@600&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js","three/addons/":"../lib/three-0.180/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Animacja 3D dębu rosnącego od żołędzia do czterystu lat"></canvas>
+<div id="top"><p id="age"></p><p id="stage" role="status"></p><p id="desc"></p><dl><dt>Wysokość</dt><dd id="hgt"></dd><dt>Obwód pnia</dt><dd id="cir"></dd><dt>Szerokość korony</dt><dd id="crn"></dd><dt>Miesiąc</dt><dd id="mon"></dd></dl><p id="note"></p><p id="fps"></p></div>
+<div id="ui"><div id="pan">
+<div class="row sp"><label for="speed">Tempo</label><button id="slower" class="sq" aria-label="Wolniej">−</button><input id="speed" type="range" min="0" max="1000" step="1"><button id="faster" class="sq" aria-label="Szybciej">+</button><span id="sv"></span></div>
+<div class="row"><label for="time">Wiek</label><div class="ax"><input id="time" type="range" min="0" max="1000" step="1"><div id="tick"></div></div></div>
+<div class="bt"><button id="film">Film</button><button id="pau">Pauza</button><button id="zero">Od żołędzia</button><select id="view" aria-label="Widok"><option value="drzewo">Całe drzewo</option><option value="korona">Pod koroną</option><option value="pien">Kora z bliska</option></select><select id="sea" aria-label="Pora roku"><option value="auto">Pory roku płyną</option><option value="wiosna">Tylko wiosna</option><option value="lato">Tylko lato</option><option value="jesien">Tylko jesień</option><option value="zima">Tylko zima</option></select><button id="snd">Dźwięk</button><select id="q" aria-label="Jakość obrazu"><option value="auto">Jakość: Auto</option><option value="high">Jakość: Wysoka</option><option value="ultra">Jakość: Ultra</option></select><button id="full">Pełny ekran</button></div></div></div>
+<div id="load"><h1>Dąb</h1><div id="tr"><div id="bar"></div></div><p id="lt" role="status">Wczytuję Three.js</p></div>
+<script src="src/podzialka.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+html,body{margin:0;height:100%;background:#2b1a0c;overflow:hidden;color:#fff3dc;font:500 15px/1.4 Figtree,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:radial-gradient(120% 90% at 68% 18%,#ffd58c,#e58a2c 38%,#7c3a12 72%,#2b1a0c);transition:opacity 1.2s;padding:24px}
+#load h1{font:500 clamp(38px,7vw,68px)/1.05 Fraunces,Georgia,serif;margin:0;color:#2b1405}
+#load p{margin:0;color:#2b1405}
+#track{width:min(300px,70vw);height:6px;border-radius:3px;background:#2b140533;margin:auto;overflow:hidden}
+#bar{height:100%;width:3%;background:#2b1405;transition:width .3s}
+.on #load{opacity:0;pointer-events:none}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:44px 16px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:linear-gradient(transparent,#1a0e05b0);opacity:0;transition:opacity .5s}
+.on #ui{opacity:1}
+.on.idle #ui{opacity:0}
+.idle{cursor:none}
+#ui button,#q{font:inherit;color:#fff3dc;background:#2b1a0cb8;border:1px solid #ffdf9f55;border-radius:22px;height:44px;padding:0 18px;cursor:pointer}
+#q{padding:0 12px}
+#q option{background:#2b1a0c;color:#fff3dc}
+#fps{min-width:150px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000a}
+#ui button:hover,#q:hover{background:#6b3c12d0}
+#ui :focus-visible{outline:3px solid #ffc24a;outline-offset:2px}
+#fly{background:#ffb52e!important;color:#2b1405!important;border-color:#ffb52e!important}
+#seek{flex:1 1 220px;max-width:560px;height:44px;accent-color:#ffb52e;margin:0 6px}
+.fly #seek,.fly #play{display:none}
+#help{display:none;width:100%;text-align:center;margin:0 0 4px;text-shadow:0 1px 4px #000a}
+.fly #help{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

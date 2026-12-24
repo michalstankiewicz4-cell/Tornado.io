@@ -1,0 +1,31 @@
+:root{color-scheme:dark;--ink:#f1ece6;--bg:#12161ae0;--ln:#f1ece62e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0e1114;overflow:hidden;color:var(--ink);font:500 15px/1.35 "Instrument Sans",system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#msg{position:fixed;left:max(28px,env(safe-area-inset-left));top:max(24px,env(safe-area-inset-top));margin:0;font-size:clamp(26px,3.4vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1;pointer-events:none;transition:opacity .5s;text-shadow:0 1px 14px #0009}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:0 14px max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;transition:opacity .5s;pointer-events:none}
+#ui>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;pointer-events:auto}
+button,select,.sl{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;min-height:42px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{background:#2a3138}
+option{background:#12161a}
+button[aria-pressed=true]{background:var(--ink);color:#12161a;border-color:var(--ink)}
+:focus-visible{outline:2px solid #e7a27c;outline-offset:2px}
+.sl{display:flex;gap:10px;align-items:center;cursor:default}
+.sl input{width:130px;accent-color:#e7a27c}
+.idle #ui{opacity:0}
+.idle #ui>div{pointer-events:none}
+.idle #c{cursor:none}
+.clean #ui,.clean #msg{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#0e1114;transition:opacity 1s;padding:24px}
+#load h1{font-size:clamp(44px,8vw,84px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0}
+#load p{margin:0}
+#tr{width:min(280px,70vw);height:4px;border-radius:2px;background:var(--ln);margin:auto;overflow:hidden}
+#bar{height:100%;width:3%;background:#e7a27c;transition:width .3s}
+.on #load{opacity:0;pointer-events:none}
+@media (max-width:700px){button,select,.sl{min-height:38px;padding:0 10px;font-size:14px}
+.sl input{width:90px}
+#ui #acts{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100vw;margin:0 -14px;padding:0 14px;scrollbar-width:none}
+#ui #acts button{flex:none}
+#msg{left:16px;top:max(16px,env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

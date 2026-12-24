@@ -1,0 +1,25 @@
+html,body{margin:0;height:100%;background:#2b313b;overflow:hidden;color:#fff8ea;font:500 15px/1.4 Figtree,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:linear-gradient(160deg,#a9b6c8,#77869b 55%,#4f6f63 78%,#6b4a78);transition:opacity 1s;padding:24px;color:#14181f}
+#load h1{font:500 clamp(40px,8vw,76px)/1 Fraunces,Georgia,serif;margin:0 0 6px}
+#load p{margin:0;color:#fff8ea}
+#tr{width:min(300px,70vw);height:6px;border-radius:3px;background:#fff8ea40;margin:auto;overflow:hidden}
+#bar{height:100%;width:3%;background:#fff8ea;transition:width .3s}
+.on #load{opacity:0;pointer-events:none}
+#top{position:fixed;left:0;right:0;top:0;padding:18px 22px 40px;background:linear-gradient(#12161da0,transparent);pointer-events:none;text-shadow:0 1px 6px #0008}
+#top h1{font:500 clamp(24px,3.2vw,36px)/1.05 Fraunces,Georgia,serif;margin:0}
+#msg{margin:4px 0 0;font-size:17px}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:46px 14px 12px;background:linear-gradient(transparent,#12161dd0);display:grid;gap:8px;justify-items:center;pointer-events:none}
+#ui>div{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;pointer-events:auto}
+button,select{font:inherit;color:#fff8ea;background:#1d232dd9;border:1px solid #fff8ea40;border-radius:22px;height:44px;padding:0 15px;cursor:pointer}
+button:hover,select:hover{background:#3b4656}
+select option{background:#1d232d}
+#acts button[aria-pressed=true],#slow[aria-pressed=true],#feed{background:#f08a2c;border-color:#f08a2c;color:#1c1208;font-weight:600}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#acts button[aria-pressed=true]{background:#dfe6ef;border-color:#dfe6ef;color:#1b222c}
+#fps{font-size:14px;min-width:138px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#ui{padding:34px 8px 8px;gap:6px}
+#ui>div{gap:5px}
+button,select{padding:0 11px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
