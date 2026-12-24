@@ -13,7 +13,7 @@ export const uTm = uniform(0), uTs = uniform(0), uLt = uniform(1.02), uLk = unif
 /* pogoda i pory roku */
 const v3 = (...a) => uniform(new THREE.Vector3(...a)), v4 = (...a) => uniform(new THREE.Vector4(...a)), v2 = (...a) => uniform(new THREE.Vector2(...a));
 export const uKs = v3(0, 0, 1), uKc = v3(1, 1, 1), uMo = v3(), uMd = v3(0, 0, -1), uGw = uniform(new THREE.Matrix3()); // światło kluczowe (Słońce lub Księżyc), Księżyc, obrót nieba
-export const uCh = v4(0, 1, 3000, 4500), uWv = v2(), uCi = uniform(1), uOv = uniform(0), uOd = uniform(1); // chmury: pokrycie, gęstość, spód, wierzch; wiatr; pierzaste; zachmurzenie i jego jasność
+export const uCh = v4(0, 1, 3000, 4500), uWv = v2(), uWd = v2(), uCi = uniform(1), uOv = uniform(0), uOd = uniform(1); // chmury: pokrycie, gęstość, spód, wierzch; wiatr; pierzaste; zachmurzenie i jego jasność
 export const uMg = v4(0, 1000, 0, 0), uFr = v4(1, 0, 0, 0), uHz = v4(1, 1, 1, 0), uHh = uniform(1500); // mgła i pył przy gruncie, czoło burzy piaskowej, zamglenie
 export const uOp = v2(), uOt = v2(), uTe = uniform(0), uEj = uniform(1), uMk = uniform(0), uSn = uniform(0), uSw = uniform(0), uLo = uniform(0), uPn = uniform(1), uPt = uniform(1), uWi = uniform(1); // deszcz i śnieg, przechył, tęcza, mokro, linia śniegu, świeży śnieg, lód, solnisko, potoki, wiatr na wodzie
 /* ekspozycja liczona i trzymana na karcie */

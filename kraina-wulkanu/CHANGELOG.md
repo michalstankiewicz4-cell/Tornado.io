@@ -1,5 +1,11 @@
 # Zmiany — Kraina wulkanu
 
+## 0.2.1 — 2026-12-24
+- Chmury nie skaczą (zgłosił właściciel). Wygładzanie w czasie czytało poprzednią klatkę z przesuniętego miejsca i nie wiedziało, że chmury
+  niesie wiatr, a brzegi chmur gubiły pamięć przy każdym pustym promieniu. Różnica między kolejnymi klatkami nieba spadła z 2,1 do 0,5.
+- Promień cofa się po wejściu w chmurę i idzie dalej mniejszym krokiem, więc jej brzeg jest ostrzejszy.
+- Zmiana rozdzielczości w trybie „Auto” przenosi chmury i dym do nowych buforów, bez mrugnięcia.
+
 ## 0.2.0 — 2026-12-24
 - Ciągły cykl doby (doba w 10, 3 albo 1 min) z Księżycem, jego fazami i światłem oraz z niebem obracającym się wokół bieguna.
 - Cztery pory roku: linia śniegu, śnieg na równinie, lód na jeziorze, wyschnięte solnisko i potoki latem, wysokość Słońca, długość dnia;
