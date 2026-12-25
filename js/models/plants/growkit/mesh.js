@@ -218,6 +218,7 @@ export function createTreeView(tree) {
   }
   let cap = 0, P, Nn, U, A, M, I, icap = 0;
   let VN = new Int32Array(0);   // węzeł każdego wierzchołka kory — do wskazywania gałęzi myszą
+  let endF = null, endA = null, endT = null, endTick = 0;   // końce osi (przedłużenia bez cięcia)
   function ensure(v, ix) {
     // !P, !I: nasiono bez ani jednej gałęzi też potrzebuje (pustych) tablic — bez nich karta dostawała undefined
     if (v > cap || !P) { cap = Math.ceil(v * 1.4); P = new Float32Array(cap * 3); Nn = new Float32Array(cap * 3); U = new Float32Array(cap * 2); A = new Float32Array(cap * 3); M = new Float32Array(cap); VN = new Int32Array(cap); }
@@ -556,26 +557,45 @@ export function createTreeView(tree) {
     }
     // rozmiar bufora
     let nv = 0, ni = 0;
+    const hasCollar = (r, rP) => r >= 0.01 && rP >= 0.02;   // kołnierz tylko grubym gałęziom (cienkim go nie widać; koszt trójkątów)
     const sidesOf = (r) => (r > 0.15 ? 18 : r > 0.05 ? 12 : r > 0.015 ? 8 : r > 0.006 ? 5 : 3);
     for (const a of axes) {
       if (!vis[a[0]]) continue;
       let k = 0; while (k < a.length && vis[a[k]]) k++;
-      const s = sidesOf(rad[a[0]]); nv += (k + 1) * (s + 1) + 2; ni += k * s * 6 + 2 * s * 3;   // + denka (caps)
+      const s = sidesOf(rad[a[0]]), c = nodes[a[0]].parent >= 0 && hasCollar(rad[a[0]], rad[nodes[a[0]].parent]) ? 1 : 0; nv += (k + 1 + c) * (s + 1) + 2; ni += (k + c) * s * 6 + 2 * s * 3;   // + denka (caps), + kołnierz gałęzi bocznej
     }
     ensure(nv, ni);
     let v = 0, ix = 0, segs = 0;
+    // koniec każdej osi (ostatni widoczny metamer): rama, kierunek, długość wzdłuż i gęstość tekstury — oś, która z niego
+    // wyrasta (przedłużenie po zamarciu przewodnika albo widelec), zaczyna się z tą samą ramą, promieniem i v tekstury,
+    // więc kora i rura przechodzą bez cięcia (właściciel, 2026-12-21: „odcinają się na połączeniach”)
+    if (!endF || endF.length < N * 9) { endF = new Float32Array(N * 9); endA = new Float32Array(N * 2); endT = new Int32Array(N); }
+    endTick++;
     const tmpN = new THREE.Vector3(), tmpB = new THREE.Vector3(), dir = new THREE.Vector3(), prevD = new THREE.Vector3(), q = new THREE.Quaternion();
     for (const a of axes) {
       if (!vis[a[0]]) continue;
       let k = 0; while (k < a.length && vis[a[k]]) k++;
-      const n0 = nodes[a[0]], sides = sidesOf(rad[a[0]]), Uc = Math.max(1, Math.round(2 * Math.PI * rad[a[0]] / 0.25));
+      const n0 = nodes[a[0]], sides = sidesOf(rad[a[0]]), pe = n0.parent >= 0 && endT[n0.parent] === endTick ? n0.parent : -1;
+      const Uc = pe >= 0 ? endA[pe * 2 + 1] : Math.max(1, Math.round(2 * Math.PI * rad[a[0]] / 0.25));
       // ramka: równoległe przeniesienie
       dir.set(n0.d[0], n0.d[1], n0.d[2]);
       tmpN.set(0, 1, 0); if (Math.abs(dir.y) > 0.9) tmpN.set(1, 0, 0);
       tmpB.crossVectors(dir, tmpN).normalize(); tmpN.crossVectors(tmpB, dir).normalize();
       prevD.copy(dir);
       let along = 0;
+      if (pe >= 0) {   // przedłużenie osi: rama i v tekstury z końca rodzica (dalej przeniesienie równoległe)
+        const o = pe * 9; tmpN.set(endF[o], endF[o + 1], endF[o + 2]); tmpB.set(endF[o + 3], endF[o + 4], endF[o + 5]); prevD.set(endF[o + 6], endF[o + 7], endF[o + 8]);
+        along = endA[pe * 2];
+      }
       const ring0 = v;
+      // nasada gałęzi bocznej (właściciel, 2026-12-21: „odcinają się na połączeniach”): kora przechodzi płynnie z kory
+      // rodzica na odcinku Lc, a rura zaczyna się pogrubiona (schowana w osi rodzica) i ma dodatkowy pierścień — kołnierz —
+      // tuż za powierzchnią rodzica; bez tego cienka rura przebijała pień ostrą krawędzią z inną korą
+      const par0 = n0.parent, rP = par0 >= 0 ? rad[par0] : 0, Lc = rP * 2.5;
+      const barkOld = (r) => smooth((r - OLDR[0]) / (OLDR[1] - OLDR[0])) + (ROUGH ? smooth((r - ROUGH[0]) / (ROUGH[1] - ROUGH[0])) : 0);
+      const oldP = par0 >= 0 ? barkOld(rP) : 0, dC = Math.min(rP * 1.15, cur[a[0]] * 0.5);
+      let collar = pe < 0 && par0 >= 0 && k > 0 && dC > 1e-4 && hasCollar(rad[a[0]], rP);   // przedłużenie: bez kołnierza, zaczyna się promieniem rodzica
+      const along0 = along;
       for (let j = 0; j <= k; j++) {
         const last = j === k, i = a[Math.min(j, k - 1)], n = nodes[i];
         let cx, cy, cz, r;
@@ -585,7 +605,10 @@ export function createTreeView(tree) {
         if (last) along += cur[i];
         dir.set(n.d[0], n.d[1], n.d[2]);
         q.setFromUnitVectors(prevD, dir); tmpN.applyQuaternion(q); tmpB.applyQuaternion(q); prevD.copy(dir);
-        const old = smooth((r - OLDR[0]) / (OLDR[1] - OLDR[0])) + (ROUGH ? smooth((r - ROUGH[0]) / (ROUGH[1] - ROUGH[0])) : 0), dead = n.dryStem != null ? smooth((t - n.dryStem) / 0.04) : n.dead <= Y ? 1 : 0, fresh = n.rf == null && n.y === Y ? 1 - smooth((f - fb[i] - 0.1) / 0.2) : 0;
+        if (collar && j === 0) r = Math.min(rP * 0.9, Math.max(r, r * 1.8));   // nasada w osi rodzica: szersza (stożek ku powierzchni rodzica)
+        if (pe >= 0 && j === 0) r = rP;
+        const wC = par0 >= 0 && Lc > 0 ? smooth((along - along0) / Lc) : 1;
+        const old = oldP + (barkOld(r) - oldP) * wC, dead = n.dryStem != null ? smooth((t - n.dryStem) / 0.04) : n.dead <= Y ? 1 : 0, fresh = n.rf == null && n.y === Y ? 1 - smooth((f - fb[i] - 0.1) / 0.2) : 0;
         for (let s = 0; s <= sides; s++) {
           const ang = s / sides * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang);
           const nx = tmpN.x * c + tmpB.x * sn, ny = tmpN.y * c + tmpB.y * sn, nz = tmpN.z * c + tmpB.z * sn;
@@ -597,6 +620,21 @@ export function createTreeView(tree) {
           v++;
         }
         segs++;
+        if (collar && j === 0) {   // kołnierz: pierścień w odległości dC od osi rodzica, promień trochę większy niż gałęzi
+          collar = false;
+          const rk = rad[a[0]] * 1.15, ccx = cx + dir.x * dC, ccy = cy + dir.y * dC, ccz = cz + dir.z * dC, al = dC;
+          const oldK = oldP + (barkOld(rad[a[0]]) - oldP) * smooth(al / Lc);   // (kołnierz tylko bez przedłużenia: along0 = 0)
+          for (let s = 0; s <= sides; s++) {
+            const ang = s / sides * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang);
+            const nx = tmpN.x * c + tmpB.x * sn, ny = tmpN.y * c + tmpB.y * sn, nz = tmpN.z * c + tmpB.z * sn;
+            P[v * 3] = ccx + nx * rk; P[v * 3 + 1] = ccy + ny * rk; P[v * 3 + 2] = ccz + nz * rk;
+            Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
+            U[v * 2] = s / sides * Uc; U[v * 2 + 1] = al / 0.5;
+            A[v * 3] = oldK; A[v * 3 + 1] = A[(v - sides - 1) * 3 + 1]; A[v * 3 + 2] = A[(v - sides - 1) * 3 + 2]; M[v] = M[v - sides - 1]; VN[v] = VN[v - sides - 1];
+            if (s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
+            v++;
+          }
+        }
       }
       // denka: początek gałęzi bocznej (rura zaczyna się w osi macierzystej; gruba gałąź wystawała brzegiem poza jej
       // korę — od boku widać było wnętrze, doktor: seethrough) i płaski koniec po skróceniu
@@ -610,9 +648,12 @@ export function createTreeView(tree) {
         for (let q = 0; q < sides; q++) { I[ix++] = v; if (sgn > 0) { I[ix++] = base + q; I[ix++] = base + q + 1; } else { I[ix++] = base + q + 1; I[ix++] = base + q; } }
         v++;
       };
+      const lastRing = v - (sides + 1);   // ostatni pierścień (przed denkami; kołnierz przesuwa numerację)
+      { const e = a[k - 1], o = e * 9; endF[o] = tmpN.x; endF[o + 1] = tmpN.y; endF[o + 2] = tmpN.z; endF[o + 3] = tmpB.x; endF[o + 4] = tmpB.y; endF[o + 5] = tmpB.z;
+        endF[o + 6] = prevD.x; endF[o + 7] = prevD.y; endF[o + 8] = prevD.z; endA[e * 2] = along; endA[e * 2 + 1] = Uc; endT[e] = endTick; }
       if (n0.parent >= 0) cap(ring0, n0, -1);
       const nk = nodes[a[k - 1]];
-      if (nk.cutT <= t || cont(nk)) cap(ring0 + k * (sides + 1), nk, 1);   // płaski koniec: po skróceniu albo pod wiechą (oś przejmują pędy boczne)
+      if (nk.cutT <= t || cont(nk)) cap(lastRing, nk, 1);   // płaski koniec: po skróceniu albo pod wiechą (oś przejmują pędy boczne)
     }
     const set = (name, arr, size, cnt) => {
       let at = geo.getAttribute(name);

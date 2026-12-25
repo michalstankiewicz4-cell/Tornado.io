@@ -5,12 +5,20 @@
 //   bright light, sun glare (streak and ghosts, only when the sun is actually visible), vignette;
 //   light: exposure (manual or automatic from the scene's average brightness), bloom;
 //   colour: tone mapping (ACES, AgX, Hable), white balance (temperature, tint), contrast, saturation, vibrance (lifts muted colours, leaves strong ones);
-//   film: sharpening, grain (stronger in the shadows).
+//   film: sharpening, grain (stronger in the shadows);
+//   shadow: contact shadow — a short ray towards the sun through the depth of the picture darkens what touches or
+//   stands just next to something (gaps under objects, small parts the shadow map is too coarse for); setContact(k);
+//   ambient occlusion — corners, gaps and the places where things meet get less light from around (js/render/screen-ao.js,
+//   half resolution, taken here from the neighbouring samples at the same depth); setAO(strength, radius in metres);
+//   lens focus — fast depth of field on the finished picture (js/render/film/fast-dof.js); setDof({ aperture, focus } | null).
+//   With it on, occlusion is applied before the blur and the contact shadow is off (both would stay sharp on a blurred picture).
 // A second parameter set can be drawn on the left part of the screen to compare (split). AutoResolution lowers the
 // render scale in small steps when frames are slow and raises it again when they are fast, with hysteresis.
 import * as THREE from '../../../vendor/three/three.module.js';
 
 import { createSpaceFx } from '../space-fx.js';
+import { createScreenAO } from '../screen-ao.js';
+import { createFastDof } from '../film/fast-dof.js';
 export const LOOK_DEFAULTS = {
   exposure: 1.1, autoExposure: 0, autoTarget: 0.22, tone: 0, contrast: 1.0, saturation: 1.0, vibrance: 0, temperature: 0, tint: 0,
   bloom: 0.5, vignette: 0.3, grain: 0.15, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0, sharpen: 0,
@@ -28,6 +36,8 @@ uniform sampler2D tColor; uniform vec2 texel, res; uniform float time;
 uniform float exposure, autoExposure, autoTarget, tone, contrast, saturation, vibrance, temperature, tint;
 uniform float bloom, vignette, grain, ca, distortion, droplets, dirt, glare, sharpen;
 uniform vec3 sunScreen;            // xy in 0..1, z = above the horizon and in front of the camera
+uniform sampler2D tDepth; uniform mat4 proj, projInv; uniform vec3 sunView; uniform float contact;   // contact shadow
+uniform sampler2D tAO; uniform vec2 aoSize; uniform float ao;                                          // ambient occlusion (half resolution)
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -62,6 +72,39 @@ vec3 drops(vec2 uv, float amount){
   }
   return o;
 }
+vec3 viewPos(vec2 s, float d){ vec4 v = projInv * vec4(s * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+// contact shadow: from the point seen in this pixel, 16 steps towards the sun (about 40 pixels long, at most 1.5 m);
+// a surface in front of the ray, but not further than the ray is long (not the far background), shades it. Faces turned
+// away from the sun are already in their own shadow. Fades out further away, where a pixel covers more than 5–10 cm.
+float contactShadow(vec2 s, vec3 P, vec3 N){
+  float ortho = proj[3][3], fp = (ortho > 0.5 ? 1.0 : max(-P.z, 1e-3)) * 2.0 / (proj[1][1] * res.y);   // metres per pixel
+  float fade = 1.0 - smoothstep(0.05, 0.1, fp);
+  if (fade <= 0.0 || dot(N, sunView) < 0.05) return 0.0;
+  float len = clamp(fp * 40.0, 0.08, 1.5), bias = fp * 1.5 + 0.002, thick = max(len * 0.6, fp * 4.0);
+  vec3 o = P + N * (fp * 2.0);
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));   // interleaved gradient noise: even, not flickering
+  for (int i = 0; i < 16; i++) {
+    float t = (float(i) + j) / 16.0;
+    vec3 Q = o + sunView * (len * t);
+    vec4 c = proj * vec4(Q, 1.0); vec2 u = c.xy / c.w * 0.5 + 0.5;
+    if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) break;
+    float d = texture2D(tDepth, u).r;
+    if (d >= 1.0) continue;
+    float dz = viewPos(u, d).z - Q.z;   // > 0: the surface seen there is nearer the camera than the ray
+    if (dz > bias && dz < thick) return fade * (1.0 - t * t) * (1.0 - smoothstep(thick * 0.5, thick, dz));
+  }
+  return 0.0;
+}
+// occlusion from the four nearest half-resolution samples, those at this pixel's depth (no light rims along edges)
+float occlusion(vec2 s, float z){
+  vec2 g = s * aoSize - 0.5, f = fract(g), b = (floor(g) + 0.5) / aoSize; float sum = 0.0, w = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec2 c = vec2(i == 1 || i == 3 ? 1.0 : 0.0, i > 1 ? 1.0 : 0.0), u = b + c / aoSize, m = mix(1.0 - f, f, c);
+    float k = (m.x * m.y + 1e-3) / (1e-3 + abs(viewPos(u, textureLod(tDepth, u, 0.0).r).z - z) / (0.01 * abs(z) + 1e-3));
+    sum += textureLod(tAO, u, 0.0).r * k; w += k;
+  }
+  return sum / w;
+}
 void main(){
   vec2 uv = vUv, q = uv - 0.5;
   float r2 = dot(q * vec2(res.x / res.y, 1.0), q * vec2(res.x / res.y, 1.0));
@@ -76,6 +119,12 @@ void main(){
     vec2 dir = (uv - 0.5) * ca * 0.012 * (0.3 + r2 * 2.5);
     col = vec3(tex(uv + dir).r, tex(uv).g, tex(uv - dir).b);
   } else col = tex(uv);
+  if (contact > 0.0) {                                       // in uniform control flow: derivatives of the position give the normal
+    float d = texture2D(tDepth, uv).r; vec3 P = viewPos(uv, d), N = normalize(cross(dFdx(P), dFdy(P)));
+    if (dot(N, P) > 0.0) N = -N;
+    if (d < 1.0) col *= 1.0 - contactShadow(uv, P, N) * contact;
+  }
+  if (ao > 0.0) { float d = textureLod(tDepth, uv, 0.0).r; if (d < 1.0) col *= mix(1.0, occlusion(uv, viewPos(uv, d).z), ao); }
   if (sharpen > 0.0) {
     vec3 n4 = tex(uv + vec2(texel.x, 0.0)) + tex(uv - vec2(texel.x, 0.0)) + tex(uv + vec2(0.0, texel.y)) + tex(uv - vec2(0.0, texel.y));
     col = max(col + (col - n4 * 0.25) * sharpen * 1.2, 0.0);
@@ -127,14 +176,18 @@ void main(){
 }`;
 
 function makeMaterial() {
-  const u = { tColor: { value: null }, texel: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2() }, time: { value: 0 }, sunScreen: { value: new THREE.Vector3() } };
+  const u = { tColor: { value: null }, texel: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2() }, time: { value: 0 }, sunScreen: { value: new THREE.Vector3() },
+    tDepth: { value: null }, proj: { value: new THREE.Matrix4() }, projInv: { value: new THREE.Matrix4() }, sunView: { value: new THREE.Vector3(0, 1, 0) }, contact: { value: 0 },
+    tAO: { value: null }, aoSize: { value: new THREE.Vector2(1, 1) }, ao: { value: 0 } };
   for (const [k, v] of Object.entries(LOOK_DEFAULTS)) u[k] = { value: v };
   return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false });
 }
 
 export class LookPipeline {
   constructor(renderer) {
-    this.r = renderer; this.scale = 1; this.aa = true; this.rt = null;
+    this.r = renderer; this.scale = 1; this.aa = true; this.samples = 4; this.rt = null;
+    this.contact = 0; this.sunDir = new THREE.Vector3(0, 1, 0);   // cień kontaktowy: siła (0 — wył., bez bufora głębi)
+    this.ao = 0; this.aoRadius = 0.5; this.dof = null;            // przyciemnienie zakamarków (siła, promień) i szybka głębia ostrości
     this.mat = makeMaterial(); this.matB = makeMaterial();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -143,18 +196,35 @@ export class LookPipeline {
   }
   set(params, which = 'A') { const u = (which === 'B' ? this.matB : this.mat).uniforms; for (const [k, v] of Object.entries(params)) if (u[k]) u[k].value = v; }
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.resize(this.w, this.h); } }
-  setStencil(on) { if (!!on !== !!this.stencil) { this.stencil = !!on; this.resize(this.w, this.h); } }   // bufor szablonu (przekroje: js/render/engine/metal.js)
-  setAA(on) { if (on !== this.aa) { this.aa = on; this.resize(this.w, this.h); } }
+  // wygładzanie: tak / nie (4 próbki) albo liczba próbek MSAA 0 | 2 | 4 | 8
+  setAA(on) { const n = on === true ? 4 : on === false ? 0 : Math.max(0, Math.min(8, on | 0)); if (n !== this.samples) { this.samples = n; this.aa = n > 0; this.resize(this.w, this.h); } }
+  // cień kontaktowy: k — jak mocno przyciemnia przy pełnym słońcu (0 — wyłączony; włączenie dokłada teksturę głębi)
+  setContact(k) { k = Math.max(0, Math.min(1, +k || 0)); const had = this._depth; this.contact = k; if (had !== this._depth) this.resize(this.w, this.h); }
+  get _depth() { return this.contact > 0 || this.ao > 0 || !!this.dof; }   // potrzebna tekstura głębi
+  // przyciemnienie zakamarków: siła 0…1 (0 — wyłączone), promień [m] — z jakiej odległości powierzchnie zasłaniają otoczenie
+  setAO(k, radius = this.aoRadius) {
+    const had = this._depth; this.ao = Math.max(0, Math.min(1, +k || 0)); this.aoRadius = Number.isFinite(radius) ? Math.max(0.005, Math.min(20, radius)) : this.aoRadius;
+    if (this.ao === 0 && this._ao) { this._ao.dispose(); this._ao = null; }
+    if (had !== this._depth) this.resize(this.w, this.h);
+  }
+  // szybka głębia ostrości: { aperture — średnica otworu [m], focus — odległość ostrości [m] } albo null (wyłączona)
+  setDof(o) {
+    const had = this._depth; this.dof = o && Number.isFinite(o.aperture) && o.aperture > 0 && Number.isFinite(o.focus) && o.focus > 0 ? { aperture: o.aperture, focus: o.focus } : null;
+    if (!this.dof && this._dof) { this._dof.dispose(); this._dof = null; }
+    if (had !== this._depth) this.resize(this.w, this.h);
+  }
   resize(w, h) {
     this.w = w; this.h = h;
     if (this.rt) this.rt.dispose();
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
-    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.aa ? 4 : 0, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: !!this.stencil });
+    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true });
+    if (this._depth) { this.rt.depthTexture = new THREE.DepthTexture(rw, rh); this.rt.depthTexture.type = THREE.FloatType; }
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
-    for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
+    for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.tDepth.value = this.rt.depthTexture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
   }
   // sun: world direction; marks where the sun is on screen and whether it is in view
   sun(camera, dir) {
+    this.sunDir.copy(dir);
     const p = camera.position.clone().addScaledVector(dir, 1000).project(camera);
     const front = camera.getWorldDirection(new THREE.Vector3()).dot(dir) > 0.05;
     const vis = front && Math.abs(p.x) < 1.3 && Math.abs(p.y) < 1.3 && dir.y > -0.02 ? 1 - Math.max(0, Math.max(Math.abs(p.x), Math.abs(p.y)) - 1) / 0.3 : 0;
@@ -169,8 +239,20 @@ export class LookPipeline {
     const lensOn = sp ? this.fx.lensOn(camera, sp.lens) : false;
     if (lensOn) sp.lens.object.visible = false;
     this.r.setRenderTarget(this.rt); this.r.render(scene, camera);
-    const tex = (sp && this.fx.render(scene, camera, this.rt, { lens: sp.lens, lensOn, flare: sp.flare })) || this.rt.texture;
+    let tex = (sp && this.fx.render(scene, camera, this.rt, { lens: sp.lens, lensOn, flare: sp.flare })) || this.rt.texture;
+    // przyciemnienie zakamarków i szybka głębia ostrości — z głębi narysowanej klatki
+    const depth = this.rt.depthTexture, rw = this.rt.width, rh = this.rt.height, dof = this.dof && camera.isPerspectiveCamera !== false ? this.dof : null; let aoTex = null;
+    if (this.ao > 0) { if (!this._ao) this._ao = createScreenAO(this.r); this._ao.resize(rw, rh); aoTex = this._ao.render(depth, camera, { radius: this.aoRadius }); }
+    if (dof) { if (!this._dof) this._dof = createFastDof(this.r); this._dof.resize(rw, rh); tex = this._dof.render({ color: tex, depth, ao: aoTex, aoStrength: this.ao, camera, ...dof }); }
     for (const m of [this.mat, this.matB]) m.uniforms.tColor.value = tex;
+    // cień kontaktowy: tylko przy słońcu nad horyzontem i niezasłoniętym chmurami (bez słońca nie ma czego zasłaniać)
+    const k = this.contact > 0 && !dof ? this.contact * Math.max(0, Math.min(1, (this.sunDir.y + 0.02) / 0.12)) * (this.sunVisible ?? 1) : 0;
+    if (k > 0) { this._sv = (this._sv || new THREE.Vector3()).copy(this.sunDir).transformDirection(camera.matrixWorldInverse); }
+    for (const m of [this.mat, this.matB]) {
+      const u = m.uniforms; u.contact.value = k;
+      u.ao.value = aoTex && !dof ? this.ao : 0; if (aoTex) { u.tAO.value = aoTex; u.aoSize.value.set(...this._ao.size); }
+      if (k > 0 || aoTex) { u.proj.value.copy(camera.projectionMatrix); u.projInv.value.copy(camera.projectionMatrixInverse); if (k > 0) u.sunView.value.copy(this._sv); }
+    }
     this.r.setRenderTarget(target);
     const sz = this.r.getSize(new THREE.Vector2()), W = sz.x, H = sz.y;            // CSS pixels, as setScissor expects
     if (this.split > 0) {

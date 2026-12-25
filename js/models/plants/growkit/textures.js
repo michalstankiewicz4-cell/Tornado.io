@@ -1,10 +1,10 @@
-// GrowKit — tekstury liczone w przeglądarce (bez plików): kora dębu młoda (gładka, oliwkowoszara, przetchlinki)
-// i stara (głębokie podłużne bruzdy, listwy łamane poprzecznie na płyty, porosty na grzbietach) — barwa i mapa normalnych
-// z jednej mapy wysokości; liść dębu szypułkowego (odwrotnie jajowaty, 4–6 par zaokrąglonych płatów, uszka u nasady,
+// GrowKit — tekstury liczone w przeglądarce (bez plików): kora — warstwy z MatKit (js/render/materials/bark.js: dąb
+// młody i stary, lagerstremia, brzoza z grubą korą u nasady), tu z nich tekstury i mapa normalnych z wysokości; liść dębu szypułkowego (odwrotnie jajowaty, 4–6 par zaokrąglonych płatów, uszka u nasady,
 // bardzo krótki ogonek) — jasny w odcieniach szarości (kolor nadaje instancja: wiosna, lato, jesień), z żyłkami w mapie
 // normalnych. Wszystkie wzory powtarzalne (torus), z ziarnem.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { lcg } from '../../../core/rng.js';
+import { barkLayers } from '../../../render/materials/bark.js';   // kora: MatKit
 
 function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
 // szum wartości powtarzalny na torusie o okresie P komórek
@@ -33,51 +33,18 @@ function tex(c, srgb) {
   return t;
 }
 
-let _bark = null;
+// warstwa kory z MatKit → { map, normal } (mapa normalnych z wysokości, siła warstwy — jak dotąd)
+function layerTex(L) {
+  const [c, g] = cnv(L.W, L.H); g.putImageData(new ImageData(L.rgba, L.W, L.H), 0, 0);
+  return { map: tex(c, true), normal: tex(normalFrom(L.height, L.W, L.H, L.ns), false) };
+}
+let _oakBark = null;
 /** Kora dębu: { old: { map, normal }, young: { map, normal } } — stara: kafel 1024 px ≈ 0,25 m obwodu × 0,5 m wzdłuż. */
 export function oakBark() {
-  if (_bark) return _bark;
-  // stara kora
-  const W = 1024, H = 1024, h = new Float32Array(W * H), [c, g] = cnv(W, H), d = g.createImageData(W, H);
-  const n1 = tileNoise(16, 11), n2 = tileNoise(64, 12), n3 = tileNoise(8, 13), nl = tileNoise(12, 14), nc = tileNoise(32, 15);
-  const RIDGES = 5;   // listew na szerokość kafla
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = x / W, v = y / H;
-    const warp = (n3(u * 8, v * 8) - 0.5) * 0.9 + (n1(u * 16, v * 16) - 0.5) * 0.25;
-    const xr = u * RIDGES + warp, col = Math.floor(xr), fr = xr - col;
-    let tri = 1 - Math.abs(fr - 0.5) * 2;                                  // 0 w bruździe, 1 na grzbiecie
-    tri = Math.min(1, Math.max(0, (tri - 0.18) / 0.5)); tri = tri * tri * (3 - 2 * tri);
-    // poprzeczne pęknięcia listew (płyty) — inne w każdej listwie
-    const cr = ((v * 7 + ((col * 0.618) % 1) + (n1(col * 3.1, v * 16) - 0.5) * 0.25) % 1 + 1) % 1;
-    const crack = Math.exp(-Math.pow((cr - 0.5) / 0.035, 2)) * (0.5 + 0.5 * n3(col * 2, v * 8));
-    let hh = tri * (1 - crack * 0.8) + (n2(u * 64, v * 64) - 0.5) * 0.12 + (n1(u * 16, v * 32) - 0.5) * 0.15;
-    h[y * W + x] = hh;
-    // barwa: dno bruzd ciemnobrązowe, grzbiety szare, porosty szarozielone na grzbietach
-    const lich = Math.max(0, nl(u * 12, v * 12) - 0.55) * 2.2 * tri, k = Math.max(0, Math.min(1, hh));
-    let R = 52 + 118 * k, G = 45 + 108 * k, B = 37 + 92 * k;
-    R += (n2(u * 64, v * 64) - 0.5) * 14; G += (n2(u * 64 + 7, v * 64) - 0.5) * 12;
-    R = R * (1 - lich) + 160 * lich; G = G * (1 - lich) + 166 * lich; B = B * (1 - lich) + 128 * lich;
-    const warm = (nc(u * 32, v * 32) - 0.5) * 0.18; R *= 1 + warm; B *= 1 - warm;
-    const o = (y * W + x) * 4; d.data[o] = R; d.data[o + 1] = G; d.data[o + 2] = B; d.data[o + 3] = 255;
-  }
-  g.putImageData(d, 0, 0);
-  const old = { map: tex(c, true), normal: tex(normalFrom(h, W, H, 6), false) };
-  // młoda kora: gładka, oliwkowoszara, podłużne smugi i jasne poprzeczne przetchlinki
-  const w = 512, hy = new Float32Array(w * w), [c2, g2] = cnv(w, w), d2 = g2.createImageData(w, w);
-  const m1 = tileNoise(32, 21), m2 = tileNoise(8, 22), m3 = tileNoise(64, 23);
-  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-    const u = x / w, v = y / w;
-    const streak = m1(u * 32, v * 4) - 0.5, len = m3(u * 64, v * 16);
-    const lent = len > 0.8 ? (len - 0.8) * 5 : 0;
-    const hh = streak * 0.15 + lent * 0.6 + (m2(u * 8, v * 8) - 0.5) * 0.1;
-    hy[y * w + x] = hh;
-    let R = 124 + streak * 26 + (m2(u * 8, v * 8) - 0.5) * 18, G = 120 + streak * 24, B = 100 + streak * 18;
-    R += lent * 70; G += lent * 50; B += lent * 30;
-    const o = (y * w + x) * 4; d2.data[o] = R; d2.data[o + 1] = G; d2.data[o + 2] = B; d2.data[o + 3] = 255;
-  }
-  g2.putImageData(d2, 0, 0);
-  const young = { map: tex(c2, true), normal: tex(normalFrom(hy, w, w, 3), false) };
-  return (_bark = { old, young });
+  if (_oakBark) return _oakBark;
+  const L = barkLayers('oak'), out = {};   // warstwy kory z MatKit (js/render/materials/bark.js)
+  for (const k of Object.keys(L)) out[k] = layerTex(L[k]);
+  return (_oakBark = out);
 }
 
 let _leaf = null;
@@ -128,31 +95,9 @@ let _crapeBark = null;
  *  (stara kora odpada co lato, pod nią jaśniejsza); młode pędy czerwonobrązowe. Ten sam układ co oakBark(). */
 export function crapeBark() {
   if (_crapeBark) return _crapeBark;
-  const W = 1024, h = new Float32Array(W * W), [c, g] = cnv(W, W), d = g.createImageData(W, W);
-  const n1 = tileNoise(6, 31), n2 = tileNoise(12, 32), n3 = tileNoise(48, 33), n4 = tileNoise(4, 34);
-  const COLS = [[226, 212, 186], [182, 112, 66], [150, 146, 134], [128, 136, 112], [204, 150, 104]];
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const u = x / W, v = y / W;
-    // płaty wydłużone wzdłuż pnia: szum rozciągnięty w pionie, progi dzielą korę na plamy
-    const a = n1(u * 6, v * 3 + (n4(u * 4, v * 4) - 0.5) * 0.8), b = n2(u * 12, v * 6);
-    const layer = Math.min(4, Math.floor((a * 0.75 + b * 0.25) * 6.2 - 0.6));
-    const k = Math.max(0, layer), col = COLS[k], edge = Math.abs(((a * 0.75 + b * 0.25) * 6.2 - 0.6) - Math.round((a * 0.75 + b * 0.25) * 6.2 - 0.6));
-    const fine = (n3(u * 48, v * 24) - 0.5);
-    h[y * W + x] = k * 0.06 + fine * 0.05 - Math.exp(-edge * 40) * 0.04;
-    const shade = 1 + fine * 0.12 - Math.exp(-edge * 30) * 0.18;
-    const o = (y * W + x) * 4; d.data[o] = col[0] * shade; d.data[o + 1] = col[1] * shade; d.data[o + 2] = col[2] * shade; d.data[o + 3] = 255;
-  }
-  g.putImageData(d, 0, 0);
-  const old = { map: tex(c, true), normal: tex(normalFrom(h, W, W, 3), false) };
-  const w = 256, hy = new Float32Array(w * w), [c2, g2] = cnv(w, w), d2 = g2.createImageData(w, w), m1 = tileNoise(16, 41), m2 = tileNoise(64, 42);
-  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-    const u = x / w, v = y / w, st = m1(u * 16, v * 4) - 0.5, fine = m2(u * 64, v * 64) - 0.5;
-    hy[y * w + x] = st * 0.1 + fine * 0.05;
-    const o = (y * w + x) * 4; d2.data[o] = 136 + st * 30 + fine * 14; d2.data[o + 1] = 84 + st * 18; d2.data[o + 2] = 62 + st * 12; d2.data[o + 3] = 255;
-  }
-  g2.putImageData(d2, 0, 0);
-  const young = { map: tex(c2, true), normal: tex(normalFrom(hy, w, w, 2), false) };
-  return (_crapeBark = { old, young });
+  const L = barkLayers('crape'), out = {};   // warstwy kory z MatKit (js/render/materials/bark.js)
+  for (const k of Object.keys(L)) out[k] = layerTex(L[k]);
+  return (_crapeBark = out);
 }
 
 let _crapeLeaf = null;
@@ -298,49 +243,14 @@ function pinnateLeaf(o, key, base, T) {
   return out;
 }
 
-let _birch = null;
+let _birchBark = null;
 /** Kora brzozy: stara — biała, z poziomymi czarnymi przetchlinkami (kreski) i łuszczącymi się płatami; młoda — czerwonobrązowa,
  *  z brodawkami; gruba u nasady (rough) — czarna, głęboko spękana. { old, young, rough } jak oakBark(). */
 export function birchBark() {
-  if (_birch) return _birch;
-  const W = 1024, h = new Float32Array(W * W), [c, g] = cnv(W, W), d = g.createImageData(W, W);
-  const n1 = tileNoise(8, 51), n2 = tileNoise(32, 52), n3 = tileNoise(64, 53), nl = tileNoise(16, 54);
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const u = x / W, v = y / W;
-    // przetchlinki: krótkie poziome kreski (wzdłuż obwodu = u), gęste rzędy
-    const row = (v * 26 + (n1(u * 8, v * 8) - 0.5) * 0.6) % 1, lenX = nl(u * 16, Math.floor(v * 26) * 3.7);
-    const lent = Math.exp(-Math.pow((row - 0.5) / 0.05, 2)) * (lenX > 0.62 ? 1 : 0);
-    const peel = n2(u * 32, v * 8), patch = n1(u * 8, v * 2), crack = Math.max(0, n3(u * 64, v * 16) - 0.8) * 4;
-    let R = 232, G = 230, B = 222;
-    R -= (1 - peel) * 18; G -= (1 - peel) * 16; B -= (1 - peel) * 10;
-    if (patch < 0.3) { R -= 30; G -= 28; B -= 22; }                     // starsza, szarawa kora
-    if (peel > 0.82) { R = 214; G = 168; B = 136; }                       // płat odchodzi — pod spodem różowobrązowo
-    const k = Math.min(1, lent * 1.2 + crack * 0.5); R = R * (1 - k) + 30 * k; G = G * (1 - k) + 28 * k; B = B * (1 - k) + 26 * k;
-    h[y * W + x] = -lent * 0.5 - crack * 0.4 + peel * 0.08;
-    const o = (y * W + x) * 4; d.data[o] = R; d.data[o + 1] = G; d.data[o + 2] = B; d.data[o + 3] = 255;
-  }
-  g.putImageData(d, 0, 0);
-  const old = { map: tex(c, true), normal: tex(normalFrom(h, W, W, 4), false) };
-  const w = 256, hy = new Float32Array(w * w), [c2, g2] = cnv(w, w), d2 = g2.createImageData(w, w), m1 = tileNoise(16, 61), m2 = tileNoise(64, 62);
-  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-    const u = x / w, v = y / w, wart = m2(u * 64, v * 64) > 0.78 ? 1 : 0, st = m1(u * 16, v * 4) - 0.5;
-    hy[y * w + x] = wart * 0.4 + st * 0.05;
-    const o = (y * w + x) * 4; d2.data[o] = 118 + st * 20 + wart * 60; d2.data[o + 1] = 70 + st * 12 + wart * 50; d2.data[o + 2] = 52 + st * 8 + wart * 40; d2.data[o + 3] = 255;
-  }
-  g2.putImageData(d2, 0, 0);
-  const young = { map: tex(c2, true), normal: tex(normalFrom(hy, w, w, 3), false) };
-  // gruba kora u nasady: czarne, głęboko spękane płyty, między nimi pasma białej
-  const W3 = 512, h3 = new Float32Array(W3 * W3), [c3, g3] = cnv(W3, W3), d3 = g3.createImageData(W3, W3), q1 = tileNoise(6, 71), q2 = tileNoise(24, 72);
-  for (let y = 0; y < W3; y++) for (let x = 0; x < W3; x++) {
-    const u = x / W3, v = y / W3, xr = u * 6 + (q1(u * 6, v * 3) - 0.5) * 1.2, fr = xr - Math.floor(xr), ridge = 1 - Math.abs(fr - 0.5) * 2;
-    const white = q2(u * 24, v * 6) > 0.72 ? 1 : 0, k = Math.min(1, Math.max(0, (ridge - 0.2) / 0.6));
-    h3[y * W3 + x] = k * 0.6 + (q2(u * 24, v * 24) - 0.5) * 0.1;
-    let R = 34 + 40 * k, G = 32 + 36 * k, B = 30 + 32 * k; if (white && k > 0.5) { R = 196; G = 194; B = 186; }
-    const o = (y * W3 + x) * 4; d3.data[o] = R; d3.data[o + 1] = G; d3.data[o + 2] = B; d3.data[o + 3] = 255;
-  }
-  g3.putImageData(d3, 0, 0);
-  const rough = { map: tex(c3, true), normal: tex(normalFrom(h3, W3, W3, 6), false) };
-  return (_birch = { old, young, rough });
+  if (_birchBark) return _birchBark;
+  const L = barkLayers('birch'), out = {};   // warstwy kory z MatKit (js/render/materials/bark.js)
+  for (const k of Object.keys(L)) out[k] = layerTex(L[k]);
+  return (_birchBark = out);
 }
 
 let _herb = null;
