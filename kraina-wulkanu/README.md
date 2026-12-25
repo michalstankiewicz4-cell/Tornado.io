@@ -24,6 +24,7 @@ np. `py -m http.server` w tym folderze.
 | `src/pogoda.js` | Słońce, Księżyc, temperatura, śnieg, lód, stany pogody |
 | `src/niebo.js` | położenie Słońca i Księżyca, zaćmienia, gwiazdy, gwiazdozbiory, meteory |
 | `src/jezyk.js` | wybór języka i słownik polsko-angielski |
+| `src/morze.js`, `src/fale.js` | stan morza z wiatru i pływy; fale z widma liczone na karcie (FFT) |
 | `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
@@ -42,7 +43,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -55,7 +56,7 @@ Folderu `node_modules` nie wysyłamy.
 
 ## Skala i uproszczenia
 
-- 1 jednostka = 1 metr, X na wschód, Y na północ, Z w górę; szerokość geograficzna 34° N.
+- 1 jednostka = 1 metr, X na wschód, Y na północ, Z w górę; średni poziom morza to Z = 722 i od niego liczone są wysokości n.p.m.; szerokość geograficzna 34° N.
 - Mapa wysokości ma punkt co 12 m. Drobniejsza rzeźba to detal z szumu i tekstur, a nie pomiar.
 - Słońce i Księżyc mają prawdziwą średnicę na niebie, tor z deklinacji i kąta godzinnego, a Księżyc fazę z miesiąca 29,53 dnia.
 - Światło Księżyca jest silniejsze niż w naturze, żeby noc dało się oglądać.
@@ -126,6 +127,20 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Linia jest łamana w czterech skalach, od 430 m do 6,5 m. Z bliska krawędź liczy wzór: ściana z warstwami, pod nią usypisko (do nachylenia
   ok. 33°) z głazami. **Wzory linii i przekroju są w trzech miejscach: `rzezba.py`, `narzedzia/rzezba.mjs` (karta), `src/osobliwosci.js`
   (kamera). Zmieniać razem.** Dalej niż ok. 1 km widać samą mapę 12 m.
+
+## Morze
+
+- Wybrzeże liczy `narzedzia/wypiek/wybrzeze.py` (po `rzezba.py`; bierze mapy z commitu `85f60c8`): linia brzegu, dno o profilu równowagi
+  (głębokość rośnie jak odległość do potęgi 2/3, Dean 1977) z łachą piasku, klif zbudowany jak uskok, wyspy i czas dojścia fali do brzegu.
+- Fale na otwartym morzu powstają z widma JONSWAP: `src/morze.js` liczy z wiatru wysokość znaczącą i okres (rozbieg 300 km), a `src/fale.js`
+  składa z nich powierzchnię transformatą Fouriera na trzech siatkach. Przy wietrze 25 m/s fale mają ok. 7 m, przy orkanie 50 m/s ok. 15 m
+  (wysokość znacząca). Zmierzona na karcie zgadza się z zadaną do kilku procent; sprawdza to `zbadaj()`.
+- Rozkołys z południa jest zawsze, więc przybój nie znika przy bezwietrznej pogodzie.
+- Przy brzegu fale idą z prędkością zależną od głębokości, rosną i łamią się, gdy wysokość przekroczy 0,78 głębokości. To wzór na profil fali,
+  nie symulacja cieczy: grzbiet się nie zawija.
+- Pływy wynikają z położenia Księżyca i Słońca; wzmocnienie do ok. 2,3 m między skrajnymi stanami jest założeniem.
+- Morze zmienia stan w kilkanaście sekund, w naturze trwa to godziny. Kamera unosi się na fali, bo wysokość wody wraca z karty.
+- Rozbryzgi i pył wodny to obrazki wyrzucane, gdy grzbiet dochodzi do skał. Dźwięku morza jeszcze nie ma.
 
 ## Języki
 

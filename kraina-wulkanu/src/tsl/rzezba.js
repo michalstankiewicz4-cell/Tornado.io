@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, float, floor, mix, vec2, mul, vec4, dot, If, abs, pow, max, sub, add, vec3, min, clamp, div, sin, select, smoothstep, length } from 'three/tsl';
+import { Fn, float, floor, mix, vec2, mul, vec4, dot, If, abs, pow, max, sub, add, vec3, min, clamp, div, sin, select, Loop, length, smoothstep } from 'three/tsl';
 import { h2, vn } from './szum.js';
 import { hgt } from './teren.js';
 
@@ -89,6 +89,22 @@ export const usQ = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 	} );
 
+	d.assign( p.sub( vec2( 13000., - 16700. ) ) );
+	a.assign( dot( d, vec2( 0.994881, 0.101056 ) ) );
+	b.assign( dot( d, vec2( - 0.101056, 0.994881 ) ) );
+
+	If( abs( a ).lessThan( 5600. ).and( abs( b ).lessThan( 230. ) ), () => {
+
+		f.assign( b.sub( usF( a, 41. ) ) );
+
+		If( abs( f ).lessThan( abs( o.x ) ), () => {
+
+			o.assign( vec4( f, mul( 30., pow( max( sub( 1., a.mul( a ).div( 31360000. ) ), 0. ), 0.6 ) ), 41., a ) );
+
+		} );
+
+	} );
+
 	return o;
 
 }, { p: 'vec2', return: 'vec4' } );
@@ -115,6 +131,12 @@ export const usV = /*@__PURE__*/ Fn( ( [ s ] ) => {
 
 	} );
 
+	If( abs( s.sub( 41. ) ).lessThan( .5 ), () => {
+
+		o.assign( vec2( - 0.101056, 0.994881 ) );
+
+	} );
+
 	return o;
 
 }, { s: 'float', return: 'vec2' } );
@@ -124,6 +146,12 @@ export const usV = /*@__PURE__*/ Fn( ( [ s ] ) => {
 export const usT = /*@__PURE__*/ Fn( ( [ u ] ) => {
 
 	const k = float( add( .30, mul( .32, vn( vec2( u.w.mul( .021 ).add( 3. ), u.z ) ) ) ) ).toVar();
+
+	If( abs( u.z.sub( 41. ) ).lessThan( .5 ), () => {
+
+		k.mulAssign( .35 );
+
+	} );
 
 	return vec3( k, mul( .10, u.y ).add( .4 ), k.mul( u.y ).div( .66 ) );
 
@@ -153,14 +181,59 @@ export const usS = /*@__PURE__*/ Fn( ( [ p, u ] ) => {
 
 }, { p: 'vec2', u: 'vec4', return: 'float' } );
 
-export const usH = /*@__PURE__*/ Fn( ( [ p, u, b ] ) => {
+/* skaly w przyboju pod klifem: komorki 24 m, wysokosc nad dnem */
 
+export const skl = /*@__PURE__*/ Fn( ( [ p, u ] ) => {
+
+	If( abs( u.z.sub( 41. ) ).greaterThan( .5 ).or( u.x.greaterThan( - 9. ) ).or( u.x.lessThan( - 98. ) ), () => {
+
+		return 0.;
+
+	} );
+
+	const g = vec2( p.div( 24. ) ).toVar();
+	const c = vec2( floor( g ) ).toVar();
+	const o = float( 0. ).toVar();
+
+	Loop( { start: 0, end: 3, name: 'j' }, ( { j } ) => {
+
+		Loop( 3, ( { i } ) => {
+
+			const e = vec2( c.add( vec2( float( i ).sub( 1. ), float( j ).sub( 1. ) ) ) ).toVar();
+			const a = float( h2( e.add( 3. ) ) ).toVar(), b = float( h2( e.mul( 1.7 ).add( 11. ) ) ).toVar(), k = float( h2( e.mul( 2.3 ).add( 29. ) ) ).toVar();
+
+			If( k.lessThan( .52 ), () => {
+
+				const d = vec2( p.sub( e.add( .25 ).add( mul( .5, vec2( a, b ) ) ).mul( 24. ) ) ).toVar();
+				const r = float( add( 3.2, mul( 8., k ) ).mul( add( 1., mul( .55, vn( p.div( 3.7 ).add( a.mul( 9. ) ) ).sub( .5 ) ) ).add( mul( .25, vn( p.div( 1.3 ) ).sub( .5 ) ) ) ) ).toVar();
+				const x = float( length( d.mul( vec2( 1., 1.25 ) ) ).div( r ) ).toVar();
+
+				If( x.lessThan( 1. ), () => {
+
+					o.assign( max( o, add( 2.4, mul( 5.4, b ) ).mul( smoothstep( 1., .62, x ) ).mul( add( .38, mul( .62, sub( 1., abs( mul( 2., vn( p.div( 4.3 ).add( b.mul( 7. ) ) ) ).sub( 1. ) ) ) ) ).add( mul( .30, vn( p.div( 1.4 ) ) ) ).sub( mul( .10, x ) ) ) ) );
+
+				} );
+
+			} );
+
+		} );
+
+	} );
+
+	return o.mul( smoothstep( - 9., - 17., u.x ) ).mul( smoothstep( - 98., - 84., u.x ) ).mul( smoothstep( 4., 16., u.y ) );
+
+}, { p: 'vec2', u: 'vec4', return: 'float' } );
+
+export const usH = /*@__PURE__*/ Fn( ( [ p, u, b0 ] ) => {
+
+	const b = vec2( b0 ).toVar();
+	b.y.addAssign( skl( p, u ) );
 	const s = float( usS( p, u ) ).toVar();
 	const k = float( smoothstep( .02, .10, s ).mul( smoothstep( .62, .40, s ) ).mul( min( u.y.div( 12. ), 1. ) ) ).toVar();
 
 	return mix( b.y, b.x, s ).add( k.mul( vn( p.div( 3.1 ) ).sub( .5 ).mul( 1.1 ).add( vn( p.div( 1.1 ) ).sub( .5 ).mul( .45 ) ) ) );
 
-}, { p: 'vec2', u: 'vec4', b: 'vec2', return: 'float' } );
+}, { p: 'vec2', u: 'vec4', b0: 'vec2', return: 'float' } );
 
 export const usI = /*@__PURE__*/ Fn( ( [ u ] ) => {
 

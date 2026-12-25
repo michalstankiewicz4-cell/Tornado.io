@@ -1,5 +1,12 @@
 # Zmiany — Kraina wulkanu
 
+## 0.8.0 — 2026-12-25
+- Morze na południu krainy: szósta grupa miejsc „Morze” (plaża, przybój, klif, fale o skały, ujście rzeki, cisza, sztorm, orkan).
+- Fale w prawdziwej skali z widma, od ciszy po orkan; lista „Stan morza” albo stan według pogody. Nowa pogoda „Sztorm”.
+- Przybój, dobieg fali na plaży, mokry piasek, piana, smugi piany, pył wodny, rozbryzgi o skały pod klifem.
+- Pływy z położenia Księżyca i Słońca; w okienku nowy wiersz „Morze”.
+- Wysokości n.p.m. liczone od poziomu morza: wulkan ma teraz 2618 m, wcześniej 3340 m. Kształt gór się nie zmienił.
+
 ## 0.7.0 — 2026-12-25
 - Uskoki: teren przesunięty w pionie i w bok wzdłuż łamanej linii, z poszarpaną krawędzią, warstwami w ścianie i usypiskiem.
 - Teren pagórkowaty na północ od wulkanu, przecięty jednym z uskoków.

@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, bool, pow, abs, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
-import { uO, uK_l, uN_l, uBi_l, hL, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
+import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, bool, abs, pow, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
+import { uO, uK_l, uN_l, uBi_l, hL, uMz, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
 import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
 import { pgM, usQ, usI, usT, usH, usB } from './rzezba.js';
@@ -117,6 +117,12 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 
 		} );
 
+		If( abs( uq.z.sub( 41. ) ).lessThan( .5 ).and( uq.x.lessThan( 14. ) ), () => {
+
+			return r_;
+
+		} );
+
 		const to = float( smoothstep( .35, .95, x ).mul( smoothstep( 1.9, 1.1, x ) ) ).toVar();
 		den.assign( mix( den, .88, to ) );
 		sz.mulAssign( add( 1., mul( .7, to ) ) );
@@ -141,6 +147,12 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	If( ui, () => {
 
 		z.assign( usH( p, uq, usB( p, uq ) ) );
+
+	} );
+
+	If( p.y.lessThan( - 9800. ).and( z.lessThan( uMz.y.add( 1.6 ) ) ).and( ui.and( uq.z.greaterThan( 40.5 ) ).and( uq.z.lessThan( 41.5 ) ).not() ).and( p.x.greaterThan( - 6000. ) ), () => {
+
+		return r_;
 
 	} );
 

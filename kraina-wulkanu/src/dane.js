@@ -24,6 +24,8 @@ export const uZi = v4(9), uZm = v2(9), uSl = v4(1), uGr = v4(), uHl = uniform(0)
 export const uWn = v2(), [uWa0, uWa1, uWa2, uWb0, uWb1, uWb2, uWc0, uWc1, uWc2, uWe0, uWe1, uWe2] = Array.from({ length: 12 }, () => v4(0, 0, 0, 1)), uCy = v4();
 /* niebo: część Słońca niezasłonięta w zaćmieniu, promień tarczy Księżyca, noc (gwiazdy), zorza (siła, czerwień), meteor (głowa i jasność, ogon) */
 export const uEc = uniform(1), uMr = uniform(.00452), uNb = uniform(0), uZo = v2(), uMe0 = v4(), uMe1 = v4();
+/* morze: poziom teraz, poziom średni, dobieg na plaży, wysokość fali przy brzegu; cykl fali przyboju, okres, wysokość znacząca, wiatr; fala wiatrowa i rozkołys (Hs, Tp, kierunek); przesunięcie poziome, progi piany, smugi */
+export const uMz = v4(722, 722, .5, 1), uMs = v4(0, 11, 1, 4), uMg0 = v4(.4, 3, 1, 0), uMg1 = v4(1, 11, 0, 1), uMk0 = v4(1, .2, .2, 0);
 /* ekspozycja liczona i trzymana na karcie */
 export const bufEx = instancedArray(1, 'float'), uEx = storage(bufEx.value, 'float', 1).toReadOnly().element(0);
 
@@ -39,6 +41,7 @@ export const M = {
 	H: mapa(4096, 8192, R32), Ha: mapa(3072, 5120, R32), Hw: mapa(2048, 2048, R32), W: mapa(1024, 2048, R32),
 	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 3 }), D: mapa(512, 512, { mip: true, rep: true, d: 7 }),
 	S0: mapa(2048, 4096, R32), S1: mapa(2048, 4096, R32), Sw0: mapa(2048, 2048, R32), Sw1: mapa(2048, 2048, R32), S2: mapa(2048, 4096, R32), Sw2: mapa(2048, 2048, R32), Ln: mapa(1024, 1024, { ...F16, mip: true }),
+	Fd: mapa(256, 256, { ...F16, mip: true, rep: true, d: 3 }), Fs: mapa(256, 256, { ...F16, mip: true, rep: true, d: 3 }), Br: mapa(2048, 608, R32),
 	Tr: mapa(256, 64, F16), Ms: mapa(32, 32, F16), Ir: mapa(256, 2, F16), At: mapa(256, 68, F16),
 	V: mapa(192, 112, { d: 160, v3: true }), Q: mapa(48, 28, { d: 40, v3: true }), L: mapa(96, 56, { d: 80, v3: true }), Nz: mapa(96, 96, { d: 96, v3: true, rep: true }),
 };
@@ -46,6 +49,7 @@ export const M = {
 const pusta = (f16) => { const t = new THREE.DataTexture(f16 ? new Uint16Array(4) : new Uint8Array(4), 1, 1, THREE.RGBAFormat, f16 ? THREE.HalfFloatType : THREE.UnsignedByteType); t.minFilter = t.magFilter = L; t.needsUpdate = true; return t; };
 export const uT = texture(M.At), uM = texture(M.Ms), uN = texture(M.N), uNw = texture(M.Nw), uK = texture(M.K), uD = texture(M.D), uBi = texture(M.Bi), uLn = texture(M.Ln), uLv = texture(pusta()), uNu = texture(pusta()), uOr = texture(pusta());
 export const uH = texture(M.H), uHa = texture(M.Ha), uHw = texture(M.Hw), uW = texture(M.W), uS = texture(M.S2), uSs = texture(M.Sw2);
+export const uFd = texture(M.Fd), uFs = texture(M.Fs), uBr = texture(M.Br);
 export const uV = texture3D(M.V), uQ = texture3D(M.Q), uL = texture3D(M.L), uNz = texture3D(M.Nz);
 /* jedna tekstura na obie jaskinie, dane wpisywane w miejsce (podmiana całej tekstury 3D nie dociera do gotowych materiałów) */
 export const POLE = [256, 128, 88], pole = new Uint8Array(POLE[0] * POLE[1] * POLE[2]).fill(255), poleT = new THREE.Data3DTexture(pole, ...POLE); poleT.format = THREE.RedFormat; poleT.type = THREE.UnsignedByteType; poleT.colorSpace = THREE.NoColorSpace; poleT.minFilter = poleT.magFilter = L; poleT.unpackAlignment = 1; poleT.needsUpdate = true; export const uJs = texture3D(poleT);
@@ -68,6 +72,7 @@ const dwu = (t, w, h, nazwa) => Fn(([uv]) => {
 	return mix(mix(g(0, 0), g(1, 0), f.x), mix(g(0, 1), g(1, 1), f.x), f.y);
 }).setLayout({ name: nazwa, type: 'float', inputs: [{ name: 'uv', type: 'vec2' }] });
 export const hL = dwu(uW, 1024, 2048, 'hL'), hS = dwu(uS, 2048, 4096, 'hS'), hSw = dwu(uSs, 2048, 2048, 'hSw'), hW0 = dwu(uHw, 2048, 2048, 'hW0');
+const hBr = dwu(uBr, 2048, 608, 'hBr'); export const uBr_l = (u) => hBr(u), uFd_l = (u, k, l) => uFd.sample(u).depth(int(k)).level(l), uFd_g = (u, k, x, y) => uFd.sample(u).depth(int(k)).grad(x, y), uFs_l = (u, k, l) => uFs.sample(u).depth(int(k)).level(l), uFs_g = (u, k, x, y) => uFs.sample(u).depth(int(k)).grad(x, y);
 /* poziomy 1.. leżą obok siebie w jednym atlasie */
 const poziom = (t, W, H, ox, base, dol, nazwa) => Fn(([uv, l]) => {
 	const s = pow(.5, l).toVar(), sz = vec2(W, H).mul(s).toVar(), o = vec2(l.greaterThan(1.5).select(float(ox), 0), l.greaterThan(1.5).select(float(base).sub(float(base * 4).mul(s)), 0).add(dol)).toVar(), q = uv.mul(sz).sub(.5).toVar(), a = floor(q).toVar(), f = fract(q).toVar(), g = (x, y) => t.load(ivec2(clamp(a.add(vec2(x, y)), vec2(0), sz.sub(1)).add(o))).r;

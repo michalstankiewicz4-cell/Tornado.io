@@ -5,10 +5,11 @@ na tę listę, dojdzie osobno.
 
 ## Do zrobienia
 
-### 5. Morze (zlecenie z 2026-12-25)
+### 5. Rozpadlina i spękana ziemia (zlecenie z 2026-12-25, następne w kolejności)
 
-- [ ] Morze ze stanami od ciszy po sztorm, fale w prawdziwej skali
-- [ ] Wybrzeże: plaża, klify, przybój, pływy
+- [ ] Rozpadlina: teren rozerwany na dwie części, między nimi ciemna przepaść; brzegi osypane, linia kręta, dalej zwęża się do pęknięcia
+      (według zdjęcia właściciela). To osobna forma obok uskoku, który zostaje
+- [ ] Spękana sucha ziemia z prawdziwą głębokością szczelin (dziś pęknięcia są tylko rysunkiem w błocie i na północnej równinie)
 
 ### 6. Rzeki i wodospady (zlecenie z 2026-12-25)
 
@@ -52,6 +53,11 @@ na tę listę, dojdzie osobno.
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Morze (2026-12-25)
+- [x] Fale z widma w prawdziwej skali: cisza, lekka fala, morze wzburzone, sztorm, orkan, albo według wiatru z pogody
+- [x] Wybrzeże: plaża z dobiegiem fali, przybój, klif, ujście rzeki, wyspy, pływy z położenia Księżyca i Słońca
+- [x] Woda rozbijająca się o skały i pył wodny zrywany z grzbietów
 
 ### Uskoki i pagórki (2026-12-25)
 - [x] Uskoki: przesunięcie w pionie i w bok, łamana linia, poszarpana krawędź, warstwy, usypisko z głazami

@@ -13,10 +13,11 @@ def page(b,w,h,fixed=True,te=760,limit=600):
     pg=b.new_page(viewport={'width':w,'height':h}); pg.route('**/*',route); n=[0]
     def log(m):
         if m.type in('error','warning') and 'net::ERR' not in m.text and n[0]<4: n[0]+=1; print('LOG',m.type,m.text[:1500],flush=True)
-    pg.on('console',log); pg.on('pageerror',lambda e:print('ERR',str(e)[:900],flush=True))
+    pg.on('console',log); bl=[]; pg.on('pageerror',lambda e:(bl.append(1),print('ERR',str(e)[:900],flush=True)))
     if fixed: pg.add_init_script(f'window.__fixed=true;window.__te={te}')
     t=time.time(); pg.goto('https://x.test/index.html'+os.environ.get('PYT','?lang=pl'),wait_until='commit')
     while time.time()-t<limit:
+        if bl: os._exit(1)
         s=pg.evaluate("document.getElementById('lt')?document.getElementById('lt').textContent:''")
         if s in('Gotowe','Ready') or s.startswith(('Nie uda','Could')): break
         if s!=getattr(page,'o',''): page.o=s; print('  ',round(time.time()-t,1),s,flush=True)

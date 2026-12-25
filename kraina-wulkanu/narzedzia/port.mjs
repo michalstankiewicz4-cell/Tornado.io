@@ -7,7 +7,7 @@ if(process.argv[2]==='dump'){ console.log(names.join(' ')); if(process.argv[3]) 
 export const miss=[]; const R=(s,a,b,n=1)=>{ const c=s.split(a).length-1; if(c!==n) miss.push([c,n,a.slice(0,90)]); return s.split(a).join(b); };
 // --- wspolne przeksztalcenia ---
 const args=(s,i)=>{ let d=0,o=[],b=i; for(let k=i;;k++){ const c=s[k]; if(c==='('||c==='[') d++; else if((c===')'&&d===0)){ o.push(s.slice(b,k)); return [o,k]; } else if(c===')'||c===']') d--; else if(c===','&&d===0){ o.push(s.slice(b,k)); b=k+1; } } };
-const ARR=new Set(['uD','uBi']);
+const ARR=new Set(['uD','uBi','uFd','uFs']);
 export function calls(s){ const re=/\b(textureLod|textureGrad|texelFetch|texture|tl)\(/g; let m; while((m=re.exec(s))){ const [a,e]=args(s,m.index+m[0].length); const t=a[0].trim(); let r; const uv=a[1]; if(m[1]==='tl') r=`${{uH:'hH',uHw:'hW',uWl:'hL',uS:'hS',uSw:'hSw'}[t]}(${uv}${t==='uH'||t==='uHw'?','+a[2]:''})`; else { let u=[uv]; if(ARR.has(t)){ const q=uv.trim(); if(!q.startsWith('vec3(')) throw new Error('warstwa '+q); const [z]=args(q,5); u=z.length===2?[z[0],z[1]]:[`vec2(${z[0]},${z[1]})`,z[2]]; } const k={texture:'s',textureLod:'l',textureGrad:'g',texelFetch:'f'}[m[1]]; r=`${t}_${k}(${[...u,...a.slice(2)].join(',')})`; } s=s.slice(0,m.index)+r+s.slice(e+1); re.lastIndex=m.index+r.indexOf('(')+1; } return s; }
 const strip=(s)=>s.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\b(uniform|in|out|flat|layout\([^)]*\) (in|out|uniform))\s+[^;(){}]*;/g,'').replace(/precision[^;]*;/g,'');
 let atm=strip(G.ATM+G.TR+G.MSS+G.AIR.slice(G.AIR.indexOf('vec3 irr(')));
