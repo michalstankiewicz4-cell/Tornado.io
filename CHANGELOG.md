@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.140.1 — 2026-12-25
+- „Pikselowy spacer”: w 0.140.0 trafiła tu starsza kopia. Teraz jest aktualna wersja artefaktu: kamera idzie za bohaterem albo stoi (przycisk
+  „Zablokuj kamerę”), większa łąka z lasem dookoła, „Przetestuj animację” pokazuje klatki z arkusza w grze.
+
 ## 0.140.0 — 2026-12-25
 - „Pikselowy spacer” (`pokazy/pikselowy-spacer/`, prośba właściciela): pikselowy bohater na łące, ruch i zamach mieczem, ustawienia cieni i pikseli,
   generator przezroczystego arkusza PNG (4, 8, 12 albo 16 kierunków). Na globie w Kioto, w widoku „UI” i w menu; otwiera się w nowej karcie.

@@ -250,8 +250,8 @@ window.GameLabCatalog =
       "name": "Pixel walk",
       "namePl": "Pikselowy spacer",
       "doc": "pokazy/README.md",
-      "desc": "A small pixel-art hero on a meadow seen from above. The left button makes him walk, the right one swings his sword. The panels change shadows, size and pixels, and a generator makes a transparent PNG sprite sheet in 4, 8, 12 or 16 directions.",
-      "descPl": "Mały pikselowy bohater na łące widzianej z góry. Lewy przycisk prowadzi go po trawie, prawy to zamach mieczem. Panele zmieniają cienie, wielkość i piksele, a generator robi przezroczysty arkusz PNG w 4, 8, 12 lub 16 kierunkach.",
+      "desc": "A small pixel-art hero on a meadow seen from above. The left button makes him walk, the right one swings his sword. The camera follows him or stays put. The panels change shadows, size and pixels, and a generator makes a transparent PNG sprite sheet in 4, 8, 12 or 16 directions and tests it in the game.",
+      "descPl": "Mały pikselowy bohater na łące widzianej z góry. Lewy przycisk prowadzi go po trawie, prawy to zamach mieczem. Kamera idzie za nim albo stoi. Panele zmieniają cienie, wielkość i piksele, a generator robi przezroczysty arkusz PNG w 4, 8, 12 lub 16 kierunkach i testuje go w grze.",
       "kind": "lab",
       "kit": "WebGL 2",
       "phrases": [

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Pikselowy spacer</title>
 <meta name="claude:search" content="Pikselowa postać na łące widzianej ukośnie z góry. Lewy przycisk myszy prowadzi bohatera we wskazane miejsce, prawy wykonuje zamach mieczem. Panele zmieniają cienie, wielkość i piksele, a generator tworzy przezroczysty arkusz PNG z animacjami w 4, 8, 12 lub 16 kierunkach. Pixel art character demo, sprite sheet generator, top-down RPG.">
-<meta name="description" content="Mały pikselowy człowiek widziany ukośnie z góry idzie po trawie tam, gdzie klikniesz. Kamera stoi, Słońce świeci z góry od lewej pod kątem 45 stopni. Materiały i światło liczone metodą PBR w WebGL 2.">
+<meta name="description" content="Mały pikselowy człowiek widziany ukośnie z góry idzie po trawie tam, gdzie klikniesz. Kamera stoi albo idzie za nim, Słońce świeci z góry od lewej pod kątem 45 stopni. Materiały i światło liczone metodą PBR w WebGL 2.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#4d7a2c}
@@ -27,6 +27,7 @@ details:not([open]){width:auto}
 .r{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px 14px}
 .o i,.b i{position:absolute;inset-inline-end:calc(100% + 10px);inset-block-start:0;z-index:2;width:230px;box-sizing:border-box;padding:9px 12px;background:#fff6d8f7;color:#231c08;font-style:normal;font-weight:500;font-size:13.5px;pointer-events:none;display:none}
 .o:hover i,.o:focus-within:has(:focus-visible) i,.b:hover i,.b:has(:focus-visible) i{display:block}
+#g2{grid-template-columns:1fr;padding-bottom:2px}#kb{display:block;width:100%;min-height:42px;margin:0;border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}#kb:hover{background:#2b3f1c}#kb[aria-pressed=true]{background:#c98a1c;border-color:#c98a1c}
 #ex{inset-block:auto 12px;inset-inline:12px auto}
 #ex .o i,#ex .b i{inset-inline:calc(100% + 10px) auto}
 #ex fieldset{margin:0;padding:6px 14px 8px;border:0;position:relative}#ex legend{padding:0 0 6px}
@@ -44,11 +45,16 @@ dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:20px;line-
 #sv{overflow:auto;max-height:58vh;background:repeating-conic-gradient(#ffffff 0 25%,#d9dccf 0 50%) 0 0/20px 20px}#sv img{display:block;max-width:100%;margin:auto;image-rendering:pixelated}
 #dt{margin:10px 0 14px;white-space:pre-line;overflow-wrap:anywhere}.t{display:flex;flex-wrap:wrap;gap:10px}.t button{width:auto;min-width:130px;padding:0 20px;min-height:44px}
 #ds:not(:empty){margin-block-start:12px;color:#ffe08a}
-#cl{border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}
+dialog[open]{display:flex;flex-direction:column;overflow:hidden}dialog>*{flex:none}#sv{flex:0 1000 auto;min-height:110px;overflow-y:scroll}#dt{flex:0 1 auto;min-height:3em;overflow:auto;scrollbar-width:none}      /* okno mieści się w całości, przewija się arkusz */
+#sv::-webkit-scrollbar{width:18px;height:18px}#sv::-webkit-scrollbar-track,#sv::-webkit-scrollbar-corner{background:#2b3f1c}#sv::-webkit-scrollbar-thumb{background:#ffd257;border:3px solid #2b3f1c}#sv::-webkit-scrollbar-thumb:hover{background:#ffe08a}@supports not selector(::-webkit-scrollbar){#sv{scrollbar-color:#ffd257 #2b3f1c}}
+#tr:disabled{opacity:.45;cursor:default}#tr:not(:disabled):hover{background:#2b3f1c}
+#cl,#tt,#tr,#tk{border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}#tt:hover,#tk:hover{background:#2b3f1c}
+#te{position:fixed;inset-block-start:12px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:min(calc(100vw - 24px),420px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#16210fe8;color:#f3f6e4;font:600 14px/1.35 ui-monospace,Consolas,Menlo,monospace}#te[hidden]{display:none}#tk{flex:none;min-height:40px;padding:0 14px}
+@media(max-width:1060px),(max-height:680px){#te{inset-block:auto 12px;inset-inline:auto 12px;max-width:min(calc(100vw - 24px),360px)}}@media(max-width:640px){#te{inset-block-end:64px}}
 @media(max-width:640px){#kl:has(~#ex[open]),body:has(#pn[open]) #kl{display:none}}
 @media(pointer:coarse){#kl{display:none}}
 @media(max-height:680px) and (min-width:641px){body:has(#ex[open]) #kl{inset-inline-start:324px}}
-@media(max-height:600px){details{max-height:calc(100vh - 24px);overflow:auto}}
+details.lo{overflow:auto;scrollbar-width:none}
 @media(max-width:600px){#ex .o i,#ex .b i{inset-inline:14px;inset-block:auto 100%}.o i,.b i{inset-inline:14px;width:auto;inset-block-start:100%}}
 </style>
 </head>
@@ -62,24 +68,27 @@ dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:20px;line-
 <label class="o"><span>Wielkość bohatera</span><output id="v3" for="o3"></output><input type="range" id="o3" min="50" max="250" step="5" value="100" aria-describedby="t3"><i id="t3" role="tooltip">Zmienia tylko bohatera, otoczenie zostaje takie samo. Większy robi dłuższe kroki, więc idzie szybciej.</i></label>
 <label class="o"><span>Piksele bohatera</span><output id="v4" for="o4"></output><input type="range" id="o4" min="1" max="8" step="1" aria-describedby="t4"><i id="t4" role="tooltip">Wielkość jednego kwadracika, z których składa się bohater, w pikselach ekranu. Mniej to więcej szczegółów, więcej to grubszy pixel art.</i></label>
 <label class="o"><span>Piksele całości</span><output id="v5" for="o5"></output><input type="range" id="o5" min="1" max="8" step="1" aria-describedby="t5"><i id="t5" role="tooltip">Wielkość kwadracików całego obrazu. Bohater zmienia się razem z resztą, potem możesz go ustawić osobno.</i></label>
+<div class="r" id="g2"><div class="b"><button id="kb" type="button" aria-pressed="true" aria-describedby="t10">Zablokuj kamerę</button><i id="t10" role="tooltip">Zablokowana kamera stoi w miejscu. Odblokowana idzie za bohaterem i trzyma go na środku ekranu.</i></div></div>
 <div class="r"><div class="b"><button id="my" type="button" aria-describedby="t7">Twoje</button><i id="t7" role="tooltip">Te ustawienia chyba robią styl twojej gry</i></div>
 <div class="b"><button id="re" type="button" aria-describedby="t6">Przywróć</button><i id="t6" role="tooltip">Cofa wszystkie sześć ustawień do wartości początkowych.</i></div></div>
 </details>
 <dl id="kl" hidden><dt>PPM</dt><dd>atak</dd><dt>LPM</dt><dd>ruch</dd></dl>
 <details id="ex" hidden open><summary>Arkusz PNG</summary>
-<fieldset class="o"><legend>Animacja</legend><div class="c" id="an"><label><input type="checkbox" value="stoi">Stoi</label><label><input type="checkbox" value="idzie" checked>Idzie</label><label><input type="checkbox" value="atak">Atak</label></div><i role="tooltip">Możesz zaznaczyć kilka. Każda animacja w każdym kierunku to osobny wiersz arkusza.</i></fieldset>
+<fieldset class="o"><legend>Animacja</legend><div class="c" id="an"><label><input type="checkbox" value="stoi" checked>Stoi</label><label><input type="checkbox" value="idzie" checked>Idzie</label><label><input type="checkbox" value="atak" checked>Atak</label></div><i role="tooltip">Możesz zaznaczyć kilka. Każda animacja w każdym kierunku to osobny wiersz arkusza.</i></fieldset>
 <fieldset class="o"><legend>Ilość kierunków</legend><div class="c" id="il"><label><input type="radio" name="il" value="4">4</label><label><input type="radio" name="il" value="8" checked>8</label><label><input type="radio" name="il" value="12">12</label><label><input type="radio" name="il" value="16">16</label></div><i role="tooltip">Na ile równych części dzielimy pełny obrót. Zmiana zaznacza od nowa wszystkie kierunki.</i></fieldset>
 <fieldset class="o"><legend>Kierunek</legend><div class="c" id="ki"></div><i role="tooltip">W którą stronę patrzy bohater. Środkowy przycisk zaznacza albo odznacza wszystkie.</i></fieldset>
 <label class="o"><span>Liczba klatek</span><output id="v6" for="o6">12</output><input type="range" id="o6" min="2" max="24" step="1" value="12" aria-describedby="t8"><i id="t8" role="tooltip">Ile klatek ma jedna animacja w jednym kierunku. Więcej to płynniejszy ruch i większy plik.</i></label>
 <div class="r" id="g1"><div class="b"><button class="w" id="ge" type="button" aria-describedby="t9">Generuj arkusz</button><i id="t9" role="tooltip">Rysuje samego bohatera na przezroczystym tle, w wielkości i pikselach z ustawień po prawej.</i></div></div>
 </details>
-<dialog id="dg" aria-labelledby="dh"><h2 id="dh">Arkusz gotowy</h2><div id="sv" tabindex="0"><img id="im" alt="Arkusz klatek animacji bohatera"></div><p id="dt"></p><div class="t"><button class="w" id="sa" type="button">Zapisz</button><button id="cl" type="button">Zamknij</button></div><div id="ds" role="status"></div></dialog>
+<dialog id="dg" aria-labelledby="dh"><h2 id="dh">Arkusz gotowy</h2><div id="sv" tabindex="0"><img id="im" alt="Arkusz klatek animacji bohatera"></div><p id="dt"></p><div class="t"><button class="w" id="sa" type="button">Zapisz</button><button id="tt" type="button">Przetestuj animację</button><button id="tr" type="button" disabled>Przywróć animację</button><button id="cl" type="button">Zamknij</button></div><div id="ds" role="status"></div></dialog>
+<div id="te" hidden><span id="tn" role="status"></span><button id="tk" type="button">Przywróć animację</button></div>
 <p id="h" class="off" role="status"></p>
 
 <!-- Wspólne dla shaderów: kamera, Słońce, model światła PBR -->
 <script type="x-shader" id="common">#version 300 es
 precision highp float; precision highp int;
 uniform float S;                                     // pikseli na metr (dobrane do okna)
+uniform ivec2 uWr; ivec2 wr(ivec2 p){ return ((p%uWr)+uWr)%uWr; }   // miejsce w świecie -> miejsce na zawijanej mapie tła
 const float PI=3.14159265;
 const float ST=.669131, CT=.743145;                  // kamera stoi i patrzy z góry pod kątem 42°
 const vec3 V=vec3(0.,ST,CT);                         // kierunek do kamery (X w prawo, Y w górę, Z do widza)
@@ -234,7 +243,7 @@ void main(){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); o=vec4(0.); if(q.a<
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform vec2 uOff; uniform sampler2D uT,uN,uS_,uK2; uniform vec4 uW;   // uW — stopy na mapie tła, skala, cienie otoczenia
 void main(){ ivec2 ip=ivec2(gl_FragCoord.xy); vec4 q=texelFetch(uT,ip,0),g=texelFetch(uN,ip,0); o0=o1=vec4(0.); if(q.a<.5) return; vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; float t=(q.r*255.*256.+q.g*255.)/65535.*4.2,id=floor(q.b*160.+.5)/10.;
   vec3 W=vec3(s.x,s.y*CT,-s.y*ST)+V*(2.2-t),N=wor(normalize(g.xyz*2.-1.)); if(dot(N,V)<.05) N=normalize(N+V*.2); M m=mat_(loc(W),id+.001);
-  vec3 e=W-L*(W.y/L.y); float sh=texelFetch(uS_,ip,0).r*mix(1.,texelFetch(uK2,ivec2(uW.xy+vec2(e.x,-e.z*ST)*uW.z),0).b,uW.w);            // cień własny i cień drzew
+  vec3 e=W-L*(W.y/L.y); float sh=texelFetch(uS_,ip,0).r*mix(1.,texelFetch(uK2,wr(ivec2(floor(uW.xy+vec2(e.x,-e.z*ST)*uW.z))),0).b,uW.w);            // cień własny i cień drzew
   vec3 c=pbr(m.a,m.r,m.m,N,sh,g.a,m.s); if(id>2.9&&id<3.9||id>8.9&&id<9.9) c+=m.a*pow(1.-max(dot(N,V),0.),3.)*(SKY+SUN*.25*sh)*1.6;   // meszek wełny
   o0=vec4(tone(c*1.06),1.); o1=vec4(q.b,t/4.2,0.,1.); }
 </script>
@@ -245,11 +254,11 @@ void main(){ if(uSS==1){ o0=texelFetch(uA,ivec2(gl_FragCoord.xy),0); o1=texelFet
 
 <!-- Tło: liczone raz na rozmiar okna -->
 <script type="x-shader" id="fsBack">
-layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform vec2 uR; uniform float uF,uSw; uniform vec4 uTr[56];   // uSw — cienie włączone
+layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform vec2 uOf; uniform float uF,uSw; uniform vec4 uTr[56];   // uOf — przesunięcie kafelka w świecie, uSw — cienie włączone
 
 /* kula liści: środek względem podstawy pnia (metry) i promień; ujemny rozmiar = krzak */
 vec4 blob(vec4 t,int j){ float g=t.w*17.+float(j),a=h1(g)*6.283,q=sqrt(h1(g+.5)),k=h1(g+.7),s=abs(t.z); if(t.z<0.) return vec4(cos(a)*q*.55*s,(.20+.42*(1.-q)*k+.1)*s,sin(a)*q*.45*s,(.24+.16*h1(g+.2))*s); return vec4(cos(a)*q*1.12*s,(2.35+1.75*(1.-q*q)*k+.35*h1(g+.9))*s,sin(a)*q*1.0*s,(.46+.30*h1(g+.2))*s); }
-void main(){ vec2 p=floor(gl_FragCoord.xy); o0=vec4(0.); float base=9999.,sh=1.,fs=1.;
+void main(){ vec2 p=floor(gl_FragCoord.xy)+uOf; o0=vec4(0.); float base=9999.,sh=1.,fs=1.;
   // cień na ziemi w tym miejscu: promień do Słońca przez kule liści, pnie i płot
   for(int i=0;i<56;i++){ vec4 t=uTr[i]; if(t.z==0.) continue; float s=abs(t.z); vec3 g=vec3((p.x-t.x)/S,0.,-(p.y-t.y)/(S*ST)); if(g.x<-2.*s||g.x>6.*s||g.z>2.*s||g.z<-5.*s) continue;
     for(int j=0;j<16;j++){ vec4 b=blob(t,j); vec3 w=b.xyz-g; float u=dot(w,L); if(u>0.&&dot(w,w)-u*u<b.w*b.w*(.25+1.05*vn(p*vec2(.13,.20)*32./S+float(j)*7.)+.22*h2(floor(p/2.)+float(j)))) { sh*=.12; break; } }
@@ -268,20 +277,20 @@ void main(){ vec2 p=floor(gl_FragCoord.xy); o0=vec4(0.); float base=9999.,sh=1.,
     for(int i=0;i<2;i++){ float ry=9.+float(i)*9.+floor(1.5*sin(px*.021+float(i)*2.)),t=y-ry; if(t>=0.&&t<4.){ vec3 al=mix(vec3(.25,.18,.12),vec3(.42,.33,.23),h2(vec2(floor(p.x*.16),p.y))); f=vec4(pbr(al,.85,0.,t>=3.?vec3(-.1,.98,.15):normalize(vec3(0.,(t-1.)*.35,.8)),x>5.&&x<8.&&uSw>.5?.25:1.,.9,vec3(0)),1.); } }
     if(x<5.&&y>=0.&&y<ph+3.){ float b=(x-2.)/2.6; vec3 al=mix(vec3(.24,.175,.115),vec3(.40,.31,.21),h2(vec2(floor(p.y*.25),p.x))); f=vec4(pbr(al,.88,0.,y>=ph?normalize(vec3(b*.2,1.,.1)):normalize(vec3(b,.05,.7)),1.,smoothstep(-3.,8.,y),vec3(0)),1.); if(x>1.&&x<3.&&(abs(y-11.)<.6||abs(y-20.)<.6)) f=vec4(pbr(vec3(.56),.35,1.,normalize(vec3(-.5,.6,.6)),1.,1.,vec3(0)),1.); }
     if(f.a>0.){ o0=vec4(tone(f.rgb),1.); base=uF; } }
-  float bb=clamp(base+64.,0.,65535.); o1=vec4(mod(bb,256.)/255.,floor(bb/256.)/255.,sh,fs); }
+  float bb=clamp(base+4096.,0.,65535.); o1=vec4(mod(bb,256.)/255.,floor(bb/256.)/255.,sh,fs); }
 </script>
 
 <!-- Cała klatka: niebo, tło, trawa z cieniem postaci, postać, paleta -->
 <script type="x-shader" id="fsFrame">
-out vec4 o; uniform sampler2D uK,uK2,uSh; uniform vec2 uR,uSOff; uniform vec3 uO;   // uO — skala bohatera, jego cień, cienie otoczenia
+out vec4 o; uniform sampler2D uK,uK2,uSh; uniform vec2 uCam,uSOff; uniform vec3 uO;   // uO — skala bohatera, jego cień, cienie otoczenia
  uniform vec4 uC,uRg; uniform float uF,uT; uniform vec4 uM;
 float shadowAt(vec2 p,float h){ if(uO.y<.5) return 1.; ivec2 q=ivec2(floor(p+vec2(-L.x,L.z*ST)*h*S/L.y))-ivec2(uSOff); return q.x<0||q.y<0||q.x>=int(uRg.z)||q.y>=int(uRg.w)?1.:texelFetch(uSh,q,0).r; }
-float tsh(vec2 p){ vec4 k=texelFetch(uK2,ivec2(max(p,vec2(0.))),0); return mix(1.,k.b*k.a,uO.z); }
+float tsh(vec2 p){ vec4 k=texelFetch(uK2,wr(ivec2(floor(p))),0); return mix(1.,k.b*k.a,uO.z); }
 /* kępka trawy: x — wysokość na źdźble, y — pochylenie, z — odcień, w — trafienie */
 vec4 grass(vec2 p,out float base){ base=-1.; vec4 r=vec4(0.); vec2 cs=vec2(4.,3.),c0=floor(p/cs); for(int j=-3;j<=0;j++) for(int i=-2;i<=2;i++){ vec2 c=c0+vec2(i,j); float h=h2(c+.5),dens=.20+.52*smoothstep(.42,.62,vn(c*vec2(.075,.10)*32./S))+.35*smoothstep(uF-6.,uF+2.,c.y*cs.y); if(h>dens) continue; vec2 b=floor(c*cs+vec2(h2(c+3.),h2(c+7.))*cs); if(r.w>0.&&b.y>=base) continue; float dy=p.y-b.y; if(dy<0.) continue;
     float tr=smoothstep(.42*S*uO.x,.18*S*uO.x,length((b-uC.xy)*vec2(1.,1.5))),gust=sin(uT*1.9+b.x*.045+b.y*.05)*.5+sin(uT*3.1+b.x*.11+h*9.)*.3;
     for(int k=0;k<3;k++){ float g=h*37.+float(k),H=max(1.,floor(min(mix(2.,7.,h1(g))*S/32.,9.)*mix(1.,.35,tr)+.5)); if(dy>=H) continue; float t=dy/H,lean=(h1(g+.3)-.5)*5.+gust*2.*t+tr*sign(b.x-uC.x)*2.,x=b.x+float(k)-1.+floor(lean*t*t+.5); if(abs(p.x-floor(x))<.5){ base=b.y; r=vec4(t,sign(lean)*.5+(h1(g+.8)-.5),h1(g+.6),1.); } } } return r; }
-void main(){ vec2 p=floor(gl_FragCoord.xy); ivec2 ip=ivec2(p); vec4 k=texelFetch(uK,ip,0),k2=texelFetch(uK2,ip,0); float kb=floor(k2.r*255.+.5)+256.*floor(k2.g*255.+.5)-64.,front=9999.,bs; vec3 c; vec4 g=grass(p,bs);
+void main(){ vec2 p=floor(gl_FragCoord.xy)+uCam; ivec2 ip=wr(ivec2(p)); vec4 k=texelFetch(uK,ip,0),k2=texelFetch(uK2,ip,0); float kb=floor(k2.r*255.+.5)+256.*floor(k2.g*255.+.5)-4096.,front=9999.,bs; vec3 c; vec4 g=grass(p,bs);
   if(k.a>.5&&!(g.w>.5&&bs<kb)) c=k.rgb;
   else { vec2 b=g.w>.5?vec2(p.x,bs):p,w=vec2(b.x,b.y/ST)*32./S; float n1=fb(w*.016),n2=vn(w*.09),n3=vn(floor(w*.5)*.45); vec3 lo=mix(vec3(.046,.122,.018),vec3(.098,.170,.026),smoothstep(.35,.62,n1)); lo*=.84+.20*step(.5,n2)+.16*step(.62,n3); lo=mix(lo,vec3(.150,.125,.050),.55*smoothstep(.66,.74,fb(w*.03+31.))); lo*=mix(1.,.74,smoothstep(uF-4.,uF+16.,b.y));
     vec3 N=normalize(vec3((vn(w*.05+vec2(.5,0.))-vn(w*.05-vec2(.5,0.)))*.9,1.,(vn(w*.05+vec2(0.,.5))-vn(w*.05-vec2(0.,.5)))*.9)),ss=vec3(.45,.65,.12); float ro=.80,ao=.80,hg=0.;
@@ -327,35 +336,57 @@ function start() {
   const bind = (u, ...l) => l.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[n], i); });
 
   /* skala: PM pikseli ekranu na metr (stała dla okna), Z i ZB — wielkość piksela obrazu i bohatera, S = PM / Z */
+  const wM = 60, zF = 44, MX = 30, MZ = 25;                                                              // łąka 60 × 44 m, dookoła pas lasu szeroki na pół ekranu
   const wind = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const OPT = { anim: wind, env: true, hero: true, size: 100, hp: 0, px: 0 }, opt = { ...OPT };         // 0 = dobierz sam
-  let W = 0, H = 0, PM = 60, S = 30, Z = 1, ZB = 1, wM = 0, zF = 0, key = '', T = null, trees = [];      // wM — szerokość łąki, zF — odległość płotu (metry)
-  const me = { x: 0, z: 0, tx: 0, tz: 0, go: false, w: 0, ph: 0, yaw: 1.05, t: 0, blink: 0, hair: 0, tail: [0, 0], mark: 0, stuck: 0, cut: 0, bt: 0 };       // cut — klatka zamachu (0 = brak), bt — czas wiatru
+  let W = 0, H = 0, PM = 60, S = 30, Z = 1, ZB = 1, key = '', T = null, trees = [];
+  const me = { x: wM / 2 - 1.5, z: zF - 10.7, tx: wM / 2 - 1.5, tz: zF - 10.7, go: false, w: 0, ph: 0, yaw: 1.05, t: 0, blink: 0, hair: 0, tail: [0, 0], mark: 0, stuck: 0, cut: 0, bt: 0 };       // cut — klatka zamachu (0 = brak), bt — czas wiatru
   function size() {
     const d = devicePixelRatio || 1, w = Math.max(1, Math.round(innerWidth * d)), h = Math.max(1, Math.round(innerHeight * d)), ref = Math.min(h, w * 1.25), k0 = `${w} ${h}`;
     Z = opt.px || Math.max(1, Math.round(ref / 540)); ZB = opt.hp || Z; panel(); const k = `${k0} ${Z} ${opt.env}`; if (k === key) return;
-    if (!key.startsWith(k0 + ' ')) { cv.width = w; cv.height = h; PM = ref * .095 / 1.56; const ow = wM, oz = zF; wM = w / PM; zF = (h / PM - 2) / ST; plant();             // postać ma ok. 1/10 wysokości okna
-      if (ow) { me.x *= wM / ow; me.z *= zF / oz; me.tx *= wM / ow; me.tz *= zF / oz; } else { me.x = me.tx = wM * .45; me.z = me.tz = zF * .5; } }
+    const fresh = !key; if (!key.startsWith(k0 + ' ')) { cv.width = w; cv.height = h; PM = ref * .095 / 1.56; if (fresh) plant(); }             // postać ma ok. 1/10 wysokości okna
     key = k; S = PM / Z; W = Math.ceil(w / Z); H = Math.ceil(h / Z);
+    if (fresh) { cam.x = wM / 2; cam.y = zF * ST + 2 - h / PM / 2; } else if (Math.abs(me.x - cam.x) > w / PM / 2 - .5 || Math.abs(me.z * ST - cam.y) > h / PM / 2 - .7) { cam.x = me.x; cam.y = me.z * ST; }
     if (T) { for (const q of ['k', 'k2', 'f']) gl.deleteTexture(T[q]); for (const q of ['fk', 'ff']) gl.deleteFramebuffer(T[q]); }
-    T = { k: tex(W, H), k2: tex(W, H), f: tex(W, H) }; T.fk = fbo(T.k, T.k2); T.ff = fbo(T.f); strip = 0;
-    const u = P.back.u, a = new Float32Array(NT * 4); trees.forEach((t, i) => a.set([Math.round(t[0] * S), Math.round(t[1] * S * ST), t[2], t[3]], i * 4)); gl.useProgram(P.back.p); gl.uniform1f(u.S, S); gl.uniform1f(u.uF, Math.round(zF * S * ST)); gl.uniform1f(u.uSw, opt.env ? 1 : 0); gl.uniform4fv(u['uTr[0]'], a);
+    const q = 2 ** Math.max(4, Math.floor(Math.log2(4.6 * S))), nx = Math.ceil(W / q) + 3, ny = Math.ceil(H / q) + 3;                          // q — bok kafelka tła, ok. 4 m
+    T = { q, nx, ny, has: [], k: tex(nx * q, ny * q), k2: tex(nx * q, ny * q), f: tex(W, H) }; T.fk = fbo(T.k, T.k2); T.ff = fbo(T.f); cold = true;
+    const u = P.back.u; gl.useProgram(P.back.p); gl.uniform1f(u.S, S); gl.uniform1f(u.uF, Math.round(zF * S * ST)); gl.uniform1f(u.uSw, opt.env ? 1 : 0);
   }
-  /* tło liczy się raz, paskami po kilka na klatkę, żeby karta ani na chwilę nie stanęła */
-  let strip = 0; const STR = 36;
-  function backdrop() { const h = Math.ceil(H / STR); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fk); gl.viewport(0, 0, W, H); gl.useProgram(P.back.p); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, strip * h, W, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); strip++; }
+  /* kamera: cam — środek obrazu, gdy stoi (metry na ekranie); follow — idzie za bohaterem; off — reszta płynnego dojazdu */
+  const cam = { x: 0, y: 0 }, off = { x: 0, y: 0 }; let follow = true, cold = true;
+  const eye = () => [cv.width / 2, cv.height / 2 - (follow ? .58 * PM * opt.size / 100 : 0)];                                                // punkt ekranu, w którym stoją stopy bohatera
+  const corner = () => { const [a, b] = eye(); return follow ? [Math.floor(me.x * S) - Math.floor(a / Z) + Math.round(off.x * S), Math.floor(me.z * S * ST) - Math.floor(b / Z) + Math.round(off.y * S)] : [Math.round(cam.x * S) - Math.floor(a / Z), Math.round(cam.y * S) - Math.floor(b / Z)]; };
+  $('kb').onclick = () => {
+    const a = corner(); follow = !follow; const b = corner(); off.x = off.y = 0;
+    if (follow) { off.x = (a[0] - b[0]) / S; off.y = (a[1] - b[1]) / S; } else { cam.x = (a[0] + Math.floor(cv.width / 2 / Z)) / S; cam.y = (a[1] + Math.floor(cv.height / 2 / Z)) / S; }
+    $('kb').textContent = follow ? 'Zablokuj kamerę' : 'Odblokuj kamerę'; $('kb').setAttribute('aria-pressed', follow);
+  };
+  /* tło: kafelki liczone raz, gdy kamera się do nich zbliża; zwraca, ilu widocznych jeszcze brakuje */
+  function tiles(c, lim) {
+    const { q, nx, ny } = T, m = (v, n) => ((v % n) + n) % n, x0 = Math.floor(c[0] / q), y0 = Math.floor(c[1] / q), x1 = Math.floor((c[0] + W - 1) / q), y1 = Math.floor((c[1] + H - 1) / q), see = [], edge = [];
+    for (let j = y0 - 1; j <= y1 + 1; j++) for (let i = x0 - 1; i <= x1 + 1; i++) if (T.has[m(j, ny) * nx + m(i, nx)] !== i + '_' + j) (i < x0 || i > x1 || j < y0 || j > y1 ? edge : see).push([i, j]);
+    const todo = see.concat(edge).slice(0, lim ?? Math.max(1, see.length)); if (!todo.length) return 0;
+    const u = P.back.u; gl.bindFramebuffer(gl.FRAMEBUFFER, T.fk); gl.viewport(0, 0, nx * q, ny * q); gl.useProgram(P.back.p); gl.enable(gl.SCISSOR_TEST);
+    for (const [i, j] of todo) {
+      const a = m(i, nx), b = m(j, ny), buf = new Float32Array(NT * 4), X = i * q / S, Y = j * q / S, L = q / S; let n = 0;
+      for (const t of trees) { const s = Math.abs(t[2]), y = t[1] * ST; if (X > t[0] + 6.1 * s || X + L < t[0] - 2.3 * s || Y > y + 4.7 * s || Y + L < y - 1.5 * s) continue; if (n < NT) buf.set([Math.round(t[0] * S), Math.round(y * S), t[2], t[3]], n++ * 4); }
+      gl.scissor(a * q, b * q, q, q); gl.uniform2f(u.uOf, (i - a) * q, (j - b) * q); gl.uniform4fv(u['uTr[0]'], buf); go(); T.has[b * nx + a] = i + '_' + j;
+    }
+    gl.disable(gl.SCISSOR_TEST); return Math.max(0, see.length - todo.length);
+  }
   /* płótna bohatera, wymieniane, gdy zmieni się jego wielkość albo wielkość jego pikseli */
   let C = null; function canvases(rw, rh, ss, gw, gh) {
     const k = [rw, rh, ss, gw, gh].join(); if (C && C.k === k) return; if (C) { C.all.forEach((t) => gl.deleteTexture(t)); C.fb.forEach((f) => gl.deleteFramebuffer(f)); }
     const big = () => tex(rw * ss, rh * ss); C = { k, t: big(), n: big(), s: big(), a2: big(), b2: big(), a: tex(rw, rh), b: tex(rw, rh), sh: tex(gw, gh) }; C.all = [C.t, C.n, C.s, C.a2, C.b2, C.a, C.b, C.sh]; C.ft = fbo(C.t); C.fn = fbo(C.n); C.fs = fbo(C.s); C.fc = fbo(C.a2, C.b2); C.fo = fbo(C.a, C.b); C.fg = fbo(C.sh); C.fb = [C.ft, C.fn, C.fs, C.fc, C.fo, C.fg];
   }
-  /* drzewa [x, odległość, rozmiar, ziarno] w metrach: las za płotem, kilka na łące; ujemny rozmiar to krzak */
+  /* drzewa [x, odległość, rozmiar, ziarno] w metrach: las dookoła łąki, kilka na niej; ujemny rozmiar to krzak */
   function plant() {
-    trees = []; const rnd = (k) => { const v = Math.sin(k * 127.1) * 43758.5453; return v - Math.floor(v); }, n = Math.min(26, Math.ceil(wM / 1.5) + 1);
-    for (let i = 0; i < n; i++) trees.push([(i + .2 + .5 * rnd(i + 1)) * wM / (n - .4), zF + (.4 + .8 * rnd(i + 40)) / ST, .86 + .26 * rnd(i + 80), i + 3]);
-    // łąka: siatka z przesunięciami, środek zostaje wolny
-    const nx = Math.max(1, Math.round(wM / 4.6)), ny = Math.max(1, Math.round(zF / 5));
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = 200 + i * 7 + j * 31, x = (i + .15 + .7 * rnd(k)) / nx * wM, z = (j + .1 + .7 * rnd(k + .3)) / ny * zF, q = rnd(k + .6); if (trees.length >= NT || q < .42 || Math.hypot(x - .45 * wM, z - .5 * zF) < 3.2 || z > zF - 1.35) continue; trees.push([x, z, q > .72 ? .85 + .4 * rnd(k + .8) : -(.8 + .5 * rnd(k + .8)), trees.length + 3]); }
+    trees = []; const rnd = (k) => { const v = Math.sin(k * 127.1) * 43758.5453; return v - Math.floor(v); }, add = (x, z, r) => trees.push([x, z, r, trees.length % 97 + 3]);
+    let k = 1; for (let z = zF, j = 0; z < zF + MZ; z += 2.3, j++) for (let x = -MX + j % 2; x < wM + MX; x += 2.05, k++) add(x + 1.1 * rnd(k), z + (j ? 1.6 * rnd(k + .3) : (.4 + .8 * rnd(k + .3)) / ST), .86 + .26 * rnd(k + .6));     // za płotem
+    for (let z = -MZ; z < zF - .8; z += 2.5) for (let x = -MX; x < wM + MX; x += 2.3, k++) { const a = x + 1.5 * rnd(k), b = z + 1.7 * rnd(k + .3); if (b > zF - .8 || a > -1.3 && a < wM + 1.3 && b > -2.6) continue; add(a, b, rnd(k + .9) < .12 ? -(.8 + .5 * rnd(k + .6)) : .84 + .30 * rnd(k + .6)); }     // z boków i od dołu
+    // łąka: siatka z przesunięciami, miejsce startu zostaje wolne
+    const nx = Math.round(wM / 4.6), ny = Math.round(zF / 5), sx = me.x, sz = me.z;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = 200 + i * 7 + j * 31, x = (i + .15 + .7 * rnd(k)) / nx * wM, z = (j + .1 + .7 * rnd(k + .3)) / ny * zF, q = rnd(k + .6); if (q < .42 || Math.hypot(x - sx, z - sz) < 3.2 || z > zF - 1.35) continue; add(x, z, q > .72 ? .85 + .4 * rnd(k + .8) : -(.8 + .5 * rnd(k + .8))); }
   }
 
   /* ---------- chód: stopa w podporze stoi w miejscu, resztę ustawia odwrotna kinematyka ---------- */
@@ -395,8 +426,8 @@ function start() {
   const RAD = (t) => (t[2] > 0 ? .42 * t[2] : .62 * -t[2]) + .16 * (opt.size / 100 - 1);     // jak blisko pnia albo krzaka można podejść
   function free(x, z) { for (let k = 0; k < 3; k++) for (const t of trees) { const a = x - t[0], b = z - t[1], d = Math.hypot(a, b) || .01, r = RAD(t); if (d < r) { x = t[0] + a / d * r; z = t[1] + b / d * r; } } return [x, z]; }
   function tick() {
-    me.t += TICK; if (opt.anim) me.bt = me.t; if (me.cut) me.cut = me.cut < CUT.length ? me.cut + 1 : 0; const dx = me.tx - me.x, dz = me.tz - me.z, dist = Math.hypot(dx, dz), hs = opt.size / 100;
-    if (me.go) {
+    me.px = me.x; me.pz = me.z; off.x *= .72; off.y *= .72; if (Math.hypot(off.x, off.y) * PM < 1) off.x = off.y = 0; if (follow && held && aim) walk(aim); me.t += TICK; if (opt.anim) me.bt = me.t; if (me.cut) me.cut = me.cut < CUT.length ? me.cut + 1 : 0; const dx = me.tx - me.x, dz = me.tz - me.z, dist = Math.hypot(dx, dz), hs = opt.size / 100;
+    if (me.go && !(test && me.cut)) {                                                                               // w teście zamach z arkusza jest w miejscu, więc bohater staje
       let a = dx / (dist || 1), b = dz / (dist || 1);
       for (const t of trees) { const p = t[0] - me.x, q = t[1] - me.z, f = p * a + q * b, l = p * b - q * a, r = RAD(t) + .10; if (f > 0 && f < Math.min(dist, r + .8) && Math.abs(l) < r) { const k = (r - Math.abs(l)) / r * 1.6 * (1 - Math.max(0, f - r) / .8), g = l > 0 ? -1 : 1; const u = a + b * g * k, v = b - a * g * k, m = Math.hypot(u, v); a = u / m; b = v / m; } }   // omijanie drzew
       const want = Math.atan2(-b, a); let dy = ((want - me.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; if (dist < .1) dy = 0; const turn = Math.abs(dy) > .8; me.yaw += cl(dy, -.5, .5);
@@ -410,7 +441,7 @@ function start() {
     me.blink = me.t % 3.7 < .14 ? 1 : 0;
   }
   const go = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
-  const pass = (k, f, w, h, sc, off, tx, mode) => { const { p, u } = P[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.useProgram(p); if (u.S) gl.uniform1f(u.S, sc); if (u['J[0]']) gl.uniform3fv(u['J[0]'], J); if (u['uFoot[0]']) gl.uniform2fv(u['uFoot[0]'], F2); if (u.uC) gl.uniform4f(u.uC, .5, .5, .10 + .42 * Math.max(0, Math.sin(me.yaw)), me.hair); if (u.uQ) gl.uniform1f(u.uQ, 1 / SSS); if (u.uYaw) gl.uniform1f(u.uYaw, me.yaw); if (u.uBlink) gl.uniform1f(u.uBlink, me.blink); if (u.uOff) gl.uniform2f(u.uOff, off[0], off[1]); if (u.uMode) gl.uniform1i(u.uMode, mode); bind(u, ...tx); return u; };
+  const pass = (k, f, w, h, sc, off, tx, mode) => { const { p, u } = P[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.useProgram(p); if (u.S) gl.uniform1f(u.S, sc); if (u['J[0]']) gl.uniform3fv(u['J[0]'], J); if (u['uFoot[0]']) gl.uniform2fv(u['uFoot[0]'], F2); if (u.uC) gl.uniform4f(u.uC, .5, .5, .10 + .42 * Math.max(0, Math.sin(me.yaw)), me.hair); if (u.uQ) gl.uniform1f(u.uQ, 1 / SSS); if (u.uYaw) gl.uniform1f(u.uYaw, me.yaw); if (u.uWr) gl.uniform2i(u.uWr, T.nx * T.q, T.ny * T.q); if (u.uBlink) gl.uniform1f(u.uBlink, me.blink); if (u.uOff) gl.uniform2f(u.uOff, off[0], off[1]); if (u.uMode) gl.uniform1i(u.uMode, mode); bind(u, ...tx); return u; };
   let SSS = 2;                                                                                                  // próbek na bok piksela bohatera
   /* bohater w obecnej pozie na płótnach C.a i C.b; wide — miejsce na miecz; world — [x, y, skala, cienie] na mapie tła */
   function hero(wide, world) {
@@ -422,15 +453,18 @@ function start() {
     u = pass('fold', C.fo, rw, rh, SH, at, [['uA', C.a2], ['uB', C.b2]]); gl.uniform1i(u.uSS, ss); go();
     return { hs, SH, SG, rw, rh, gw, gh, ox, oy, at };
   }
-  function draw() {
-    const wx = Math.floor(me.x * S), wy = Math.floor(me.z * S * ST), { hs, SH, SG, rw, rh, gw, gh, ox, oy, at } = hero(me.cut > 0, [wx + .5, wy + .5, S * opt.size / 100, opt.env ? 1 : 0]), sx = -Math.round(SG * 1.7), sy = -Math.round(SG * .95);
-    if (opt.hero) { pass('trace', C.fg, gw, gh, SG, [sx, sy], [['uT', null], ['uN', null]], 2); go(); }
-    let u = pass('frame', T.ff, W, H, S, at, [['uK', T.k], ['uK2', T.k2], ['uSh', C.sh]]); gl.uniform4f(u.uC, wx + .5, wy + .5, 0, 0); gl.uniform3f(u.uO, hs, opt.hero ? 1 : 0, opt.env ? 1 : 0); gl.uniform4f(u.uRg, rw, rh, gw, gh); gl.uniform2f(u.uSOff, wx + sx, wy + sy); gl.uniform1f(u.uF, Math.round(zF * S * ST)); gl.uniform1f(u.uT, Math.floor(me.bt * 10) / 10); gl.uniform4f(u.uM, Math.round(me.tx * S), Math.round(me.tz * S * ST), me.mark, Math.floor(me.t * 4) % 2); go();
-    u = pass('show', null, cv.width, cv.height, SH, at, [['uX', T.f], ['uA', C.a], ['uB', C.b]]); gl.uniform1i(u.uSheet, 0); gl.uniform1f(u.uZ, Z); gl.uniform1f(u.uZB, ZB); gl.uniform2f(u.uHO, (Math.floor(me.x * PM / ZB) + ox) * ZB, (Math.floor(me.z * PM * ST / ZB) + oy) * ZB); gl.uniform4f(u.uRg, rw, rh, 0, 0); go();
+  let geo = null;                                                                                            // wymiary ostatnio narysowanego bohatera
+  function draw(full = true) {                                                                                // full = false: tylko przesuń obraz, bohater zostaje w tej samej pozie
+    const c = corner(); tiles(c); const wx = Math.floor(me.x * S), wy = Math.floor(me.z * S * ST), { hs, SH, SG, rw, rh, gw, gh, ox, oy, at } = geo = !full && geo ? geo : hero(me.cut > 0, [wx + .5, wy + .5, S * opt.size / 100, opt.env ? 1 : 0]), sx = -Math.round(SG * 1.7), sy = -Math.round(SG * .95);
+    if (opt.hero && full) { pass('trace', C.fg, gw, gh, SG, [sx, sy], [['uT', null], ['uN', null]], 2); go(); }
+    let u = pass('frame', T.ff, W, H, S, at, [['uK', T.k], ['uK2', T.k2], ['uSh', C.sh]]); gl.uniform2f(u.uCam, c[0], c[1]); gl.uniform4f(u.uC, wx + .5, wy + .5, 0, 0); gl.uniform3f(u.uO, hs, opt.hero ? 1 : 0, opt.env ? 1 : 0); gl.uniform4f(u.uRg, rw, rh, gw, gh); gl.uniform2f(u.uSOff, wx + sx, wy + sy); gl.uniform1f(u.uF, Math.round(zF * S * ST)); gl.uniform1f(u.uT, Math.floor(me.bt * 10) / 10); gl.uniform4f(u.uM, Math.round(me.tx * S), Math.round(me.tz * S * ST), me.mark, Math.floor(me.t * 4) % 2); go();
+    u = pass('show', null, cv.width, cv.height, SH, at, [['uX', T.f], ['uA', C.a], ['uB', C.b]]); gl.uniform1i(u.uSheet, 0); gl.uniform1f(u.uZ, Z); gl.uniform1f(u.uZB, ZB); const [ea, eb] = eye(), hx = follow ? Math.floor(ea / ZB) * ZB - Math.round(off.x * S) * Z : Math.floor(me.x * PM / ZB) * ZB - c[0] * Z, hy = follow ? Math.floor(eb / ZB) * ZB - Math.round(off.y * S) * Z : Math.floor(me.z * PM * ST / ZB) * ZB - c[1] * Z; gl.uniform2f(u.uHO, hx + ox * ZB, hy + oy * ZB); gl.uniform4f(u.uRg, rw, rh, 0, 0); go();
   }
 
   /* ---------- arkusz PNG: animacje × kierunki w wierszach, klatki w kolumnach ---------- */
   const NAZ = { 0: 'dół', 45: 'prawo-dół', 90: 'prawo', 135: 'prawo-góra', 180: 'góra', 225: 'lewo-góra', 270: 'lewo', 315: 'lewo-dół' };
+  /* panel wyższy niż okno zmniejsza się w całości, zamiast dostawać paski przewijania */
+  function shrink() { for (const id of ['pn', 'ex']) { const e = $(id); e.classList.remove('lo'); e.style.zoom = 1; e.style.maxHeight = ''; const h = e.offsetHeight, z = h ? Math.min(1, (innerHeight - 24) / h) : 1; e.style.zoom = Math.max(.55, z); if (z < .55) { e.classList.add('lo'); e.style.maxHeight = (innerHeight - 24) / .55 + 'px'; } } }
   let DIR = [];                                                                                                  // kierunki po kolei: od dołu, przeciwnie do zegara; yaw w radianach
   function compass(n) {                                                                                          // przyciski na obwodzie siatki 3 × 3 (4 i 8) albo 5 × 5 (12 i 16)
     const R = n > 8 ? 2 : 1, box = $('ki'); box.classList.toggle('k5', R === 2); box.replaceChildren();
@@ -441,7 +475,7 @@ function start() {
       l.innerHTML = `<input type="checkbox" value="${k}" checked aria-label="${d.name}"><span>→</span>`; l.lastChild.style.transform = `rotate(${d.yaw}rad)`;
     });
     const a = document.createElement('button'); a.type = 'button'; a.id = 'al'; a.textContent = '⬤'; a.setAttribute('aria-label', 'Zaznacz albo odznacz wszystkie kierunki'); a.style.gridArea = `2 / 2 / ${2 * R + 1} / ${2 * R + 1}`; box.append(a);
-    a.onclick = () => { const l = [...box.querySelectorAll('input')], on = !l.every((x) => x.checked); l.forEach((x) => { x.checked = on; }); };
+    a.onclick = () => { const l = [...box.querySelectorAll('input')], on = !l.every((x) => x.checked); l.forEach((x) => { x.checked = on; }); }; shrink();
   }
   $('il').onchange = (e) => compass(+e.target.value); compass(+$('il').querySelector(':checked').value);
   $('o6').oninput = (e) => { $('v6').textContent = e.target.value; };
@@ -450,6 +484,19 @@ function start() {
     if (name === 'idzie') return { w: 1, ph: f, t: 0, cut: 0, hair: .012 * c, tail: [.78 + .10 * c, 1.05 + .20 * Math.cos((f - .30) * 4 * Math.PI)] };
     return { w: 0, ph: 0, t: name === 'stoi' ? f * 2 * Math.PI / 1.9 : 0, cut: name === 'atak' ? 1 + i / Math.max(1, n - 1) * (CUT.length - 1) : 0, hair: .006 * g, tail: [.16 + .07 * g, .10 + .16 * g] };
   }
+  /* test arkusza: w grze tylko wybrane animacje, kierunki i klatki, w tych samych pozach co na arkuszu */
+  let test = null, spec = null, shownAt = 0;                                                                       // spec — co jest na ostatnim arkuszu
+  function drawTest(f) {                                                                                           // f — jaka część kroku symulacji minęła
+    const { an, ki, n } = test, has = (a) => an.includes(a), mod = (x) => x - Math.floor(x); let name = me.cut && has('atak') ? 'atak' : me.go && has('idzie') ? 'idzie' : 'stoi', i = 0;
+    if (name === 'atak') i = Math.min(n - 1, Math.floor((me.cut - 1 + f) / CUT.length * n)); else if (name === 'idzie') i = Math.floor(mod(me.ph - (1 - f) / FR) * n) % n; else if (has('stoi')) i = Math.floor(mod((me.t + f * TICK) * 1.9 / (2 * Math.PI)) * n) % n; else name = an[0];   // bez „Stoi” zostaje pierwsza klatka
+    const near = ki.reduce((b, k) => Math.cos(k.yaw - me.yaw) > Math.cos(b.yaw - me.yaw) + 1e-6 ? k : b), px = me.px ?? me.x, pz = me.pz ?? me.z, keep = { ...me };
+    Object.assign(me, still(name, i, n), { yaw: near.yaw, blink: 0, x: lerp(px, me.x, f), z: lerp(pz, me.z, f) }); draw(); Object.assign(me, keep);
+  }
+  function startTest() {
+    if (!spec) return; test = spec; me.cut = 0; $('dg').close(); $('te').hidden = $('tr').disabled = false; if (innerWidth <= 640) $('pn').open = $('ex').open = false;
+    $('tn').textContent = `Test: ${test.an.map((a) => ({ stoi: 'stoi', idzie: 'idzie', atak: 'atak' }[a])).join(', ')}. Kierunki: ${test.ki.length}, klatki: ${test.n}`;
+  }
+  $('tt').onclick = startTest; $('tk').onclick = $('tr').onclick = () => { test = null; me.cut = 0; $('te').hidden = $('tr').disabled = true; $('dg').close(); };       // wraca pełna, płynna animacja
   let sheetUrl = '', sheetName = '', sheetBlob = null;
   async function sheet() {
     const an = [...$('an').querySelectorAll('input:checked')].map((x) => x.value), ki = DIR.filter((d, i) => $('ki').querySelector(`input[value="${i}"]`).checked), n = +$('o6').value, b = $('ge');
@@ -467,13 +514,13 @@ function start() {
       // wspólna komórka: stopy zawsze w tym samym miejscu
       L += 1; U += 1; B += 1; const cw = L * 2 + 1, ch = U + B + 1, c = document.createElement('canvas'), top = h - 1 - oy - U; c.width = cw * n; c.height = ch * rows.length; const x = c.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const tx = tmp.getContext('2d');
       all.forEach((im, k) => { tx.putImageData(im, 0, 0); x.drawImage(tmp, ox - L, top, cw, ch, k % n * cw, Math.floor(k / n) * ch, cw, ch); });
-      const blob = await new Promise((z) => c.toBlob(z, 'image/png')); if (!blob) throw new Error('za duży obraz'); if (sheetUrl) URL.revokeObjectURL(sheetUrl); sheetUrl = URL.createObjectURL(blob); sheetBlob = blob; $('ds').textContent = ''; sheetName = `arkusz-${an.join('-')}-${ki.length}kier-${n}kl.png`;
+      const blob = await new Promise((z) => c.toBlob(z, 'image/png')); if (!blob) throw new Error('za duży obraz'); if (sheetUrl) URL.revokeObjectURL(sheetUrl); sheetUrl = URL.createObjectURL(blob); sheetBlob = blob; spec = { an, ki, n }; $('ds').textContent = ''; sheetName = `arkusz-${an.join('-')}-${ki.length}kier-${n}kl.png`;
       $('im').src = sheetUrl; $('dg').showModal(); $('im').width = c.width * Math.max(1, Math.min(4, Math.floor($('sv').clientWidth / c.width), Math.floor(innerHeight * .58 / c.height))); $('dt').textContent = `Arkusz ${c.width} × ${c.height} px, jedna klatka ${cw} × ${ch} px, w wierszu ${n}. Stopy w każdej klatce: ${L} px od lewej, ${U} px od góry.\n` + an.map((a, k) => `${{ stoi: 'Stoi', idzie: 'Idzie', atak: 'Atak' }[a]}: wiersze ${k * ki.length + 1}–${(k + 1) * ki.length} (${ki.map((d) => d.name).join(', ')})`).join('\n') + (ki.some((d) => !NAZ[d.deg]) ? '\nStopnie liczone od dołu przez prawo: 90° to prawo, 180° góra, 270° lewo.' : '');
       b.textContent = 'Generuj arkusz';
     } catch (e) { console.error(e); err('Nie udało się'); } finally { gl.deleteTexture(t); gl.deleteFramebuffer(f); b.disabled = $('pn').inert = false; }
   }
   for (const [a, c] of [['pn', 'ex'], ['ex', 'pn']]) $(a).addEventListener('toggle', () => { if ($(a).open && innerWidth <= 640) $(c).open = false; });       // na wąskim ekranie jeden panel naraz
-  const fit = () => { if (innerWidth <= 640 && $('pn').open) $('ex').open = false; }; fit(); addEventListener('resize', fit);
+  const fit = () => { if (innerWidth <= 640 && $('pn').open) $('ex').open = false; }; fit(); addEventListener('resize', fit); addEventListener('resize', shrink); for (const a of ['pn', 'ex']) $(a).addEventListener('toggle', shrink);
   $('ge').onclick = sheet; $('cl').onclick = () => $('dg').close();
   /* zapis: zwykły plik pobiera sam; strona opublikowana jako artifact prosi o zapis przeglądarkę wokół niej */
   const host = window.claude && typeof window.claude.use === 'function'; let dl = null; if (host) window.claude.use('downloads').then((d) => { dl = d; }, () => {});
@@ -497,15 +544,16 @@ function start() {
   $('my').onclick = () => { Object.assign(opt, { anim: false, env: false, hero: false, size: 85, hp: 1, px: 2 }); size(); };
   $('re').onclick = () => { Object.assign(opt, OPT); size(); };
 
-  function walk(e) { const k = (devicePixelRatio || 1) / PM; [me.tx, me.tz] = free(cl(e.clientX * k, .4, wM - .4), cl((cv.height / PM - e.clientY * k) / ST, .28, zF - .42)); me.go = true; me.stuck = 0; hint.classList.add('off'); }
-  let held = false; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { if (e.button === 2) { if (!me.cut && shown) me.cut = 1; hint.classList.add('off'); return; } if (e.button) return; held = true; walk(e); }); cv.addEventListener('pointermove', (e) => { if (held && e.buttons & 1) walk(e); }); addEventListener('pointerup', () => { held = false; }); addEventListener('pointercancel', () => { held = false; });
+  function walk(e) { const k = (devicePixelRatio || 1) / PM; const c = corner(); aim = { clientX: e.clientX, clientY: e.clientY }; [me.tx, me.tz] = free(cl(e.clientX * k + c[0] / S, .4, wM - .4), cl(((cv.height / PM - e.clientY * k) + c[1] / S) / ST, .28, zF - .42)); me.go = true; me.stuck = 0; hint.classList.add('off'); }
+  let held = false, aim = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { if (e.button === 2) { if (!me.cut && shown && (!test || test.an.includes('atak'))) me.cut = 1; hint.classList.add('off'); return; } if (e.button) return; held = true; walk(e); }); cv.addEventListener('pointermove', (e) => { if (held && e.buttons & 1) walk(e); }); addEventListener('pointerup', () => { held = false; }); addEventListener('pointercancel', () => { held = false; });
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('Karta graficzna przerwała pracę. Odśwież stronę.'); });
   addEventListener('resize', () => { if (P.frame) size(); });
-  let last = 0, acc = TICK; const loop = (t) => { requestAnimationFrame(loop); if (strip < STR) { for (let i = 0; i < 4 && strip < STR; i++) backdrop(); last = t; return; } acc += Math.min(.2, (t - last) / 1000); last = t; if (acc < TICK) return; if (me.cut) acc = TICK; while (acc >= TICK) { tick(); acc -= TICK; } draw(); if (!shown) { shown = true; $('go').remove(); $('pn').open = innerWidth > 700; $('pn').hidden = $('ex').hidden = $('kl').hidden = false; } };
+  let last = 0, acc = TICK; const loop = (t) => { requestAnimationFrame(loop); if (cold) { cold = tiles(corner(), 7) > 0; last = t; if (cold) return; } acc += Math.min(.2, (t - last) / 1000); last = t; if (test) { if (me.cut) acc = Math.min(acc, TICK); while (acc >= TICK) { tick(); acc -= TICK; } if (t - shownAt >= 1000 * Math.min(TICK, .6 / test.n) - 4) { shownAt = t; drawTest(acc / TICK); } return; } const slide = follow && (me.x !== me.px || me.z !== me.pz || off.x || off.y); if (acc < TICK) { if (slide && !$('ge').disabled && t - shownAt > 14) { shownAt = t; glide(acc / TICK, false); } return; } if (me.cut) acc = TICK; while (acc >= TICK) { tick(); acc -= TICK; } shownAt = t; if (follow) glide(acc / TICK, true); else draw(); if (!shown) { shown = true; $('go').remove(); $('pn').open = innerWidth > 700; $('pn').hidden = $('ex').hidden = $('kl').hidden = false; shrink(); } };
+  function glide(f, full) { const { x, z } = me; me.x = lerp(me.px ?? x, x, f); me.z = lerp(me.pz ?? z, z, f); draw(full); me.x = x; me.z = z; }          // płynny przesuw obrazu między krokami symulacji
   let shown = false; const boot = async () => {
     for (const [k, f] of [['trace', c0 + b0 + src('fsTrace')], ['norm', c0 + b0 + src('fsNorm')], ['shade', c0 + b0 + src('mats') + src('fsShade')], ['fold', src('fsFold')], ['back', c0 + src('fsBack')], ['frame', c0 + src('fsFrame')], ['show', c0 + src('fsShow')]]) prog(k, f);
     for (const m of made) { while (!ready(m)) await new Promise((q) => setTimeout(q, 60)); finish(m); $('go').textContent = `Przygotowuję… ${Object.keys(P).length} z ${made.length}`; await new Promise((q) => setTimeout(q, 0)); }
-    size(); window.ludzik = { me, tick, draw, full: () => { while (strip < STR) backdrop(); }, opt, size, info: () => ({ W, H, S, Z, ZB, PM, wM, zF, n: trees.length }), trees: () => trees }; if (!window.__stop) requestAnimationFrame(loop);
+    size(); window.ludzik = { me, tick, draw, full: () => { while (tiles(corner(), 99)); }, corner, isCam: () => follow, opt, size, info: () => ({ W, H, S, Z, ZB, PM, wM, zF, n: trees.length }), trees: () => trees }; if (!window.__stop) requestAnimationFrame(loop);
   };
   boot().catch((e) => { console.error(e); $('go').hidden = true; say('Nie udało się uruchomić: ' + e.message.slice(0, 160)); });
 }
