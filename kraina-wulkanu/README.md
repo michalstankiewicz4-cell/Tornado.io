@@ -26,6 +26,7 @@ np. `py -m http.server` w tym folderze.
 | `src/jezyk.js` | wybór języka i słownik polsko-angielski |
 | `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
+| `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
@@ -40,7 +41,8 @@ np. `py -m http.server` w tym folderze.
 
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
-`niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+`niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
+i glebę na pagórkach, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -113,6 +115,17 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   właściwego dnia i ustawiają węzeł orbity tak, żeby było całkowite. Zaćmiony Księżyc jest jaśniejszy niż w naturze, żeby było go widać.
 - Zorza to zasłony na wysokości 95–280 km: zieleń i czerwień tlenu, fiolet azotu na dolnym brzegu. Na 34° N jest w naturze rzadkością.
 - Meteory lecą częściej niż w naturze; ok. 12 sierpnia z radiantu Perseidów, ok. 14 grudnia Geminidów.
+
+## Uskoki i pagórki
+
+- Obie formy są wpisane w mapy wysokości: `narzedzia/wypiek/rzezba.py` bierze mapy sprzed zmiany (commit `d0e981f`) i zapisuje nowe.
+- Pagórki (ok. 12 × 11 km na północ od wulkanu) to wynik symulacji `pagorki.c`: teren podnosi się, potoki wcinają doliny, a gleba pełznie
+  w dół i zaokrągla grzbiety. Tempo podnoszenia, wcinania i pełzania to założenie, dobrane tak, żeby wzniesienia miały 25–100 m.
+- Uskoki są cztery: główny (46 m w pionie, 70 m w bok, 10 km), dwa mniejsze obok i jeden przez pagórki (24 m i 62 m). Przesunięcie jest
+  największe w środku i maleje do zera na końcach, jak w naturze. Bok widać po suchych łożyskach i grzbietach, które się nie schodzą.
+- Linia jest łamana w czterech skalach, od 430 m do 6,5 m. Z bliska krawędź liczy wzór: ściana z warstwami, pod nią usypisko (do nachylenia
+  ok. 33°) z głazami. **Wzory linii i przekroju są w trzech miejscach: `rzezba.py`, `narzedzia/rzezba.mjs` (karta), `src/osobliwosci.js`
+  (kamera). Zmieniać razem.** Dalej niż ok. 1 km widać samą mapę 12 m.
 
 ## Języki
 

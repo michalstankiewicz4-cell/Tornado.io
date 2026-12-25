@@ -3,6 +3,7 @@ import { Fn, vec2, dFdx, dFdy, float, floor, fract, sin, vec4, mix, smoothstep, 
 import { uD_g, uBi_s, uD_s, uK_s, uPt, uSl, uK_l, uSn, uSw, uN_l } from '../dane.js';
 import { vn, h2, fb } from './szum.js';
 import { SZ, inn, nrmOf, vq, dune, iu, hgt } from './teren.js';
+import { pgM } from './rzezba.js';
 import { tM } from './slady.js';
 
 
@@ -199,7 +200,8 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 	const n1 = float( fb( p.div( 900. ) ) ).toVar(), n2 = float( fb( p.div( 170. ).add( 9. ) ) ).toVar(), n3 = float( fb( p.div( 2600. ).add( 3. ) ) ).toVar();
 	const f0 = float( sub( 1., smoothstep( .05, .22, fp ) ) ).toVar(), f1 = float( sub( 1., smoothstep( .8, 3.5, fp ) ) ).toVar(), f2 = float( sub( 1., smoothstep( 5., 20., fp ) ) ).toVar();
 	const r0 = vec4( mix( vec4( .5 ), uD_s( p.div( 9. ), 0. ), f0 ) ).toVar(), r1 = vec4( mix( vec4( .5 ), txk( p.div( 43. ), 0., 1. ), f1 ) ).toVar(), r2 = vec4( mix( vec4( .5 ), txk( p.mul( mat2( .8, - .6, .6, .8 ) ).div( 210. ), 0., 2. ), f2 ) ).toVar(), g0 = vec4( mix( vec4( .5 ), uD_s( p.div( 5. ), 1. ), f0 ) ).toVar(), g1 = vec4( mix( vec4( .5 ), txk( p.mul( mat2( .6, - .8, .8, .6 ) ).div( 31. ), 1., 3. ), f1 ) ).toVar();
-	const rk = float( smoothstep( .22, .58, sl.add( mul( .18, n2.sub( .5 ) ) ) ) ).toVar();
+	const pg = float( pgM( p ) ).toVar();
+	const rk = float( smoothstep( .22, .58, sl.add( mul( .18, n2.sub( .5 ) ) ) ).mul( sub( 1., mul( .96, pg ) ) ) ).toVar();
 	const g3 = vec3( r0.rg.mul( 2. ).sub( 1. ).mul( .55 ).add( r1.rg.mul( 2. ).sub( 1. ).mul( .9 ) ).add( r2.rg.mul( 2. ).sub( 1. ).mul( mat2( .8, .6, - .6, .8 ) ).mul( 1.6 ) ), 0. ).toVar();
 
 	If( rk.greaterThan( .02 ), () => {
@@ -217,7 +219,7 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 
 	} );
 
-	const dg = vec2( g0.rg.mul( 2. ).sub( 1. ).mul( .22 ).add( g1.rg.mul( 2. ).sub( 1. ).mul( .05 ) ) ).toVar();
+	const dg = vec2( g0.rg.mul( 2. ).sub( 1. ).mul( .22 ).add( g1.rg.mul( 2. ).sub( 1. ).mul( add( .05, mul( .22, pg ) ) ) ).add( r1.rg.mul( 2. ).sub( 1. ).mul( .16 ).mul( pg ) ) ).toVar();
 	const far = float( smoothstep( 3., 40., fp ) ).toVar();
 	const west = float( smoothstep( 1500., - 3500., p.x.add( mul( 2500., n3.sub( .5 ) ) ) ) ).toVar();
 	const tone = float( r1.a.mul( .5 ).add( r2.a.mul( .5 ) ) ).toVar();
@@ -240,16 +242,28 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 	pl.assign( mix( pl, vec3( .42, .345, .26 ), smoothstep( .54, .75, n2 ).mul( .55 ) ) );
 	pl.assign( mix( pl, vec3( .30, .20, .135 ), smoothstep( .48, .62, n3 ).mul( .5 ) ) );
 	pl.assign( mix( pl, vec3( .185, .165, .15 ), smoothstep( .50, .36, n3.add( mul( .25, n2.sub( .5 ) ) ) ).mul( .55 ) ) );
+
+	If( pg.greaterThan( 0. ), () => {
+
+		const gz = float( smoothstep( .06, - .05, cv.add( mul( .06, n2.sub( .5 ) ) ) ) ).toVar();
+		const hc = vec3( mix( vec3( .190, .145, .100 ), vec3( .345, .270, .180 ), gz ) ).toVar();
+		hc.assign( mix( hc, vec3( .330, .205, .125 ), mul( .75, smoothstep( .50, .66, n1.add( mul( .25, r1.a.sub( .5 ) ) ) ) ) ) );
+		hc.assign( mix( hc, vec3( .430, .380, .300 ), mul( .7, smoothstep( .56, .74, n2.mul( .5 ).add( r1.b.mul( .5 ) ) ) ).mul( gz ) ) );
+		hc.mulAssign( add( .72, mul( .56, mix( .5, r1.a, f1 ) ) ) );
+		pl.assign( mix( pl, hc, pg.mul( .9 ) ) );
+
+	} );
+
 	pl.mulAssign( add( .80, mul( .40, mix( g1.a, .5, mul( .6, far ) ) ) ) );
 	const wa_ = float( abs( fb( p.div( 1500. ).add( mul( .25, vec2( n1, n2 ) ) ).add( 5. ) ).sub( .47 ) ) ).toVar(), wb_ = float( abs( fb( p.div( 520. ).add( 2. ) ).sub( .5 ) ) ).toVar();
 	const ch = float( max( smoothstep( .50, .66, fl ), max( smoothstep( .022, .006, wa_ ), mul( .7, smoothstep( .020, .004, wb_ ) ).mul( smoothstep( .09, .03, wa_ ) ) ).mul( sub( 1., rk ) ) ) ).toVar();
 	pl.assign( mix( pl, vec3( .20, .165, .135 ), mul( .5, smoothstep( .055, .028, wa_ ) ) ) );
 	pl.assign( mix( pl, vec3( .45, .395, .32 ), ch.mul( .6 ) ) );
 	const scr = vec3( mix( rock.mul( 1.12 ).add( .02 ), pl, add( .35, mul( .25, n2 ) ) ) ).toVar();
-	const a = vec3( mix( pl, scr, smoothstep( .07, .24, sl ) ) ).toVar();
+	const a = vec3( mix( pl, scr, smoothstep( .07, .24, sl ).mul( sub( 1., mul( .95, pg ) ) ) ) ).toVar();
 	a.assign( mix( a, rock, rk ) );
 	const d = vec2( dg.mul( sub( 1., rk ) ) ).toVar();
-	a.assign( mix( a, scr.mul( 1.08 ), smoothstep( .55, .85, sed ).mul( sub( 1., rk.mul( .6 ) ) ).mul( .7 ) ) );
+	a.assign( mix( a, scr.mul( 1.08 ), smoothstep( .55, .85, sed ).mul( sub( 1., rk.mul( .6 ) ) ).mul( sub( 1., mul( .95, pg ) ) ).mul( .7 ) ) );
 	a.assign( mix( a, ba, vol ) );
 
 	If( q.lessThan( .75 ), () => {

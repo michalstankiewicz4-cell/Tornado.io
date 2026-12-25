@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.7.0 — 2026-12-25
+- Uskoki: teren przesunięty w pionie i w bok wzdłuż łamanej linii, z poszarpaną krawędzią, warstwami w ścianie i usypiskiem.
+- Teren pagórkowaty na północ od wulkanu, przecięty jednym z uskoków.
+- Trzy nowe miejsca w grupie „Południe”: Uskok, Ściana uskoku, Pagórki; nowe opisy z wymiarami.
+
 ## 0.6.0 — 2026-12-25
 - Piąta grupa miejsc „Niebo”: zorza, gwiazdozbiory, Droga Mleczna, spadające gwiazdy, zaćmienia Słońca i Księżyca, tęcza, halo.
 - Prawdziwe gwiazdy i 59 gwiazdozbiorów z nazwami zamiast gwiazd losowych; zorza odbija się w wodzie; tęcza wyraźniejsza.

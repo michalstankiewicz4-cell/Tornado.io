@@ -2,7 +2,7 @@
    OSOBLIWOŚCI: wysokość gruntu przy kraterze, jeziorkach i błocie dla procesora (te same wzory co w shaderze),
    wczytywanie jaskiń i ruch kamery pod ziemią
    ============================================================ */
-import { MIEJSCA as M } from './osobliwosci-dane.js'; import * as K from './dane.js';
+import { MIEJSCA as M } from './osobliwosci-dane.js'; import { USK, PAS } from './rzezba-dane.js'; import * as K from './dane.js';
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, fr = (x) => x - Math.floor(x);
 const h2 = (x, y) => { let a = fr(x * .1031), b = fr(y * .1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr((a + b) * c); };
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); x -= i; y -= j; x = x * x * (3 - 2 * x); y = y * y * (3 - 2 * y); return mix(mix(h2(i, j), h2(i + 1, j), x), mix(h2(i, j + 1), h2(i + 1, j + 1), x), y); };
@@ -14,9 +14,15 @@ const FN = {
 	lawa: (x, y, z) => { if (x * x + y * y >= 40000) return z; const w = 7 * (vn(x * .055, y * .055) - .5) + 3.4 * (vn(x * .19 + 9, y * .19 + 9) - .5) + 1.3 * (vn(x * .6 + 3, y * .6 + 3) - .5), j = jez(M.lawa.j, x, y, (a) => a + w), e = j[0] - j[1]; let h = mix(z + 1.5 * ss(26, 7, e) * ss(2, 7, e), j[2] + .6 * ss(-1.5, 1, e), ss(7, 0, e)); if (e > 0 && e < 9) h += (vn(x * .45, y * .45) - .5) * 2.6 * ss(0, 2, e) * ss(9, 5, e); return h; },
 	ropa: (x, y, z) => { if (x * x + y * y >= 26000) return z; const w = 1 + .55 * (vn(x * .045, y * .045) - .5) + .34 * (vn(x * .13 + 5, y * .13 + 5) - .5) + .10 * (vn(x * .5 + 2, y * .5 + 2) - .5), j = jez(M.ropa.j, x, y, (a) => a * w), e = j[0] - j[1]; const h = mix(z, j[2] - 1.1, ss(7, -5, e)) + (vn(x * .7, y * .7) - .5) * .35 * ss(12, 4, e); return e < 6 ? Math.max(h, j[2]) : h; },
 	bloto: (x, y, z) => { if (x * x + y * y >= 48400) return z; const b = ss(150, 85, Math.hypot(x, y) + 34 * (vn(x * .022 + 3, y * .022 + 3) - .5)); if (b <= 0) return z; const g = .95 * (vn(x * .03 + 7, y * .03 + 7) - .47) + .42 * (vn(x * .105 + 2, y * .105 + 2) - .5) + .15 * (vn(x * .37, y * .37) - .5) + .045 * (vn(x * 1.3, y * 1.3) - .5); return z + Math.max(g, b >= .35 ? -.10 + .11 * K.uMk.value : -3) * b; } };
+/* uskoki: ta sama linia i przekrój co w narzedzia/rzezba.mjs, wysokości obu brzegów z tablicy co 20 m */
+const UK = USK.map(([x, y, a, L, T, , s], i) => ({ x, y, L, T, s, c: Math.cos(a * Math.PI / 180), n: Math.sin(a * Math.PI / 180), p: PAS[i] })), ln = (x, s) => { const i = Math.floor(x); return mix(h2(i, s), h2(i + 1, s), x - i) - .5; }, linia = (u, s) => 165 * ln(u / 430, s) + 52 * ln(u / 118, s + 1) + 9 * ln(u / 27, s + 2) + 1.6 * ln(u / 6.5, s + 3);
+function uskok(x, y) { let o = null, m = 100; for (const q of UK) { const a = x - q.x, b = y - q.y, u = a * q.c + b * q.n, v = b * q.c - a * q.n; if (Math.abs(u) >= q.L - 1 || Math.abs(v) > 230) continue; const f = v - linia(u, q.s); if (Math.abs(f) < m) { m = Math.abs(f); o = [q, u, f]; } } if (!o) return null; const [q, u, f] = o, t = q.T * Math.max(1 - (u / q.L) ** 2, 0) ** 1.2; if (t < .3 || f > 47) return null; const k = .30 + .32 * vn(u * .021 + 3, q.s), a = .1 * t + .4, b = k * t / .66; if (f < -a - b - 30) return null;
+	const e = Math.min(t / 12, 1), d = f + e * (4.2 * (vn(x / 9, y / 9) - .5) + 1.6 * (vn(x / 2.6, y / 2.6) - .5)), s = d > -a ? 1 - (1 - k) * clamp(-d / a) : k * clamp(1 - (-d - a) / Math.max(b, .1)) ** 1.25, i = (u + q.L) / 20, j = Math.floor(i), h = (n) => mix(q.p[n][j], q.p[n][Math.min(j + 1, q.p[n].length - 1)], i - j); return mix(h(1), h(0), s) + .5; }
+/* punkt w układzie uskoku: wzdłuż linii, od linii w stronę podniesioną */
+export const przyUskoku = (i, u, d) => { const q = UK[i], v = linia(u, q.s) + d; return [q.x + u * q.c - v * q.n, q.y + u * q.n + v * q.c]; };
 /* wysokość gruntu blisko osobliwości; null = zwykła mapa */
-export function wys(x, y) { for (const k in M) { const m = M[k], a = x - m.p[0], b = y - m.p[1]; if (Math.abs(a) < 165 && Math.abs(b) < 165) { const z = baza(m, a, b); return FN[k] ? FN[k](a, b, z) : z; } } return null; }
-export const blisko = (x, y, s) => { for (const k in M) { const [a, b] = M[k].p; if (a > x - 210 && a < x + s + 210 && b > y - 210 && b < y + s + 210) return true; } return false; };
+export function wys(x, y) { for (const k in M) { const m = M[k], a = x - m.p[0], b = y - m.p[1]; if (Math.abs(a) < 165 && Math.abs(b) < 165) { const z = baza(m, a, b); return FN[k] ? FN[k](a, b, z) : z; } } return uskok(x, y); }
+export const blisko = (x, y, s) => { for (const k in M) { const [a, b] = M[k].p; if (a > x - 210 && a < x + s + 210 && b > y - 210 && b < y + s + 210) return true; } const r = s * .75 + 60; for (const q of UK) { const a = x + s / 2 - q.x, b = y + s / 2 - q.y, u = a * q.c + b * q.n; if (Math.abs(u) < q.L + r && Math.abs(b * q.c - a * q.n - linia(clamp(u, -q.L, q.L), q.s)) < r) return true; } return false; };
 export const ODN = Object.fromEntries(Object.entries(M).map(([k, m]) => [k, [...m.p, m.z]]));
 
 /* ---------- jaskinie ---------- */

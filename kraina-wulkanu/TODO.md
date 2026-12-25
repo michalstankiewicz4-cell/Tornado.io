@@ -24,18 +24,12 @@ na tę listę, dojdzie osobno.
 - [ ] Spływ piroklastyczny
 - [ ] Lawiny i osuwiska
 
-### 8. Rzeźba terenu (zlecenie z 2026-12-25)
-
-- [ ] Uskoki: teren przesunięty względem siebie w pionie i trochę w poziomie, krawędzie delikatnie poszarpane, linia łamana
-      jak spokojna błyskawica, nie prosta
-- [ ] Teren pagórkowaty (dziś go nie ma: są góry, wydmy, lessy i równina)
-
-### 9. Rodzaje chmur (zlecenie z 2026-12-25)
+### 8. Rodzaje chmur (zlecenie z 2026-12-25)
 
 - [ ] Różne rodzaje chmur. Dziś: kłębiaste, jednolita pokrywa, burzowe, pierzaste, welon z halo, mgły w dolinach. Brakuje osobnych
       wyglądów m.in. dla baranków, chmur soczewkowatych za górami, kłębiastych wypiętrzonych i kowadła chmury burzowej
 
-### 10. Dźwięk (zlecenie z 2026-12-25)
+### 9. Dźwięk (zlecenie z 2026-12-25)
 
 - [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
 
@@ -58,6 +52,10 @@ na tę listę, dojdzie osobno.
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Uskoki i pagórki (2026-12-25)
+- [x] Uskoki: przesunięcie w pionie i w bok, łamana linia, poszarpana krawędź, warstwy, usypisko z głazami
+- [x] Teren pagórkowaty z łagodnymi grzbietami i dolinami
 
 ### Osobliwości (2026-12-25)
 - [x] Jaskinia w górach: sala, korytarz i druga komora ze stalaktytami, stalagmitami i kolumnami

@@ -2,6 +2,7 @@
 import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, mix, min, vec4, sqrt, dot, length, struct, fract, log2, mat2 } from 'three/tsl';
 import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uO, uRg, uN_l, uK_l, uD_l, hL } from '../dane.js';
 import { osM, osH } from './osobliwosci.js';
+import { pgM, usQ, usI, usH, usB } from './rzezba.js';
 
 
 export const SZ = float( 49152. );
@@ -134,7 +135,7 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 	const z = float( 0 ).toVar();
 	z.assign( hgt( p, l ) );
 	const f = float( clamp( sub( 1., l.add( 1.2 ).mul( .7 ) ), 0., 1. ) ).toVar();
-	f.mulAssign( sub( 1., osM( p ) ) );
+	f.mulAssign( sub( 1., osM( p ) ).mul( sub( 1., mul( .94, pgM( p ) ) ) ) );
 
 	If( f.greaterThan( 0. ).and( inn( p ).greaterThan( .5 ) ), () => {
 
@@ -147,6 +148,20 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 	If( osM( p ).greaterThan( 0. ), () => {
 
 		z.assign( osH( p, z ) );
+
+	} );
+
+	const ud = float( sub( 1., smoothstep( 500., 1100., length( vec3( p.sub( uO.xy ), uO.z.sub( 800. ) ) ) ) ) ).toVar();
+
+	If( ud.greaterThan( 0. ), () => {
+
+		const uq = vec4( usQ( p ) ).toVar();
+
+		If( usI( uq ), () => {
+
+			z.assign( mix( z, usH( p, uq, usB( p, uq ) ), ud ) );
+
+		} );
 
 	} );
 
