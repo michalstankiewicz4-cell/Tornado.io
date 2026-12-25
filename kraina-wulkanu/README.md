@@ -25,6 +25,7 @@ np. `py -m http.server` w tym folderze.
 | `src/niebo.js` | położenie Słońca i Księżyca, zaćmienia, gwiazdy, gwiazdozbiory, meteory |
 | `src/jezyk.js` | wybór języka i słownik polsko-angielski |
 | `src/morze.js`, `src/fale.js` | stan morza z wiatru i pływy; fale z widma liczone na karcie (FFT) |
+| `src/rzeki.js` | rzeki: koryta, wstęgi wody, wodospady i jeziorka z `dane/rzeki.json` |
 | `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
@@ -34,6 +35,7 @@ np. `py -m http.server` w tym folderze.
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
 | `lib/` | three.js r188 (MIT), zmniejszone |
 | `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały |
+| `dane/rzeki.json` | bieg rzek co 8 m: poziom, szerokość, burzliwość, stopnie; plik liczony |
 | `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
 | `dane/jaskinie/` | dwie jaskinie: siatka, światło dzienne i pole odległości od skały (gzip) |
 | `dane/niebo/` | gwiazdy i gwiazdozbiory (d3-celestial, BSD-3, licencja obok) |
@@ -44,7 +46,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -149,6 +151,23 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Pływy wynikają z położenia Księżyca i Słońca; wzmocnienie do ok. 2,3 m między skrajnymi stanami jest założeniem.
 - Morze zmienia stan w kilkanaście sekund, w naturze trwa to godziny. Kamera unosi się na fali, bo wysokość wody wraca z karty.
 - Rozbryzgi i pył wodny to obrazki wyrzucane, gdy grzbiet dochodzi do skał. Dźwięku morza jeszcze nie ma.
+
+## Rzeki, wodospady i delta
+
+- Jeden układ 8 rzek (90 km) od źródeł w górach do jeziora, a dalej istniejącą rzeką do morza. Bieg wynika ze spływu wody po mapie terenu:
+  liczy go `narzedzia/wypiek/rzeki.py <folder ze starym dane/mapy i src/rzezba-dane.js> <folder roboczy>` (po `wybrzeze.py`; bierze mapy
+  z commitu `80aca73`). Ten sam program wcina doliny, układa stopnie wodospadów, wielki próg skalny i deltę.
+- Szerokość rośnie z powierzchnią zlewni, burzliwość ze spadkiem. Potoki mają od ok. 0,7 m szerokości, rwąca rzeka ok. 14 m.
+- Wielki wodospad spada z 104 m. Próg jest zbudowany jak uskok (szósty wpis w `src/rzezba-dane.js`), a stopnie mniejszych wodospadów mają
+  do 9,5 m. Tor wody na progu to rzut poziomy; mgła wodna to obrazki, nie symulacja.
+- Koryto jest węższe niż oczko mapy, więc karta i procesor liczą je z tych samych danych: siatki odległości od nurtu co 12 m i tablicy
+  co 1 m wzdłuż rzek (`src/rzeki.js`, wzory na karcie w `narzedzia/rzeki.mjs`; kształt koryta zmieniać w obu miejscach). Wstęgi wody
+  rysują się do ok. 1,5 km, dalej rzekę widać jako barwę terenu.
+- Woda w potokach i sześciu górskich jeziorkach (`JEZ` w `src/rzeki.js`) jest czysta: pochłania światło jak woda bez zawiesiny, więc dno
+  widać do kilku metrów, a na płyciźnie leżą na nim plamy światła. Większe rzeki i delta są mętniejsze od niesionego mułu.
+- Delta: jedno koryto dzieli się cztery razy na 16 ujść, sięga ok. 3,5 km. Woda w jej korytach to morze, dlatego pływ podnosi ją i opuszcza.
+  Fala nie wchodzi w głąb delty, a wokół ujść woda jest mętna.
+- Bufory rzek przechodzą przez `bufor()` w `src/dane.js`: bez tego three.js r188 myli ich nazwy między materiałami.
 
 ## Języki
 

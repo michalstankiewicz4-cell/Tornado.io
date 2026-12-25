@@ -1,10 +1,11 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, bool, abs, pow, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
+import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, select, bool, abs, pow, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
 import { uO, uK_l, uN_l, uBi_l, hL, uMz, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
 import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
 import { pgM, usQ, usI, usT, usH, usB } from './rzezba.js';
 import { spM, rzQ } from './rozpad.js';
+import { rvB, rvH } from './rzeki.js';
 import { osM } from './osobliwosci.js';
 import { tZ } from './slady.js';
 import { sunT, irr, PI } from './atmosfera.js';
@@ -111,6 +112,24 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 
 	} );
 
+	const rb = vec4( rvB( p ) ).toVar();
+
+	If( rb.x.lessThan( .8 ), () => {
+
+		If( rb.z.lessThan( .35 ).and( rb.z.greaterThan( - .5 ) ).or( rb.y.lessThan( 1.3 ) ), () => {
+
+			return r_;
+
+		} );
+
+		den.assign( select( rb.z.lessThan( 0. ), .20, mul( .62, rb.z ) ) );
+
+	} ).ElseIf( rb.x.lessThan( add( 2., mul( 1.5, rb.y ) ) ), () => {
+
+		den.assign( max( den, add( .35, mul( .4, rb.z ) ) ) );
+
+	} );
+
 	const uq = vec4( usQ( p ) ).toVar();
 	const ui = bool( usI( uq ) ).toVar();
 
@@ -155,6 +174,12 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	If( ui, () => {
 
 		z.assign( usH( p, uq, usB( p, uq ) ) );
+
+	} );
+
+	If( rb.x.lessThan( 60. ), () => {
+
+		z.assign( rvH( p, z ) );
 
 	} );
 

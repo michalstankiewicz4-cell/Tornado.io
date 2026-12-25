@@ -105,6 +105,22 @@ export const usQ = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 	} );
 
+	d.assign( p.sub( vec2( - 13458.2, - 1552.2 ) ) );
+	a.assign( dot( d, vec2( 0.99185, 0.127411 ) ) );
+	b.assign( dot( d, vec2( - 0.127411, 0.99185 ) ) );
+
+	If( abs( a ).lessThan( 190. ).and( abs( b ).lessThan( 230. ) ), () => {
+
+		f.assign( b.sub( usF( a, 53. ) ) );
+
+		If( abs( f ).lessThan( abs( o.x ) ), () => {
+
+			o.assign( vec4( f, mul( 104., pow( max( sub( 1., a.mul( a ).div( 36100. ) ), 0. ), 0.42 ) ), 53., a ) );
+
+		} );
+
+	} );
+
 	return o;
 
 }, { p: 'vec2', return: 'vec4' } );
@@ -137,6 +153,12 @@ export const usV = /*@__PURE__*/ Fn( ( [ s ] ) => {
 
 	} );
 
+	If( abs( s.sub( 53. ) ).lessThan( .5 ), () => {
+
+		o.assign( vec2( - 0.127411, 0.99185 ) );
+
+	} );
+
 	return o;
 
 }, { s: 'float', return: 'vec2' } );
@@ -146,6 +168,12 @@ export const usV = /*@__PURE__*/ Fn( ( [ s ] ) => {
 export const usT = /*@__PURE__*/ Fn( ( [ u ] ) => {
 
 	const k = float( add( .30, mul( .32, vn( vec2( u.w.mul( .021 ).add( 3. ), u.z ) ) ) ) ).toVar();
+
+	If( u.z.greaterThan( 50. ), () => {
+
+		k.mulAssign( .35 );
+
+	} );
 
 	If( abs( u.z.sub( 41. ) ).lessThan( .5 ), () => {
 

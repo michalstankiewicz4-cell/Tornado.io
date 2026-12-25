@@ -1,17 +1,9 @@
 # Lista zadań — Kraina wulkanu
 
 Zlecenia właściciela z 2026-12-24. Następny etap zaczyna się na jego znak, on też ustala kolejność. Życie (rośliny, zwierzęta) nie wchodzi
-na tę listę, dojdzie osobno.
+na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
-
-### 6. Rzeki i wodospady (zlecenie z 2026-12-25)
-
-- [ ] Źródło, strumyk, dopływy
-- [ ] Rwąca rzeka
-- [ ] Delta rzeki u ujścia do morza (ujście już jest, na razie jednym korytem)
-- [ ] Małe wodospady
-- [ ] Wielki wodospad
 
 ### 7. Wulkan i zbocza (zlecenie z 2026-12-25)
 
@@ -27,6 +19,10 @@ na tę listę, dojdzie osobno.
 ### 9. Dźwięk (zlecenie z 2026-12-25)
 
 - [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
+
+### 10. Bagno (zlecenie z 2026-12-25)
+
+- [ ] Bagno z roślinnością. Wyjątek od zasady „bez życia”: rośliny mają być prawdziwymi gatunkami, nie wymyślone
 
 ## Do sprawdzenia
 
@@ -47,6 +43,12 @@ na tę listę, dojdzie osobno.
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Rzeki i wodospady (2026-12-25)
+- [x] Źródło, strumyk, dopływy, rwąca rzeka
+- [x] Małe wodospady i wielki wodospad z mgłą wodną
+- [x] Małe jeziorka i potoki z krystalicznie czystą wodą
+- [x] Delta rzeki u ujścia do morza
 
 ### Rozpadlina i spękana ziemia (2026-12-25)
 - [x] Rozpadlina: teren rozerwany na dwie części z przepaścią i odnogami, kamera może wlecieć do środka

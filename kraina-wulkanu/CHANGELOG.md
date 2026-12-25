@@ -1,5 +1,13 @@
 # Zmiany — Kraina wulkanu
 
+## 0.10.0 — 2026-12-25
+- Rzeki: siódma grupa miejsc „Rzeki” (źródło, strumyk, górskie jeziorko, czysta woda, małe wodospady, dopływ, rwąca rzeka, wielki wodospad,
+  na progu wodospadu, delta) i opisy z wymiarami.
+- Osiem rzek od źródeł do jeziora: potoki, dopływy, bystrza z kamieniami i pianą, wiele małych wodospadów i jeden wielki, 104 m, z mgłą wodną.
+- Krystalicznie czysta woda w potokach i sześciu małych jeziorkach, z widocznym dnem i plamami światła.
+- Ujście rzeki do morza zamieniło się w deltę z 16 ujściami i mętną wodą.
+- Kamera może zejść nad sam potok.
+
 ## 0.9.0 — 2026-12-25
 - Rozpadlina: ziemia rozerwana na dwie części, kręta, z osypanymi brzegami i odnogami, głęboka na ok. 35 m. Można do niej wlecieć.
 - Spękana sucha ziemia: dno wyschniętego jeziorka, płyty ok. pół metra i szczeliny głębokie na 16 cm.

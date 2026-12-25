@@ -1,9 +1,9 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec2, dFdx, dFdy, If, vec4, vec3, normalize, float, max, min, length, clamp, log2, sub, mul, mix, dot, add, smoothstep, sqrt, pow, exp, ivec2, reflect, abs, Loop, Break, step } from 'three/tsl';
-import { uO, uPix, uMz, uMs, uFs_g, uFd_g, uMg0, uMk0, uTm, uD_s, uOv, uKs, lind, uDe_f, uRes, uSc_s, uZo, uCh, uOr_l } from '../dane.js';
-import { mzO, dnoM, przW, brT, prz, dob, lace } from './przyboj.js';
+import { Fn, vec2, dFdx, dFdy, If, vec4, length, vec3, normalize, float, max, min, clamp, log2, sub, mul, mix, dot, add, smoothstep, sqrt, pow, exp, ivec2, reflect, abs, Loop, Break, step } from 'three/tsl';
+import { hL, uMz, uO, uPix, uMs, uFs_g, uFd_g, uMg0, uMk0, uTm, uD_s, uOv, uKs, lind, uDe_f, uRes, uSc_s, uZo, uCh, uOr_l } from '../dane.js';
+import { mzO, dnoM, przW, osl, brT, prz, dob, lace } from './przyboj.js';
+import { iu, hgt, inn } from './teren.js';
 import { vn } from './szum.js';
-import { hgt, inn, iu } from './teren.js';
 import { sunSh } from './swiatlo.js';
 import { sunT, irr, air, irr0, PI } from './atmosfera.js';
 import { zorza } from './zorza.js';
@@ -21,6 +21,12 @@ export const morzF = /*@__PURE__*/ Fn( ( [ vP, vL, q, px, sc, w ] ) => {
 
 	} );
 
+	If( length( q.sub( vec2( 19235., - 13400. ) ) ).lessThan( 900. ).and( hL( iu( q ) ).greaterThan( uMz.x.add( .05 ) ) ), () => {
+
+		return vec4( 0., 0., 0., - 1. );
+
+	} );
+
 	const d = vec3( normalize( vP.sub( uO ) ) ).toVar();
 	const fp = float( vL.mul( uPix ) ).toVar();
 	const lv = float( max( d.z.negate(), .02 ) ).toVar();
@@ -30,6 +36,10 @@ export const morzF = /*@__PURE__*/ Fn( ( [ vP, vL, q, px, sc, w ] ) => {
 	const hd = float( max( h, 0. ) ).toVar();
 	const pw = float( przW( q, hd ) ).toVar();
 	const a0 = float( sub( 1., mul( .95, pw ) ).mul( clamp( hd.div( mul( .6, uMs.z ).add( .5 ) ), 0., 1. ) ) ).toVar(), a1 = float( mix( 1., .55, pw ).mul( clamp( hd.div( mul( .35, uMs.z ).add( .6 ) ), 0., 1. ) ) ).toVar(), a2 = float( clamp( hd.div( .4 ), 0., 1. ) ).toVar();
+	const ol = float( osl( q ) ).toVar();
+	a0.mulAssign( mix( .03, 1., ol ) );
+	a1.mulAssign( mix( .05, 1., ol ) );
+	a2.mulAssign( mix( .30, 1., ol ) );
 	const s0 = vec4( uFs_g( q.div( 1531. ), 0., qx.div( 1531. ), qy.div( 1531. ) ) ).toVar(), s1 = vec4( uFs_g( q.div( 233. ), 1., qx.div( 233. ), qy.div( 233. ) ) ).toVar(), s2 = vec4( uFs_g( q.div( 31. ), 2., qx.div( 31. ), qy.div( 31. ) ) ).toVar();
 	const e0 = float( uFd_g( q.div( 1531. ), 0., qx.div( 1531. ), qy.div( 1531. ) ).a ).toVar(), e1 = float( uFd_g( q.div( 233. ), 1., qx.div( 233. ), qy.div( 233. ) ).a ).toVar(), e2 = float( uFd_g( q.div( 31. ), 2., qx.div( 31. ), qy.div( 31. ) ).a ).toVar();
 	const g = vec2( s0.xy.mul( a0 ).add( s1.xy.mul( a1 ) ).add( s2.xy.mul( a2 ) ) ).toVar();
@@ -141,6 +151,17 @@ export const morzF = /*@__PURE__*/ Fn( ( [ vP, vL, q, px, sc, w ] ) => {
 	const wc = vec3( mix( vec3( .0040, .0215, .0360 ), vec3( .0100, .0560, .0600 ), smoothstep( 38., 6., hd ).mul( inn( q ) ) ) ).toVar();
 	wc.assign( mix( wc, vec3( .115, .105, .072 ), mac.mul( .62 ) ) );
 	wc.assign( mix( wc, vec3( .022, .046, .050 ), smoothstep( 10., 30., uMs.w ).mul( .6 ) ) );
+
+	If( true, () => {
+
+		const l = float( length( q.sub( vec2( 19235., - 13400. ) ) ).add( mul( 900., vn( q.div( 870. ) ).sub( .5 ) ) ).add( mul( 420., vn( q.div( 260. ) ).sub( .5 ) ) ) ).toVar();
+		const mu = float( smoothstep( 5844., 3344., l ).mul( inn( q ) ) ).toVar();
+		K.assign( mix( K, vec3( .50, .27, .26 ), mu.mul( .85 ) ) );
+		wc.assign( mix( wc, mix( vec3( .052, .072, .056 ), vec3( .092, .094, .058 ), smoothstep( 300., 2600., l ) ), mu.mul( .88 ) ) );
+		Tw.assign( exp( K.negate().mul( th.mul( .6 ).add( dep.mul( .7 ) ) ) ) );
+
+	} );
+
 	const up = float( max( vP.z.sub( uMz.x ), 0. ) ).toVar();
 	const prs = float( pow( clamp( dot( normalize( vec3( d.xy, 0. ).add( vec3( 1e-5 ) ) ), normalize( vec3( uKs.xy, 0. ).add( vec3( 1e-5 ) ) ) ), 0., 1. ), 3. ).mul( smoothstep( .75, .12, uKs.z ) ) ).toVar();
 	const sss = float( up.div( uMs.z.mul( .5 ).add( .4 ) ).mul( add( .25, mul( 1.5, prs ) ) ).mul( smoothstep( .0, .35, length( g ) ) ) ).toVar();

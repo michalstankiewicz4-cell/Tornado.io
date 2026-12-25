@@ -3,7 +3,7 @@
    Układ: metry, X na wschód, Y na północ, Z w górę
    ============================================================ */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, texture3D, Fn, vec2, vec4, ivec2, ivec3, int, float, floor, fract, mix, clamp, max, min, pow, instancedArray, storage } from 'three/tsl';
+import { uniform, texture, texture3D, Fn, vec2, vec4, ivec2, ivec3, int, float, floor, fract, mix, clamp, max, min, pow, instancedArray, storage, If } from 'three/tsl';
 
 export const RE = 6371000, SIZE = 49152, WORLD = 245760, VOL = [10000, 9000], VENT = 3150, WIND = .35;
 
@@ -73,6 +73,12 @@ const dwu = (t, w, h, nazwa) => Fn(([uv]) => {
 }).setLayout({ name: nazwa, type: 'float', inputs: [{ name: 'uv', type: 'vec2' }] });
 export const hL = dwu(uW, 1024, 2048, 'hL'), hS = dwu(uS, 2048, 4096, 'hS'), hSw = dwu(uSs, 2048, 2048, 'hSw'), hW0 = dwu(uHw, 2048, 2048, 'hW0');
 const hBr = dwu(uBr, 2048, 608, 'hBr'); export const uBr_l = (u) => hBr(u), uFd_l = (u, k, l) => uFd.sample(u).depth(int(k)).level(l), uFd_g = (u, k, x, y) => uFd.sample(u).depth(int(k)).grad(x, y), uFs_l = (u, k, l) => uFs.sample(u).depth(int(k)).level(l), uFs_g = (u, k, x, y) => uFs.sample(u).depth(int(k)).grad(x, y);
+/* rzeki: siatka z blokami 192 m i tablica wzdłuż nurtu, wypełnia je rzeki.js */
+export const rzB = { idx: null, wez: null, tab: null };
+/* three zapamiętuje kod węzła bufora przy generate(builder) z jednym argumentem i wtedy nie wie, że funkcja używa bufora — ta sama funkcja w drugim materiale dostaje cudzą nazwę; dwa argumenty wyłączają tę pamięć */
+export const bufor = (a, typ) => { const n = instancedArray(a, typ).toReadOnly(), g = n.generate; n.generate = function (b, o) { return g.call(this, b, o); }; return n; };
+export const uRn_l = (p) => _rn(p), uRt_l = (u) => _rt(u); const _rn = Fn(([p]) => { const a = p.add(SIZE / 2).div(192).toVar(), b = a.floor().toVar(), o = vec4(999, 0, 999, 0).toVar(), k = int(b.y).mul(256).add(int(b.x)).toVar(); If(b.x.greaterThanEqual(0).and(b.y.greaterThanEqual(0)).and(b.x.lessThan(256)).and(b.y.lessThan(512)), () => { const e = int(rzB.idx.element(k)).toVar(); If(e.greaterThan(0), () => { const u = a.sub(b).mul(16).toVar(), c = u.floor().min(15).toVar(), f = u.sub(c).toVar(), q = e.sub(1).mul(289).add(int(c.y).mul(17)).add(int(c.x)).toVar(); o.assign(mix(mix(rzB.wez.element(q), rzB.wez.element(q.add(1)), f.x), mix(rzB.wez.element(q.add(17)), rzB.wez.element(q.add(18)), f.x), f.y)); }); }); return o; });
+const _rt = Fn(([u]) => { const s = u.x.max(0).toVar(), i = int(s.floor()).toVar(); return mix(rzB.tab.element(i), rzB.tab.element(i.add(1)), s.fract()); });
 /* poziomy 1.. leżą obok siebie w jednym atlasie */
 const poziom = (t, W, H, ox, base, dol, nazwa) => Fn(([uv, l]) => {
 	const s = pow(.5, l).toVar(), sz = vec2(W, H).mul(s).toVar(), o = vec2(l.greaterThan(1.5).select(float(ox), 0), l.greaterThan(1.5).select(float(base).sub(float(base * 4).mul(s)), 0).add(dol)).toVar(), q = uv.mul(sz).sub(.5).toVar(), a = floor(q).toVar(), f = fract(q).toVar(), g = (x, y) => t.load(ivec2(clamp(a.add(vec2(x, y)), vec2(0), sz.sub(1)).add(o))).r;

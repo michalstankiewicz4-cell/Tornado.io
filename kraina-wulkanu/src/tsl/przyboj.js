@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, select, vec2, float, dot, sub, smoothstep, mul, floor, add, mod, max, pow, clamp, div, min, mix, exp, step, vec4, If, abs, struct, vec3, log2, length, fract } from 'three/tsl';
+import { Fn, select, vec2, float, length, mul, smoothstep, floor, add, mod, max, pow, clamp, div, min, mix, exp, step, vec4, sub, If, abs, struct, vec3, log2, fract, dot } from 'three/tsl';
 import { uBr_l, uMs, uMz, uFd_l, uO, uRg, uD_l } from '../dane.js';
 import { inn, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
@@ -27,10 +27,9 @@ export const brT = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 export const osl = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
-	const d = vec2( p.sub( vec2( 20000., - 15100. ) ) ).toVar();
-	const l = float( dot( d, vec2( - .5146, .8574 ) ) ).toVar();
+	const l = float( length( p.sub( vec2( 19235., - 13400. ) ) ).add( mul( 260., vn( p.div( 600. ) ).sub( .5 ) ) ) ).toVar();
 
-	return sub( 1., smoothstep( - 90., 90., l ).mul( smoothstep( - 1300., - 900., d.x ) ).mul( smoothstep( 3000., 2600., d.x ) ) );
+	return smoothstep( 3124., 3784., l );
 
 }, { p: 'vec2', return: 'float' } );
 
@@ -109,7 +108,11 @@ export const Mv = struct( {
 export const mzF = /*@__PURE__*/ Fn( ( [ p, h, l ] ) => {
 
 	const w = float( przW( p, h ) ).toVar();
+	const ol = float( osl( p ) ).toVar();
 	const a0 = float( sub( 1., mul( .95, w ) ).mul( clamp( h.div( mul( .6, uMs.z ).add( .5 ) ), 0., 1. ) ) ).toVar(), a1 = float( mix( 1., .55, w ).mul( clamp( h.div( mul( .35, uMs.z ).add( .6 ) ), 0., 1. ) ) ).toVar(), a2 = float( clamp( h.div( .4 ), 0., 1. ) ).toVar();
+	a0.mulAssign( mix( .03, 1., ol ) );
+	a1.mulAssign( mix( .05, 1., ol ) );
+	a2.mulAssign( mix( .30, 1., ol ) );
 	const D = vec3( uFd_l( p.div( 1531. ), 0., max( l.sub( 2.58 ), 0. ) ).xyz.mul( a0 ).add( uFd_l( p.div( 233. ), 1., max( l.add( .136 ), 0. ) ).xyz.mul( a1 ) ) ).toVar();
 
 	If( l.lessThan( .5 ), () => {

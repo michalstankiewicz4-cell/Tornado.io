@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, If, vec4, float, vec3, normalize, vec2, abs, bool, smoothstep, length, max, mul, fract, mix, add, Loop, floor, mod, sin, sub, clamp, dot, min, pow, reflect, ivec2, select, exp, Break, log2, uv, sqrt } from 'three/tsl';
+import { Fn, If, vec4, float, vec3, normalize, vec2, abs, bool, smoothstep, length, max, mul, fract, mix, add, Loop, floor, mod, sin, sub, clamp, dot, min, pow, reflect, ivec2, select, sqrt, exp, div, Break, log2, uv } from 'three/tsl';
 import { uD_s, uTm, lind, uDe_f, uO, uPix, uPn, uNu_s, uLo, uWi, uOp, uRes, uSc_s, uKs, uOr_s, uSn, uSw, uN_l, uOv, uZo, uCh, uVP, uVo_s } from '../dane.js';
 import { inn, iu, hgt } from './teren.js';
 import { fb, h2 } from './szum.js';
@@ -183,7 +183,8 @@ export const wodaF = /*@__PURE__*/ Fn( ( [ vP, vL, px, sc, w ] ) => {
 
 	} );
 
-	const Tw = vec3( exp( K.negate().mul( th.mul( .55 ).add( dep.mul( .8 ) ) ) ) ).toVar();
+	const cr = float( sqrt( sub( 1., sub( 1., d.z.mul( d.z ) ).div( 1.77 ) ) ) ).toVar();
+	const Tw = vec3( exp( K.negate().mul( select( lake, dep.mul( add( 1., div( 1., cr ) ) ), th.mul( .55 ).add( dep.mul( .8 ) ) ) ) ) ).toVar();
 	const sh = float( sunSh( vP.add( vec3( 0., 0., 3. ) ) ) ).toVar();
 	const E = vec3( sunT( vP.z ).mul( max( uKs.z, 0. ) ).mul( sh ).mul( .8 ).add( irr( vP.z ) ) ).toVar();
 	const wc = vec3( mix( vec3( .0085, .052, .060 ), vec3( .052, .072, .056 ), river ).mul( E ) ).toVar();

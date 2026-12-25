@@ -4,6 +4,7 @@ import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uO, uRg, uN_l, uK_l, uD_l, hL } from '
 import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
 import { rzH } from './rozpad.js';
+import { rvH } from './rzeki.js';
 
 
 export const SZ = float( 49152. );
@@ -165,6 +166,14 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 		} );
 
 		z.addAssign( rzH( p ).mul( ud ) );
+
+	} );
+
+	const rv = float( sub( 1., smoothstep( 900., 1500., length( vec3( p.sub( uO.xy ), uO.z.sub( z0 ) ) ) ) ) ).toVar();
+
+	If( rv.greaterThan( 0. ), () => {
+
+		z.assign( mix( z, rvH( p, z ), rv ) );
 
 	} );
 
