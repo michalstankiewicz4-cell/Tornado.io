@@ -23,7 +23,7 @@ export const rzekF = /*@__PURE__*/ Fn( ( [ vP, vL, a, l, px, sc, w ] ) => {
 	const tb = float( max( t.z, 0. ) ).toVar(), lk = float( clamp( t.z.negate(), 0., 1. ) ).toVar();
 	const fa = float( smoothstep( .5, .95, a.w ) ).toVar();
 
-	If( vL.greaterThan( 1500. ), () => {
+	If( vL.greaterThan( clamp( t.y.mul( 165. ), 260., 1500. ) ).and( a.w.lessThan( .5 ) ).or( vL.greaterThan( 1500. ) ), () => {
 
 		return vec4( 0., 0., 0., - 1. );
 

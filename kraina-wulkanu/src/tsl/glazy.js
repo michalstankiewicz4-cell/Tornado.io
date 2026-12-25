@@ -1,7 +1,7 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, select, bool, abs, pow, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
 import { uO, uK_l, uN_l, uBi_l, uRa_l, hL, uMz, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
-import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
+import { inn, iu, nrmOf, VO, SZ, hgt, skR } from './teren.js';
 import { vn } from './szum.js';
 import { pgM, usQ, usI, usT, usH, usB } from './rzezba.js';
 import { spM, rzQ } from './rozpad.js';
@@ -107,7 +107,15 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 
 	den.mulAssign( sub( 1., mul( .8, pgM( p ) ) ) );
 
-	If( spM( p ).greaterThan( .02 ).or( rzQ( p ).x.lessThan( 1.5 ) ), () => {
+	If( spM( p ).greaterThan( .02 ), () => {
+
+		return r_;
+
+	} );
+
+	const rq = vec4( rzQ( p ) ).toVar();
+
+	If( rq.x.lessThan( 1.5 ), () => {
 
 		return r_;
 
@@ -185,7 +193,7 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	} );
 
 	const wl = float( hL( u ) ).toVar();
-	const z = float( hgt( p, 0. ) ).toVar();
+	const z = float( hgt( p, 0. ).add( skR( p, - 3. ) ).add( rq.z ) ).toVar();
 
 	If( ui, () => {
 

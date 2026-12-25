@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, mix, min, vec4, sqrt, dot, length, struct, fract, log2, mat2 } from 'three/tsl';
-import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uO, uRg, uN_l, uK_l, uD_l, hL } from '../dane.js';
+import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, mix, min, vec4, sqrt, dot, length, mat2, struct, fract, log2 } from 'three/tsl';
+import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uN_l, uK_l, uD_l, uO, uRg, hL } from '../dane.js';
 import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
 import { rzH } from './rozpad.js';
@@ -119,34 +119,43 @@ export const vq = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 }, { p: 'vec2', return: 'float' } );
 
+export const skR = /*@__PURE__*/ Fn( ( [ p, l ] ) => {
+
+	const f = float( clamp( sub( 1., l.add( 1.2 ).mul( .7 ) ), 0., 1. ) ).toVar();
+	f.mulAssign( sub( 1., osM( p ) ).mul( sub( 1., mul( .94, pgM( p ) ) ) ) );
+
+	If( f.lessThanEqual( 0. ).or( inn( p ).lessThanEqual( .5 ) ), () => {
+
+		return 0.;
+
+	} );
+
+	const n = vec3( nrmOf( uN_l( iu( p ), 0. ) ) ).toVar();
+	const rk = float( smoothstep( .20, .55, length( n.xy ).div( n.z ) ).mul( sub( 1., uK_l( iu( p ), 0. ).b ) ) ).toVar();
+
+	return rk.mul( f ).mul( uD_l( p.div( 43. ), 0., add( 2., max( l.add( 3. ), 0. ) ) ).b.sub( .5 ).mul( 4.5 ).add( uD_l( p.mul( mat2( .8, - .6, .6, .8 ) ).div( 210. ), 0., 1. ).b.sub( .5 ).mul( 13. ) ) );
+
+}, { p: 'vec2', l: 'float', return: 'float' } );
+
 export const Tv = struct( {
 	P: 'vec3',
 	L: 'float',
 	rel: 'vec3'
 }, 'Tv' );
 
-export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
+export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI, fa ] ) => {
 
 	const cell = float( aI.z.div( 64. ) ).toVar();
 	const g = vec2( aG.mul( 64. ) ).toVar(), p = vec2( aI.xy.add( g.mul( cell ) ) ).toVar();
 	const z0 = float( aI.w ).toVar();
-	const d = float( length( vec3( p.sub( uO.xy ), uO.z.sub( z0 ) ) ) ).toVar();
+	const d = float( length( vec3( p.sub( uO.xy ), uO.z.sub( hgt( p, 3. ) ) ) ) ).toVar();
 	const R = float( aI.z.mul( uRg ) ).toVar();
 	const m = float( smoothstep( .62, .95, d.div( R ) ) ).toVar();
 	p.subAssign( fract( g.mul( .5 ) ).mul( 2. ).mul( cell ).mul( m ) );
 	const l = float( log2( cell.div( 12. ) ).add( m ) ).toVar();
 	const z = float( 0 ).toVar();
 	z.assign( hgt( p, l ) );
-	const f = float( clamp( sub( 1., l.add( 1.2 ).mul( .7 ) ), 0., 1. ) ).toVar();
-	f.mulAssign( sub( 1., osM( p ) ).mul( sub( 1., mul( .94, pgM( p ) ) ) ) );
-
-	If( f.greaterThan( 0. ).and( inn( p ).greaterThan( .5 ) ), () => {
-
-		const n = vec3( nrmOf( uN_l( iu( p ), 0. ) ) ).toVar();
-		const rk = float( smoothstep( .20, .55, length( n.xy ).div( n.z ) ).mul( sub( 1., uK_l( iu( p ), 0. ).b ) ) ).toVar();
-		z.addAssign( rk.mul( f ).mul( uD_l( p.div( 43. ), 0., add( 2., max( l.add( 3. ), 0. ) ) ).b.sub( .5 ).mul( 4.5 ).add( uD_l( p.mul( mat2( .8, - .6, .6, .8 ) ).div( 210. ), 0., 1. ).b.sub( .5 ).mul( 13. ) ) ) );
-
-	} );
+	z.addAssign( skR( p, l ) );
 
 	If( osM( p ).greaterThan( 0. ), () => {
 
@@ -179,6 +188,7 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 	} );
 
 	z.assign( zbH( p, z ) );
+	z.subAssign( fa.mul( cell.mul( 8. ).add( .4 ) ) );
 	const e = vec2( p.sub( uO.xy ) ).toVar();
 	const r_ = Tv().toVar();
 	r_.get( 'P' ).assign( vec3( p, z ) );
@@ -187,7 +197,7 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 
 	return r_;
 
-}, { aG: 'vec2', aI: 'vec4', return: 'Tv' } );
+}, { aG: 'vec2', aI: 'vec4', fa: 'float', return: 'Tv' } );
 
 export const wodaV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 

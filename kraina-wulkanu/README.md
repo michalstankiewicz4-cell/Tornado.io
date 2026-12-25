@@ -106,8 +106,26 @@ wskazuje folder wyniku. W skrypcie `x` to `window.__e`, np. `x.pog('burza', 196,
 
 ## Doktor modeli
 
-`python3 narzedzia/doktor.py` bada obie jaskinie doktorem z poligonu. Znalazł sześć brył skały wiszących w powietrzu; wypiek teraz takie usuwa.
-Stan 2026-12-25: 6084 nacieki i dwie ściany bez uwag. Reszta krainy to teren, bryły z shadera i objętości, których doktor nie bada.
+`python3 narzedzia/doktor.py` bada obie jaskinie doktorem z poligonu.
+
+`python3 narzedzia/doktor-swiat.py <folder GameLaboratory> <folder na wyniki> [miejsce ...]` bada cały świat doktorem z GameLaboratory.
+Teren i głazy powstają w shaderach, więc skrypt najpierw odczytuje z karty ich wierzchołki przy każdym miejscu z listy. Do tego sam mierzy
+trzy rzeczy, których doktor nie widzi: głaz nad ziemią, brzeg wody nad ziemią i szparę między kaflami większą niż fartuch.
+Nie bada chmur, dymu, pary, śniegu ani deszczu (to objętości i obrazki) i terenu dalej od miejsc.
+
+Stan 2026-12-26: 70 miejsc, 1467 kafli terenu, 4157 głazów, rzeki i jeziorka przy kamerze, dwie jaskinie.
+
+| Znalezione | Ocena |
+|---|---|
+| szpary do 3,8 m między kaflami w górach | prawdziwe: przejście między siatkami liczyło odległość od średniej wysokości pola 960 m. Poprawione, pod brzegiem kafla jest teraz fartuch |
+| głazy do 2,5 m nad stromymi zboczami i do 1,2 m nad krawędzią rozpadliny | prawdziwe: głaz nie znał drobnej rzeźby skał. Poprawione |
+| 11 387 otwartych końców nacieków w jaskiniach | prawdziwe, przy ok. 200 nasadach mogło być widać puste wnętrze. Zamknięte (`narzedzia/wypiek/zatkaj.py`, uruchamiać po wypieku jaskiń) |
+| dopływ wiszący do 5 m nad korytem rzeki głównej, wstęgi wody węższe od koryta | prawdziwe. Poprawione |
+| `seethrough` na jaskini (16 promieni z 36 566) | fałszywy alarm: ściana ma jeden otwór, wylot, a promienie wychodzą spoza jaskini |
+| `floating` na wodzie | fałszywy alarm: osobne rzeki i źródła nie muszą się stykać |
+| `speck`, `hidden` na głazach | fałszywy alarm albo bez znaczenia: mały kamień, kamień w większym głazie |
+| woda nad ziemią dalej niż 1,5 km, na progu wodospadu i u ujścia dopływu | fałszywy alarm: z daleka jej nie rysujemy, na progu spada, u ujścia leży pod wodą rzeki głównej |
+| brzeg wody do 0,7 m nad ziemią przy małych wodospadach, ponad 80 m od kamery | prawdziwe, ale drobne: z tej odległości siatka terenu jest rzadsza. Zostaje |
 
 ## Zapisy przeglądarki
 

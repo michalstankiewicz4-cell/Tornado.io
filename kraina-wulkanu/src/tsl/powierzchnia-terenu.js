@@ -509,7 +509,8 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		} );
 
 		m.get( 'snow' ).mulAssign( sub( 1., mo ) );
-		const da = float( smoothstep( 760., 1050., vL ).mul( smoothstep( fp.mul( .7 ), fp.negate().mul( .7 ), rb.x ) ).mul( min( 1., rb.y.mul( 2. ).div( max( fp, .01 ) ) ) ) ).toVar();
+		const Dk = float( clamp( rb.y.mul( 165. ), 260., 1500. ) ).toVar();
+		const da = float( smoothstep( Dk.mul( .80 ), Dk.mul( 1.02 ), vL ).mul( smoothstep( fp.mul( .7 ), fp.negate().mul( .7 ), rb.x ) ).mul( min( 1., rb.y.mul( 2. ).div( max( fp, .01 ) ) ) ) ).toVar();
 		m.get( 'a' ).assign( mix( m.get( 'a' ), mix( vec3( .040, .062, .066 ), vec3( .60, .63, .65 ), smoothstep( .35, 1., rb.z ).mul( .75 ) ), da ) );
 		m.get( 'snow' ).mulAssign( sub( 1., da ) );
 

@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.11.1 — 2026-12-26
+- Cały świat zbadany doktorem z GameLaboratory (nowy skrypt `narzedzia/doktor-swiat.py`, ocena wyników w `README.md`).
+- Usunięte szpary w terenie gór i głazy wiszące nad stromymi zboczami; góry z bliska mają pełną rzeźbę.
+- Nacieki w jaskiniach mają zamknięte końce, dopływ wpada równo do rzeki głównej.
+
 ## 0.11.0 — 2026-12-25
 - Ósma grupa miejsc „Zbocza”: gejzer, gorące źródła, gejzer w basenie, spływ piroklastyczny, lawina, osuwisko, spływ ziemi.
 - Pole geotermalne: dwa gejzery, pięć gorących źródeł z tarasami osadu, wyziewy pary i siarka.

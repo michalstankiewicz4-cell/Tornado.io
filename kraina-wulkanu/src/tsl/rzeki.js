@@ -93,7 +93,7 @@ export const rvK = /*@__PURE__*/ Fn( ( [ p, d, s, z ] ) => {
 	} ).Else( () => {
 
 		const k = float( a.sub( w ).div( B ) ).toVar();
-		h.assign( mix( t.x.add( .03 ), max( z, t.x.add( .35 ) ), k.mul( k ).mul( sub( 3., mul( 2., k ) ) ) ).add( sub( 1., k ).mul( min( k.mul( B ).mul( .09 ), .7 ) ) ).add( sub( 1., k ).mul( k ).mul( 2.6 ).mul( vn( p.div( 1.7 ) ).sub( .5 ) ).mul( min( 1., add( .3, t.y.mul( .2 ) ) ) ) ).add( sub( 1., k ).mul( vn( p.div( .42 ) ).sub( .5 ) ).mul( .11 ) ) );
+		h.assign( mix( t.x.add( .03 ), max( z, t.x.add( .35 ) ), k.mul( k ).mul( sub( 3., mul( 2., k ) ) ) ).add( sub( 1., k ).mul( min( k.mul( B ).mul( .09 ), .7 ) ) ).add( sub( 1., k ).mul( k ).mul( 2.6 ).mul( max( vn( p.div( 1.7 ) ).sub( .5 ), - .05 ) ).mul( min( 1., add( .3, t.y.mul( .2 ) ) ) ) ).add( sub( 1., k ).mul( max( vn( p.div( .42 ) ).sub( .5 ), - .2 ) ).mul( .11 ) ) );
 
 	} );
 

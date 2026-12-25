@@ -37,7 +37,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do sprawdzenia
 
-- [ ] Cały świat doktorem modeli z GameLaboratory i ocena, które błędy są prawdziwe (zlecenie z 2026-12-25)
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
 - [ ] Przelot „Film” w wersji WebGPU
 - [ ] Wejście i wyjście z jaskiń myszą oraz dotykiem na prawdziwym sprzęcie
@@ -55,6 +54,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Badanie doktorem (2026-12-26)
+- [x] Cały świat doktorem modeli z GameLaboratory, ocena i poprawki
 
 ### Wulkan i zbocza (2026-12-25)
 - [x] Gejzery i gorące źródła

@@ -72,3 +72,11 @@ r('glazy','if(rb.x<60.) z=rvH(p,z);','if(rb.x<60.) z=rvH(p,z); vec4 zo=zbR(p); i
 r('glazy','if(h.z>den) return r_;','{ vec4 z0=zbR(p); if(z0.x>1.5&&z0.x<2.5){ float hh=textureLod(uRa,vec3(z0.yz,2.),0.).y; float q_=smoothstep(.5,2.5,hh); den=mix(den,.90,q_); sz*=1.+.75*q_; } } if(h.z>den) return r_;');
 r('pogoda','if(mg&&mf>mn){','if(mg&&uRc.x>-.5){ Wm q=zbM(d,ds,jt); L+=T*q.c.rgb; wd+=T*q.c.a*q.t; ws+=T*q.c.a; T*=1.-q.c.a; wa_=1.-T; } if(mg&&mf>mn){');
 r('pogoda','&&uZo.x<=.002) return r_;','&&uZo.x<=.002&&uRc.x<-.5) return r_;');
+/* ---------- poprawki po badaniu doktorem ---------- */
+/* rzezba skal z tekstury: ta sama dla terenu i dla glazow, ktore na nim leza */
+P.terenv='float skR(vec2 p,float l){ float f=clamp(1.-(l+1.2)*.7,0.,1.); f*=(1.-osM(p))*(1.-.94*pgM(p)); if(f<=0.||inn(p)<=.5) return 0.; vec3 n=nrmOf(textureLod(uN,iu(p),0.)); float rk=smoothstep(.20,.55,length(n.xy)/n.z)*(1.-textureLod(uK,iu(p),0.).b); return rk*f*((textureLod(uD,vec3(p/43.,0.),2.+max(l+3.,0.)).b-.5)*4.5+(textureLod(uD,vec3(p*mat2(.8,.6,-.6,.8)/210.,0.),1.).b-.5)*13.); }\n'+P.terenv;
+{ const a=P.terenv.indexOf('float f=clamp(1.-(l+1.2)*.7,0.,1.); f*=',400),b=P.terenv.indexOf('if(osM(p)>0.) z=osH(p,z);',a); if(a<0||b<0) throw new Error('rzezba'); P.terenv=P.terenv.slice(0,a)+'z+=skR(p,l); '+P.terenv.slice(b); }
+/* przejscie miedzy siatkami liczone z prawdziwej wysokosci miejsca, a nie ze sredniej pola 960 m; fartuch pod brzegiem kafla zaslania szpary */
+r('terenv','float d=length(vec3(p-uO.xy,uO.z-z0));','float d=length(vec3(p-uO.xy,uO.z-hgt(p,3.)));');
+r('terenv','Tv terenV(vec2 aG,vec4 aI){','Tv terenV(vec2 aG,vec4 aI,float fa){'); r('terenv','z=zbH(p,z);','z=zbH(p,z); z-=fa*(cell*8.+.4);');
+r('glazy','float wl=tl(uWl,u,0.); float z=hgt(p,0.);','float wl=tl(uWl,u,0.); float z=hgt(p,0.)+skR(p,-3.)+rq.z;'); r('glazy','if(spM(p)>.02||rzQ(p).x<1.5) return r_;','if(spM(p)>.02) return r_; vec4 rq=rzQ(p); if(rq.x<1.5) return r_;');
