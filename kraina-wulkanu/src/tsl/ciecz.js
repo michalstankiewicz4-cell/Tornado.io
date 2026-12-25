@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec3, max, normalize, float, Loop, If, Break, clamp, log2, vec4, mix, smoothstep, add, mul, exp, sub, vec2, floor, mod, fract, length, sin, abs, struct, step, cos, dot, pow, reflect } from 'three/tsl';
-import { uOr_l, uSn, uSw, uKs, uCh, uOv, uOp, uTm, uO, uPix, uD_s, uWi } from '../dane.js';
+import { uOr_l, uSn, uSw, uKs, uCh, uOv, uOp, uTm, uO, uPix, uD_s, uWi, uZi } from '../dane.js';
 import { hgt, iu } from './teren.js';
 import { air, PI, sunT, irr, irr0 } from './atmosfera.js';
 import { sunSh } from './swiatlo.js';
@@ -57,7 +57,7 @@ export const odb = /*@__PURE__*/ Fn( ( [ P_, v ] ) => {
 
 		const tc = float( uCh.z.add( 250. ).sub( P_.z ).div( max( k.z, .03 ) ) ).toVar();
 		const kc = float( chK( P_.xy.add( k.xy.mul( tc ) ) ) ).toVar();
-		c.assign( mix( c, sunT( 4600. ).mul( add( .03, mul( .16, exp( kc.negate().mul( 2.6 ).mul( uCh.y ) ) ) ) ).add( irr0( 4000. ).mul( mix( .24, .15, uOv ) ) ), sub( 1., exp( kc.negate().mul( kc ).mul( 5. ).mul( uCh.y ) ) ).mul( smoothstep( 1.1e5, 4.5e4, tc ) ) ) );
+		c.assign( mix( c, sunT( 4600. ).mul( add( .03, mul( .16, exp( kc.negate().mul( 2.6 ).mul( uCh.y ) ) ) ) ).add( irr0( 4000. ).mul( mix( .24, .15, uOv ) ) ), max( sub( 1., exp( kc.negate().mul( kc ).mul( 5. ).mul( uCh.y ) ) ).mul( smoothstep( 1.1e5, 4.5e4, tc ) ), mul( .92, uOv ) ) ) );
 
 	} );
 
@@ -210,7 +210,24 @@ export const cieczF = /*@__PURE__*/ Fn( ( [ P, ro ] ) => {
 		const u = vec2( P.xy.sub( vec2( 1.1, .4 ).mul( uTm ).mul( .8 ) ) ).toVar();
 		const w_ = vec2( uD_s( u.div( 3.1 ), 3. ).rg.mul( 2. ).sub( 1. ).mul( .5 ).add( uD_s( u.yx.div( 11. ), 3. ).rg.mul( 2. ).sub( 1. ).mul( .5 ) ) ).toVar();
 		w_.mulAssign( mul( .016, uWi ).mul( smoothstep( 0., .12, dp ) ).mul( sub( 1., smoothstep( .1, .6, fp ).mul( .6 ) ) ) );
-		nq.assign( normalize( vec3( w_.add( krg( P.xy, fp ) ), 1. ) ) );
+		const zl = float( smoothstep( 0., .05, uZi.w.mul( .86 ).sub( dp ).sub( mul( .20, vn( P.xy.mul( .55 ) ) ) ).sub( mul( .08, vn( P.xy.mul( 2.1 ) ) ) ).add( .02 ) ) ).toVar();
+		const g_ = vec2( w_.add( krg( P.xy, fp ) ) ).toVar();
+
+		If( zl.greaterThan( 0. ), () => {
+
+			const k0 = vec4( uD_s( P.xy.div( 5.7 ), 4. ) ).toVar();
+			const pr_ = float( smoothstep( .55, 1., sin( dp.mul( 130. ).add( mul( 3., vn( P.xy.mul( 1.7 ) ) ) ) ) ).mul( smoothstep( .16, .02, dp ) ).mul( sub( 1., smoothstep( .01, .06, fp ) ) ) ).toVar();
+			const bi = float( smoothstep( .42, .68, vn( P.xy.mul( .9 ) ).mul( .6 ).add( vn( P.xy.mul( 3.7 ) ).mul( .4 ) ) ) ).toVar();
+			const li = vec3( mix( vec3( .10, .115, .115 ), vec3( .46, .52, .55 ), clamp( add( .25, mul( .55, bi ) ).add( mul( .5, pr_ ) ).add( mul( .6, smoothstep( .6, .95, k0.b ) ) ), 0., 1. ) ) ).toVar();
+			li.assign( mix( li, vec3( .82, .85, .90 ), smoothstep( .30, .62, uSw.mul( .9 ).add( mul( .5, vn( P.xy.mul( .13 ) ) ) ).sub( .12 ) ).mul( .9 ) ) );
+			Kq.assign( mix( Kq, li, zl ) );
+			g_.assign( mix( g_, uD_s( P.xy.div( 2.9 ), 1. ).rg.mul( 2. ).sub( 1. ).mul( .035 ), zl ) );
+			fk.assign( mix( fk, float( - .40 ).sub( mul( .45, smoothstep( .30, .62, uSw ) ) ), zl ) );
+			A.assign( mix( A, smoothstep( 0., .008, dp ).mul( smoothstep( .4, .55, b.y ) ), zl ) );
+
+		} );
+
+		nq.assign( normalize( vec3( g_, 1. ) ) );
 
 	} );
 

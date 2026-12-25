@@ -35,7 +35,7 @@ np. `py -m http.server` w tym folderze.
 ## Shadery
 
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
-`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -66,7 +66,16 @@ Folderu `node_modules` nie wysyłamy.
 - Wylot powstaje przez wycięcie terenu tym samym polem odległości, więc jaskinia i zbocze pasują do siebie.
 - Płonący krater ma wymiary Darvazy: ok. 70 m średnicy i ok. 30 m głębokości. Położenie wszystkich miejsc jest zmyślone, jak cała kraina.
 - Latarka świeci mocniej niż prawdziwa, żeby widać było całą salę.
-- Płomienie, krople lawy i bąble w ropie są wzorami w shaderze, nie symulacją gazu ani cieczy. Kałuże i ropa nie zamarzają (etap 2 z `TODO.md`).
+- Płomienie, krople lawy i bąble w ropie są wzorami w shaderze, nie symulacją gazu ani cieczy. Ropa nie zamarza.
+
+## Lód, halo i ślady opadów
+
+- Jezioro idzie za porą roku (tygodnie), a kałuże, szron, szklista powłoka i sople za godzinami: `lod()` w `src/pogoda.js`. Tempo mrozu
+  to założenie: kałuża zamarza w ok. 3 h przy −4°C. Przy stojącym zegarze lód zmienia się tak, jak w dobie trwającej 10 min.
+- Szron i szklista powłoka zależą od temperatury na danej wysokości (6,5°C na kilometr), więc w górach są, gdy na dole już nie.
+- Halo ma promień 21,6–22,2° (czerwień od środka). Słońca poboczne odsuwają się od niego, gdy Słońce jest wyżej, i znikają powyżej ok. 58°.
+- Promienie światła pokazują tylko różnicę między powietrzem oświetlonym a zacienionym, wzmocnioną, żeby było je widać.
+- Ziarna gradu na ziemi mają 1–2 cm, z daleka zostaje średnia barwa. Rosną i topnieją szybciej niż w naturze.
 
 ## Test bez karty graficznej
 

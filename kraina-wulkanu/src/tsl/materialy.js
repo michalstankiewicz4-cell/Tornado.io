@@ -1,8 +1,9 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec2, dFdx, dFdy, float, floor, fract, sin, vec4, mix, smoothstep, mul, struct, clamp, select, add, mod, max, vec3, If, sub, dot, atan, Loop, cos, length, mat2, pow, abs, step, normalize, div, sqrt } from 'three/tsl';
-import { uD_g, uBi_s, uD_s, uK_s, uPt, uK_l, uSn, uSw, uN_l } from '../dane.js';
+import { uD_g, uBi_s, uD_s, uK_s, uPt, uSl, uK_l, uSn, uSw, uN_l } from '../dane.js';
 import { vn, h2, fb } from './szum.js';
 import { SZ, inn, nrmOf, vq, dune, iu, hgt } from './teren.js';
+import { tM } from './slady.js';
 
 
 export const txk = /*@__PURE__*/ Fn( ( [ u, l, o ] ) => {
@@ -265,6 +266,14 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 	const wet = float( smoothstep( .735, .775, fl.add( uPt.sub( 1. ).mul( .10 ) ) ).mul( sub( 1., vol ) ).mul( smoothstep( - 1500., - 6500., p.x ) ) ).toVar();
 	a.assign( mix( a, vec3( .045, .075, .080 ), wet.mul( .85 ) ) );
 
+	If( true, () => {
+
+		const wi_ = float( wet.mul( smoothstep( 1., - 4., tM( z ) ) ) ).toVar();
+		a.assign( mix( a, mix( vec3( .40, .53, .61 ), vec3( .70, .77, .81 ), g1.a ), wi_.mul( .9 ) ) );
+		wet.mulAssign( sub( 1., mul( .7, wi_ ) ) );
+
+	} );
+
 	If( du.greaterThan( .003 ), () => {
 
 		const sm = float( smoothstep( .02, .25, du.add( mul( .10, n2.sub( .5 ) ) ) ) ).toVar();
@@ -279,7 +288,7 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 		const w = vec2( 0.93937, 0.34290 ).toVar();
 		const wr = float( dot( p, w ).add( mul( 1.6, vn( p.mul( .21 ) ) ) ).add( mul( .35, vn( p.mul( .9 ) ) ) ) ).toVar();
 		const k1 = float( smoothstep( 1.4, .25, fp ) ).toVar(), k2 = float( smoothstep( .09, .02, fp ) ).toVar(), av = float( smoothstep( .60, .42, sl ) ).toVar();
-		d.addAssign( w.mul( sm ).mul( av ).mul( k1.mul( .10 ).mul( cos( wr.mul( .72 ).add( mul( 2., vn( p.mul( .06 ) ) ) ) ) ).add( k2.mul( .22 ).mul( cos( wr.mul( 17. ).add( mul( 3., vn( p.mul( 1.3 ) ) ) ) ) ) ) ) );
+		d.addAssign( w.mul( sm ).mul( av ).mul( sub( 1., mul( .8, uSl.w ) ) ).mul( k1.mul( .10 ).mul( cos( wr.mul( .72 ).add( mul( 2., vn( p.mul( .06 ) ) ) ) ) ).add( k2.mul( .22 ).mul( cos( wr.mul( 17. ).add( mul( 3., vn( p.mul( 1.3 ) ) ) ) ) ) ) ) );
 
 	} );
 

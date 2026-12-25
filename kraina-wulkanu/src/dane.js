@@ -18,6 +18,8 @@ export const uMg = v4(0, 1000, 0, 0), uFr = v4(1, 0, 0, 0), uHz = v4(1, 1, 1, 0)
 export const uOp = v2(), uOt = v2(), uTe = uniform(0), uEj = uniform(1), uMk = uniform(0), uSn = uniform(0), uSw = uniform(0), uLo = uniform(0), uPn = uniform(1), uPt = uniform(1), uWi = uniform(1); // deszcz i śnieg, przechył, tęcza, mokro, linia śniegu, świeży śnieg, lód, solnisko, potoki, wiatr na wodzie
 /* osobliwości: jaskinia blisko kamery (pole odległości, początek, rozmiar) i latarka */
 export const uJk = uniform(0), uJo = v3(), uJw = v3(1, 1, 1), uJq = v3(1, 1, 1), uLa = v4();
+/* zamarzanie i ślady: temperatura nad jeziorem, szron, szklista powłoka, lód kałuż; średnia z doby i sople; wysychanie, grad na ziemi, zacieki, ślady deszczu na piasku; promienie (siła, gęstość), padający grad, promienie w jaskini; halo */
+export const uZi = v4(9), uZm = v2(9), uSl = v4(1), uGr = v4(), uHl = uniform(0);
 /* ekspozycja liczona i trzymana na karcie */
 export const bufEx = instancedArray(1, 'float'), uEx = storage(bufEx.value, 'float', 1).toReadOnly().element(0);
 

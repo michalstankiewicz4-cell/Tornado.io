@@ -45,7 +45,7 @@ r('glazy','float wl=tl(uWl,u,0.);','if(osM(p)>.02) return r_; float wl=tl(uWl,u,
 P.ciecz=`/* odbicie w gladkiej cieczy: niebo z chmurami, a przy horyzoncie teren z mapy barw */
 vec3 odb(vec3 P_,vec3 v){ vec3 k=v; k.z=max(k.z,.012); k=normalize(k); float t=9.,h_=-1.; for(int i=0;i<20;i++){ vec3 q=P_+k*t; if(q.z>4300.) break; if(q.z<hgt(q.xy,clamp(log2(t*.02),0.,6.))){ h_=t; break; } t*=1.5; }
  if(h_>0.){ vec3 q=P_+k*h_; vec4 a4=textureLod(uOr,iu(q.xy),clamp(log2(h_*.004),0.,6.)); vec3 al=mix(a4.rgb*a4.rgb,vec3(.84,.865,.91),max(smoothstep(-60.,170.,a4.a*5100.-2600.-uSn),smoothstep(.40,.75,uSw)*.9)); Air a=air(k,h_,5,0.); return al/PI*(sunT(q.z)*max(uKs.z*.8+.1,0.)*sunSh(q+vec3(0.,0.,20.))+irr(q.z)*.8+vec3(.004,.006,.009))*a.T+a.L; }
- vec3 c=air(k,3e5,10,0.).L; if(uCh.x>.01){ float tc=(uCh.z+250.-P_.z)/max(k.z,.03); float kc=chK(P_.xy+k.xy*tc); c=mix(c,sunT(4600.)*(.03+.16*exp(-kc*2.6*uCh.y))+irr0(4000.)*mix(.24,.15,uOv),(1.-exp(-kc*kc*5.*uCh.y))*smoothstep(1.1e5,4.5e4,tc)); } return c; }
+ vec3 c=air(k,3e5,10,0.).L; if(uCh.x>.01){ float tc=(uCh.z+250.-P_.z)/max(k.z,.03); float kc=chK(P_.xy+k.xy*tc); c=mix(c,sunT(4600.)*(.03+.16*exp(-kc*2.6*uCh.y))+irr0(4000.)*mix(.24,.15,uOv),max((1.-exp(-kc*kc*5.*uCh.y))*smoothstep(1.1e5,4.5e4,tc),.92*uOv)); } return c; }
 /* kregi deszczu na gladkiej wodzie */
 vec2 krg(vec2 p,float fp){ vec2 g=vec2(0.); if(uOp.x>.01&&fp<.05){ for(int i=0;i<2;i++){ float fi=float(i); vec2 q=p/(.42+.2*fi)+fi*17.3; vec2 ci=floor(q); float h=h2(mod(ci,1024.)+fi*31.); float tq=fract(uTm*1.4+h); vec2 e=fract(q)-.5-(vec2(fract(h*53.7),fract(h*91.3))-.5)*.35; float rr=length(e),x=rr-tq*.42; g+=e/max(rr,.02)*sin(x*70.)*smoothstep(.09,.0,abs(x))*(1.-tq); } } return g*.42*uOp.x*smoothstep(.05,.015,fp); }
 struct Cv{ vec3 P; vec3 rel; };

@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec3, min, sub, If, float, Loop, Break, clamp, vec4, length, normalize, dot, step, pow, abs, smoothstep, mix, vec2, add, mul, max, sqrt } from 'three/tsl';
-import { uJo, uJw, uJs_l, uJq, uJk, uO, uPix, uD_s, uKs, uLa } from '../dane.js';
+import { uJo, uJw, uJs_l, uJq, uJk, uO, uPix, uD_s, uSw, uKs, uLa } from '../dane.js';
 import { hgt } from './teren.js';
 import { vn } from './szum.js';
 import { sunT, irr, PI } from './atmosfera.js';
@@ -131,6 +131,7 @@ export const jaskF = /*@__PURE__*/ Fn( ( [ vP, vN, vQ ] ) => {
 	al.assign( mix( al, vec3( .21, .150, .098 ).mul( add( .6, mul( .8, t0 ) ) ), so.mul( .8 ) ) );
 	const wt = float( mix( add( .35, mul( .65, smoothstep( .4, .7, k2 ) ) ), 1., na ).mul( sub( 1., so ) ).mul( sub( 1., mul( .5, fd ) ) ) ).toVar();
 	al.mulAssign( mix( 1., .72, wt ).mul( mix( 1., .60, smoothstep( .22, .7, l ) ) ) );
+	al.assign( mix( al, vec3( .80, .835, .89 ), smoothstep( .50, .80, n.z.add( mul( .25, t1.sub( .5 ) ) ) ).mul( smoothstep( .30, .58, l.add( mul( .2, t1.sub( .5 ) ) ) ) ).mul( smoothstep( .22, .50, uSw.mul( add( 1., mul( .3, smoothstep( 900., 2400., gz ) ) ) ) ) ) ) );
 	const E = vec3( sunT( gz ) ).toVar();
 	const nl = float( dot( n1, uKs ) ).toVar();
 	const sh = float( 0. ).toVar();

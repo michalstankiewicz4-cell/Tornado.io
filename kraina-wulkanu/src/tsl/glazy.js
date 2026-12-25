@@ -1,9 +1,10 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, pow, abs, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
-import { uO, uK_l, uN_l, uBi_l, hL, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk } from '../dane.js';
+import { uO, uK_l, uN_l, uBi_l, hL, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
 import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
 import { osM } from './osobliwosci.js';
+import { tZ } from './slady.js';
 import { sunT, irr, PI } from './atmosfera.js';
 import { sunSh } from './swiatlo.js';
 
@@ -203,6 +204,15 @@ export const glazF = /*@__PURE__*/ Fn( ( [ vP, vN, vC, vS, vW ] ) => {
 	const g = vec2( t.rg.mul( 2. ).sub( 1. ) ).toVar();
 	n.assign( normalize( n.add( vec3( g.x.mul( w.y ).add( g.y.mul( w.z ) ), g.x.mul( w.x ).add( g.x.mul( w.z ) ), g.y.mul( w.x.add( w.y ) ) ).mul( .8 ) ) ) );
 	const a = vec3( vC.mul( add( .45, mul( 1.1, t.b ) ) ).mul( mix( 1., .58, uMk ) ) ).toVar();
+
+	If( true, () => {
+
+		const zt_ = float( smoothstep( .8, - 1.8, tZ( vP.z ) ) ).toVar();
+		a.assign( mix( a, a.mul( .75 ).add( vec3( .05, .07, .085 ) ), uZi.z.mul( zt_ ).mul( .6 ) ) );
+		a.assign( mix( a, vec3( .70, .755, .81 ), uZi.y.mul( zt_ ).mul( smoothstep( - .1, .7, n.z ) ).mul( add( .35, mul( .6, t.b ) ) ) ) );
+
+	} );
+
 	a.assign( mix( a, vec3( .86, .885, .93 ), vW.mul( smoothstep( .30, .62, n.z.add( mul( .30, t.b.sub( .5 ) ) ) ) ) ) );
 	const ao = float( clamp( add( .45, mul( .55, vN.z.mul( .5 ).add( .5 ) ).mul( 1.5 ) ), 0., 1. ) ).toVar();
 	const E = vec3( sunT( vP.z ).mul( max( dot( n, uKs ), 0. ) ).mul( sunSh( vP.add( vec3( 0., 0., 2.5 ) ) ) ) ).toVar();

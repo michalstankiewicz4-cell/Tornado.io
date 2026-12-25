@@ -1,8 +1,9 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, If, vec4, float, vec3, normalize, vec2, abs, bool, smoothstep, length, max, mul, add, fract, mix, Loop, floor, mod, sin, sub, clamp, dot, min, pow, reflect, ivec2, select, exp, Break, log2, uv, sqrt } from 'three/tsl';
-import { uD_s, uTm, lind, uDe_f, uO, uPix, uPn, uNu_s, uLo, uWi, uOp, uRes, uSc_s, uKs, uOr_s, uSn, uSw, uN_l, uCh, uOv, uVP, uVo_s } from '../dane.js';
+import { Fn, If, vec4, float, vec3, normalize, vec2, abs, bool, smoothstep, length, max, mul, fract, mix, add, Loop, floor, mod, sin, sub, clamp, dot, min, pow, reflect, ivec2, select, exp, Break, log2, uv, sqrt } from 'three/tsl';
+import { uD_s, uTm, lind, uDe_f, uO, uPix, uPn, uNu_s, uLo, uWi, uOp, uRes, uSc_s, uKs, uOr_s, uSn, uSw, uN_l, uOv, uCh, uVP, uVo_s } from '../dane.js';
 import { inn, iu, hgt } from './teren.js';
 import { fb, h2 } from './szum.js';
+import { kra } from './slady.js';
 import { sunSh } from './swiatlo.js';
 import { sunT, irr, PI, air, irr0 } from './atmosfera.js';
 import { chK } from './chmury.js';
@@ -45,12 +46,61 @@ export const wodaF = /*@__PURE__*/ Fn( ( [ vP, vL, px, sc, w ] ) => {
 	const nu = vec2( uNu_s( iu( p ) ).rg.mul( 2. ).sub( 1. ) ).toVar();
 	const fl = float( smoothstep( .15, .7, length( nu ) ) ).toVar();
 	const dp0 = float( max( ds.sub( w ).mul( vL ).div( w ), 0. ).mul( max( d.z.negate(), .05 ) ) ).toVar();
-	const ice = float( 0. ).toVar();
+	const ice = float( 0. ).toVar(), cie = float( 0. ).toVar(), krb = float( 0. ).toVar();
 
 	If( uLo.greaterThan( .01 ), () => {
 
 		const ni = float( fb( p.div( 430. ).add( 9. ) ).mul( .62 ).add( fb( p.div( 95. ).add( 3. ) ).mul( .26 ) ).add( mul( .10, uD_s( p.div( 130. ), 4. ).b ) ) ).toVar();
-		ice.assign( smoothstep( 0., .045, uLo.mul( 1.12 ).add( mul( .22, smoothstep( 12., 0., dp0 ) ) ).sub( ni ).sub( .12 ).sub( mul( .55, fl ) ) ) );
+		const dw = float( max( vP.z.sub( hgt( p, 2. ) ), 0. ) ).toVar();
+		const m1 = float( uLo.mul( 1.24 ).sub( .10 ).sub( mul( .58, smoothstep( 0., 55., dw ) ) ).sub( mul( .44, ni ) ).sub( mul( .50, fl ) ) ).toVar();
+		ice.assign( smoothstep( 0., .030, m1 ) );
+		cie.assign( smoothstep( .075, .0, m1 ) );
+
+		If( ice.lessThan( .999 ), () => {
+
+			const cf = float( smoothstep( - .42, - .03, m1 ).mul( smoothstep( .04, .14, uLo ) ) ).toVar();
+
+			If( cf.greaterThan( .01 ), () => {
+
+				const k = vec2( 0. ).toVar();
+
+				If( fl.greaterThan( .25 ), () => {
+
+					const t = float( uTm.mul( .045 ) ).toVar(), k0 = float( fract( t ) ).toVar(), k1 = float( fract( t.add( .5 ) ) ).toVar();
+					const u = vec2( nu.mul( 1.5 ).div( .045 ) ).toVar();
+					const w0 = float( smoothstep( 0., .22, k0 ).mul( smoothstep( 1., .78, k0 ) ) ).toVar(), w1 = float( smoothstep( 0., .22, k1 ).mul( smoothstep( 1., .78, k1 ) ) ).toVar();
+					const a = vec2( kra( p.sub( u.mul( k0 ) ).div( 6.5 ), cf.mul( .85 ).mul( w0 ) ) ).toVar(), b = vec2( kra( p.sub( u.mul( k1 ) ).div( 6.5 ).add( 37. ), cf.mul( .85 ).mul( w1 ) ) ).toVar();
+					k.assign( max( a, b.mul( b.x ) ) );
+
+				} ).Else( () => {
+
+					const dr = vec2( p.sub( vec2( .94, .34 ).mul( uTm ).mul( .30 ) ) ).toVar();
+					const a = vec2( kra( dr.div( 31. ), cf.mul( .8 ) ) ).toVar(), b = vec2( kra( dr.div( 9. ).add( 17. ), cf.mul( .6 ) ) ).toVar();
+					k.assign( a );
+
+					If( a.x.lessThan( .5 ), () => {
+
+						k.assign( b );
+
+					} );
+
+				} );
+
+				const av = float( smoothstep( 3., 14., fp ) ).toVar();
+				k.assign( mix( k, vec2( cf.mul( .55 ), .2 ), av ) );
+
+				If( k.x.greaterThan( ice ), () => {
+
+					krb.assign( k.y );
+					cie.assign( 0. );
+
+				} );
+
+				ice.assign( max( ice, k.x.mul( .97 ) ) );
+
+			} );
+
+		} );
 
 	} );
 
@@ -209,7 +259,7 @@ export const wodaF = /*@__PURE__*/ Fn( ( [ vP, vL, px, sc, w ] ) => {
 		const nn = vec3( e, sqrt( max( sub( 1., dot( e, e ) ), .05 ) ) ).toVar();
 		rc.assign( al.div( PI ).mul( sunT( q.z ).mul( max( dot( nn, uKs ), 0. ) ).mul( sunSh( q.add( vec3( e.mul( 8. ), 3. ) ) ) ).add( irr( q.z ).mul( .8 ) ).add( vec3( .004, .006, .009 ) ) ) );
 		const a5 = air( r, hit, 5, 0. ).toVar();
-		rc.assign( rc.mul( a5.get( 'T' ) ).add( a5.get( 'L' ) ) );
+		rc.assign( rc.mul( a5.get( 'T' ) ).add( a5.get( 'L' ).mul( mix( vec3( 1. ), vec3( .50, .40, .32 ), uOv ) ) ) );
 
 	} ).Else( () => {
 
@@ -220,6 +270,7 @@ export const wodaF = /*@__PURE__*/ Fn( ( [ vP, vL, px, sc, w ] ) => {
 			const tc = float( uCh.z.add( 250. ).sub( vP.z ).div( max( r.z, .025 ) ) ).toVar();
 			const kc = float( chK( vP.xy.add( r.xy.mul( tc ) ) ) ).toVar();
 			const ac = float( sub( 1., exp( kc.negate().mul( kc ).mul( 5. ).mul( uCh.y ) ) ).mul( smoothstep( 1.1e5, 4.5e4, tc ) ) ).toVar();
+			ac.assign( max( ac, mul( .92, uOv ) ) );
 			rc.assign( mix( rc, sunT( 4600. ).mul( add( .03, mul( .16, exp( kc.negate().mul( 2.6 ).mul( uCh.y ) ) ) ) ).add( irr0( 4000. ).mul( mix( .24, .15, uOv ) ) ), ac ) );
 
 		} );
@@ -263,7 +314,8 @@ export const wodaF = /*@__PURE__*/ Fn( ( [ vP, vL, px, sc, w ] ) => {
 		const ia = vec3( mix( vec3( .115, .21, .25 ), vec3( .36, .47, .52 ), smoothstep( .3, .7, fb( p.div( 140. ).add( 2. ) ) ) ) ).toVar();
 		ia.assign( mix( ia, vec3( .66, .72, .75 ), cr.mul( .65 ) ) );
 		const dr = float( smoothstep( .50, .66, fb( p.div( 310. ).add( vec2( 5., 1. ) ) ).mul( .75 ).add( mul( .25, fb( p.mul( vec2( .06, .021 ) ) ) ) ).add( uSw.mul( .18 ) ).sub( .04 ) ) ).toVar();
-		ia.assign( mix( ia, vec3( .80, .825, .87 ), dr ) );
+		ia.assign( mix( ia, vec3( .80, .825, .87 ), max( dr.mul( sub( 1., cie ) ), krb.mul( .75 ) ) ) );
+		ia.assign( mix( ia, vec3( .085, .135, .160 ), cie.mul( .75 ) ) );
 		const li = vec3( ia.div( PI ).mul( E.mul( 1.05 ).add( vec3( .017, .024, .036 ) ) ) ).toVar();
 		c.assign( mix( c, mix( li, rc, clamp( F, 0., 1. ).mul( sub( 1., dr ) ).mul( .7 ) ), ice ) );
 

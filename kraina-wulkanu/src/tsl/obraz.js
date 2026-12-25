@@ -1,8 +1,9 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec3, floor, float, If, fract, sin, dot, length, cross, normalize, pow, smoothstep, add, bool, select, exp, mul, vec2, sqrt, sub, mix, step, max, min, vec4, ivec2, Loop, int, clamp, div, abs, acos, mat3 } from 'three/tsl';
-import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uMd, uCi, uO, uTm, uSc_f, uOv, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uCd_f, uCo_f, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
+import { Fn, vec3, floor, float, If, fract, sin, dot, length, cross, normalize, pow, smoothstep, add, bool, select, exp, mul, vec2, sqrt, sub, mix, step, max, min, vec4, ivec2, Loop, int, clamp, div, abs, acos, atan, asin, mat3 } from 'three/tsl';
+import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uMd, uCi, uO, uTm, uSc_f, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
 import { ign, fb } from './szum.js';
-import { air, sunT, irr } from './atmosfera.js';
+import { air, sunT, irr, phM } from './atmosfera.js';
+import { hs, H } from './kafelki.js';
 import { hz, naloz, opad } from './pogoda.js';
 
 
@@ -106,29 +107,7 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 	} );
 
-	If( sky.not(), () => {
-
-		L.mulAssign( mix( 1., .5, uOv ) );
-
-	} );
-
-	const col = vec3( S.mul( T ).add( L ) ).toVar();
-
-	If( true, () => {
-
-		const s0 = float( ds ).toVar();
-
-		If( sky, () => {
-
-			s0.assign( 1.3e5 );
-
-		} );
-
-		const h0 = vec4( hz( d, s0 ) ).toVar();
-		col.assign( col.mul( h0.a ).add( h0.rgb ) );
-
-	} );
-
+	const Vs = float( 0. ).toVar(), Ws = float( 0. ).toVar();
 	const v1 = vec4( 0. ).toVar(), v2 = vec4( 0. ).toVar();
 	const D1 = float( 0. ).toVar(), D2 = float( 0. ).toVar();
 
@@ -162,7 +141,7 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 	} );
 
-	If( uCh.x.greaterThan( .01 ).or( uMg.x.greaterThan( 0. ) ), () => {
+	If( uCh.x.greaterThan( .01 ).or( uMg.x.greaterThan( 0. ) ).or( uGr.w.greaterThan( 0. ) ), () => {
 
 		const q = vec2( vec2( vUv.x, sub( 1., vUv.y ) ).mul( uVs ).sub( .5 ) ).toVar(), f = vec2( fract( q ) ).toVar();
 		const b = ivec2( floor( q ) ).toVar();
@@ -178,19 +157,95 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 			const ix = int( i.sub( i.div( 2 ).mul( 2 ) ) ).toVar(), iy = int( i.div( 2 ) ).toVar();
 			const e = ivec2( clamp( b.add( ivec2( ix, iy ) ), ivec2( 0, 0 ), ivec2( uVs ).sub( ivec2( 1, 1 ) ) ) ).toVar();
-			const g = vec2( uCd_f( e, 0 ).rg ).toVar();
+			const g = vec4( uCd_f( e, 0 ) ).toVar();
 			const w = float( select( ix.equal( 1 ), f.x, sub( 1., f.x ) ).mul( select( iy.equal( 1 ), f.y, sub( 1., f.y ) ) ).add( .002 ) ).toVar();
 			w.mulAssign( div( 1., add( 1., pow( abs( g.r.sub( ref ) ).div( ref.mul( .03 ).add( 20. ) ), 2. ) ) ) );
 			v2.addAssign( uCo_f( e, 0 ).mul( w ) );
 			D2.addAssign( g.g.mul( w ) );
+			Vs.addAssign( g.b.mul( w ) );
+			Ws.addAssign( g.a.mul( w ) );
 			ws.addAssign( w );
 
 		} );
 
 		v2.divAssign( ws );
 		D2.divAssign( ws );
+		Vs.divAssign( ws );
+		Ws.divAssign( ws );
 
 	} );
+
+	If( uGr.x.lessThanEqual( 0. ), () => {
+
+		Vs.assign( 1. );
+
+	} );
+
+	If( sky.and( uHl.greaterThan( .004 ) ).and( d.z.greaterThan( - .01 ) ), () => {
+
+		const an = float( acos( clamp( dot( d, uKs ), - 1., 1. ) ).mul( 57.29578 ) ).toVar();
+		const vl = float( uHl.mul( smoothstep( - .01, .10, d.z ) ).mul( add( .72, mul( .28, fb( vec2( atan( d.y, d.x ), d.z ).mul( vec2( 5., 3. ) ).add( uTm.mul( .0011 ) ) ) ) ) ) ).toVar();
+		const E9 = vec3( sunT( 9500. ) ).toVar();
+		L.assign( mix( L, E9.mul( add( .030, mul( .10, exp( an.negate().div( 9. ) ) ) ).add( mul( .030, exp( an.negate().div( 38. ) ) ) ) ).add( irr( 4000. ).mul( .20 ) ), vl.mul( .55 ) ) );
+		S.mulAssign( sub( 1., mul( .35, vl ) ) );
+		const x = vec3( vec3( an ).sub( vec3( 21.55, 21.85, 22.20 ) ) ).toVar();
+		const pie = vec3( smoothstep( vec3( - .55 ), vec3( .20 ), x ).mul( exp( max( x, vec3( 0. ) ).negate().div( 1.9 ) ) ) ).toVar();
+		const hs = float( asin( clamp( uKs.z, 0., 1. ) ).mul( 57.29578 ) ).toVar(), el = float( asin( clamp( d.z, - 1., 1. ) ).mul( 57.29578 ).sub( hs ) ).toVar();
+		const y = vec3( x.sub( vec3( mul( .0027, hs ).mul( hs ) ) ) ).toVar();
+		const ps = vec3( smoothstep( vec3( - .35 ), vec3( .25 ), y ).mul( exp( max( y, vec3( 0. ) ).negate().div( 2.1 ) ) ).mul( exp( el.negate().mul( el ).div( 1.1 ) ) ).mul( smoothstep( 58., 38., hs ) ) ).toVar();
+		L.addAssign( E9.mul( vl ).mul( pie.mul( .034 ).mul( add( 1., mul( .35, smoothstep( - 6., 18., el ) ) ) ).add( ps.mul( .20 ) ).sub( vec3( .006 ).mul( smoothstep( 20.5, 12., an ) ).mul( step( 3., an ) ) ) ) );
+
+	} );
+
+	If( sky.not(), () => {
+
+		L.mulAssign( mix( 1., .5, uOv ) );
+
+	} );
+
+	const col = vec3( S.mul( T ).add( L ) ).toVar();
+
+	If( true, () => {
+
+		const s0 = float( ds ).toVar();
+
+		If( sky, () => {
+
+			s0.assign( 1.3e5 );
+
+		} );
+
+		const h0 = vec4( hz( d, s0 ) ).toVar();
+		col.assign( col.mul( h0.a ).add( h0.rgb.mul( mix( 1., add( .40, mul( 1.0, Vs ) ), mul( .75, step( .001, uGr.x ) ) ) ) ) );
+
+	} );
+
+	If( uGr.x.greaterThan( 0. ), () => {
+
+		const s1 = float( min( ds, 46000. ) ).toVar();
+
+		If( d.z.greaterThan( .01 ), () => {
+
+			s1.assign( min( s1, uCh.z.sub( uO.z ).div( d.z ).add( 1. ) ) );
+
+		} );
+
+		const H = float( sub( 1., exp( max( s1, 0. ).negate().mul( uGr.y ).mul( exp( max( uO.z.sub( 750. ), 0. ).negate().div( 1700. ) ) ) ) ) ).toVar();
+		const fg = float( uGr.x.mul( H ).mul( Vs.sub( .62 ) ).mul( add( .030, mul( .30, min( phM( dot( d, uKs ) ), 2.6 ) ) ) ) ).toVar();
+
+		If( fg.greaterThan( 0. ), () => {
+
+			col.addAssign( sunT( 1200. ).mul( fg ) );
+
+		} ).Else( () => {
+
+			col.mulAssign( max( add( 1., fg.mul( 11. ) ), .50 ) );
+
+		} );
+
+	} );
+
+	col.addAssign( sunT( uO.z ).mul( Ws ) );
 
 	If( D1.greaterThan( D2 ), () => {
 

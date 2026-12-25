@@ -1,5 +1,12 @@
 # Zmiany — Kraina wulkanu
 
+## 0.4.0 — 2026-12-25
+- Promienie światła: udział oświetlonego powietrza na drodze wzroku, z cieniem chmur, gór i słupa popiołu; w zapadlisku snop światła przez otwór.
+- Halo 22° i słońca poboczne. Nowe stany pogody: „Welon chmur, halo” i „Grad”.
+- Lód jako proces: jezioro zamarza od płycizny, dalej pływa kra; kałuże, szron, szklista powłoka na skałach i sople zmieniają się z godziny na godzinę.
+- Ślady opadów na ziemi, piasku i skałach. W okienku informacji nowy wiersz „Grunt”.
+- W wodzie pod pełnym zachmurzeniem nie widać już błękitu.
+
 ## 0.3.0 — 2026-12-25
 - Trzecia grupa miejsc „Osobliwości”: jaskinia w górach, zapadlisko z komorami pod ziemią, jeziorka lawy, płonący krater gazowy,
   jeziorka ropy, błoto ze stałymi kałużami.

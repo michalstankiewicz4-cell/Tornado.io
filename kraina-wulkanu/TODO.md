@@ -5,15 +5,6 @@ na tę listę, dojdzie osobno.
 
 ## Do zrobienia
 
-### 2. Światło, lód i ślady pogody
-
-- [ ] Promienie światła (god rays): dziś widać je tylko w mgle, brakuje ich pod chmurami i w pyle
-- [ ] Halo wokół Słońca i Księżyca
-- [ ] Zamarzanie jako proces: tafla rosnąca od brzegu, szron, oblodzone skały (dziś lód jeziora zależy tylko od pory roku)
-- [ ] Lód: sople, zamarznięte kałuże i potoki, kra
-- [ ] Ślady opadów na powierzchniach: krople, zacieki, wysychające plamy, świeży śnieg na skałach, ślady deszczu na piasku
-- [ ] Grad, także leżący na ziemi
-
 ### 3. Wiry
 
 - [ ] Wir pyłowy (dust devil)
@@ -58,6 +49,14 @@ na tę listę, dojdzie osobno.
 - [x] Linia śniegu zależna od pory roku, śnieg narastający i topniejący, czapy śniegu na głazach
 - [x] Lód na jeziorze i rzece zimą, z pęknięciami i nawianym śniegiem
 - [x] Solnisko zalane wiosną, suche latem; potoki słabsze latem
+
+### Światło, lód i ślady pogody (2026-12-25)
+- [x] Promienie światła pod chmurami, między górami, w pyle i przez otwór zapadliska
+- [x] Halo 22° i słońca poboczne wokół Słońca i Księżyca; pogoda „Welon chmur, halo”
+- [x] Zamarzanie: tafla jeziora od płycizny, kra, kałuże od brzegu, szron po mroźnej nocy, oblodzone skały, zamarznięte potoki
+- [x] Sople u wylotów jaskiń, rosną na mrozie i topnieją
+- [x] Ślady opadów: krople na suchej ziemi, zacieki, schnące plamy, ślady deszczu na piasku, świeży śnieg na skałach
+- [x] Grad: pogoda „Grad”, odbija się od ziemi, leży i topnieje
 
 ### Wulkan
 - [x] Słup popiołu z symulacji, bryły lawy, płynąca lawa, pioruny w słupie, poświata nocą, huk z opóźnieniem
