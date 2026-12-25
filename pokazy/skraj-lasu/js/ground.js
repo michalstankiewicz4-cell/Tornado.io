@@ -87,6 +87,7 @@ export function makeGrass(T, scene, opt) {
       p.x.addAssign(b2.mul(g.mul(0.5).add(sin(time.mul(2.3).add(ph)).mul(g).mul(0.17)).add(sin(time.mul(6.1).add(ph.mul(2))).mul(g).mul(0.05))));
       p.z.addAssign(b2.mul(g.mul(0.28).add(cos(time.mul(1.9).add(ph)).mul(g).mul(0.15))));
       if (i === 0) { const away = cell.sub(U.cam.xz), k = smoothstep(0.75, 0.15, d).mul(t).mul(0.35); p.xz.addAssign(away.div(max(d, 0.05)).mul(k)); p.y.mulAssign(k.mul(-1.2).add(1)); }
+      if (i < 2) { const away = cell.sub(U.slime.xz), e = away.length(), k = smoothstep(1.15, 0.5, e).mul(smoothstep(0.45, 0.05, U.slime.y)); p.xz.addAssign(away.div(max(e, 0.05)).mul(k.mul(t).mul(0.4))); p.y.mulAssign(k.mul(-0.8).add(1)); } // slajm przygniata trawę
       const w = vec3(cell.x.add(p.x), M.r.add(p.y).sub(0.015), cell.y.add(p.z));
       return mix(vec3(cell.x, -60, cell.y), w, keep.mul(step(0.02, H)));
     })();

@@ -204,5 +204,7 @@ export function makeForest(T, scene, opt) {
       for (const q of g.meshes) { q.geometry.instanceCount = n; q.visible = n > 0; }
     }
   }
-  return { update, colliders, trees, crowded };
+  // siatka samego pnia (pierwsza rura w geometrii LOD0), potrzebna twarzom w korze
+  const trunk = t => { const g = groups.find(q => q.lod === 0 && q.list.includes(t)); return { geo: g.meshes[0].geometry, seg: 18, rings: 27, bark: T[SPEC[t.kind].bark] }; };
+  return { update, colliders, trees, crowded, trunk };
 }

@@ -17,7 +17,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`dab/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
-| [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka | three.js, WebGPU |
+| [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 
 ## Układ folderu
 

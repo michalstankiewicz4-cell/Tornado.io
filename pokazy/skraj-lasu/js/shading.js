@@ -7,7 +7,7 @@ import {
 import { SIZE, SUN } from './world.js';
 
 export const U = {
-  wind: uniform(0.55), frame: uniform(0), cam: uniform(new THREE.Vector3()), sun: uniform(SUN),
+  wind: uniform(0.55), frame: uniform(0), cam: uniform(new THREE.Vector3()), slime: uniform(new THREE.Vector3(1e4, 0, 0)), vp: uniform(new THREE.Matrix4()), vpOld: uniform(new THREE.Matrix4()), sun: uniform(SUN),
   sunColor: uniform(new THREE.Color(1, 0.9, 0.74).multiplyScalar(14)),
 };
 let WORLD, NOISE;

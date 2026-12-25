@@ -219,8 +219,8 @@ window.GameLabCatalog =
       "name": "Edge of the forest",
       "namePl": "Skraj lasu",
       "doc": "pokazy/README.md",
-      "desc": "A walk on a summer day, seen through a body camera: a forest path, a meadow, a wooden house and an old red off-road car. WASD and mouse, or thumbs on a phone. Needs a browser with WebGPU.",
-      "descPl": "Spacer letnim dniem w widoku z kamery nasobnej: leśna ścieżka, łąka, drewniany domek i stara czerwona terenówka. WASD i mysz, a na telefonie kciuki. Potrzebna przeglądarka z WebGPU.",
+      "desc": "A walk on a summer day, seen through a body camera: a forest path, a meadow, a wooden house and an old red off-road car. A see-through slime hops along the path, and faces push out of the tree bark. WASD and mouse, or thumbs on a phone. Needs a browser with WebGPU.",
+      "descPl": "Spacer letnim dniem w widoku z kamery nasobnej: leśna ścieżka, łąka, drewniany domek i stara czerwona terenówka. Ścieżką skacze przezroczysty slajm, a z kory drzew wyłaniają się twarze. WASD i mysz, a na telefonie kciuki. Potrzebna przeglądarka z WebGPU.",
       "kind": "lab",
       "kit": "WebGPU",
       "phrases": [

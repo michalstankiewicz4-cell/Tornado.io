@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.139.0 — 2026-12-25
+- „Skraj lasu” (prośba właściciela): przezroczysty slajm skaczący ścieżką do domku i z powrotem (`js/slime.js`) i twarze robiące miny,
+  wyłaniające się z kory sosen i dębów (`js/faces.js`). Nowe dźwięki w `audio.js`, trawa ugina się pod slajmem (`ground.js`).
+
 ## 0.138.0 — 2026-12-25
 - Osobne projekty są na globie i w widoku „UI” (prośba właściciela): Kraina wulkanu, dziewięć pokazów i nowy „Skraj lasu”. Ich kod się nie zmienił.
 - „Skraj lasu” (`pokazy/skraj-lasu/`): spacer z kamerą nasobną, WebGPU, własne three.js r187 z folderu `pokazy/lib/`.

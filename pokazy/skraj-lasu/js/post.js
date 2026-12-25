@@ -13,7 +13,7 @@ const LUM = vec3(0.2126, 0.7152, 0.0722);
 
 export function makePost(renderer, scene, camera, shadows, opt) {
   const pipe = new THREE.RenderPipeline(renderer); pipe.outputColorTransform = false;
-  const cur = uniform(new THREE.Matrix4()), prev = uniform(new THREE.Matrix4());
+  const cur = U.vp, prev = U.vpOld;
   const velNode = Fn(() => { const a = cur.mul(vec4(positionWorld, 1)), b = prev.mul(vec4(positionWorld, 1)); return vec4(a.xy.div(a.w).sub(b.xy.div(b.w)), 0, 1); })();
   const sp = pass(scene, camera, { samples: 0 }); sp.setMRT(mrt({ output, velocity: velNode }));
   const color = sp.getTextureNode('output'), depth = sp.getTextureNode('depth'), vel = sp.getTextureNode('velocity');

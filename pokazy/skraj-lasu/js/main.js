@@ -7,6 +7,8 @@ import { makeTerrain, makeGrass, makeLitter, makeUndergrowth } from './ground.js
 import { makeHouse } from './house.js';
 import { makeCar } from './car.js';
 import { makeProps } from './props.js';
+import { makeSlime } from './slime.js';
+import { makeFaces } from './faces.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 import { makePlayer } from './player.js';
@@ -45,7 +47,8 @@ async function boot() {
   makeGrass(T, scene, opt); makeLitter(T, scene, opt); const logs = makeUndergrowth(T, scene, forest);
   say('Stawiam domek i auto', 0.76); await tick();
   const before = scene.children.length; makeHouse(T, scene, cube.texture); makeCar(scene, cube.texture); const extras = makeProps(T, scene);
-  const audio = makeAudio(), player = makePlayer(camera, renderer.domElement, [...forest.colliders, ...logs, ...extras], audio.step);
+  const audio = makeAudio(), solid = [...forest.colliders, ...logs, ...extras], player = makePlayer(camera, renderer.domElement, solid, audio.step);
+  const slime = makeSlime(scene, cube.texture, shadows, audio, solid), faces = makeFaces(T, scene, forest, audio);
 
   // odbicia w lakierze i szybach: jednorazowe zdjęcie otoczenia auta
   say('Fotografuję odbicia do lakieru i szyb', 0.82); await tick();
@@ -61,12 +64,12 @@ async function boot() {
 
   const look = new THREE.Vector3(); let frame = 0;
   function step(dt) {
-    player.update(dt); camera.updateMatrixWorld(); U.cam.value.copy(camera.position); U.frame.value = frame++ % 64; sky.position.copy(camera.position);
+    player.update(dt); slime.update(dt, player); faces.update(dt, player); camera.updateMatrixWorld(); U.cam.value.copy(camera.position); U.frame.value = frame++ % 64; sky.position.copy(camera.position);
     camera.getWorldDirection(look); look.y = 0; look.normalize(); forest.update(camera.position); shadows.update(camera.position, look, frame < 3);
     post.lens.yawRate.value = Math.max(-0.05, Math.min(0.05, player.vyaw * 0.007)); post.render(dt);
     audio.update(dt, player.t, canopyAt(player.x, player.z), player.breath);
   }
-  window.__app = { THREE, renderer, scene, camera, player, forest, shadows, post, step, U, opt };
+  window.__app = { THREE, renderer, scene, camera, player, slime, faces, forest, shadows, post, step, U, opt };
   say('Kompiluję shadery', 0.9); await tick(); await tick();
   if (location.hash === '#test') { window.__ready = true; return; }
   step(0.016); await tick(); step(0.016); say('', 1);
