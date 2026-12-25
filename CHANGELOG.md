@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.138.0 — 2026-12-25
+- Osobne projekty są na globie i w widoku „UI” (prośba właściciela): Kraina wulkanu, dziewięć pokazów i nowy „Skraj lasu”. Ich kod się nie zmienił.
+- „Skraj lasu” (`pokazy/skraj-lasu/`): spacer z kamerą nasobną, WebGPU, własne three.js r187 z folderu `pokazy/lib/`.
+- Osobne projekty otwierają się w nowej karcie, a glob zostaje pod spodem (prośba właściciela). Pole `blank` w `ui/data/catalog.js`.
+
 ## 0.137.1 — 2026-12-23
 - Ziemia na stronie startowej wypełnia okno prawie na całą wysokość, z marginesem ok. 1 cm (prośba właściciela).
 - GrowKit: roślina w wieku 0 (samo nasiono) nie wysyła już na kartę nieistniejących tablic kory (`mesh.js`; błąd znaleziony w GameLaboratory).

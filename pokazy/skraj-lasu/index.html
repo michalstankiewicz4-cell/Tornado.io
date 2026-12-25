@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Skraj lasu</title>
+<meta name="claude:search" content="Skraj lasu to spacer 3D w widoku z kamery nasobnej, zbudowany w three.js i WebGPU. Gracz idzie letnim dniem leśną ścieżką, wychodzi na łąkę i dochodzi do drewnianego domku ze starą czerwoną terenówką. Obraz naśladuje nagranie z bodycama: rybie oko, prześwietlenia, szum. Inne nazwy: symulator chodzenia, walking simulator, bodycam forest.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#f1efe6;--dim:#c9c8bb;--sun:#f2c14b;--moss:#1c2414}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#141a10;color:var(--ink);font:16px/1.5 "Barlow",system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;font:500 15px/1.35 "Share Tech Mono",ui-monospace,Consolas,monospace;color:#f4f4ee;text-shadow:0 1px 2px #000a}
+.on #hud{opacity:.88}
+#hud div{position:absolute;top:22px;right:26px;text-align:right}
+#hud p{position:absolute;left:26px;bottom:18px;margin:0;opacity:.75}
+#hud i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e2321f;margin-right:7px;animation:b 1.6s steps(2) infinite}
+@keyframes b{50%{opacity:.15}}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:#141a10;transition:background 1.2s,opacity .5s}
+#start.ready{background:linear-gradient(to top,#0c1108e6,#0c110866 45%,#0c110800 75%)}
+.on #start{opacity:0;pointer-events:none}
+h1{font:600 clamp(40px,8vw,84px)/1 "Barlow Condensed","Barlow",sans-serif;margin:0 0 10px;text-wrap:balance}
+#start p{margin:0 0 22px;max-width:56ch;color:var(--dim)}
+button{font:inherit;color:inherit;min-height:44px;border:1px solid #f1efe655;background:#0c110888;padding:8px 16px;border-radius:3px;cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#go{background:var(--sun);border-color:var(--sun);color:#1a1606;font-weight:600;font-size:18px;padding:10px 26px;align-self:flex-start}
+#load{max-width:420px}#load span{display:block;height:4px;background:#ffffff22;margin-top:10px}#bar{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+#err{max-width:60ch;color:#ffd9b0;font-size:18px}
+#q{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;color:var(--dim)}
+#q [aria-pressed=true]{background:var(--ink);color:var(--moss);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&family=Share+Tech+Mono&display=swap">
+</head>
+<body>
+<div id="hud"><div><i></i>REC<br><span id="clock"></span><br>KAMERA 07</div><p id="fps"></p></div>
+<main id="start">
+  <h1>Skraj lasu</h1>
+  <p>Idź ścieżką między drzewami, wyjdź na łąkę i dojdź do domku. WASD i mysz, Shift bieg, C kucnięcie, M dźwięk, F efekt kamery, H napisy. Na telefonie lewy kciuk chodzi, prawy się rozgląda.</p>
+  <div id="load"><b id="msg">Wczytuję silnik</b><span><i id="bar"></i></span></div>
+  <button id="go" hidden>Wejdź do lasu</button>
+  <div id="err" hidden></div>
+  <div id="q">Jakość <button data-q="low">Niska</button><button data-q="mid">Średnia</button><button data-q="high">Wysoka</button><button data-q="ultra">Ultra</button></div>
+</main>
+<script type="importmap">{"imports":{
+"three":"../lib/three-0.187/three.webgpu.js",
+"three/webgpu":"../lib/three-0.187/three.webgpu.js",
+"three/tsl":"../lib/three-0.187/three.tsl.js",
+"three/addons/":"../lib/three-0.187/addons/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

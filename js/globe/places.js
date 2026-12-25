@@ -42,4 +42,16 @@ export const PLACES = [
   ['labs/common-frog.html', 52.00, -9.50, 'Killarney, Irlandia', 'Killarney, Ireland', 'jedyna rodzima żaba wyspy', 'the island\u2019s only native frog', A('common-frog', 0.22, 0.08)],
   ['labs/tree-frog.html', 51.55, 17.35, 'Dolina Baryczy', 'Barycz Valley, Poland', 'stawy pełne rzekotek', 'ponds full of tree frogs', A('tree-frog', 0.125, 0.08)],
   ['labs/chameleon.html', -13.32, 48.27, 'Nosy Be, Madagaskar', 'Nosy Be, Madagascar', 'wyspa kameleonów lamparcich', 'the island of panther chameleons', A('chameleon', 0.95, 0.045, 'grass', { branch: 0.55 })],
+  // osobne projekty (kraina-wulkanu/, pokazy/): mają w katalogu pole blank, więc otwierają się w nowej karcie (właściciel, 2026-12-25)
+  ['kraina-wulkanu/index.html', 63.63, -19.62, 'Eyjafjallajökull, Islandia', 'Eyjafjallajökull, Iceland', 'wulkan pod lodowcem', 'a volcano under a glacier', H(12, 5, 8, null, 'stone')],
+  ['pokazy/skraj-lasu/index.html', 50.60, 23.02, 'Roztocze', 'Roztocze, Poland', 'leśne ścieżki i drewniane domy', 'forest paths and wooden houses', H(8, 4, 7, 'mixed')],
+  ['pokazy/pszczola/index.html', 47.774, 13.376, 'Brunnwinkl, Austria', 'Brunnwinkl, Austria', 'tu Karl von Frisch odczytał taniec pszczół', 'where Karl von Frisch decoded the dance of the bees', H(12, 6, 9)],
+  ['pokazy/miod-i-sruby/index.html', 37.628, -122.426, 'San Bruno, USA', 'San Bruno, USA', 'siedziba YouTube\u2019a', 'the home of YouTube', { kind: 'town', d: 120, up: 10, soil: 'asphalt' }],
+  ['pokazy/czlowiek/index.html', -2.99, 35.35, 'Wąwóz Olduvai, Tanzania', 'Olduvai Gorge, Tanzania', 'ślady pierwszych ludzi', 'traces of the first humans', H(9, 4, 6, 'broad', 'sand')],
+  ['pokazy/twarz/index.html', -6.53, 145.62, 'Okapa, Papua-Nowa Gwinea', 'Okapa, Papua New Guinea', 'tu Ekman badał, czy mimika jest wspólna wszystkim ludziom', 'where Ekman studied whether facial expressions are universal', H(8, 4, 6)],
+  ['pokazy/pelikan/index.html', 45.08, 29.50, 'Delta Dunaju, Rumunia', 'Danube Delta, Romania', 'ostoja pelikanów różowych', 'a refuge of great white pelicans', H(9, 4, 6, 'broad', 'sand')],
+  ['pokazy/golab/index.html', 41.387, 2.170, 'Barcelona, Hiszpania', 'Barcelona, Spain', 'gołębie z placu Katalońskiego', 'the pigeons of Plaça de Catalunya', A('pigeon', 1, 0.1, 'stone')],
+  ['pokazy/dab/index.html', 50.988, 20.650, 'Zagnańsk', 'Zagnańsk, Poland', 'tu rośnie dąb Bartek', 'where the oak Bartek grows', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
+  ['pokazy/mikroskop/index.html', 54.33, 10.14, 'Kilonia, Niemcy', 'Kiel, Germany', 'tu Flemming opisał podział komórki', 'where Flemming described cell division', { kind: 'hall', d: 95, up: 5, soil: 'grass' }],
+  ['pokazy/ziemia/index.html', 31.20, 29.92, 'Aleksandria, Egipt', 'Alexandria, Egypt', 'tu Eratostenes obliczył obwód Ziemi', 'where Eratosthenes worked out the Earth\u2019s circumference', { kind: 'town', d: 120, up: 14, soil: 'sand' }],
 ].map(([file, lat, lon, pl, en, whyPl, whyEn, sight]) => ({ file, lat, lon, pl, en, whyPl, whyEn, sight }));

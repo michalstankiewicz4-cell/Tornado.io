@@ -30,6 +30,13 @@ Zapisy przeglądarki: CLAUDE.md → „Wygląd” (tylko `tornado.*`).
 
 Z laboratorium wraca domek, logo albo „wstecz” przeglądarki. Adres `index.html#labs/forge.html` prowadzi na miejsce, `…/open` od razu do sceny.
 
+## Osobne projekty
+
+Kraina wulkanu (`kraina-wulkanu/`) i pokazy (`pokazy/`) mają własny wygląd i nie używają naszych plików, także menu z domkiem. Dlatego z globu,
+z kafelków i z listy laboratoriów otwierają się w nowej karcie (właściciel, 2026-12-25): pole `blank` w `ui/data/catalog.js`. Samo przybliżanie
+kółkiem ich nie otwiera, bo przeglądarka blokuje karty bez kliknięcia. Na miejscu stoją zwykłe budynki, drzewa albo gołąb z naszego laboratorium,
+bo modele tych projektów działają na innych wersjach three.js.
+
 ## Obsługa
 
 Przeciąganie — obrót globu, blisko miejsca rozglądanie się. Kółko albo dwa palce — zbliżenie; blisko znacznika samo prowadzi na miejsce, a na

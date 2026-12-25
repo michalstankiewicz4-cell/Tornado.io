@@ -56,7 +56,7 @@ addEventListener("scroll", tipHide, { passive: true });
 document.addEventListener("pointerdown", tipHide);
 function tile(item) {
   const a = document.createElement("a"), art = ART[item.file], info = INFO[item.file] || ["", "lab", ""];
-  a.className = "tile"; a.href = window.LabMenu.ROOT + item.file;
+  a.className = "tile"; a.href = window.LabMenu.ROOT + item.file; if (BY[item.file] && BY[item.file].blank) a.target = "_blank";   // osobne projekty w nowej karcie
   if (item.group) a.dataset.group = item.group;   // labs that belong together light up together (below)
   if (item.cat) a.dataset.cat = item.cat;          // the category (catalog "cat"): a coloured edge and a dot (below)
   const id = "g" + item.file.replace(/\W/g, "");

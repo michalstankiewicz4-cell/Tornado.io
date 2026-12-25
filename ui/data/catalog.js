@@ -109,6 +109,37 @@ window.GameLabCatalog =
       "art": { "bg": ["#050914", "#0e1f3f"], "svg": "<circle cx=\"100\" cy=\"150\" r=\"84\" fill=\"#2766a0\"/><path d=\"M52 92Q74 78 92 86T118 96Q104 112 84 108T52 92ZM128 76Q146 80 158 96Q142 100 128 90Z\" fill=\"#5f8a4e\"/><circle cx=\"100\" cy=\"150\" r=\"85\" fill=\"none\" stroke=\"#a9d6ff\" stroke-width=\"2.5\"/><path d=\"M14 74Q100 -14 186 74\" fill=\"none\" stroke=\"#ffb454\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/><g transform=\"translate(100 31) rotate(8)\"><rect x=\"-7\" y=\"-7\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#d9a441\"/><rect x=\"-33\" y=\"-5\" width=\"23\" height=\"10\" fill=\"#3f6fd0\"/><rect x=\"10\" y=\"-5\" width=\"23\" height=\"10\" fill=\"#3f6fd0\"/></g>" }
     },
     {
+      "file": "pokazy/ziemia/index.html",
+      "blank": true,
+      "cat": "space",
+      "name": "Earth",
+      "namePl": "Ziemia",
+      "doc": "pokazy/README.md",
+      "desc": "The Earth at true scale: a NASA map, city lights, a physical atmosphere, clouds moved by winds from NOAA data, the true positions of the Sun and Moon. A view from the ISS and from behind the Moon.",
+      "descPl": "Ziemia w prawdziwej skali: mapa NASA, światła miast, fizyczna atmosfera, chmury poruszane wiatrem z danych NOAA, prawdziwe położenie Słońca i Księżyca. Widok z ISS i zza Księżyca.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "Ziemia",
+        "planeta",
+        "atmosfera",
+        "chmury",
+        "Księżyc",
+        "orbita",
+        "Earth"
+      ],
+      "saved": [
+        "tornado.pokazy.ziemia."
+      ],
+      "art": {
+        "bg": [
+          "#0c1526",
+          "#020409"
+        ],
+        "svg": "<circle cx=\"96\" cy=\"52\" r=\"38\" fill=\"#2f6aa8\"/><path d=\"M74 28Q92 20 100 32Q92 44 80 42Q70 40 74 28ZM92 50Q112 46 116 60Q110 80 100 82Q92 66 92 50Z\" fill=\"#7a9a54\"/><path d=\"M62 52Q86 46 104 56M84 24Q110 30 128 42\" stroke=\"#ffffff\" stroke-width=\"4\" fill=\"none\" opacity=\".75\"/><circle cx=\"96\" cy=\"52\" r=\"41\" fill=\"none\" stroke=\"#8fc7ff\" stroke-width=\"2\" opacity=\".6\"/><circle cx=\"166\" cy=\"24\" r=\"7\" fill=\"#cfcfca\"/>"
+      }
+    },
+    {
       "file": "game.html",
       "cat": "world",
       "name": "Tornado game",
@@ -148,6 +179,69 @@ window.GameLabCatalog =
       "phrases": ["ulice", "chodniki", "drogi", "skrzyżowania"],
       "saved": ["tornado.streets."],
       "art": { "bg": ["#2c3034", "#14171a"], "svg": "<path d=\"M0 60 H200 V80 H0Z\" fill=\"#3b3c3e\"/><path d=\"M10 70 H30 M50 70 H70 M90 70 H110 M130 70 H150 M170 70 H190\" stroke=\"#e8e8e2\" stroke-width=\"2\"/><path d=\"M0 54 H200 V60 H0Z M0 80 H200 V86 H0Z\" fill=\"#a7a49c\"/>" }
+    },
+    {
+      "file": "kraina-wulkanu/index.html",
+      "blank": true,
+      "cat": "world",
+      "name": "Volcano land",
+      "namePl": "Kraina wulkanu",
+      "doc": "kraina-wulkanu/README.md",
+      "desc": "A true-scale landscape, 49 × 98 km: eroded mountains, a lake, a river, a desert, a glacier, a canyon and an erupting volcano with lava and an ash column. Day cycle, seasons, weather and caves. Needs a browser with WebGPU.",
+      "descPl": "Krajobraz w skali 1:1, 49 × 98 km: góry z erozji, jezioro, rzeka, pustynia, lodowiec, kanion i wybuchający wulkan z lawą i słupem popiołu. Doba, pory roku, pogoda i jaskinie. Potrzebna przeglądarka z WebGPU.",
+      "kind": "lab",
+      "kit": "WebGPU",
+      "phrases": [
+        "wulkan",
+        "krajobraz",
+        "góry",
+        "lodowiec",
+        "kanion",
+        "jaskinie",
+        "pogoda",
+        "WebGPU"
+      ],
+      "saved": [
+        "tornado.kraina."
+      ],
+      "art": {
+        "bg": [
+          "#3a2a30",
+          "#0f0c12"
+        ],
+        "svg": "<path d=\"M20 104L82 38H112L182 104Z\" fill=\"#4a3d42\"/><path d=\"M82 38H112L104 52L98 46L92 58L88 48Z\" fill=\"#ff7a2a\"/><path d=\"M96 50Q94 74 108 104\" stroke=\"#ff9a3c\" stroke-width=\"4\" fill=\"none\"/><path d=\"M97 36Q80 26 94 18Q90 4 108 8Q126 2 124 16Q138 22 122 30Q112 36 97 36Z\" fill=\"#8d8790\"/>"
+      }
+    },
+    {
+      "file": "pokazy/skraj-lasu/index.html",
+      "blank": true,
+      "cat": "world",
+      "name": "Edge of the forest",
+      "namePl": "Skraj lasu",
+      "doc": "pokazy/README.md",
+      "desc": "A walk on a summer day, seen through a body camera: a forest path, a meadow, a wooden house and an old red off-road car. WASD and mouse, or thumbs on a phone. Needs a browser with WebGPU.",
+      "descPl": "Spacer letnim dniem w widoku z kamery nasobnej: leśna ścieżka, łąka, drewniany domek i stara czerwona terenówka. WASD i mysz, a na telefonie kciuki. Potrzebna przeglądarka z WebGPU.",
+      "kind": "lab",
+      "kit": "WebGPU",
+      "phrases": [
+        "las",
+        "spacer",
+        "łąka",
+        "domek",
+        "pierwsza osoba",
+        "bodycam",
+        "WebGPU"
+      ],
+      "saved": [
+        "tornado.pokazy.skraj-lasu."
+      ],
+      "art": {
+        "bg": [
+          "#9fb872",
+          "#2c3a1c"
+        ],
+        "svg": "<path d=\"M0 104H200V88Q120 74 0 90Z\" fill=\"#6f8a3c\"/><path d=\"M22 96V34M44 96V24M66 94V38\" stroke=\"#4a3826\" stroke-width=\"5\"/><circle cx=\"22\" cy=\"30\" r=\"18\" fill=\"#3f5a26\"/><circle cx=\"46\" cy=\"22\" r=\"20\" fill=\"#4c6b2c\"/><circle cx=\"68\" cy=\"34\" r=\"16\" fill=\"#3f5a26\"/><path d=\"M118 88V64L138 50L158 64V88Z\" fill=\"#8a5f3c\"/><path d=\"M112 66L138 46L164 66\" stroke=\"#3a2a20\" stroke-width=\"5\" fill=\"none\"/><rect x=\"134\" y=\"72\" width=\"10\" height=\"16\" fill=\"#3a2a20\"/>"
+      }
     },
     {
       "file": "labs/rocks.html",
@@ -462,6 +556,215 @@ window.GameLabCatalog =
       "art": { "bg": ["#cdbb8d", "#6d5c3c"], "svg": "<path d=\"M136 84Q176 70 168 34Q160 20 150 30Q158 60 128 72Z\" fill=\"#6fae3a\"/><path d=\"M50 66Q60 50 78 58Q112 50 138 74Q140 90 120 92H78Q62 86 50 74Z\" fill=\"#7fc044\"/><path d=\"M52 72Q70 72 84 88H78Q62 86 50 74Z\" fill=\"#efece0\"/><path d=\"M66 54L68 30L76 52Z\" fill=\"#8a4a2a\"/><circle cx=\"64\" cy=\"62\" r=\"3.4\" fill=\"#0b0b0b\"/><path d=\"M84 66Q110 60 150 92Q112 96 90 84Z\" fill=\"#9aa8ba\"/><path d=\"M112 90L104 108H122L126 88Z\" fill=\"#c0622f\"/>" }
     },
     {
+      "file": "pokazy/pszczola/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "Flight of a bee",
+      "namePl": "Lot pszczoły",
+      "doc": "pokazy/README.md",
+      "desc": "A film computed live: a bee takes off from a flower, flies through grass, over a pond and into a street between tenement houses. You can scrub the film or fly the bee yourself.",
+      "descPl": "Film liczony na żywo: pszczoła startuje z kwiatu, leci przez trawę, nad stawem i ulicą między kamienicami. Film można przewijać albo samemu sterować lotem.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "pszczoła",
+        "owad",
+        "lot",
+        "łąka",
+        "film",
+        "bee"
+      ],
+      "saved": [
+        "tornado.pokazy.pszczola."
+      ],
+      "art": {
+        "bg": [
+          "#8fc1e0",
+          "#5f8a3a"
+        ],
+        "svg": "<ellipse cx=\"88\" cy=\"38\" rx=\"24\" ry=\"12\" transform=\"rotate(-28 88 38)\" fill=\"#ffffff\" opacity=\".7\"/><ellipse cx=\"112\" cy=\"36\" rx=\"22\" ry=\"11\" transform=\"rotate(24 112 36)\" fill=\"#ffffff\" opacity=\".7\"/><ellipse cx=\"102\" cy=\"62\" rx=\"34\" ry=\"19\" fill=\"#e8a92c\"/><path d=\"M92 44V80M106 43V81M120 46V78\" stroke=\"#2a2018\" stroke-width=\"7\"/><circle cx=\"66\" cy=\"60\" r=\"13\" fill=\"#3a2c1c\"/><path d=\"M60 50L50 40M66 48L62 36\" stroke=\"#2a2018\" stroke-width=\"2.5\"/>"
+      }
+    },
+    {
+      "file": "pokazy/czlowiek/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "Human",
+      "namePl": "Człowiek",
+      "doc": "pokazy/README.md",
+      "desc": "A human figure: a skeleton of 76 bones, movement from motion capture, inverse kinematics, cloth simulation, skin and facial expressions. A film and 13 animations, from walking to a somersault.",
+      "descPl": "Postać człowieka: szkielet 76 kości, ruch z motion capture, odwrotna kinematyka, symulacja tkaniny, skóra i mimika. Film i 13 animacji, od chodu po salto.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "człowiek",
+        "szkielet",
+        "ruch",
+        "animacja",
+        "tkanina",
+        "human"
+      ],
+      "saved": [
+        "tornado.pokazy.czlowiek."
+      ],
+      "art": {
+        "bg": [
+          "#5f7f9a",
+          "#1c2733"
+        ],
+        "svg": "<circle cx=\"100\" cy=\"24\" r=\"10\" fill=\"#f0c9a4\"/><path d=\"M100 36V68M100 42L78 56L66 46M100 42L122 54L136 64M100 68L84 86L70 104M100 68L118 84L122 106\" stroke=\"url(#g)\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>"
+      }
+    },
+    {
+      "file": "pokazy/twarz/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "Face",
+      "namePl": "Twarz",
+      "doc": "pokazy/README.md",
+      "desc": "A head of an invented person: skin with pores and light scattering, eyes, hair and stubble. Twelve expressions, blinking and eyes that follow the pointer.",
+      "descPl": "Głowa wymyślonej osoby: skóra z porami i rozpraszaniem światła, oczy, włosy i zarost. Dwanaście min, mruganie i wzrok śledzący kursor.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "twarz",
+        "mimika",
+        "skóra",
+        "oczy",
+        "face"
+      ],
+      "saved": [
+        "tornado.pokazy.twarz."
+      ],
+      "art": {
+        "bg": [
+          "#6a5a58",
+          "#1d1818"
+        ],
+        "svg": "<path d=\"M70 44Q70 14 100 14Q130 14 130 44Q132 84 100 98Q68 84 70 44Z\" fill=\"#e2b592\"/><path d=\"M68 46Q64 8 100 8Q136 8 132 46Q126 26 100 26Q74 26 68 46Z\" fill=\"#3a2a22\"/><circle cx=\"87\" cy=\"50\" r=\"4\" fill=\"#24384a\"/><circle cx=\"113\" cy=\"50\" r=\"4\" fill=\"#24384a\"/><path d=\"M100 52L96 66H103M88 77Q100 85 112 77\" stroke=\"#9a5a48\" stroke-width=\"3\" fill=\"none\"/>"
+      }
+    },
+    {
+      "file": "pokazy/pelikan/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "Great white pelican",
+      "namePl": "Pelikan różowy",
+      "doc": "pokazy/README.md",
+      "desc": "A pelican (Pelecanus onocrotalus) by a lagoon: it walks, preens, stretches its pouch, swims, catches a fish, takes off and lands on water. Buttons choose the behaviour.",
+      "descPl": "Pelikan różowy (Pelecanus onocrotalus) nad laguną: chodzi, czyści pióra, rozciąga worek, pływa, łowi rybę, startuje i woduje. Zachowanie wybiera się przyciskami.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "pelikan",
+        "ptak",
+        "pióra",
+        "zwierzęta",
+        "lot",
+        "bird"
+      ],
+      "saved": [
+        "tornado.pokazy.pelikan."
+      ],
+      "art": {
+        "bg": [
+          "#9cc4cf",
+          "#c9b184"
+        ],
+        "svg": "<path d=\"M110 84Q92 60 118 52Q160 48 176 84Q144 102 110 84Z\" fill=\"#f4e6dc\"/><path d=\"M116 66Q96 60 102 38Q106 24 92 24\" stroke=\"#f4e6dc\" stroke-width=\"11\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M88 22L26 42L84 34Z\" fill=\"#e0a23c\"/><path d=\"M84 33Q58 58 34 41Z\" fill=\"#f0bf5a\"/><circle cx=\"92\" cy=\"22\" r=\"2.5\" fill=\"#30241c\"/><path d=\"M134 92V106M148 92V106\" stroke=\"#d98a5a\" stroke-width=\"4\"/>"
+      }
+    },
+    {
+      "file": "pokazy/golab/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "City pigeon",
+      "namePl": "Gołąb miejski",
+      "doc": "pokazy/README.md",
+      "desc": "A city pigeon in a square with a fountain and a small flock: it walks bobbing its head, pecks, coos, preens, bathes in a puddle, dozes and flies. A click on the paving scatters crumbs.",
+      "descPl": "Gołąb miejski na rynku z fontanną i małym stadkiem: chodzi kiwając głową, dziobie, grucha, czyści pióra, kąpie się w kałuży, drzemie i lata. Kliknięcie w bruk sypie okruszki.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "gołąb",
+        "ptak",
+        "pióra",
+        "zwierzęta",
+        "lot",
+        "pigeon"
+      ],
+      "saved": [
+        "tornado.pokazy.golab."
+      ],
+      "art": {
+        "bg": [
+          "#c9a57c",
+          "#7c6a5c"
+        ],
+        "svg": "<path d=\"M0 104H200V94H0Z\" fill=\"#5c5048\"/><path d=\"M130 48Q104 40 74 70L36 88L74 86Q106 100 126 78Z\" fill=\"#8f98a6\"/><path d=\"M96 58L82 80M80 66L66 82\" stroke=\"#23262c\" stroke-width=\"6\"/><path d=\"M136 36Q124 42 120 66Q132 72 136 60Z\" fill=\"#5a4a94\"/><circle cx=\"134\" cy=\"32\" r=\"11\" fill=\"#4d5662\"/><circle cx=\"137\" cy=\"30\" r=\"2.5\" fill=\"#e8641e\"/><path d=\"M144 32L156 36L144 37Z\" fill=\"#33363b\"/><path d=\"M104 88V98M92 88V98\" stroke=\"#c0443a\" stroke-width=\"3\"/>"
+      }
+    },
+    {
+      "file": "pokazy/dab/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "Oak",
+      "namePl": "Dąb",
+      "doc": "pokazy/README.md",
+      "desc": "An oak from an acorn to a four-hundred-year-old tree. Time runs from one day to 60 years a second, with seasons, falling leaves and snow.",
+      "descPl": "Dąb od żołędzia do czterystuletniego drzewa. Czas płynie od jednego dnia do 60 lat na sekundę, są pory roku, opadanie liści i śnieg.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "dąb",
+        "drzewo",
+        "wzrost",
+        "żołądź",
+        "pory roku",
+        "oak"
+      ],
+      "saved": [
+        "tornado.pokazy.dab."
+      ],
+      "art": {
+        "bg": [
+          "#d9a866",
+          "#4a3a22"
+        ],
+        "svg": "<path d=\"M92 104Q98 80 94 56H108Q104 80 112 104Z\" fill=\"#4e3a28\"/><circle cx=\"100\" cy=\"38\" r=\"26\" fill=\"#7a8a34\"/><circle cx=\"72\" cy=\"50\" r=\"18\" fill=\"#a8802c\"/><circle cx=\"130\" cy=\"48\" r=\"19\" fill=\"#93852f\"/><ellipse cx=\"156\" cy=\"94\" rx=\"7\" ry=\"9\" fill=\"#a8683a\"/><path d=\"M147 89Q156 78 165 89Z\" fill=\"#5c4228\"/>"
+      }
+    },
+    {
+      "file": "pokazy/mikroskop/index.html",
+      "blank": true,
+      "cat": "life",
+      "name": "Under the microscope",
+      "namePl": "Pod mikroskopem",
+      "doc": "pokazy/README.md",
+      "desc": "Living cells across the whole screen: they divide and build six tissues.",
+      "descPl": "Żywe komórki na cały ekran: dzielą się i budują sześć tkanek.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "komórki",
+        "mikroskop",
+        "podział komórki",
+        "tkanki",
+        "biologia",
+        "cells"
+      ],
+      "saved": [
+        "tornado.pokazy.mikroskop."
+      ],
+      "art": {
+        "bg": [
+          "#8d9490",
+          "#454c4a"
+        ],
+        "svg": "<circle cx=\"100\" cy=\"52\" r=\"44\" fill=\"none\" stroke=\"#dfe6e2\" stroke-width=\"4\"/><circle cx=\"84\" cy=\"44\" r=\"21\" fill=\"#b9c4be\" stroke=\"#eef3f0\" stroke-width=\"2\"/><circle cx=\"114\" cy=\"62\" r=\"21\" fill=\"#b9c4be\" stroke=\"#eef3f0\" stroke-width=\"2\"/><path d=\"M78 38L90 50M108 56L120 68\" stroke=\"#3a4a54\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+      }
+    },
+    {
       "file": "labs/destruction.html",
       "cat": "matter",
       "name": "Destruction lab",
@@ -607,6 +910,36 @@ window.GameLabCatalog =
       "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"20\" y=\"24\" width=\"160\" height=\"56\" rx=\"4\" fill=\"#3b4350\"/><rect x=\"20\" y=\"92\" width=\"44\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"66\" y=\"92\" width=\"34\" height=\"20\" rx=\"3\" fill=\"#ff6b6b\"/><rect x=\"102\" y=\"92\" width=\"50\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"154\" y=\"92\" width=\"26\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"40\" y=\"118\" width=\"40\" height=\"8\" rx=\"2\" fill=\"#f2b84b\"/><rect x=\"110\" y=\"86\" width=\"2\" height=\"44\" fill=\"#ff6b6b\"/><text x=\"100\" y=\"58\" font-size=\"14\" fill=\"#eef2f6\" text-anchor=\"middle\" font-family=\"sans-serif\">ŁOWCY BURZ</text>" }
     },
     {
+      "file": "pokazy/miod-i-sruby/index.html",
+      "blank": true,
+      "cat": "film",
+      "name": "Honey and Screws",
+      "namePl": "Miód i Śruby",
+      "doc": "pokazy/README.md",
+      "desc": "An animated film computed live: Pola, a fluffy bee, and Trybik, a robot who used to be a coffee machine, host an episode of their channel and wonder whether they are real. In Polish, with subtitles.",
+      "descPl": "Film animowany liczony na żywo: puchata pszczoła Pola i robot Trybik, dawniej ekspres do kawy, prowadzą odcinek swojego kanału i zastanawiają się, czy są prawdziwi. Dialogi z napisami.",
+      "kind": "lab",
+      "kit": "three.js",
+      "phrases": [
+        "film",
+        "animacja",
+        "robot",
+        "pszczoła",
+        "napisy",
+        "kreskówka"
+      ],
+      "saved": [
+        "tornado.pokazy.miod."
+      ],
+      "art": {
+        "bg": [
+          "#f3a11c",
+          "#7a3a10"
+        ],
+        "svg": "<circle cx=\"68\" cy=\"56\" r=\"26\" fill=\"#ffd257\"/><path d=\"M50 48H86M46 62H90\" stroke=\"#3a1a0a\" stroke-width=\"6\"/><circle cx=\"60\" cy=\"40\" r=\"4\" fill=\"#3a1a0a\"/><circle cx=\"76\" cy=\"40\" r=\"4\" fill=\"#3a1a0a\"/><rect x=\"112\" y=\"32\" width=\"46\" height=\"46\" rx=\"8\" fill=\"#cfd6da\"/><circle cx=\"126\" cy=\"50\" r=\"6\" fill=\"#1f5a70\"/><circle cx=\"145\" cy=\"50\" r=\"6\" fill=\"#1f5a70\"/><path d=\"M124 66H147M135 32V20\" stroke=\"#5a656c\" stroke-width=\"4\"/><circle cx=\"135\" cy=\"17\" r=\"5\" fill=\"#d9541a\"/>"
+      }
+    },
+    {
       "file": "labs/speech.html",
       "cat": "ui",
       "group": "sound",
@@ -638,5 +971,5 @@ window.GameLabCatalog =
       "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"30\" y=\"30\" width=\"140\" height=\"62\" rx=\"6\" fill=\"#3b4350\"/><path d=\"M90 46l24 15-24 15z\" fill=\"#ff6b6b\"/><rect x=\"30\" y=\"104\" width=\"140\" height=\"4\" rx=\"2\" fill=\"#5a6372\"/><rect x=\"30\" y=\"104\" width=\"62\" height=\"4\" rx=\"2\" fill=\"#ff6b6b\"/>" }
     }
   ],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "fenologia": "phenology", "botanika": "botany", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "rośliny": "plants", "mowa": "speech", "głos": "voice", "synteza mowy": "speech synthesis", "wymowa": "pronunciation", "fonetyka": "phonetics", "IPA": "IPA", "formanty": "formants", "spektrogram": "spectrogram", "akcent": "stress", "intonacja": "intonation", "TTS": "TTS" }
+  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "fenologia": "phenology", "botanika": "botany", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "rośliny": "plants", "mowa": "speech", "głos": "voice", "synteza mowy": "speech synthesis", "wymowa": "pronunciation", "fonetyka": "phonetics", "IPA": "IPA", "formanty": "formants", "spektrogram": "spectrogram", "akcent": "stress", "intonacja": "intonation", "TTS": "TTS", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon" }
 }/*END*/;

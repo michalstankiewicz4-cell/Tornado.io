@@ -315,7 +315,7 @@ function tools() {
   let cat = null;
   LABS.filter((l) => !l.page || l.art).forEach((l) => {
     if (l.cat && l.cat !== cat) { cat = l.cat; const h = el("div", "lmCat"); h.append(catDot(cat), document.createTextNode(catName(cat))); d.push(h); }
-    d.push(link(short(l.name), ROOT + l.file, { on: me === l || (!!me && !me.art && me.page === l.file), group: l.group, cat: l.cat }));
+    d.push(link(short(l.name), ROOT + l.file, { on: me === l || (!!me && !me.art && me.page === l.file), group: l.group, cat: l.cat, blank: l.blank }));
   });
   // an item of a group under the pointer lights up the whole group, with a dot at each
   const light = (g, on) => d.forEach((x) => { if (x.dataset && x.dataset.group === g) x.classList.toggle("lmGrpOn", on); });
