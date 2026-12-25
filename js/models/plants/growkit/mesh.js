@@ -185,12 +185,22 @@ const HERB_FLOWER = {
   },
 };
 
-export function createTreeView(tree) {
+// opts.fine — ładniejsza siatka do upiększonych widoków (js/labs/biology/beauty.js), bez zmiany danych drzewa: gałąź idzie dalej
+// najgrubszym odgałęzieniem (nie zawsze osią z symulacji), oś i kierunek pierścieni są wygładzone, boków jest więcej, a kora
+// dostaje atrybut aRing (kafle na obwód, ziarno gałęzi, promień). Bez opts.fine wszystko jest jak dotąd.
+export function createTreeView(tree, { fine = false } = {}) {
   const { nodes, sp } = tree, N = nodes.length, ph = sp.phen;
   const rnd = lcg(tree.params.seed * 31 + 5);
   // osie: łańcuchy metamerów (pierwszy węzeł osi — bez rodzica albo boczny)
-  const axes = [];
-  for (const n of nodes) if (n.parent < 0 || nodes[n.parent].main !== n.i) { const a = []; for (let i = n.i; i >= 0; i = nodes[i].main) a.push(i); axes.push(a); }
+  const axes = [], next = new Int32Array(N), thick = [];
+  for (const n of nodes) next[n.i] = n.main;
+  if (fine) {
+    const rm = new Float32Array(N); for (const n of nodes) { let m = 0; for (let j = 0, e = tree.years - n.y; n.r && j < e; j++) if (n.r[j] > m) m = n.r[j]; rm[n.i] = m; }
+    for (const n of nodes) if (n.parent >= 0) { const q = next[n.parent]; if (q < 0 ? nodes[n.parent].cutT == null : rm[n.i] > rm[q] * 1.0001) next[n.parent] = n.i; }
+    // wygładzane są tylko grube odcinki (cienkie pędy zostają na swoich miejscach) i nie te przy cięciach — tam rana ma leżeć na końcu gałęzi
+    for (const n of nodes) { const q = next[n.i]; if (q < 0 || n.parent < 0 || n.cutT != null || nodes[q].cutT != null) continue; const w = Math.min(0.5, rm[n.i] / n.len * 0.35 + 0.02); if (rm[n.i] > 0.006) thick.push(n.i, n.parent, q, w); }
+  }
+  for (const n of nodes) if (n.parent < 0 || next[n.parent] !== n.i) { const a = []; for (let i = n.i; i >= 0; i = next[i]) a.push(i); axes.push(a); }
   // fenologia węzłów: kiedy rusza (ułamek roku), los liści
   const fb = new Float32Array(N), seedL = new Uint32Array(N);
   for (const n of nodes) {
@@ -218,6 +228,7 @@ export function createTreeView(tree) {
   }
   let cap = 0, P, Nn, U, A, M, I, icap = 0;
   let VN = new Int32Array(0);   // węzeł każdego wierzchołka kory — do wskazywania gałęzi myszą
+  let RG = null, endS = null;   // tylko opts.fine
   let endF = null, endA = null, endT = null, endTick = 0;   // końce osi (przedłużenia bez cięcia)
   function ensure(v, ix) {
     // !P, !I: nasiono bez ani jednej gałęzi też potrzebuje (pustych) tablic — bez nich karta dostawała undefined
@@ -555,10 +566,14 @@ export function createTreeView(tree) {
       tip[i * 3] = p0x + n.d[0] * cur[i]; tip[i * 3 + 1] = p0y + n.d[1] * cur[i]; tip[i * 3 + 2] = p0z + n.d[2] * cur[i];
       if (tip[i * 3 + 1] > height) height = tip[i * 3 + 1];
     }
+    if (fine) for (let it = 0; it < 14; it++) for (let q = 0; q < thick.length; q += 4) {
+      const i = thick[q], b = thick[q + 2]; if (!vis[i] || !vis[b]) continue;
+      const i3 = i * 3, a3 = thick[q + 1] * 3, b3 = b * 3, w = thick[q + 3]; for (let c = 0; c < 3; c++) tip[i3 + c] += ((tip[a3 + c] + tip[b3 + c]) * 0.5 - tip[i3 + c]) * w;
+    }
     // rozmiar bufora
     let nv = 0, ni = 0;
     const hasCollar = (r, rP) => r >= 0.01 && rP >= 0.02;   // kołnierz tylko grubym gałęziom (cienkim go nie widać; koszt trójkątów)
-    const sidesOf = (r) => (r > 0.15 ? 18 : r > 0.05 ? 12 : r > 0.015 ? 8 : r > 0.006 ? 5 : 3);
+    const sidesOf = fine ? (r) => (r > 0.12 ? 36 : r > 0.05 ? 20 : r > 0.015 ? 10 : r > 0.006 ? 6 : 3) : (r) => (r > 0.15 ? 18 : r > 0.05 ? 12 : r > 0.015 ? 8 : r > 0.006 ? 5 : 3);
     for (const a of axes) {
       if (!vis[a[0]]) continue;
       let k = 0; while (k < a.length && vis[a[k]]) k++;
@@ -566,12 +581,13 @@ export function createTreeView(tree) {
     }
     ensure(nv, ni);
     let v = 0, ix = 0, segs = 0;
+    if (fine && (!RG || RG.length !== cap * 3)) RG = new Float32Array(cap * 3);
     // koniec każdej osi (ostatni widoczny metamer): rama, kierunek, długość wzdłuż i gęstość tekstury — oś, która z niego
     // wyrasta (przedłużenie po zamarciu przewodnika albo widelec), zaczyna się z tą samą ramą, promieniem i v tekstury,
     // więc kora i rura przechodzą bez cięcia (właściciel, 2026-12-21: „odcinają się na połączeniach”)
-    if (!endF || endF.length < N * 9) { endF = new Float32Array(N * 9); endA = new Float32Array(N * 2); endT = new Int32Array(N); }
+    if (!endF || endF.length < N * 9) { endF = new Float32Array(N * 9); endA = new Float32Array(N * 2); endT = new Int32Array(N); if (fine) endS = new Float32Array(N); }
     endTick++;
-    const tmpN = new THREE.Vector3(), tmpB = new THREE.Vector3(), dir = new THREE.Vector3(), prevD = new THREE.Vector3(), q = new THREE.Quaternion();
+    const prevT = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpB = new THREE.Vector3(), dir = new THREE.Vector3(), prevD = new THREE.Vector3(), q = new THREE.Quaternion();
     for (const a of axes) {
       if (!vis[a[0]]) continue;
       let k = 0; while (k < a.length && vis[a[k]]) k++;
@@ -582,7 +598,7 @@ export function createTreeView(tree) {
       tmpN.set(0, 1, 0); if (Math.abs(dir.y) > 0.9) tmpN.set(1, 0, 0);
       tmpB.crossVectors(dir, tmpN).normalize(); tmpN.crossVectors(tmpB, dir).normalize();
       prevD.copy(dir);
-      let along = 0;
+      let along = 0; const seed = !fine ? 0 : pe >= 0 ? endS[pe] : n0.parent < 0 ? 0 : 1 + a[0] * 37 % 91;
       if (pe >= 0) {   // przedłużenie osi: rama i v tekstury z końca rodzica (dalej przeniesienie równoległe)
         const o = pe * 9; tmpN.set(endF[o], endF[o + 1], endF[o + 2]); tmpB.set(endF[o + 3], endF[o + 4], endF[o + 5]); prevD.set(endF[o + 6], endF[o + 7], endF[o + 8]);
         along = endA[pe * 2];
@@ -604,6 +620,14 @@ export function createTreeView(tree) {
         if (j > 0 && !last) along += cur[a[j - 1]];
         if (last) along += cur[i];
         dir.set(n.d[0], n.d[1], n.d[2]);
+        if (fine) {   // kierunek pierścienia ze średniej w oknie na długość promienia — zagięcie bez przewężenia
+          const at = (m) => (m >= k ? a[k - 1] : nodes[a[m]].parent);   // metamer, na którego końcu leży pierścień m
+          let u = Math.min(j + 1, k), w = Math.max(j - 1, 0);
+          while (u < k && Math.hypot(tip[at(u) * 3] - cx, tip[at(u) * 3 + 1] - cy, tip[at(u) * 3 + 2] - cz) < r) u++;
+          while (w > 0 && Math.hypot(tip[at(w) * 3] - cx, tip[at(w) * 3 + 1] - cy, tip[at(w) * 3 + 2] - cz) < r) w--;
+          const U3 = at(u) * 3, W3 = at(w), wx = W3 >= 0 ? tip[W3 * 3] : 0, wy = W3 >= 0 ? tip[W3 * 3 + 1] : 0, wz = W3 >= 0 ? tip[W3 * 3 + 2] : 0;
+          prevT.set(tip[U3] - wx, tip[U3 + 1] - wy, tip[U3 + 2] - wz); if (prevT.lengthSq() > 1e-10) { dir.copy(prevT.normalize()); if (n0.parent < 0 && j === 0) dir.set(0, 1, 0); }
+        }
         q.setFromUnitVectors(prevD, dir); tmpN.applyQuaternion(q); tmpB.applyQuaternion(q); prevD.copy(dir);
         if (collar && j === 0) r = Math.min(rP * 0.9, Math.max(r, r * 1.8));   // nasada w osi rodzica: szersza (stożek ku powierzchni rodzica)
         if (pe >= 0 && j === 0) r = rP;
@@ -615,7 +639,8 @@ export function createTreeView(tree) {
           P[v * 3] = cx + nx * r; P[v * 3 + 1] = cy + ny * r; P[v * 3 + 2] = cz + nz * r;
           Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
           U[v * 2] = s / sides * Uc; U[v * 2 + 1] = along / 0.5;
-          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = !sp.noPrune && n.regrow && t >= n.regrow ? 1 : 0;   // gatunki bez przycinania: odrosty od nasady bez znaku VN[v] = i;
+          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = !sp.noPrune && n.regrow && t >= n.regrow ? 1 : 0; VN[v] = i;   // gatunki bez przycinania: odrosty od nasady bez znaku
+          if (fine) { RG[v * 3] = Uc; RG[v * 3 + 1] = seed; RG[v * 3 + 2] = r; }
           if (j > 0 && s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
           v++;
         }
@@ -630,7 +655,7 @@ export function createTreeView(tree) {
             P[v * 3] = ccx + nx * rk; P[v * 3 + 1] = ccy + ny * rk; P[v * 3 + 2] = ccz + nz * rk;
             Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
             U[v * 2] = s / sides * Uc; U[v * 2 + 1] = al / 0.5;
-            A[v * 3] = oldK; A[v * 3 + 1] = A[(v - sides - 1) * 3 + 1]; A[v * 3 + 2] = A[(v - sides - 1) * 3 + 2]; M[v] = M[v - sides - 1]; VN[v] = VN[v - sides - 1];
+            A[v * 3] = oldK; A[v * 3 + 1] = A[(v - sides - 1) * 3 + 1]; A[v * 3 + 2] = A[(v - sides - 1) * 3 + 2]; M[v] = M[v - sides - 1]; VN[v] = VN[v - sides - 1]; if (fine) { RG[v * 3] = Uc; RG[v * 3 + 1] = seed; RG[v * 3 + 2] = rk; }
             if (s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
             v++;
           }
@@ -644,13 +669,13 @@ export function createTreeView(tree) {
         P[v * 3] = cx / sides; P[v * 3 + 1] = cy / sides; P[v * 3 + 2] = cz / sides;
         Nn[v * 3] = sgn * nd.d[0]; Nn[v * 3 + 1] = sgn * nd.d[1]; Nn[v * 3 + 2] = sgn * nd.d[2];
         U[v * 2] = U[base * 2]; U[v * 2 + 1] = U[base * 2 + 1];
-        A[v * 3] = A[base * 3]; A[v * 3 + 1] = A[base * 3 + 1]; A[v * 3 + 2] = A[base * 3 + 2]; M[v] = M[base]; VN[v] = VN[base];
+        A[v * 3] = A[base * 3]; A[v * 3 + 1] = A[base * 3 + 1]; A[v * 3 + 2] = A[base * 3 + 2]; M[v] = M[base]; VN[v] = VN[base]; if (fine) { RG[v * 3] = RG[base * 3]; RG[v * 3 + 1] = RG[base * 3 + 1]; RG[v * 3 + 2] = RG[base * 3 + 2]; }
         for (let q = 0; q < sides; q++) { I[ix++] = v; if (sgn > 0) { I[ix++] = base + q; I[ix++] = base + q + 1; } else { I[ix++] = base + q + 1; I[ix++] = base + q; } }
         v++;
       };
       const lastRing = v - (sides + 1);   // ostatni pierścień (przed denkami; kołnierz przesuwa numerację)
       { const e = a[k - 1], o = e * 9; endF[o] = tmpN.x; endF[o + 1] = tmpN.y; endF[o + 2] = tmpN.z; endF[o + 3] = tmpB.x; endF[o + 4] = tmpB.y; endF[o + 5] = tmpB.z;
-        endF[o + 6] = prevD.x; endF[o + 7] = prevD.y; endF[o + 8] = prevD.z; endA[e * 2] = along; endA[e * 2 + 1] = Uc; endT[e] = endTick; }
+        endF[o + 6] = prevD.x; endF[o + 7] = prevD.y; endF[o + 8] = prevD.z; endA[e * 2] = along; endA[e * 2 + 1] = Uc; endT[e] = endTick; if (fine) endS[e] = seed; }
       if (n0.parent >= 0) cap(ring0, n0, -1);
       const nk = nodes[a[k - 1]];
       if (nk.cutT <= t || cont(nk)) cap(lastRing, nk, 1);   // płaski koniec: po skróceniu albo pod wiechą (oś przejmują pędy boczne)
@@ -660,7 +685,7 @@ export function createTreeView(tree) {
       if (!at || at.array !== arr) { at = new THREE.BufferAttribute(arr, size); geo.setAttribute(name, at); }
       at.needsUpdate = true; at.updateRanges.length = 0; at.addUpdateRange(0, cnt * size);
     };
-    set('position', P, 3, v); set('normal', Nn, 3, v); set('uv', U, 2, v); set('aBark', A, 3, v); set('aMark', M, 1, v);
+    set('position', P, 3, v); set('normal', Nn, 3, v); set('uv', U, 2, v); set('aBark', A, 3, v); set('aMark', M, 1, v); if (fine) set('aRing', RG, 3, v);
     let ia = geo.getIndex(); if (!ia || ia.array !== I) { ia = new THREE.BufferAttribute(I, 1); geo.setIndex(ia); } ia.needsUpdate = true;
     geo.setDrawRange(0, ix);
     geo.computeBoundingSphere();
@@ -778,5 +803,5 @@ export function createTreeView(tree) {
     if (catkins) { group.remove(catkins); catkins.geometry.dispose(); catkins.material.dispose(); catkins.dispose(); }
     if (flowers) { group.remove(flowers); flowers.geometry.dispose(); flowers.material.dispose(); flowers.customDepthMaterial.dispose(); flowers.dispose(); }
   }
-  return { group, bark, get leaves() { return leaves; }, get litter() { return litter; }, get falling() { return fxList.length; }, update, tick, nodeAtVertex, frame, dispose };
+  return { group, bark, leafDepth: depth, get fx() { return fx; }, get leaves() { return leaves; }, get litter() { return litter; }, get falling() { return fxList.length; }, update, tick, nodeAtVertex, frame, dispose };
 }

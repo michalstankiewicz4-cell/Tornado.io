@@ -30,6 +30,7 @@ export const PLACES = [
   ['labs/speech.html', 48.15, 17.11, 'Bratysława, Słowacja', 'Bratislava, Slovakia', 'tu urodził się Kempelen, twórca mówiącej maszyny', 'birthplace of Kempelen, who built a speaking machine', H(15, 9, 9)],
   ['labs/biology.html', 52.70, 23.87, 'Białowieża', 'Białowieża, Poland', 'puszcza starych dębów', 'a forest of old oaks', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
   ['labs/oak.html', 52.234, 16.936, 'Rogalin', 'Rogalin, Poland', 'dęby rogalińskie na nadwarciańskich łąkach', 'the Rogalin oaks on the meadows by the Warta', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
+  ['labs/oak-beauty.html', 50.988, 20.650, 'Zagnańsk', 'Zagnańsk, Poland', 'tu rośnie dąb Bartek', 'home of the Bartek oak', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
   ['labs/genetics.html', 49.19, 16.59, 'Brno, Czechy', 'Brno, Czechia', 'ogród Mendla', 'Mendel\u2019s garden', H(20, 9, 10)],
   ['labs/animal-genetics.html', 55.86, -3.20, 'Roslin, Szkocja', 'Roslin, Scotland', 'tu powstała owca Dolly', 'where Dolly the sheep was made', { kind: 'hall', d: 95, up: 5, soil: 'grass' }],
   ['labs/terrarium.html', 51.51, -0.06, 'Londyn, Anglia', 'London, England', 'tu Ward zamknął pierwszą roślinę w szkle', 'where Ward first sealed a plant under glass', H(9, 8, 8)],

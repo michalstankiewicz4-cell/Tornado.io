@@ -50,6 +50,7 @@ Układ folderów jest taki jak w kodzie.
 | [labs/terrarium.md](labs/terrarium.md) | Terrarium w słoiku |
 | [labs/biology.md](labs/biology.md) | Biologia |
 | [labs/oak.md](labs/oak.md) | Dąb z symulacji (wygląd pokazu, drzewo z danych Biologii) |
+| [labs/oak-beauty.md](labs/oak-beauty.md) | Nasz dąb z upiększeniami (dąb z Biologii i dziewięć upiększeń do włączania) |
 | [labs/genetics.md](labs/genetics.md) | Genetyka roślin |
 | [labs/animal-genetics.md](labs/animal-genetics.md) | Genetyka zwierząt |
 | [labs/chemistry.md](labs/chemistry.md) | Chemia |

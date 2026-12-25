@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pl" data-own-pl>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Nasz dąb z upiększeniami — symulacja i ładna grafika | Tornado.io</title>
+<meta name="description" content="Tornado.io: dąb szypułkowy z laboratorium biologicznego — to samo drzewo z symulacji, z przycinaniem i wykresem — i dziewięć upiększeń graficznych, które można włączać osobno: kora z bruzdami, liście na wietrze, łąka, smugi słońca, śnieg, głębia ostrości.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/biology.css">
+<link rel="stylesheet" href="../ui/pages/oak-beauty.css">
+</head>
+<!-- Nasz dąb z upiększeniami: laboratorium biologiczne (js/labs/biology/biology.js) w trybie data-mode="oak"; upiększenia js/labs/biology/beauty.js. -->
+<body class="lab viewFits" data-mode="oak">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <button type="button" id="play" title="Wzrost w czasie (spacja)">▶ Rośnij</button>
+  <label class="age" title="Wiek drzewa od wykiełkowania żołędzia — ułamek roku to pora roku">Wiek <input type="range" id="age" min="0" max="60" step="0.005" aria-label="Wiek drzewa"><output id="ageV"></output></label>
+  <select id="speed" title="Tempo wzrostu" aria-label="Tempo"></select>
+  <span class="seasons" id="seasons"></span>
+  <button type="button" id="newTree" title="Inny osobnik tego samego gatunku (nowe ziarno losowania); cięcia znikają">🎲 Nowe drzewo</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Nasz dąb z upiększeniami</h2>
+  <p class="stdText">Dąb szypułkowy (<i>Quercus robur</i>) rośnie z żołędzia rok po roku. Kształtu nikt nie rysuje: co roku pąki dostają tyle zasobu, ile światła zbiorą w cieniu reszty korony, przewodnik ma przewagę nad pędami bocznymi, gałęzie w cieniu zamierają i odpadają, a grubość gałęzi wynika z reguły Leonarda. Ułamek roku to pora roku: pąki pękają w maju, pędy rosną kilka tygodni, latem młody dąb wypuszcza czerwonawe pędy świętojańskie, jesienią liście brązowieją i opadają.</p>
+  <div class="stats" id="tStats"></div>
+  <h3>Wysokość z wiekiem</h3>
+  <canvas id="chart" width="520" height="220" aria-label="Wykres wysokości i pierśnicy"></canvas>
+  <p class="note">Złota linia — to drzewo; przerywana — wysokość dębów w drzewostanie na dobrym siedlisku (26–28 m w 100–120 lat). Drzewo rosnące samotnie jest niższe i szersze. Szara — pierśnica (prawa oś).</p>
+</aside>
+<aside class="panel" data-window="beauty" data-tab="Beauty" data-tab-pl="Upiększenia" data-title="Beauty" data-title-pl="Upiększenia" data-side="right">
+  <div id="beauty"></div>
+  <p class="note">Drzewo jest cały czas to samo. „Wszystkie” wyłączone — widok jak w laboratorium biologicznym.</p>
+</aside>
+<aside class="panel" data-window="tree" data-title="Tree" data-title-pl="Drzewo" data-side="left">
+  <div id="params"></div>
+  <div class="btns"><button type="button" id="regrow">Wyhoduj od nowa</button><button type="button" id="defaults">Domyślne</button></div>
+  <p class="note" id="simInfo"></p>
+</aside>
+<aside class="panel" data-window="prune" data-title="Pruning" data-title-pl="Przycinanie" data-side="left">
+  <div class="btns"><button type="button" id="pick" title="Kliknij gałąź na drzewie — tam będzie cięcie">✂ Wskaż gałąź</button><button type="button" id="zoomSel" title="Zbliż do wskazanego miejsca" disabled>🔍 Zbliż</button></div>
+  <p class="note" id="selInfo">Wskaż gałąź: włącz „Wskaż gałąź” i kliknij w gałąź. Cięcie działa w chwili, którą pokazuje suwak „Wiek” (pora roku ma znaczenie).</p>
+  <div class="row"><span>Cięcie</span><select id="cutKind" aria-label="Rodzaj cięcia"></select><output></output></div>
+  <div class="row" title="0° — prostopadle do gałęzi; skos w jedną (+) albo drugą (−) stronę wydłuża ranę tak samo"><span>Kąt cięcia</span><input type="range" id="cutAngle" min="-60" max="60" step="5" aria-label="Kąt cięcia"><output id="cutAngleV"></output></div>
+  <p class="note" id="cutWhy"></p>
+  <div class="btns"><button type="button" id="doCut" disabled>✂ Tnij</button></div>
+  <h3>Cięcia</h3>
+  <div id="cutList" class="cuts"></div>
+  <p class="note">Co mówią badania: zabranie wierzchołka budzi pąki tuż pod cięciem (dominacja wierzchołkowa), im mocniej się tnie, tym silniej drzewo odrasta; gałąź usuwa się przy obrączce, nie na równo z pniem (Shigo); rana zarasta tym szybciej, im węższa i im lepiej drzewo przyrasta na grubość (Neely); kąt cięcia zmienia pole rany, ale nie liczbę nowych pędów; na poziomych konarach po cięciu wyrastają wilki; usunięcie ponad 25 % liści spowalnia przyrost pnia (Gilman). Część liczb modelu jest z badań, część przyjęta — oznaczone w docs/labs/biology.md.</p>
+  <p class="note">Odrosty po cięciu (pędy z pąków obudzonych cięciem i wilki, z całymi gałęziami, które z nich wyrosną) mają miedziany odcień kory.</p>
+</aside>
+<aside class="panel" data-window="viewopts" data-tab="Beauty" data-tab-pl="Upiększenia" data-title="View" data-title-pl="Widok" data-side="right">
+  <label class="chk"><input type="checkbox" id="showLeaves"> Liście</label>
+  <label class="chk"><input type="checkbox" id="autoCam"> Kamera dopasowana do drzewa</label>
+  <div class="btns" id="cams"></div>
+  <p class="note">Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie, Q / E — w górę / w dół.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>Tornado.io</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/biology/biology.js"></script>
+</body>
+</html>

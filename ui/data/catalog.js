@@ -576,6 +576,26 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/oak-beauty.html",
+      "cat": "life",
+      "name": "Our oak, beautified",
+      "namePl": "Nasz dąb z upiększeniami",
+      "doc": "docs/labs/oak-beauty.md",
+      "desc": "The oak of the biology lab — the same tree from the growth simulation, with pruning and charts — plus nine graphic extras switched one by one: furrowed bark, leaves in wind and light, a meadow, sun shafts, dust and snow, contact shadows, depth of field, warm colours.",
+      "descPl": "Dąb z laboratorium biologicznego — to samo drzewo z symulacji wzrostu, z przycinaniem i wykresem — i dziewięć upiększeń włączanych osobno: kora z bruzdami, liście na wietrze i w świetle, łąka, smugi słońca, pył i śnieg, cienie w zakamarkach, głębia ostrości, ciepłe barwy.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["dąb", "drzewo", "wzrost", "pory roku", "kora", "liście"],
+      "saved": ["tornado.oakbeauty."],
+      "art": {
+        "bg": [
+          "#a9cfe6",
+          "#6f9a34"
+        ],
+        "svg": "<path d=\"M0 84Q60 66 110 80T200 76V120H0Z\" fill=\"#8fae3c\"/><path d=\"M94 100Q98 78 95 54H107Q104 78 110 100Z\" fill=\"#6a5038\"/><circle cx=\"101\" cy=\"36\" r=\"25\" fill=\"#5fa03a\"/><circle cx=\"76\" cy=\"50\" r=\"17\" fill=\"#4c8a30\"/><circle cx=\"128\" cy=\"48\" r=\"18\" fill=\"#74b545\"/><path d=\"M150 0L96 120H128L196 0Z\" fill=\"#fff3c4\" opacity=\".28\"/><circle cx=\"40\" cy=\"98\" r=\"3\" fill=\"#e4371c\"/><circle cx=\"58\" cy=\"106\" r=\"3\" fill=\"#e4371c\"/><circle cx=\"152\" cy=\"102\" r=\"3\" fill=\"#8a6be0\"/>"
+      }
+    },
+    {
       "file": "labs/genetics.html",
       "cat": "life",
       "group": "biology",

@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.142.0 — 2026-12-25
+- **Nasz dąb z upiększeniami** (`labs/oak-beauty.html`, prośba właściciela): dąb z laboratorium biologicznego — to samo drzewo z symulacji, osobno kora,
+  liście i tło, z przycinaniem i wykresem — i dziewięć upiększeń graficznych, każde z własnym przełącznikiem: gładkie gałęzie, kora z bruzdami,
+  liście w świetle, łąka, smugi słońca, pył i śnieg, cienie w zakamarkach, głębia ostrości, ciepłe barwy. Na globie w Zagnańsku (dąb Bartek).
+  Opis: `docs/labs/oak-beauty.md`.
+- Biologia 0.12.1 i genetyka 0.1.1: kora bez cięć na połączeniach gałęzi (kopia z GameLaboratory ce55ac2); „✂ Wskaż gałąź” znów wskazuje klikniętą
+  gałąź (wcześniej trafiało w inną).
+
 ## 0.141.0 — 2026-12-25
 - **Dąb z symulacji** (`labs/oak.html`, prośba właściciela): druga wersja pokazu „Dąb”. Wygląd (kora, światło, łąka, pory roku) zostaje, a drzewo pochodzi
   z danych laboratorium biologicznego: układ i grubość gałęzi, usychanie, każdy liść osobno, fenologia, suche liście na młodym dębie zimą.

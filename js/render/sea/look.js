@@ -187,6 +187,7 @@ export class LookPipeline {
   constructor(renderer) {
     this.r = renderer; this.scale = 1; this.aa = true; this.samples = 4; this.rt = null;
     this.contact = 0; this.sunDir = new THREE.Vector3(0, 1, 0);   // cień kontaktowy: siła (0 — wył., bez bufora głębi)
+    this.mid = [];                                                // przejścia między sceną a obróbką obrazu: (tex, { depth, camera, w, h }) → tex (np. smugi światła js/render/effects/sun-shafts.js)
     this.ao = 0; this.aoRadius = 0.5; this.dof = null;            // przyciemnienie zakamarków (siła, promień) i szybka głębia ostrości
     this.mat = makeMaterial(); this.matB = makeMaterial();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.quad.frustumCulled = false;
@@ -196,11 +197,12 @@ export class LookPipeline {
   }
   set(params, which = 'A') { const u = (which === 'B' ? this.matB : this.mat).uniforms; for (const [k, v] of Object.entries(params)) if (u[k]) u[k].value = v; }
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.resize(this.w, this.h); } }
+  setStencil(on) { if (!!on !== !!this.stencil) { this.stencil = !!on; this.resize(this.w, this.h); } }   // bufor szablonu (przekroje: js/render/engine/metal.js)
   // wygładzanie: tak / nie (4 próbki) albo liczba próbek MSAA 0 | 2 | 4 | 8
   setAA(on) { const n = on === true ? 4 : on === false ? 0 : Math.max(0, Math.min(8, on | 0)); if (n !== this.samples) { this.samples = n; this.aa = n > 0; this.resize(this.w, this.h); } }
   // cień kontaktowy: k — jak mocno przyciemnia przy pełnym słońcu (0 — wyłączony; włączenie dokłada teksturę głębi)
   setContact(k) { k = Math.max(0, Math.min(1, +k || 0)); const had = this._depth; this.contact = k; if (had !== this._depth) this.resize(this.w, this.h); }
-  get _depth() { return this.contact > 0 || this.ao > 0 || !!this.dof; }   // potrzebna tekstura głębi
+  get _depth() { return this.contact > 0 || this.ao > 0 || !!this.dof || this.mid.length > 0; }   // potrzebna tekstura głębi
   // przyciemnienie zakamarków: siła 0…1 (0 — wyłączone), promień [m] — z jakiej odległości powierzchnie zasłaniają otoczenie
   setAO(k, radius = this.aoRadius) {
     const had = this._depth; this.ao = Math.max(0, Math.min(1, +k || 0)); this.aoRadius = Number.isFinite(radius) ? Math.max(0.005, Math.min(20, radius)) : this.aoRadius;
@@ -213,11 +215,13 @@ export class LookPipeline {
     if (!this.dof && this._dof) { this._dof.dispose(); this._dof = null; }
     if (had !== this._depth) this.resize(this.w, this.h);
   }
+  // przejście obrazu włączone / wyłączone (potrzebuje głębi)
+  setMid(f, on) { const had = this._depth, i = this.mid.indexOf(f); if (on && i < 0) this.mid.push(f); else if (!on && i >= 0) this.mid.splice(i, 1); if (had !== this._depth) this.resize(this.w, this.h); }
   resize(w, h) {
     this.w = w; this.h = h;
     if (this.rt) this.rt.dispose();
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
-    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: !!this.stencil });
     if (this._depth) { this.rt.depthTexture = new THREE.DepthTexture(rw, rh); this.rt.depthTexture.type = THREE.FloatType; }
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.tDepth.value = this.rt.depthTexture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
@@ -244,6 +248,7 @@ export class LookPipeline {
     const depth = this.rt.depthTexture, rw = this.rt.width, rh = this.rt.height, dof = this.dof && camera.isPerspectiveCamera !== false ? this.dof : null; let aoTex = null;
     if (this.ao > 0) { if (!this._ao) this._ao = createScreenAO(this.r); this._ao.resize(rw, rh); aoTex = this._ao.render(depth, camera, { radius: this.aoRadius }); }
     if (dof) { if (!this._dof) this._dof = createFastDof(this.r); this._dof.resize(rw, rh); tex = this._dof.render({ color: tex, depth, ao: aoTex, aoStrength: this.ao, camera, ...dof }); }
+    for (const f of this.mid) tex = f(tex, { depth, camera, w: rw, h: rh }) || tex;
     for (const m of [this.mat, this.matB]) m.uniforms.tColor.value = tex;
     // cień kontaktowy: tylko przy słońcu nad horyzontem i niezasłoniętym chmurami (bez słońca nie ma czego zasłaniać)
     const k = this.contact > 0 && !dof ? this.contact * Math.max(0, Math.min(1, (this.sunDir.y + 0.02) / 0.12)) * (this.sunVisible ?? 1) : 0;

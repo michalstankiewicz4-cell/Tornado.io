@@ -121,6 +121,10 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
 - Dąb z symulacji (2026-12-25): `labs/oak.html` (`js/labs/oak/`, opis `docs/labs/oak.md`) — wygląd z `pokazy/dab/`, drzewo z GrowKit (gatunek `OAK`)
   liczone w `oak-worker.js`. Kształt, grubości, liście i fenologia tylko z danych; w tym folderze zmienia się wyłącznie wygląd. Jeszcze nierozbite na
   wspólne części (właściciel). Po zmianie w `grow.js` albo `mesh.js` (miejsca liści) sprawdzić też tę stronę.
+- Nasz dąb z upiększeniami (2026-12-25): `labs/oak-beauty.html` — laboratorium biologiczne (`biology.js`, tryb `data-mode="oak"`), opis
+  `docs/labs/oak-beauty.md`. Upiększenia tylko dokładają się z zewnątrz do gotowych materiałów (`js/render/nature/`, łąka `js/world/meadow.js`,
+  spis i przełączniki `js/labs/biology/beauty.js` → `PARTS`); każde da się wyłączyć, a wszystkie wyłączone = widok biologii. Drzewa nie zmieniają.
+  Nowe upiększenie = wpis w `PARTS` i osobny plik. `mesh.js` `{ fine: true }` tylko tu — biologia i genetyka bez zmian.
 - Laboratorium genetyczne (2026-12-16): `labs/genetics.html` — ta sama strona co biologia (`biology.js`, tryb
   `data-mode="genetics"`), DNA `js/models/plants/growkit/dna.js` (geny = allele gatunków, `fromDNA` składa gatunek),
   opis `docs/labs/genetics.md`. Nic spoza repertuaru: gen bierze pola dawcy bez zmian, bez wartości pośrednich.
