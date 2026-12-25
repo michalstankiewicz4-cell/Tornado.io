@@ -1,5 +1,12 @@
 # Zmiany — Kraina wulkanu
 
+## 0.3.0 (2026-12-25)
+
+- Trzecia grupa miejsc „Osobliwości”: jaskinia w górach, zapadlisko z komorami pod ziemią, jeziorka lawy, płonący krater gazowy,
+  jeziorka ropy, błoto ze stałymi kałużami.
+- Kamera wchodzi pod ziemię, nie przechodzi przez skałę i zwalnia w ciasnych miejscach; pod ziemią zapala się latarka.
+- Tablice atmosfery w jednej teksturze (materiał może czytać najwyżej 16 tekstur).
+
 ## 0.2.1 — 2026-12-24
 - Chmury nie skaczą (zgłosił właściciel). Wygładzanie w czasie czytało poprzednią klatkę z przesuniętego miejsca i nie wiedziało, że chmury
   niesie wiatr, a brzegi chmur gubiły pamięć przy każdym pustym promieniu. Różnica między kolejnymi klatkami nieba spadła z 2,1 do 0,5.

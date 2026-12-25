@@ -1,7 +1,7 @@
 import sys,time,base64,os
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; WY=os.environ.get('WY','/tmp/'); ARGS=['--no-sandbox','--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-dawn-features=allow_unsafe_apis','--disable-gpu-watchdog','--use-angle=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader']
-CT={'js':'text/javascript','webp':'image/webp','html':'text/html','css':'text/css'}
+CT={'js':'text/javascript','webp':'image/webp','html':'text/html','css':'text/css','gz':'application/gzip'}
 def route(r):
     u=r.request.url
     if u.startswith('https://x.test/'):
@@ -23,7 +23,7 @@ def page(b,w,h,fixed=True,te=760,limit=600):
         pg.wait_for_timeout(500)
     if s!='Gotowe': print('STOP',s[:900]); os._exit(1)
     print('boot',round(time.time()-t,1),s[:900],flush=True); return pg
-JS='''async (a)=>{const x=__e,[js,n]=a; eval(js); x.S.fly=null; for(let i=0;i<3;i++){ x.draw(0); await new Promise(r=>setTimeout(r,200)); } for(let i=0;i<n;i++) x.draw(.8); await x.SC.renderer.backend.device.queue.onSubmittedWorkDone(); x.draw(n?.86:0); const u=document.getElementById("c").toDataURL("image/png"); return [u,x.st()]}'''
+JS='''async (a)=>{const x=__e,[js,n]=a; await eval(`(async()=>{${js}})()`); x.S.fly=null; for(let i=0;i<3;i++){ x.draw(0); await new Promise(r=>setTimeout(r,200)); } for(let i=0;i<n;i++) x.draw(.8); await x.SC.renderer.backend.device.queue.onSubmittedWorkDone(); x.draw(n?.86:0); const u=document.getElementById("c").toDataURL("image/png"); return [u,x.st()]}'''
 if __name__=='__main__':
   w,h,out,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4])
   with sync_playwright() as p:

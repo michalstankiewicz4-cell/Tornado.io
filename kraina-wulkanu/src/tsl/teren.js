@@ -1,6 +1,7 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, mix, min, vec4, sqrt, dot, length, struct, fract, log2, mat2 } from 'three/tsl';
 import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uO, uRg, uN_l, uK_l, uD_l, hL } from '../dane.js';
+import { osM, osH } from './osobliwosci.js';
 
 
 export const SZ = float( 49152. );
@@ -133,12 +134,19 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 	const z = float( 0 ).toVar();
 	z.assign( hgt( p, l ) );
 	const f = float( clamp( sub( 1., l.add( 1.2 ).mul( .7 ) ), 0., 1. ) ).toVar();
+	f.mulAssign( sub( 1., osM( p ) ) );
 
 	If( f.greaterThan( 0. ).and( inn( p ).greaterThan( .5 ) ), () => {
 
 		const n = vec3( nrmOf( uN_l( iu( p ), 0. ) ) ).toVar();
 		const rk = float( smoothstep( .20, .55, length( n.xy ).div( n.z ) ).mul( sub( 1., uK_l( iu( p ), 0. ).b ) ) ).toVar();
 		z.addAssign( rk.mul( f ).mul( uD_l( p.div( 43. ), 0., add( 2., max( l.add( 3. ), 0. ) ) ).b.sub( .5 ).mul( 4.5 ).add( uD_l( p.mul( mat2( .8, - .6, .6, .8 ) ).div( 210. ), 0., 1. ).b.sub( .5 ).mul( 13. ) ) ) );
+
+	} );
+
+	If( osM( p ).greaterThan( 0. ), () => {
+
+		z.assign( osH( p, z ) );
 
 	} );
 

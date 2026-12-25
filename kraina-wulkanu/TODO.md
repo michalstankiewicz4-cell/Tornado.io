@@ -5,16 +5,6 @@ na tę listę, dojdzie osobno.
 
 ## Do zrobienia
 
-### 1. Jaskinie i osobliwości terenu
-
-- [ ] Jaskinie w górach: stalaktyty, stalagmity, kolumny
-- [ ] Wejście w dół pod ziemię, przy wzgórzu
-- [ ] Jeziorka lawy
-- [ ] Płonący krater gazowy (jak Darvaza w Turkmenistanie, „Wrota Piekieł”)
-- [ ] Jeziorka ropy naftowej
-- [ ] Kałuże: po deszczu już są, brakuje stałych, z głębokością i brzegiem
-- [ ] Błoto
-
 ### 2. Światło, lód i ślady pogody
 
 - [ ] Promienie światła (god rays): dziś widać je tylko w mgle, brakuje ich pod chmurami i w pyle
@@ -35,6 +25,7 @@ na tę listę, dojdzie osobno.
 
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
 - [ ] Przelot „Film” w wersji WebGPU
+- [ ] Wejście i wyjście z jaskiń myszą oraz dotykiem na prawdziwym sprzęcie
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
@@ -49,6 +40,12 @@ na tę listę, dojdzie osobno.
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Osobliwości (2026-12-25)
+- [x] Jaskinia w górach: sala, korytarz i druga komora ze stalaktytami, stalagmitami i kolumnami
+- [x] Wejście pod ziemię: zapadlisko przy wzgórzu ze zboczem do dwóch komór
+- [x] Jeziorka lawy (trzy), płonący krater gazowy, jeziorka ropy (pięć)
+- [x] Błoto i stałe kałuże z głębokością i brzegiem; po deszczu wody przybywa
 
 ### Pogoda
 - [x] Bezchmurnie, pogodnie, pochmurno, deszcz, burza, śnieżyca, mgła, burza piaskowa, tryb zmienny zależny od pory roku

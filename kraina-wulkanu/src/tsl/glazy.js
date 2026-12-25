@@ -3,6 +3,7 @@ import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float,
 import { uO, uK_l, uN_l, uBi_l, hL, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk } from '../dane.js';
 import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
+import { osM } from './osobliwosci.js';
 import { sunT, irr, PI } from './atmosfera.js';
 import { sunSh } from './swiatlo.js';
 
@@ -100,6 +101,12 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	} );
 
 	If( h.z.greaterThan( den ), () => {
+
+		return r_;
+
+	} );
+
+	If( osM( p ).greaterThan( .02 ), () => {
 
 		return r_;
 

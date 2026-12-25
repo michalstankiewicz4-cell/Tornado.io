@@ -16,6 +16,8 @@ export const uKs = v3(0, 0, 1), uKc = v3(1, 1, 1), uMo = v3(), uMd = v3(0, 0, -1
 export const uCh = v4(0, 1, 3000, 4500), uWv = v2(), uWd = v2(), uCi = uniform(1), uOv = uniform(0), uOd = uniform(1); // chmury: pokrycie, gęstość, spód, wierzch; wiatr; pierzaste; zachmurzenie i jego jasność
 export const uMg = v4(0, 1000, 0, 0), uFr = v4(1, 0, 0, 0), uHz = v4(1, 1, 1, 0), uHh = uniform(1500); // mgła i pył przy gruncie, czoło burzy piaskowej, zamglenie
 export const uOp = v2(), uOt = v2(), uTe = uniform(0), uEj = uniform(1), uMk = uniform(0), uSn = uniform(0), uSw = uniform(0), uLo = uniform(0), uPn = uniform(1), uPt = uniform(1), uWi = uniform(1); // deszcz i śnieg, przechył, tęcza, mokro, linia śniegu, świeży śnieg, lód, solnisko, potoki, wiatr na wodzie
+/* osobliwości: jaskinia blisko kamery (pole odległości, początek, rozmiar) i latarka */
+export const uJk = uniform(0), uJo = v3(), uJw = v3(1, 1, 1), uJq = v3(1, 1, 1), uLa = v4();
 /* ekspozycja liczona i trzymana na karcie */
 export const bufEx = instancedArray(1, 'float'), uEx = storage(bufEx.value, 'float', 1).toReadOnly().element(0);
 
@@ -31,21 +33,24 @@ export const M = {
 	H: mapa(4096, 8192, R32), Ha: mapa(3072, 5120, R32), Hw: mapa(2048, 2048, R32), W: mapa(1024, 2048, R32),
 	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 3 }), D: mapa(512, 512, { mip: true, rep: true, d: 7 }),
 	S0: mapa(2048, 4096, R32), S1: mapa(2048, 4096, R32), Sw0: mapa(2048, 2048, R32), Sw1: mapa(2048, 2048, R32), S2: mapa(2048, 4096, R32), Sw2: mapa(2048, 2048, R32), Ln: mapa(1024, 1024, { ...F16, mip: true }),
-	Tr: mapa(256, 64, F16), Ms: mapa(32, 32, F16), Ir: mapa(128, 2, F16),
+	Tr: mapa(256, 64, F16), Ms: mapa(32, 32, F16), Ir: mapa(256, 2, F16), At: mapa(256, 68, F16),
 	V: mapa(192, 112, { d: 160, v3: true }), Q: mapa(48, 28, { d: 40, v3: true }), L: mapa(96, 56, { d: 80, v3: true }), Nz: mapa(96, 96, { d: 96, v3: true, rep: true }),
 };
 /* z plików i z przebiegów ekranu (podmieniane przez .value) */
 const pusta = (f16) => { const t = new THREE.DataTexture(f16 ? new Uint16Array(4) : new Uint8Array(4), 1, 1, THREE.RGBAFormat, f16 ? THREE.HalfFloatType : THREE.UnsignedByteType); t.minFilter = t.magFilter = L; t.needsUpdate = true; return t; };
-export const uT = texture(M.Tr), uM = texture(M.Ms), uI = texture(M.Ir), uN = texture(M.N), uNw = texture(M.Nw), uK = texture(M.K), uD = texture(M.D), uBi = texture(M.Bi), uLn = texture(M.Ln), uLv = texture(pusta()), uNu = texture(pusta()), uOr = texture(pusta());
+export const uT = texture(M.At), uM = texture(M.Ms), uN = texture(M.N), uNw = texture(M.Nw), uK = texture(M.K), uD = texture(M.D), uBi = texture(M.Bi), uLn = texture(M.Ln), uLv = texture(pusta()), uNu = texture(pusta()), uOr = texture(pusta());
 export const uH = texture(M.H), uHa = texture(M.Ha), uHw = texture(M.Hw), uW = texture(M.W), uS = texture(M.S2), uSs = texture(M.Sw2);
 export const uV = texture3D(M.V), uQ = texture3D(M.Q), uL = texture3D(M.L), uNz = texture3D(M.Nz);
+/* jedna tekstura na obie jaskinie, dane wpisywane w miejsce (podmiana całej tekstury 3D nie dociera do gotowych materiałów) */
+export const POLE = [256, 128, 88], pole = new Uint8Array(POLE[0] * POLE[1] * POLE[2]).fill(255), poleT = new THREE.Data3DTexture(pole, ...POLE); poleT.format = THREE.RedFormat; poleT.type = THREE.UnsignedByteType; poleT.colorSpace = THREE.NoColorSpace; poleT.minFilter = poleT.magFilter = L; poleT.unpackAlignment = 1; poleT.needsUpdate = true; export const uJs = texture3D(poleT);
 export const uSc = texture(pusta(true)), uDe = texture(new THREE.DepthTexture(1, 1)), uVo = texture(pusta(true)), uVd = texture(pusta(true)), uPr = texture(pusta(true)), uPd = texture(pusta(true)), uCo = texture(pusta(true)), uCd = texture(pusta(true)), uCr = texture(pusta(true)), uCp = texture(pusta(true)), uX = texture(pusta()), uFx = texture(pusta()), uBl = texture(pusta(true));
 
 const s_ = (t) => (u) => t.sample(u), l_ = (t) => (u, l) => t.sample(u).level(l), f_ = (t) => (c, l) => t.load(c).level(int(l === undefined ? 0 : l));
-export const uT_s = (u) => uT.sample(u).level(0), uM_s = (u) => uM.sample(u).level(0), uI_s = (u) => uI.sample(u).level(0);
+/* przepuszczalność i światło nieba w jednej teksturze (limit 16 tekstur na materiał) */
+export const uT_s = (u) => { const q = vec2(u).toVar(); return uT.sample(vec2(q.x, clamp(q.y.mul(64), .5, 63.5).div(68))).level(0); }, uM_s = (u) => uM.sample(u).level(0), uI_s = (u) => { const q = vec2(u).toVar(); return uT.sample(vec2(q.x, q.y.greaterThan(.5).select(float(67.5), float(66.5)).div(68))).level(0); };
 export const uN_s = s_(uN), uN_l = l_(uN), uNw_s = s_(uNw), uK_s = s_(uK), uK_l = l_(uK), uNu_s = s_(uNu), uOr_s = (u) => uOr.sample(u).level(0), uOr_l = l_(uOr), uLn_l = l_(uLn), uLv_s = (u) => uLv.sample(u).level(0), uSc_s = (u) => uSc.sample(u).level(0), uVo_s = (u) => uVo.sample(u).level(0), uPr_s = (u) => uPr.sample(u).level(0), uPd_s = (u) => uPd.sample(u).level(0).mul(32), uCr_s = (u) => uCr.sample(u).level(0), uCp_s = (u) => uCp.sample(u).level(0).mul(32), uX_s = (u) => uX.sample(u).level(0), uFx_s = (u) => uFx.sample(u).level(0), uBl_s = (u) => uBl.sample(u).level(0);
 export const uD_s = (u, k) => uD.sample(u).depth(int(k)), uD_l = (u, k, l) => uD.sample(u).depth(int(k)).level(l), uD_g = (u, k, x, y) => uD.sample(u).depth(int(k)).grad(x, y), uBi_s = (u, k) => uBi.sample(u).depth(int(k)), uBi_l = (u, k, l) => uBi.sample(u).depth(int(k)).level(l);
-export const uV_l = (u) => uV.sample(u).level(0), uQ_l = (u) => uQ.sample(u).level(0), uL_l = (u) => uL.sample(u).level(0), uNz_l = (u) => uNz.sample(u).level(0);
+export const uV_l = (u) => uV.sample(u).level(0), uQ_l = (u) => uQ.sample(u).level(0), uL_l = (u) => uL.sample(u).level(0), uNz_l = (u) => uNz.sample(u).level(0), uJs_l = (u) => uJs.sample(u).level(0);
 export const uH_f = (c) => uH.load(c).r, uDe_f = (c) => uDe.load(c), uSc_f = f_(uSc), uVo_f = f_(uVo), uVd_f = (c) => uVd.load(c).mul(32), uCo_f = f_(uCo), uCd_f = (c) => uCd.load(c).mul(32);
 
 /* głębia odwrócona (bliskie = 1, niebo = 0) -> odległość wzdłuż osi patrzenia */

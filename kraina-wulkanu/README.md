@@ -22,18 +22,20 @@ np. `py -m http.server` w tym folderze.
 | `src/scena.js` | renderer WebGPU, siatki, materiały, kolejne przebiegi obrazu |
 | `src/mapy.js` | przygotowanie terenu, cieni i dymu w shaderach obliczeniowych |
 | `src/pogoda.js` | Słońce, Księżyc, temperatura, śnieg, lód, stany pogody |
+| `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
 | `lib/` | three.js r188 (MIT), zmniejszone |
 | `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały |
 | `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
+| `dane/jaskinie/` | dwie jaskinie: siatka, światło dzienne i pole odległości od skały (gzip) |
 | `narzedzia/` | generator shaderów, programy wypiekające teren i dym, zrzuty testowe |
 
 ## Shadery
 
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
-`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -53,6 +55,18 @@ Folderu `node_modules` nie wysyłamy.
 - Błyskawice i krople są pogrubione do szerokości ok. piksela lub kilku.
 - Erupcja, chmury i fronty pogody płyną szybciej niż w naturze. Burza piaskowa przechodzi w pół minuty.
 - Temperatura to prosty wzór: pora roku, godzina, 6,5°C na kilometr wysokości i ocieplenie albo ochłodzenie od frontu.
+
+## Osobliwości
+
+- Miejsca i poziomy liczy `narzedzia/wypiek/miejsca.py`. **Wzory wysokości są dwa razy: w `narzedzia/osobliwosci.mjs` (karta) i `src/osobliwosci.js`
+  (kamera) — zmieniać oba naraz.**
+- Jaskinie wypieka `narzedzia/wypiek/jaskinia.c`: kształt z brył i szumu, a nacieki z kropel. Stalaktyt rośnie w szczelinie stropu, stalagmit
+  dokładnie pod nim, a gdy się spotkają, powstaje kolumna. Światło dzienne liczy 128 promieni z każdego wierzchołka i odbicia od skał;
+  Słońce i latarka świecą na żywo, z cieniem liczonym w polu odległości.
+- Wylot powstaje przez wycięcie terenu tym samym polem odległości, więc jaskinia i zbocze pasują do siebie.
+- Płonący krater ma wymiary Darvazy: ok. 70 m średnicy i ok. 30 m głębokości. Położenie wszystkich miejsc jest zmyślone, jak cała kraina.
+- Latarka świeci mocniej niż prawdziwa, żeby widać było całą salę.
+- Płomienie, krople lawy i bąble w ropie są wzorami w shaderze, nie symulacją gazu ani cieczy. Kałuże i ropa nie zamarzają (etap 2 z `TODO.md`).
 
 ## Test bez karty graficznej
 
