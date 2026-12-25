@@ -60,6 +60,8 @@ Układ folderów jest taki jak w kodzie.
 | [labs/film-studio.md](labs/film-studio.md) | Studio filmowe |
 | [labs/speech.md](labs/speech.md) | Mowa |
 | [hamster](labs/hamster.md), [squirrel](labs/squirrel.md), [pigeon](labs/pigeon.md), [hen](labs/hen.md), [mallard](labs/mallard.md), [sand-lizard](labs/sand-lizard.md), [slow-worm](labs/slow-worm.md), [common-frog](labs/common-frog.md), [tree-frog](labs/tree-frog.md), [chameleon](labs/chameleon.md) | Zwierzęta |
+| [labs/city-pigeon.md](labs/city-pigeon.md) | Gołąb miejski z danych (wygląd pokazu, wymiary i ruch z danych gołębia) |
+| [labs/pigeon-beauty.md](labs/pigeon-beauty.md) | Nasz gołąb z upiększeniami (gołąb z laboratorium i jedenaście upiększeń do włączania) |
 
 ## Narzędzia
 

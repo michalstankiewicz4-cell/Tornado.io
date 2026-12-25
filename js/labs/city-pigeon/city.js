@@ -1,6 +1,5 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, R, V3, box, clean, cyl, depthMat, lerp, merge, outward, paint, patch, pick, scene, seed, surf } from './core.js';
+import * as THREE from '../../../vendor/three/three.module.js';
+import { C, R, V3, box, clean, cyl, depthMat, lerp, merge, outward, paint, patch, pick, scene, seed, surf, mergeGeometries } from './core.js';
 import { waterMat } from './env.js';
 
 /* ============================================================

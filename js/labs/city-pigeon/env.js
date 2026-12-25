@@ -1,6 +1,5 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, NOISE, R, SKY, SUNVIS, U, V3, cyl, depthMat, height, instGeo, patch, scene, seed } from './core.js';
+import * as THREE from '../../../vendor/three/three.module.js';
+import { C, NOISE, R, SKY, SUNVIS, U, V3, cyl, depthMat, height, instGeo, patch, scene, seed, mergeGeometries } from './core.js';
 
 /* ============================================================
    2. DRZEWA I WODA

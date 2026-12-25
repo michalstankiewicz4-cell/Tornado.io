@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.143.0 — 2026-12-25
+- **Gołąb miejski z danych** (`labs/city-pigeon.html`, prośba właściciela): kopia pokazu „Gołąb miejski”. Wygląd piór, rynek i zachowania zostają,
+  a przekroje ciała, kości, liczba i długość lotek, barwy, połysk szyi, chód z kiwaniem głową, dziobanie i lot pochodzą z danych laboratorium gołębia.
+  Model ma 336 mm długości, 620 mm rozpiętości i 354 g. Na globie w Krakowie. Pokaz bez zmian. Opis: `docs/labs/city-pigeon.md`.
+- **Nasz gołąb z upiększeniami** (`labs/pigeon-beauty.html`, prośba właściciela): gołąb z laboratorium i jedenaście upiększeń, każde z przełącznikiem: pióra
+  z promieniami, puch i wiatr, gładki połysk szyi, żywe oko, łuski na nogach, rynek, smugi słońca, pył, cienie w zakamarkach, głębia ostrości, ciepłe
+  barwy. Na globie w Londynie. Opis: `docs/labs/pigeon-beauty.md`.
+- Nowe wspólne części: rynek `js/world/square.js`, upiększenia ptaków `js/render/nature/bird-look.js`, układ skrzydła wydzielony z BirdKit (`wingFeathers`,
+  `wingSolver`; gołąb, kura i kaczka bez zmian).
+- Gołąb 0.2.2 i kaczka 0.1.1: w zakręcie w locie głowa zostaje pozioma (miała odwrócony znak i pochylała się mocniej niż tułów).
+
 ## 0.142.0 — 2026-12-25
 - **Nasz dąb z upiększeniami** (`labs/oak-beauty.html`, prośba właściciela): dąb z laboratorium biologicznego — to samo drzewo z symulacji, osobno kora,
   liście i tło, z przycinaniem i wykresem — i dziewięć upiększeń graficznych, każde z własnym przełącznikiem: gładkie gałęzie, kora z bruzdami,

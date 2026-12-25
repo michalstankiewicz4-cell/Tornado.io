@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl" data-own-pl>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Gołąb miejski z danych — stadko na rynku w 3D | Tornado.io</title>
+<meta name="description" content="Tornado.io: gołąb miejski na rynku z fontanną. Wygląd z pokazu „Gołąb miejski”, a wymiary, pióra, barwy, połysk szyi, chód z kiwaniem głową i lot z opublikowanych pomiarów gołębia skalnego (Columba livia).">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/city-pigeon.css">
+</head>
+<!-- Gołąb miejski z danych (js/labs/city-pigeon/): wygląd z pokazy/golab, dane i ruch z js/models/life/ (creatures/pigeon.js, move/bird.js). -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="A flock on the square…">Stadko na rynku…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"><canvas id="c" aria-label="Animacja 3D gołębia na rynku. Kliknij bruk, żeby sypnąć okruszki."></canvas></div>
+<div class="bar">
+  <div class="seg" id="acts"><button type="button" data-a="pokaz" data-en="Show">Pokaz</button><button type="button" data-a="stoi" data-en="Looks">Stoi</button><button type="button" data-a="idzie" data-en="Walks">Idzie</button><button type="button" data-a="dziobie" data-en="Pecks">Dziobie</button><button type="button" data-a="grucha" data-en="Coos">Grucha</button><button type="button" data-a="piora" data-en="Preens">Czyści pióra</button><button type="button" data-a="kapiel" data-en="Bathes">Kąpie się</button><button type="button" data-a="spi" data-en="Dozes">Drzemie</button><button type="button" data-a="lot" data-en="Flies">Leci</button></div>
+  <button type="button" id="feed" data-en="Scatter crumbs">Sypnij okruszki</button>
+  <button type="button" id="pau" data-en="⏸ Pause">⏸ Pauza</button>
+  <span class="sp"></span>
+  <button type="button" id="kam" data-en="Film camera">Kamera filmowa</button>
+  <button type="button" id="snd" data-en="Sound">Dźwięk</button>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="City pigeon from data">Gołąb miejski z danych</h2>
+  <p class="stdText" data-en="A pigeon (Columba livia) and its small flock on a square. The size, the feathers, the colours, the neck gloss, the head-bobbing walk and the flight come from the data of our pigeon lab; the look of the feathers, the square and the cooing, preening, bathing and dozing come from the “City pigeon” show.">Gołąb (Columba livia) i jego stadko na rynku. Wielkość, pióra, barwy, połysk szyi, chód z kiwaniem głową i lot pochodzą z danych naszego laboratorium gołębia. Wygląd piór, rynek oraz gruchanie, czyszczenie piór, kąpiel i drzemka pochodzą z pokazu „Gołąb miejski”.</p>
+  <h3 id="msg" role="status"></h3>
+  <dl class="cpStats">
+    <dt data-en="Speed">Prędkość</dt><dd id="hV">–</dd>
+    <dt data-en="Steps per second">Kroki na sekundę</dt><dd id="hF">–</dd>
+    <dt data-en="Step length">Długość kroku</dt><dd id="hS">–</dd>
+    <dt data-en="Head">Głowa</dt><dd id="hH">–</dd>
+    <dt data-en="Wingbeats per second">Uderzenia skrzydeł na sekundę</dt><dd id="hW">–</dd>
+    <dt data-en="Bank in the turn">Przechył w zakręcie</dt><dd id="hB">–</dd>
+    <dt data-en="Height">Wysokość</dt><dd id="hY">–</dd>
+  </dl>
+  <h3 data-en="Measured on the model">Zmierzone na modelu</h3>
+  <dl class="cpStats">
+    <dt data-en="Bill to tail">Długość dziób–ogon</dt><dd id="zL"></dd>
+    <dt data-en="Wingspan">Rozpiętość skrzydeł</dt><dd id="zS"></dd>
+    <dt data-en="Folded wing">Złożone skrzydło</dt><dd id="zW"></dd>
+    <dt data-en="Tail">Ogon</dt><dd id="zT"></dd>
+    <dt data-en="Tarsus">Skok</dt><dd id="zK"></dd>
+    <dt data-en="Bill">Dziób</dt><dd id="zB"></dd>
+    <dt data-en="Mass">Masa</dt><dd id="zM"></dd>
+  </dl>
+</aside>
+<aside class="panel" data-window="time" data-title="Speed" data-title-pl="Tempo" data-side="left">
+  <div class="seg" id="tempo"><button type="button" class="tBtn" data-t="1">1×</button><button type="button" class="tBtn" data-t="0.25">¼×</button><button type="button" class="tBtn" data-t="0.1">⅒×</button><button type="button" class="tBtn" data-t="0.04">1/25×</button></div>
+  <p class="note" data-en="Click the paving to scatter crumbs. Drag — turn, wheel — closer. 1–9 — behaviours, O — crumbs, Z — slow motion, Space — pause.">Kliknięcie w bruk sypie okruszki. Przeciągnij — obrót, kółko — bliżej. 1–9 — zachowania, O — okruszki, Z — zwolnione tempo, spacja — pauza.</p>
+</aside>
+<aside class="panel" data-window="image" data-title="Image" data-title-pl="Obraz" data-side="right">
+  <div class="row"><span data-en="Quality">Jakość</span><select id="q"><option value="auto">Auto</option><option value="high" data-en="High">Wysoka</option><option value="ultra">Ultra</option></select></div>
+</aside>
+<aside class="panel" data-std="perf"><div class="stats" id="stats"></div></aside>
+<div class="foot"><span id="fps"></span><span class="sp"></span><span>Tornado.io</span></div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/city-pigeon/app.js"></script>
+</body>
+</html>

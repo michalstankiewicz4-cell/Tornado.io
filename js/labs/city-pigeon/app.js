@@ -1,15 +1,18 @@
-import * as THREE from 'three';
+import * as THREE from '../../../vendor/three/three.module.js';
 import { U, bakeClouds, bakeEnv, camera, canvas, clamp, renderer, scene, sun, sunNear } from './core.js';
 import './env.js';
 import { FOUNT, cityMeshes } from './city.js';
 import { HEROP, PI, v } from './bird.js';
 import { H, MAXPX, PU, Q, W, draw, histOK, jets, resize, setHistOK } from './fx.js';
-import { HOME, NAME, TT, crumbs, flock, hero, rnd, throwCrumbs, update } from './moves.js';
+import { D as DAT, LifeKit } from './data.js';
+import { HOME, MW, NAME, TT, crumbs, flock, hero, rnd, throwCrumbs, update } from './moves.js';
 
 /* ============================================================
    7. KAMERA, DŹWIĘK, STEROWANIE
    ============================================================ */
-const $ = (i) => document.getElementById(i), cam = { az: 1.9, el: .16, d: 2.6, taz: 1.9, tel: .16, td: 2.6, look: v(0, 0, 0), free: 0, off: 0, toff: 0 };
+const $ = (i) => document.getElementById(i), EN = window.LabMenu && window.LabMenu.LANG === 'en', L = (pl, en) => (EN ? en : pl);
+if (EN) for (const e of document.querySelectorAll('[data-en]')) e.textContent = e.dataset.en;
+const cam = { az: 1.9, el: .16, d: 2.6, taz: 1.9, tel: .16, td: 2.6, look: v(0, 0, 0), free: 0, off: 0, toff: 0 };
 /* ujęcia: [kąt względem ptaka, wysokość, odległość, przesunięcie w górę] */
 const VIEW = { stoi: [.95, .10, 2.0, .05], idzie: [1.35, .06, 2.5, .0], dziobie: [1.1, .10, 2.4, -.10], je: [.9, .14, 2.9, -.10], grucha: [.7, .08, 2.6, .05], piora: [1.7, .14, 2.0, .02], kapiel: [1.0, .14, 2.8, -.05], spi: [.8, .10, 1.9, .0], start: [1.5, .02, 3.6, .3] };
 function updateCam(dt, snap) {
@@ -26,29 +29,63 @@ function sfx(k, g = 1) { if (!snd || !snd.on) return; const { a, out, nb } = snd
 }
 /* jakość */
 function setShadowRes(l, n) { n = Math.min(n, renderer.capabilities.maxTextureSize); if (l.shadow.mapSize.x === n) return; l.shadow.map?.dispose(); l.shadow.map = null; l.shadow.mapSize.set(n, n); if (l === sun) U.uSM.value = null; }
-const pxN = () => innerWidth * innerHeight * Q.dpr * Q.dpr, cap = (k) => Math.min(k, Math.sqrt(MAXPX / pxN())), AD = { avg: 17, n: 0, good: 0, up: -1e9, next: 0, cool: 20000, reset() { this.avg = 17; this.n = 0; this.good = 0; } };
+const pxN = () => (canvas.clientWidth || innerWidth) * (canvas.clientHeight || innerHeight) * Q.dpr * Q.dpr, cap = (k) => Math.min(k, Math.sqrt(MAXPX / pxN())), AD = { avg: 17, n: 0, good: 0, up: -1e9, next: 0, cool: 20000, reset() { this.avg = 17; this.n = 0; this.good = 0; } };
 function applyQ() { jets.geometry.instanceCount = Math.floor(jets.userData.max * [.4, .7, 1][Q.level]); resize(); setHistOK(false); }
 function setQuality(m, fresh = true) { Q.mode = m; Q.dpr = Math.min(window.devicePixelRatio || 1, 2); const u = m === 'ultra'; Q.refl = u ? 1 : m === 'high' ? .75 : .5; Q.dof = u ? .75 : .5; if (m === 'auto') Q.scale = fresh ? Math.min(1, Math.sqrt(2.8e6 / pxN())) : Math.min(Q.scale, cap(1)); else Q.scale = cap(u ? 1.5 : 1); if (fresh || m !== 'auto') Q.level = 2; setShadowRes(sun, u ? 6144 : 4096); setShadowRes(sunNear, u ? 4096 : 2048); AD.reset(); if (fresh) AD.cool = 20000; applyQ(); }
 function adapt(ms, n) { if (window.__fixed || Q.mode !== 'auto' || ms > 1500) return; AD.avg += (Math.min(ms, AD.avg * 3) - AD.avg) * .06; if (++AD.n < (AD.avg > 60 ? 24 : 70)) return; if (AD.avg > 25) { AD.good = 0; if (Q.scale <= .5 && Q.level === 0) return; if (n - AD.up < 9000) { AD.next = n + AD.cool; AD.cool = Math.min(AD.cool * 2, 3e5); } if (Q.scale > .5) Q.scale = Math.max(.5, Q.scale * (AD.avg > 45 ? .72 : .87)); if (Q.scale < .72 && Q.level > 0) Q.level--; AD.reset(); applyQ(); return; } AD.good = AD.avg < 19.5 ? AD.good + ms : 0; const top = cap(1); if (AD.good < 3500 || n < AD.next || (Q.scale >= top - .005 && Q.level === 2)) return; if (Q.level < 2 && Q.scale >= .7) Q.level++; else Q.scale = Math.min(top, Q.scale * 1.15); AD.up = n; AD.reset(); applyQ(); }
-let lastT = 0, ready = false, fN = 0, fT = 0, paused = false, dirty = true, slow = 1, slowT = 1;
-function loop(n) { requestAnimationFrame(loop); const ms = n - lastT; lastT = n; if (!ready || document.hidden) return; if (!paused) { adapt(ms, n); fN++; fT += ms; } if (fT > 600) { $('fps').textContent = `${W}×${H}, ${Math.round(1000 * fN / fT)} kl./s`; fN = fT = 0; } if (paused && !dirty) return; dirty = false; const dt = Math.min(ms / 1000, .05); slow += (slowT - slow) * Math.min(1, dt * 6); if (!paused) { let left = dt * slow; while (left > 1e-5) { const h = Math.min(left, .0125); update(h); left -= h; } if (cam.free > 0 && !cam.drag && hero.want === 'pokaz') cam.free -= dt; } updateCam(dt); draw(camera.position.y < 14); if ($('msg').textContent !== hero.msg) $('msg').textContent = hero.msg; }
-const prog = (k, s) => { $('bar').style.width = k * 100 + '%'; $('lt').textContent = s; return new Promise((r) => setTimeout(r, 0)); };
-const choose = (a) => { if (hero.want !== a) { hero.want = a; if (a === 'pokaz') { hero.di = -1; cam.free = 0; } } if (paused) { paused = false; $('pau').textContent = 'Pauza'; } document.querySelectorAll('#acts button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.a === a)); };
-const feedAt = (cx, cy) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, 1 - cy / innerHeight * 2), camera); const o = r.ray.origin, d = r.ray.direction, k = -o.y / d.y; if (!(d.y < -.01) || k > 26) return false; const p = o.clone().addScaledVector(d, k); if (Math.hypot(p.x - FOUNT.x, p.z - FOUNT.z) < 15.5 || Math.hypot(p.x - HOME.x, p.z - HOME.z) > 22) return false; throwCrumbs(p); return true; };
-function feed() { const a = hero.psi + rnd(-.5, .5), r = 1.6; throwCrumbs(v(clamp(hero.x + Math.sin(a) * r, HOME.x - 8, HOME.x + 8), 0, clamp(hero.z + Math.cos(a) * r, HOME.z - 7, HOME.z + 7)), 18); if (paused) $('pau').click(); }
+/* ---------- pętla, liczby ---------- */
+let lastT = 0, ready = false, paused = false, dirty = true, slow = 1, slowT = 1, uiT = 0; const perf = window.LabPerf;
+function loop(n) { requestAnimationFrame(loop); const ms = n - lastT; lastT = n; if (!ready || document.hidden) return; if (!paused) adapt(ms, n); if (paused && !dirty) return; dirty = false; const dt = Math.min(ms / 1000, .05); perf?.begin(renderer); slow += (slowT - slow) * Math.min(1, dt * 6); if (!paused) { let left = dt * slow; while (left > 1e-5) { const h = Math.min(left, .0125); left -= h; update(h, left <= 1e-5); } if (cam.free > 0 && !cam.drag && hero.want === 'pokaz') cam.free -= dt; } updateCam(dt); draw(camera.position.y < 14); perf?.end(renderer); if ((uiT += dt) > .1) { uiT = 0; hud(); } }
+const prog = (k, s) => (window.LabLoad ? window.LabLoad.step(s, k) : new Promise((r) => setTimeout(r, 0)));
+const nf = (x, k) => x.toLocaleString(EN ? 'en' : 'pl', { minimumFractionDigits: k, maximumFractionDigits: k }), cell = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; };
+const EMSG = { 'Rozgląda się': 'Looks around', Spaceruje: 'Strolls', 'Szuka ziaren': 'Looks for grain', 'Grucha i paraduje': 'Coos and struts', 'Czyści pióra': 'Preens', 'Kąpie się w kałuży': 'Bathes in the puddle', Drzemie: 'Dozes', 'Krąży nad rynkiem': 'Circles over the square', 'Idzie do okruszków': 'Walks to the crumbs', 'Je okruszki': 'Eats the crumbs', 'Idzie do kałuży': 'Walks to the puddle', 'Wychodzi z kałuży': 'Leaves the puddle', Startuje: 'Takes off', 'Podchodzi do lądowania': 'Comes in to land', 'Ląduje': 'Lands' };
+function hud() {
+  const q = hero.rig.q, air = q.air > .5, wk = !air && q.v > .02; cell('msg', L(hero.msg, EMSG[hero.msg] || hero.msg)); cell('hV', q.v > .01 ? `${nf(q.v * 3.6, 1)} km/h` : '–'); cell('hF', wk ? nf(q.G.f, 1) : '–'); cell('hS', wk ? `${nf(q.G.step * 1000, 0)} mm` : '–'); cell('hH', wk ? (q.hold ? L('stoi w miejscu', 'held still') : L('wyrzut', 'thrust')) : '–');
+  cell('hW', air ? (q.glide > .5 ? L('szybuje', 'gliding') : nf(q.wf, 1)) : '–'); cell('hB', air ? `${nf(Math.abs(q.bank) * 180 / PI, 0)}°` : '–'); cell('hY', air ? `${nf(hero.y * MW, 1)} m` : '–');
+}
+const choose = (a) => { if (hero.want !== a) { hero.want = a; if (a === 'pokaz') { hero.di = -1; cam.free = 0; } } if (paused) pause(false); document.querySelectorAll('#acts button').forEach((b) => { b.classList.toggle('on', b.dataset.a === a); b.setAttribute('aria-pressed', b.dataset.a === a); }); };
+function pause(on) { paused = on; $('pau').textContent = on ? L('▶ Wznów', '▶ Resume') : L('⏸ Pauza', '⏸ Pause'); }
+const TEMPO = [1, .25, .1, .04]; function tempo(v) { slowT = v; for (const b of document.querySelectorAll('#tempo button')) b.classList.toggle('on', +b.dataset.t === v); }
+const feedAt = (cx, cy) => { const r = new THREE.Raycaster(); { const q = canvas.getBoundingClientRect(); r.setFromCamera(new THREE.Vector2((cx - q.left) / q.width * 2 - 1, 1 - (cy - q.top) / q.height * 2), camera); } const o = r.ray.origin, d = r.ray.direction, k = -o.y / d.y; if (!(d.y < -.01) || k > 26) return false; const p = o.clone().addScaledVector(d, k); if (Math.hypot(p.x - FOUNT.x, p.z - FOUNT.z) < 15.5 || Math.hypot(p.x - HOME.x, p.z - HOME.z) > 22) return false; throwCrumbs(p); return true; };
+function feed() { const a = hero.psi + rnd(-.5, .5), r = 1.6; throwCrumbs(v(clamp(hero.x + Math.sin(a) * r, HOME.x - 8, HOME.x + 8), 0, clamp(hero.z + Math.cos(a) * r, HOME.z - 7, HOME.z + 7)), 18); if (paused) pause(false); }
 function wire() {
-  $('acts').onclick = (e) => { const b = e.target.closest('button'); if (b) choose(b.dataset.a); }; $('feed').onclick = feed; $('slow').onclick = () => { slowT = slowT < 1 ? 1 : .2; $('slow').setAttribute('aria-pressed', slowT < 1); }; $('snd').onclick = () => { const on = !(snd && snd.on); try { sound(on); $('snd').textContent = on ? 'Wycisz' : 'Dźwięk'; } catch (e) { $('snd').textContent = 'Brak dźwięku'; } }; $('pau').onclick = () => { paused = !paused; $('pau').textContent = paused ? 'Wznów' : 'Pauza'; }; $('kam').onclick = () => { cam.free = 0; dirty = true; }; $('q').onchange = (e) => { setQuality(e.target.value); dirty = true; try { localStorage.setItem('tornado.pokazy.golab.jakosc', Q.mode); } catch (_) {} e.target.blur(); }; $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); p?.catch?.(() => {}); };
+  $('acts').onclick = (e) => { const b = e.target.closest('button'); if (b) choose(b.dataset.a); }; $('feed').onclick = feed; $('tempo').onclick = (e) => { const b = e.target.closest('button'); if (b) tempo(+b.dataset.t); }; $('snd').onclick = () => { const on = !(snd && snd.on); try { sound(on); $('snd').textContent = on ? L('Wycisz', 'Mute') : L('Dźwięk', 'Sound'); } catch (e) { $('snd').textContent = L('Brak dźwięku', 'No sound'); } }; $('pau').onclick = () => pause(!paused); $('kam').onclick = () => { cam.free = 0; dirty = true; }; $('q').onchange = (e) => { setQuality(e.target.value); dirty = true; try { localStorage.setItem('tornado.citypigeon.quality', Q.mode); } catch (_) {} e.target.blur(); };
+  for (const b of document.querySelectorAll('.bar button, .panel button')) b.addEventListener('click', () => b.blur());
   const pt = new Map(); let pd = 0, tap = null; const take = () => { if (cam.free <= 0) { cam.taz = cam.az; cam.tel = cam.el; cam.td = cam.d; } cam.free = 6; dirty = true; }; canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); tap = pt.size === 1 ? [e.clientX, e.clientY] : null; }); canvas.addEventListener('pointermove', (e) => { const p = pt.get(e.pointerId); if (!p) return; if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) return; tap = null; cam.drag = 1; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pt.set(e.pointerId, [e.clientX, e.clientY]); take(); if (pt.size === 1) { cam.taz -= dx * .0065; cam.tel = clamp(cam.tel + dy * .005, -.2, 1.35); } else { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) cam.td = clamp(cam.td * pd / d, .75, 12); pd = d; } }); const up = (e) => { if (tap && e.type === 'pointerup') feedAt(e.clientX, e.clientY); tap = null; pt.delete(e.pointerId); pd = 0; if (!pt.size) cam.drag = 0; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('wheel', (e) => { e.preventDefault(); take(); cam.td = clamp(cam.td * Math.exp(e.deltaY * .0011), .75, 12); }, { passive: false });
-  addEventListener('keydown', (e) => { if (/SELECT|BUTTON/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); $('pau').click(); } if (e.code === 'KeyO') feed(); if (e.code === 'KeyZ') $('slow').click(); const L = ['pokaz', ...Object.keys(NAME)], i = +e.key; if (i >= 1 && i <= L.length) choose(L[i - 1]); }); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { setQuality(Q.mode, false); dirty = true; }, 120); });
+  addEventListener('keydown', (e) => { if (/SELECT|BUTTON|INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); $('pau').click(); } if (e.code === 'KeyO') feed(); if (e.code === 'KeyZ') tempo(slowT < 1 ? 1 : .25); const L = ['pokaz', ...Object.keys(NAME)], i = +e.key; if (i >= 1 && i <= L.length) choose(L[i - 1]); }); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { setQuality(Q.mode, false); dirty = true; }, 120); });
 }
 async function boot() {
   try {
-    await prog(.12, 'Wypalam chmury'); bakeClouds(); bakeEnv(); await prog(.3, 'Stawiam kamienice'); cityMeshes(); await prog(.5, 'Układam pióra'); let q = 'auto'; try { q = localStorage.getItem('tornado.pokazy.golab.jakosc') || q; } catch (e) {} if (!['auto', 'high', 'ultra'].includes(q)) q = 'auto'; $('q').value = q; setQuality(q); update(1 / 60); updateCam(0, true); await prog(.65, 'Zwołuję stado'); if (!window.__fixed) { await renderer.compileAsync(scene, camera); await prog(.9, 'Zwołuję stado'); draw(true); draw(true); }
-    wire(); ready = true; choose(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'stoi' : 'pokaz'); document.body.classList.add('on'); if (!window.__fixed) requestAnimationFrame((n) => { lastT = n; requestAnimationFrame(loop); });
-  } catch (e) { console.error(e); $('lt').textContent = 'Nie udało się uruchomić WebGL 2 w tej przeglądarce: ' + e.message; }
+    await prog(.12, L('Chmury', 'Clouds')); bakeClouds(); bakeEnv(); await prog(.3, L('Kamienice', 'Town houses')); cityMeshes(); await prog(.5, L('Układanie piór', 'Preening')); let q = 'auto'; try { q = localStorage.getItem('tornado.citypigeon.quality') || q; } catch (e) {} if (!['auto', 'high', 'ultra'].includes(q)) q = 'auto'; $('q').value = q; setQuality(q); update(1 / 60); updateCam(0, true); await prog(.65, L('Zwoływanie stada', 'Calling the flock')); if (!window.__fixed) { await renderer.compileAsync(scene, camera); await prog(.9, L('Pierwsza klatka', 'The first frame')); draw(true); draw(true); }
+    sizes(); wire(); tempo(1); ready = true; choose(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'stoi' : 'pokaz'); hud(); window.LabLoad?.done(); window.CityPigeonApi = API; if (!window.__fixed) requestAnimationFrame((n) => { lastT = n; requestAnimationFrame(loop); });
+  } catch (e) { console.error(e); prog(0, L('Nie udało się uruchomić: ', 'Could not start: ') + e.message); }
 }
-canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ready = false; try { localStorage.setItem('tornado.pokazy.golab.jakosc', 'auto'); } catch (_) {} document.body.classList.remove('on'); $('lt').textContent = 'Karta graficzna przerwała rysowanie. Odśwież stronę: wrócę do jakości Auto.'; });
-window.__p = { hero, flock, cam, update, updateCam, draw, choose, renderer, setQuality, Q, camera, U, PU, HEROP, throwCrumbs, feed, feedAt, crumbs, HOME, get slowT() { return slowT; } };
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ready = false; try { localStorage.setItem('tornado.citypigeon.quality', 'auto'); } catch (_) {} cell('msg', L('Karta graficzna przerwała rysowanie. Odśwież stronę: wrócę do jakości Auto.', 'The graphics card stopped drawing. Reload the page: it will go back to Auto quality.')); });
+/* wymiary zmierzone na tym modelu (nie przepisane z danych) i masa z bryły tych samych przekrojów */
+const mm = (x) => `${nf(x * 1000, 0)} mm`; let SZ = null;
+function measure() {
+  if (SZ) return SZ; const o = { ...hero.base, y: 2, pitch: 0, roll: 0, yaw: 0, drop: 0, tail: .06, tp: 0, bend: 0, phL: 0, phR: 0, dhL: 0, dhR: 0, tw: 0, ht: 0, sw: 0 }, M = new THREE.Matrix4(), p = new THREE.Vector3(), a = new THREE.Vector3(), tips = () => hero.FL.map((f, i) => { hero.flM.getMatrixAt(i, M); return [f, a.setFromMatrixPosition(M).clone(), p.set(0, 0, 1).applyMatrix4(M).clone()]; });
+  hero.apply({ ...o, fL: 0, fR: 0, fold: 0 }); const span = 2 * Math.max(...tips().map((q) => q[2].x)); hero.apply({ ...o, fL: 1, fR: 1, fold: 1 }); const pr = tips().filter((q) => q[0].f && q[0].f.g === 'prim' && q[0].s > 0), wing = Math.max(...pr.map((q) => q[1].z)) - Math.min(...pr.map((q) => q[2].z)); hero.apply(hero.D);
+  const k = LifeKit.build('pigeon', { seed: 1 }), i = k.info; k.dispose(); return (SZ = { span: span * .128, wing: wing * .128, tail: DAT.tail.len, tarsus: DAT.leg.c, bill: DAT.billLen, length: i.length, mass: i.mass });
+}
+function sizes() { const z = measure(); cell('zL', mm(z.length)); cell('zS', mm(z.span)); cell('zW', mm(z.wing)); cell('zT', mm(z.tail)); cell('zK', mm(z.tarsus)); cell('zB', mm(z.bill)); cell('zM', `${nf(z.mass * 1000, 0)} g`); }
+
+/* ---------- CityPigeonApi — dla AI: argumenty sprawdzane przed zmianą stanu ---------- */
+const bad = (fn, m) => { throw new Error(`CityPigeonApi.${fn}: ${m}`); }, num = (fn, k, x, a, b) => { if (typeof x !== 'number' || !Number.isFinite(x) || x < a || x > b) bad(fn, `${k} — ${a} … ${b}`); return x; };
+const API = {
+  acts: () => ['pokaz', ...Object.keys(NAME)],
+  act(a) { if (!API.acts().includes(a)) bad('act', API.acts().join(', ')); choose(a); return a; },
+  tempo(v) { if (!TEMPO.includes(v)) bad('tempo', TEMPO.join(', ')); tempo(v); return v; },
+  pause(on = true) { if (typeof on !== 'boolean') bad('pause', 'true albo false'); pause(on); return on; },
+  feed() { feed(); return crumbs.filter((c) => c.on).length; },
+  // view({ yaw, pitch, dist }) — kamera względem ptaka (radiany; odległość w metrach); view() — z powrotem filmowa
+  view(o) { if (o === undefined) { cam.free = 0; updateCam(0, true); return null; } if (!o || typeof o !== 'object') bad('view', '{ yaw, pitch, dist }'); const y = num('view', 'yaw', o.yaw ?? 1, -7, 7), e = num('view', 'pitch', o.pitch ?? .1, -.2, 1.35), d = num('view', 'dist', o.dist ?? .6, .12, 3.6) / MW; cam.free = 1e9; cam.taz = cam.az = hero.psi + y; cam.tel = cam.el = e; cam.td = cam.d = d; return { yaw: y, pitch: e, dist: d * MW }; },
+  advance(s) { num('advance', 's', s, 0, 60); for (let t = 0; t < s; t += .0125) update(.0125, t + .0125 >= s); return API.state(); },
+  state() { const q = hero.rig.q; return { want: hero.want, doing: hero.act, air: hero.air, msg: hero.msg, v: q.v, height: hero.y * MW, bank: q.bank, wingbeat: q.air > .5 ? q.wf : 0, steps: q.v > .01 && q.air < .5 ? q.G.f : 0, step: q.G.step, headHeld: !!q.hold, paused, tempo: slowT }; },
+  sizes: () => ({ ...measure() }),
+  frame() { updateCam(0, true); draw(true); draw(true); return canvas.toDataURL('image/png'); },
+};
+window.__p = { hero, flock, cam, update, updateCam, draw, choose, renderer, setQuality, Q, camera, U, PU, HEROP, throwCrumbs, feed, feedAt, crumbs, HOME, scene, get ready() { return ready; } };
 boot();
 
 export { sfx };

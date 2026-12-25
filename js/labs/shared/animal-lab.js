@@ -1,6 +1,6 @@
 // Wspólna strona laboratorium zwierzęcia (gołąb, kura, kaczka, wiewiórka): scena, kamera normalna / izo, szkielet, tempo,
 // okna, pasek. Zwierzę opisuje cfg z pliku strony (js/labs/<zwierzę>/<zwierzę>.js):
-//   id — nazwa w LifeKit i w zapisie ustawień; api — nazwa API na window (np. PigeonApi); size — ile razy większy od gołębia;
+//   id — nazwa w LifeKit i w zapisie ustawień (key — inna nazwa zapisu: druga strona z tym samym zwierzęciem); api — nazwa API na window (np. PigeonApi); size — ile razy większy od gołębia;
 //   acts — czynności { id: { range: [min, max, krok] (m/s), key, air, water } }; defaults — { act, <key>: prędkość };
 //   gaits — nazwy stanów; info(i, mm) — wiersze o osobniku; live(q, num) — wiersze „Teraz”; params(S) — parametry modelu;
 //   A.fmt(v) — napis przy suwaku (domyślnie km/h); setup(ctx) — własna scena (gałąź, liście), zwraca { light(k), step(dt) };
@@ -18,7 +18,7 @@ import { T, translateDom } from '../building/lang.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 export function animalLab(cfg) {
-const KEY = `tornado.${cfg.id}.v1`; let Z = cfg.size || 1;
+const KEY = `tornado.${cfg.key || cfg.id}.v1`; let Z = cfg.size || 1;
 const LIGHTS = { day: ['Dzień', 'Day'], dusk: ['Zmierzch', 'Dusk'] };
 const ACTS = cfg.acts;
 const TEMPO = [[1, '1×'], [0.25, '¼×'], [0.1, '⅒×'], [0.04, '1/25×']];   // tempo oglądania: zwalnia cały czas sceny, liczby zostają prawdziwe
@@ -110,8 +110,9 @@ function step(dt) {
   // daleko od początku układu wracamy o pełne powtórzenia ziemi (0,5 m) — obraz się nie zmienia, liczby zostają małe
   if (Math.abs(walker.position.x) > 200) walker.position.x -= Math.sign(walker.position.x) * 200; if (Math.abs(walker.position.z) > 200) walker.position.z -= Math.sign(walker.position.z) * 200;
 }
+const _sun = new THREE.Vector3(-0.75, 1.0, 0.65);   // kierunek do słońca
 function setTempo(v) { S.tempo = v; save(); setUI(); }
-const own = cfg.setup ? cfg.setup({ THREE, scene, renderer, S, ground, walker, save, el, T, num, get animal() { return bird; }, orbit: () => orbit, camera: () => camera, setUI: () => setUI() }) : null;
+const own = cfg.setup ? cfg.setup({ THREE, scene, renderer, look, sun, fill, sunDir: _sun, S, ground, walker, save, el, T, num, get animal() { return bird; }, orbit: () => orbit, camera: () => camera, setUI: () => setUI() }) : null;
 function setAct(a) { const was = flying(); S.act = a; save(); setUI(); if (was !== flying()) fit(); }
 
 /* ---------------- okna ---------------- */
@@ -173,7 +174,6 @@ function draw() {
   look.render(scene, camera);
   if (window.LabPerf) window.LabPerf.end(renderer);
 }
-const _sun = new THREE.Vector3(-0.75, 1.0, 0.65);
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt * S.tempo); draw(); if (++tick % 12 === 0) status(); }
 
 // API (np. PigeonApi): act(id, prędkość?), set({ seed, light }), state(), view(dist, yaw, pitch, up), cam('persp' | 'iso'),
@@ -187,7 +187,7 @@ build(); setLight(S.light); setCam(S.cam); setBones(S.bones); step(0.001);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
-  const K = `tornado.${cfg.id}.windows.v1`; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  const K = `tornado.${cfg.key || cfg.id}.windows.v1`; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
   if (done) return; for (const w of ['info', 'camera', 'perf']) W.show(w, false); W.show(cfg.window || 'settings', true);
   try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ }
 })();

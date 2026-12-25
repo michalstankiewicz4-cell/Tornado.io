@@ -155,6 +155,12 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   gałąź). Barwa kameleona: `js/behaviors/life/chameleon-skin.js` — zmieniać stan skóry (odstęp kryształów, melanina), nie kolor. Wzory piór
   (pasy, prążki, lusterko) to pola piór w shaderze (`glsl` gatunku). Strona: `js/labs/shared/animal-lab.js` (chomik ma jeszcze
   własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`. SkinKit i `quad.js` skopiowane z GameLaboratory, nieużywane.
+- Gołąb miejski z danych (2026-12-25): `labs/city-pigeon.html` (`js/labs/city-pigeon/`, opis `docs/labs/city-pigeon.md`) — wygląd z `pokazy/golab/`, a przekroje,
+  kości, pióra, barwy i ruch przez `data.js` z `creatures/pigeon.js`, BirdKit (`wingFeathers`, `wingSolver` — wspólny układ skrzydła) i `move/bird.js`. Liczb
+  gatunku nie wpisywać w tym folderze. Zachowania z pokazu (gruchanie, czyszczenie piór, kąpiel, drzemka) to dodatek do pozy z danych.
+- Nasz gołąb z upiększeniami (2026-12-25): `labs/pigeon-beauty.html` (`js/labs/pigeon-beauty/`, opis `docs/labs/pigeon-beauty.md`) — laboratorium gołębia
+  (`animal-lab.js`, `setup`) i upiększenia z zewnątrz: `js/render/nature/bird-look.js` (pióra, oko, nogi każdego ptaka z BirdKit), rynek `js/world/square.js`.
+  Każde da się wyłączyć, wszystkie wyłączone = widok laboratorium. Nowe upiększenie = wpis w `PARTS`.
 - Genetyka zwierząt (2026-12-22): `labs/animal-genetics.html` (`js/labs/animal-genetics/`, opis `docs/labs/animal-genetics.md`) — GeneKit
   `js/models/life/genekit.js` składa zwierzę z części, które robią funkcje MammalKit, BirdKit i HerpKit; dawcy w jednym układzie
   `genes/donors.js`, barwy jako mapa `genes/coat.js`, DNA `genes/dna.js`. Nic spoza repertuaru, bez wartości pośrednich. Postawa i ruch

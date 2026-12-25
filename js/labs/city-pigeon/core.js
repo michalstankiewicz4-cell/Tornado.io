@@ -1,5 +1,12 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from '../../../vendor/three/three.module.js';
+
+/** Łączy siatki o tych samych atrybutach w jedną (z indeksami albo bez). */
+function mergeGeometries(list) {
+  const g = new THREE.BufferGeometry(), idx = list.every((q) => q.index); let n = 0; const I = [];
+  for (const q of list) { if (idx) for (const i of q.index.array) I.push(i + n); n += q.attributes.position.count; }
+  for (const k of Object.keys(list[0].attributes)) { const s = list[0].attributes[k].itemSize, a = new Float32Array(n * s); let o = 0; for (const q of list) { a.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, s)); }
+  if (idx) g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); return g;
+}
 
 /* ============================================================
    1. RDZEŃ: matematyka, renderer, wspólne uniformy, światło i mgła
@@ -21,7 +28,7 @@ const SUN = new V3(0.37, 0.45, -0.88).normalize();
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.autoClear = true;
 renderer.info.autoReset = false;
@@ -74,9 +81,9 @@ vec2 wind(vec2 p){
 mat2 r2(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
 `;
 const SUNVIS = /* glsl */`
-uniform sampler2D uSM; uniform mat4 uSMat;
+uniform highp sampler2DShadow uSM; uniform mat4 uSMat;
 float sunVis(vec3 p){ vec4 s=uSMat*vec4(p,1.); if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.) return 1.;
-  return step(s.z-.0012, dot(texture2D(uSM,s.xy), vec4(1.,1./256.,1./65536.,1./16777216.)*(255./256.))); }
+  return texture(uSM,vec3(s.xy,s.z-.0012)); }
 `;
 
 /* --- własne chunki: 2 kaskady cieni, prześwitywanie liści, mgła w kolorze nieba --- */
@@ -236,4 +243,4 @@ function bakeEnv() {
   s.add(m, gr); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, .02, .1, 20).texture; scene.environmentIntensity = .85;
 }
 
-export { C, NOISE, R, SKY, SUN, SUNVIS, U, V3, WORLD, aimShadow, bakeClouds, bakeEnv, box, camera, canvas, clamp, clean, cyl, depthMat, fsMat, fsPass, height, instGeo, lerp, merge, outward, paint, patch, pick, renderer, scene, seed, sst, sun, sunNear, surf };
+export { C, NOISE, R, mergeGeometries, SKY, SUN, SUNVIS, U, V3, WORLD, aimShadow, bakeClouds, bakeEnv, box, camera, canvas, clamp, clean, cyl, depthMat, fsMat, fsPass, height, instGeo, lerp, merge, outward, paint, patch, pick, renderer, scene, seed, sst, sun, sunNear, surf };

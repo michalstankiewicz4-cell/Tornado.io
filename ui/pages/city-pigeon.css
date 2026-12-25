@@ -1,0 +1,7 @@
+/* Gołąb miejski z danych: czynności na pasku, liczby ruchu i wymiary w oknie Opis */
+#c { touch-action: none; cursor: grab; }
+#c:active { cursor: grabbing; }
+.panel .cpStats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-block: 8px; font-size: 12px; }
+.panel .cpStats dt { color: var(--dim); }
+.panel .cpStats dd { margin: 0; font-family: var(--mono); color: var(--text); text-align: end; }
+.panel #msg { min-block-size: 1.3em; }

@@ -499,6 +499,34 @@ window.GameLabCatalog =
       "art": { "bg": ["#b8c2c8", "#8a7656"], "svg": "<path d=\"M70 60Q96 48 134 82L166 104L128 100Q96 112 74 94Z\" fill=\"#9aa3af\"/><path d=\"M104 70L116 94M122 78L132 96\" stroke=\"#1c1e22\" stroke-width=\"6\"/><path d=\"M64 44Q78 52 80 78Q70 84 66 72Z\" fill=\"#3f8a5a\"/><path d=\"M66 66Q74 78 72 92Q64 84 66 66Z\" fill=\"#7a4a94\"/><circle cx=\"66\" cy=\"40\" r=\"12\" fill=\"#4d5662\"/><circle cx=\"63\" cy=\"38\" r=\"2.6\" fill=\"#d9541a\"/><path d=\"M55 40L42 44L55 45Z\" fill=\"#33363b\"/><path d=\"M88 104V122M100 104V122M80 122H94M92 122H108\" stroke=\"#b5493f\" stroke-width=\"3\"/>" }
     },
     {
+      "file": "labs/city-pigeon.html",
+      "cat": "life",
+      "name": "City pigeon from data",
+      "namePl": "Gołąb miejski z danych",
+      "doc": "docs/labs/city-pigeon.md",
+      "desc": "A pigeon and its small flock on a square with a fountain. The look comes from the “City pigeon” show; the size, feathers, colours, neck gloss, head-bobbing walk and flight come from the data of the pigeon lab. It walks, pecks crumbs, coos, preens, bathes, dozes and flies.",
+      "descPl": "Gołąb i jego stadko na rynku z fontanną. Wygląd pochodzi z pokazu „Gołąb miejski”, a wymiary, pióra, barwy, połysk szyi, chód z kiwaniem głową i lot z danych laboratorium gołębia. Chodzi, je okruszki, grucha, czyści pióra, kąpie się, drzemie i lata.",
+      "kind": "lab",
+      "kit": "BirdKit",
+      "phrases": ["gołąb", "gołąb miejski", "ptak", "pióra", "lot", "gruchanie", "rynek", "stado", "zwierzęta", "pigeon", "city pigeon", "bird"],
+      "saved": ["tornado.citypigeon."],
+      "art": { "bg": ["#e0b873", "#7a5a44"], "svg": "<path d=\"M0 92H200V120H0Z\" fill=\"#6d5a50\"/><path d=\"M20 98H60M80 104H130M150 98H190\" stroke=\"#54443c\" stroke-width=\"3\"/><path d=\"M150 20H186V92H150Z\" fill=\"#c97b57\"/><path d=\"M158 32H166V46H158ZM172 32H180V46H172Z\" fill=\"#fff3c4\"/><path d=\"M70 58Q96 46 130 76L158 94L124 92Q96 104 74 90Z\" fill=\"#a3abb6\"/><path d=\"M104 66L114 88M120 74L130 90\" stroke=\"#1c1e22\" stroke-width=\"6\"/><path d=\"M64 42Q78 50 80 76Q70 82 66 70Z\" fill=\"#2f8f6a\"/><path d=\"M66 66Q76 74 78 84Q70 86 66 76Z\" fill=\"#8b4a94\"/><circle cx=\"66\" cy=\"38\" r=\"10\" fill=\"#4d5662\"/><circle cx=\"63\" cy=\"36\" r=\"2.6\" fill=\"#e8701a\"/><path d=\"M57 38L46 42L57 42Z\" fill=\"#33363b\"/><path d=\"M94 98V110M108 98V110\" stroke=\"#c4484c\" stroke-width=\"4\"/>" }
+    },
+    {
+      "file": "labs/pigeon-beauty.html",
+      "cat": "life",
+      "name": "Our pigeon, beautified",
+      "namePl": "Nasz gołąb z upiększeniami",
+      "doc": "docs/labs/pigeon-beauty.md",
+      "desc": "The rock dove of the pigeon lab — the same bird, walk and flight from published data — plus eleven graphic extras switched one by one: barbed feathers, down and breeze, smooth neck gloss, a living eye, scaly legs, a town square, sun shafts, dust, contact shade, depth of field, warm colours.",
+      "descPl": "Gołąb skalny z laboratorium — ten sam ptak, chód i lot z danych — i jedenaście upiększeń włączanych osobno: pióra z promieniami, puch i wiatr, gładki połysk szyi, żywe oko, łuski na nogach, rynek, smugi słońca, pył, cienie w zakamarkach, głębia ostrości, ciepłe barwy.",
+      "kind": "lab",
+      "kit": "BirdKit",
+      "phrases": ["gołąb", "gołąb skalny", "ptak", "pióra", "skrzydła", "lot", "kiwanie głową", "rynek", "zwierzęta", "pigeon", "bird"],
+      "saved": ["tornado.pigeonbeauty."],
+      "art": { "bg": ["#9cc0de", "#8f8478"], "svg": "<path d=\"M0 90H200V120H0Z\" fill=\"#a59a8c\"/><path d=\"M150 0L90 120H124L196 0Z\" fill=\"#fff3c4\" opacity=\".28\"/><path d=\"M70 58Q96 46 134 80L166 102L128 98Q96 110 74 92Z\" fill=\"#c3cad2\"/><path d=\"M104 68L116 92M122 76L132 94\" stroke=\"#24262c\" stroke-width=\"6\"/><path d=\"M64 42Q78 50 80 76Q70 82 66 70Z\" fill=\"#3fae5a\"/><path d=\"M66 64Q78 72 79 86Q70 88 66 76Z\" fill=\"#b06ab8\"/><circle cx=\"66\" cy=\"38\" r=\"10\" fill=\"#5b6572\"/><circle cx=\"63\" cy=\"36\" r=\"3\" fill=\"#ff8a2a\"/><circle cx=\"62.4\" cy=\"35.4\" r=\"1\" fill=\"#fff\"/><path d=\"M57 38L46 42L57 42Z\" fill=\"#33363b\"/><path d=\"M96 102V113M110 102V113\" stroke=\"#d9564c\" stroke-width=\"4\"/>" }
+    },
+    {
       "file": "labs/hen.html",
       "cat": "life",
       "name": "Hen",

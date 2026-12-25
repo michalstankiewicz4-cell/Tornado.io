@@ -47,6 +47,8 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Zwierzęta (wymiary, barwy i ruch z badań; tylko dorosłe):
     - ssaki: chomik `labs/hamster.html`, wiewiórka `labs/squirrel.html`
     - ptaki: gołąb `labs/pigeon.html`, kura `labs/hen.html`, kaczka `labs/mallard.html`
+    - gołąb miejski z danych (wygląd pokazu „Gołąb miejski”, wymiary, pióra i ruch z danych; stadko na rynku): `labs/city-pigeon.html`
+    - nasz gołąb z upiększeniami (gołąb z laboratorium i upiększenia graficzne włączane osobno): `labs/pigeon-beauty.html`
     - gady: jaszczurka zwinka `labs/sand-lizard.html`, padalec `labs/slow-worm.html`, kameleon (zmienia barwę pod
       otoczenie) `labs/chameleon.html`
     - płazy: żaba trawna `labs/common-frog.html`, rzekotka `labs/tree-frog.html`

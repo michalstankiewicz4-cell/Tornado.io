@@ -87,7 +87,7 @@ function animate(c, t, dt, st) {
   const R0 = r.root.rotation.x, R1 = r.nE1 - e1, R2 = r.nE2 - e2;
   r.neck[0].rotation.set(R1 - R0, S.look * 0.15, 0); r.neck[1].rotation.set(R2 - R1, S.look * 0.2, 0); r.head.rotation.set(hp - R2, S.look * 0.7 + turn, 0);
   // w zakręcie w locie głowa zostaje pozioma (przechył niesie całe ciało)
-  r.head.rotation.z = -S.bank * 0.8;
+  r.head.rotation.z = S.bank * 0.8;
 
   // ---------- nogi ----------
   c.group.updateMatrixWorld(true);

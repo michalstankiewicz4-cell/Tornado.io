@@ -36,6 +36,8 @@ export const PLACES = [
   ['labs/terrarium.html', 51.51, -0.06, 'Londyn, Anglia', 'London, England', 'tu Ward zamknął pierwszą roślinę w szkle', 'where Ward first sealed a plant under glass', H(9, 8, 8)],
   ['labs/hamster.html', 36.20, 37.10, 'Aleppo, Syria', 'Aleppo, Syria', 'ojczyzna chomika syryjskiego', 'home of the Syrian hamster', A('hamster', 0.55, 0.06, 'sand')],
   ['labs/pigeon.html', 45.434, 12.338, 'Wenecja, Włochy', 'Venice, Italy', 'gołębie z placu św. Marka', 'the pigeons of St Mark\u2019s Square', A('pigeon', 1, 0.1, 'stone')],
+  ['labs/city-pigeon.html', 50.062, 19.937, 'Kraków', 'Kraków, Poland', 'gołębie z Rynku Głównego', 'the pigeons of the Main Square', A('pigeon', 1, 0.1, 'stone')],
+  ['labs/pigeon-beauty.html', 51.508, -0.128, 'Londyn, Anglia', 'London, England', 'plac Trafalgar słynął z gołębi', 'Trafalgar Square was famous for its pigeons', A('pigeon', 1, 0.1, 'stone')],
   ['labs/hen.html', 49.55, 22.20, 'Podkarpacie', 'Subcarpathia, Poland', 'zielononóżka, stara polska rasa', 'the greenleg, an old Polish breed', A('hen', 1.75, 0.115)],
   ['labs/mallard.html', 53.87, 21.70, 'Mazury', 'Masuria, Poland', 'kraina jezior', 'the lake district', A('mallard', 1.45, 0.1)],
   ['labs/squirrel.html', 50.78, 15.60, 'Karkonosze', 'Giant Mountains, Poland', 'świerkowe lasy', 'spruce forests', A('squirrel', 0.9, 0.075)],
