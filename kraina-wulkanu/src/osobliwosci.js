@@ -21,7 +21,7 @@ export const ODN = Object.fromEntries(Object.entries(M).map(([k, m]) => [k, [...
 
 /* ---------- jaskinie ---------- */
 const stan = {}; let cel = null; export let aktywna = null;
-async function wczytaj(k) { const r = await fetch(`dane/jaskinie/${k}.bin.gz`); if (!r.ok) throw new Error(`${k} ${r.status}`); const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h = new Float32Array(b, 0, 16), u = new Uint8Array(b), nv = h[6], ni = h[7], Z = [h[8], h[9], h[10]]; let o = 64;
+async function wczytaj(k) { const r = await fetch(`dane/jaskinie/${k}.bin.gz`); if (!r.ok) throw new Error(`${k} ${r.status}`); let b = await r.arrayBuffer(); /* część serwerów rozpakowuje .gz sama */ if (new Uint16Array(b, 0, 1)[0] === 0x8b1f) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); const h = new Float32Array(b, 0, 16), u = new Uint8Array(b), nv = h[6], ni = h[7], Z = [h[8], h[9], h[10]]; let o = 64;
 	const P = new Uint16Array(nv * 4); for (let e = 0; e < 4; e++) { let w = 0; for (let i = 0; i < nv; i++) { const z = u[o + i] | u[o + nv + i] << 8; w = (w + ((z >>> 1) ^ -(z & 1))) & 65535; P[i * 4 + e] = w; } o += nv * 2; }
 	const Q = new Uint8Array(nv * 4); for (let e = 0; e < 4; e++) for (let i = 0; i < nv; i++) Q[i * 4 + e] = u[o++]; const I = new Uint32Array(ni); { let w = 0; for (let i = 0; i < ni; i++) { const z = (u[o + i] | u[o + ni + i] << 8 | u[o + 2 * ni + i] << 16 | u[o + 3 * ni + i] << 24) >>> 0; w += (z >>> 1) ^ -(z & 1); I[i] = w; } o += ni * 4; }
 	const [x, y] = M[k].p, z = h[12]; return { k, P, Q, I, Z, c: h[11], pole: u.slice(o, o + Z[0] * Z[1] * Z[2]), o: [x + h[0], y + h[1], z + h[2]], w: [h[3], h[4], h[5]], stal: h[13] }; }

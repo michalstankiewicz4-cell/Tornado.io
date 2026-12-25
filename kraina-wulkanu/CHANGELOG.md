@@ -1,7 +1,6 @@
 # Zmiany — Kraina wulkanu
 
-## 0.3.0 (2026-12-25)
-
+## 0.3.0 — 2026-12-25
 - Trzecia grupa miejsc „Osobliwości”: jaskinia w górach, zapadlisko z komorami pod ziemią, jeziorka lawy, płonący krater gazowy,
   jeziorka ropy, błoto ze stałymi kałużami.
 - Kamera wchodzi pod ziemię, nie przechodzi przez skałę i zwalnia w ciasnych miejscach; pod ziemią zapala się latarka.
