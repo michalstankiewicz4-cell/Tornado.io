@@ -5,12 +5,34 @@ na tę listę, dojdzie osobno.
 
 ## Do zrobienia
 
-### 3. Wiry
+### 4. Niebo (zlecenie z 2026-12-25)
 
-- [ ] Wir pyłowy (dust devil)
-- [ ] Trąba powietrzna
-- [ ] Tornado
-- [ ] Cyklon
+- [ ] Zorza polarna
+- [ ] Gwiazdy: prawdziwe gwiazdozbiory (dziś gwiazdy są losowe)
+- [ ] Tęcza: już jest, gdy pada i świeci słońce; ewentualnie wyraźniejsza
+- [ ] Spadające gwiazdy, zaćmienie Słońca i Księżyca
+
+### 5. Morze (zlecenie z 2026-12-25)
+
+- [ ] Morze ze stanami od ciszy po sztorm, fale w prawdziwej skali
+- [ ] Wybrzeże: plaża, klify, przybój, pływy
+
+### 6. Rzeki i wodospady (zlecenie z 2026-12-25)
+
+- [ ] Strumyk
+- [ ] Rwąca rzeka
+- [ ] Małe wodospady
+- [ ] Wielki wodospad
+
+### 7. Wulkan i zbocza (zlecenie z 2026-12-25)
+
+- [ ] Gejzery i gorące źródła
+- [ ] Spływ piroklastyczny
+- [ ] Lawiny i osuwiska
+
+### 8. Dźwięk (zlecenie z 2026-12-25)
+
+- [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
 
 ## Do sprawdzenia
 
@@ -57,6 +79,12 @@ na tę listę, dojdzie osobno.
 - [x] Sople u wylotów jaskiń, rosną na mrozie i topnieją
 - [x] Ślady opadów: krople na suchej ziemi, zacieki, schnące plamy, ślady deszczu na piasku, świeży śnieg na skałach
 - [x] Grad: pogoda „Grad”, odbija się od ziemi, leży i topnieje
+
+### Wiry (2026-12-25)
+- [x] Wiry pyłowe na pustyni, z cieniem na ziemi
+- [x] Trąba powietrzna, nad jeziorem wodna
+- [x] Tornado z chmurą szczątków i obniżoną chmurą nad lejem
+- [x] Cyklon: oko, ściana oka, spiralne pasma; przechodzi nad krainą, w oku jest cisza
 
 ### Wulkan
 - [x] Słup popiołu z symulacji, bryły lawy, płynąca lawa, pioruny w słupie, poświata nocą, huk z opóźnieniem

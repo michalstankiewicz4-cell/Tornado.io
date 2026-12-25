@@ -1,11 +1,13 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { struct, Fn, vec2, fract, step, vec3, float, length, ivec2, If, vec4, min, max, Loop, dot, exp, add, mul, mix, select, abs, bool, sub, Break, clamp, smoothstep, Continue, atan, pow, floor, mod, div, sin } from 'three/tsl';
-import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uO, uKs, uJo, uJw, uOv, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
+import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uO, uKs, uJo, uJw, uOv, uCy, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
 import { ign, h2 } from './szum.js';
 import { sunSh } from './swiatlo.js';
 import { jaS, jaM } from './jaskinia.js';
 import { phM, sunT, irr0, RE, sph, irr, air } from './atmosfera.js';
+import { wM } from './wiry.js';
 import { mgl, chD } from './chmury.js';
+
 
 
 
@@ -33,7 +35,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 	r_.get( 'c' ).assign( vec4( 0. ) );
 	r_.get( 'd' ).assign( vec4( ds, 0., 0., 1. ) );
 
-	If( uCh.x.lessThanEqual( .01 ).and( uMg.x.lessThanEqual( 0. ) ).and( uGr.w.lessThanEqual( 0. ) ), () => {
+	If( uCh.x.lessThanEqual( .01 ).and( uMg.x.lessThanEqual( 0. ) ).and( uGr.w.lessThanEqual( 0. ) ).and( uWn.x.lessThanEqual( 0. ) ), () => {
 
 		return r_;
 
@@ -144,7 +146,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 	} );
 
-	f.assign( min( min( f, ds ), 1.5e5 ) );
+	f.assign( min( min( f, ds ), mix( 1.5e5, 3.8e5, step( .5, uCy.w ) ) ) );
 	const mn = float( 0. ).toVar(), mf = float( 0. ).toVar();
 
 	If( uMg.x.greaterThan( 0. ), () => {
@@ -166,9 +168,47 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 	} );
 
+	const wa_ = float( 0. ).toVar();
+
 	Loop( { start: 0, end: 2, name: 'j' }, ( { j } ) => {
 
 		const mg = bool( j.equal( 0 ).equal( uO.z.lessThan( uCh.z ) ) ).toVar();
+
+		If( mg.and( uWn.x.greaterThan( 0. ) ), () => {
+
+			If( true, () => {
+
+				const q = wM( d, ds, jt, uWa0, uWb0, uWc0, uWe0 ).toVar();
+				L.addAssign( T.mul( q.get( 'c' ).rgb ) );
+				wd.addAssign( T.mul( q.get( 'c' ).a ).mul( q.get( 't' ) ) );
+				ws.addAssign( T.mul( q.get( 'c' ).a ) );
+				T.mulAssign( sub( 1., q.get( 'c' ).a ) );
+
+			} );
+
+			If( true, () => {
+
+				const q = wM( d, ds, jt, uWa1, uWb1, uWc1, uWe1 ).toVar();
+				L.addAssign( T.mul( q.get( 'c' ).rgb ) );
+				wd.addAssign( T.mul( q.get( 'c' ).a ).mul( q.get( 't' ) ) );
+				ws.addAssign( T.mul( q.get( 'c' ).a ) );
+				T.mulAssign( sub( 1., q.get( 'c' ).a ) );
+
+			} );
+
+			If( true, () => {
+
+				const q = wM( d, ds, jt, uWa2, uWb2, uWc2, uWe2 ).toVar();
+				L.addAssign( T.mul( q.get( 'c' ).rgb ) );
+				wd.addAssign( T.mul( q.get( 'c' ).a ).mul( q.get( 't' ) ) );
+				ws.addAssign( T.mul( q.get( 'c' ).a ) );
+				T.mulAssign( sub( 1., q.get( 'c' ).a ) );
+
+			} );
+
+			wa_.assign( sub( 1., T ) );
+
+		} );
 
 		If( mg.and( mf.greaterThan( mn ) ), () => {
 
@@ -270,6 +310,13 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 					ta.mulAssign( .0135 );
 					const h = float( clamp( z.sub( uCh.z ).div( uCh.w.sub( uCh.z ) ), 0., 1. ) ).toVar();
 					const far = float( smoothstep( 1.5e5, 7e4, t ) ).toVar();
+
+					If( uCy.w.greaterThan( .5 ), () => {
+
+						far.assign( smoothstep( 3.8e5, 2.4e5, t ) );
+
+					} );
+
 					const S = vec3( E.mul( exp( ta.negate() ).mul( p1 ).mul( sub( 1., mul( .45, exp( ta.negate().mul( 2. ).sub( s.mul( 2. ) ) ) ) ) ).add( mul( .105, exp( ta.negate().mul( .20 ) ) ) ) ).add( Ek.mul( mix( .13, .34, h ) ).mul( mix( 1., .62, uOv.mul( sub( 1., h ) ) ) ).mul( add( .55, mul( .9, uD_l( p.xy.sub( uWv ).div( 9000. ).add( .4 ), 6., 0. ).r ) ) ) ) ).toVar();
 					const gl = vec3( p.sub( vec3( 10000., 9000., 3300. ) ) ).toVar();
 					S.addAssign( vec3( 1., .22, .035 ).mul( uLk ).mul( .10 ).div( add( 1., dot( gl, gl ).div( 3.2e6 ) ) ).mul( sub( 1., mul( .6, h ) ) ) );
@@ -386,7 +433,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 		} );
 
 		ok.mulAssign( sub( 1., mul( .6, min( uBo.w, 1. ) ) ) );
-		const hw = float( uHi.mul( 1.09 ).mul( ok ) ).toVar();
+		const hw = float( uHi.mul( 1.09 ).mul( ok ).mul( sub( 1., mul( .55, wa_ ) ) ) ).toVar();
 		q0.assign( mix( q0, h, hw ) );
 		V.assign( mix( V, gg.b, hw ) );
 		Wj.assign( mix( Wj, gg.a, hw ) );

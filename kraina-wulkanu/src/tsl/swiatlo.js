@@ -3,6 +3,7 @@ import { float, Fn, vec2, vec3, If, div, min, max, mix, smoothstep, mul, pow, an
 import { uPl, uKs, uL_l, uLf, hS, hSw, uLv_s, uLt, uLn_l, uLk } from '../dane.js';
 import { VO, inn, iu, WD } from './teren.js';
 import { chSh } from './chmury.js';
+import { wirSh } from './wiry.js';
 
 
 export const WC = float( 0.939373 );
@@ -59,7 +60,7 @@ export const sunSh = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 	} );
 
-	return mix( b, a, k ).mul( plumeSh( p ) ).mul( chSh( p ) );
+	return mix( b, a, k ).mul( plumeSh( p ) ).mul( chSh( p ) ).mul( wirSh( p ) );
 
 }, { p: 'vec3', return: 'float' } );
 

@@ -22,6 +22,7 @@ np. `py -m http.server` w tym folderze.
 | `src/scena.js` | renderer WebGPU, siatki, materiały, kolejne przebiegi obrazu |
 | `src/mapy.js` | przygotowanie terenu, cieni i dymu w shaderach obliczeniowych |
 | `src/pogoda.js` | Słońce, Księżyc, temperatura, śnieg, lód, stany pogody |
+| `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
@@ -35,7 +36,7 @@ np. `py -m http.server` w tym folderze.
 ## Shadery
 
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
-`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -76,6 +77,14 @@ Folderu `node_modules` nie wysyłamy.
 - Halo ma promień 21,6–22,2° (czerwień od środka). Słońca poboczne odsuwają się od niego, gdy Słońce jest wyżej, i znikają powyżej ok. 58°.
 - Promienie światła pokazują tylko różnicę między powietrzem oświetlonym a zacienionym, wzmocnioną, żeby było je widać.
 - Ziarna gradu na ziemi mają 1–2 cm, z daleka zostaje średnia barwa. Rosną i topnieją szybciej niż w naturze.
+
+## Wiry i cyklon
+
+- Rozmiary z natury: wir pyłowy ma 7–16 m średnicy i do 520 m wysokości, trąba 30–50 m przy ziemi, tornado 240–340 m i wiatr 270–340 km/h.
+  Lej tornada to wzór z szumem, a nie symulacja powietrza.
+- Obrót w lewo (półkula północna); wiry pyłowe kręcą się w obie strony, jak w naturze.
+- Cyklon ma oko ok. 36 km, ścianę oka do 15 km i pasma do ok. 350 km. Przechodzi kilkadziesiąt razy szybciej niż prawdziwy, żeby oko
+  dotarło nad kamerę w kilka minut. Cyklon tropikalny rodzi się nad ciepłym oceanem i na lądzie szybko słabnie; tu tego nie liczymy.
 
 ## Test bez karty graficznej
 

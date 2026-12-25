@@ -20,6 +20,8 @@ export const uOp = v2(), uOt = v2(), uTe = uniform(0), uEj = uniform(1), uMk = u
 export const uJk = uniform(0), uJo = v3(), uJw = v3(1, 1, 1), uJq = v3(1, 1, 1), uLa = v4();
 /* zamarzanie i ślady: temperatura nad jeziorem, szron, szklista powłoka, lód kałuż; średnia z doby i sople; wysychanie, grad na ziemi, zacieki, ślady deszczu na piasku; promienie (siła, gęstość), padający grad, promienie w jaskini; halo */
 export const uZi = v4(9), uZm = v2(9), uSl = v4(1), uGr = v4(), uHl = uniform(0);
+/* wiry: trzy naraz (opis pól w narzedzia/wiry.mjs), liczba; cyklon: środek, kąt obrotu, siła */
+export const uWn = v2(), [uWa0, uWa1, uWa2, uWb0, uWb1, uWb2, uWc0, uWc1, uWc2, uWe0, uWe1, uWe2] = Array.from({ length: 12 }, () => v4(0, 0, 0, 1)), uCy = v4();
 /* ekspozycja liczona i trzymana na karcie */
 export const bufEx = instancedArray(1, 'float'), uEx = storage(bufEx.value, 'float', 1).toReadOnly().element(0);
 

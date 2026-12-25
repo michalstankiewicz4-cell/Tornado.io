@@ -1,5 +1,11 @@
 # Zmiany — Kraina wulkanu
 
+## 0.5.0 — 2026-12-25
+- Czwarta grupa miejsc „Wiry” i cztery nowe stany pogody: wiry pyłowe, trąba powietrzna, tornado, cyklon.
+- Leje są objętościowe, idą po ziemi, rosną i zanikają; nad wodą porywają wodę zamiast pyłu, przy tornadzie latają grudy ziemi.
+- Cyklon z okiem 36 km i ścianą do 15 km wysokości. Pogoda na dole zależy od odległości od środka.
+- Kamera może wznieść się na 60 km.
+
 ## 0.4.1 — 2026-12-25
 - Grad na mokrej ziemi jest biały (wcześniej przyciemniał go mokry grunt).
 

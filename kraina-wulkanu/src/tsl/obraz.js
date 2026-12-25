@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec3, floor, float, If, fract, sin, dot, length, cross, normalize, pow, smoothstep, add, bool, select, exp, mul, vec2, sqrt, sub, mix, step, max, min, vec4, ivec2, Loop, int, clamp, div, abs, acos, atan, asin, mat3 } from 'three/tsl';
-import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uMd, uCi, uO, uTm, uSc_f, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
+import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uMd, uCi, uO, uTm, uSc_f, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uWn, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
 import { ign, fb } from './szum.js';
 import { air, sunT, irr, phM } from './atmosfera.js';
 import { hs, H } from './kafelki.js';
@@ -141,7 +141,7 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 	} );
 
-	If( uCh.x.greaterThan( .01 ).or( uMg.x.greaterThan( 0. ) ).or( uGr.w.greaterThan( 0. ) ), () => {
+	If( uCh.x.greaterThan( .01 ).or( uMg.x.greaterThan( 0. ) ).or( uGr.w.greaterThan( 0. ) ).or( uWn.x.greaterThan( 0. ) ), () => {
 
 		const q = vec2( vec2( vUv.x, sub( 1., vUv.y ) ).mul( uVs ).sub( .5 ) ).toVar(), f = vec2( fract( q ) ).toVar();
 		const b = ivec2( floor( q ) ).toVar();

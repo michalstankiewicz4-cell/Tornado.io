@@ -1,9 +1,88 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec2, float, clamp, If, mul, smoothstep, mix, vec3, sub, add, max, exp, dot } from 'three/tsl';
-import { uWv, uD_l, uCh, uTm, uNz_l, uKs, uMg, uFr } from '../dane.js';
+import { Fn, float, mul, log, max, vec2, cos, sin, length, If, add, smoothstep, mix, clamp, sub, sqrt, vec3, exp, dot } from 'three/tsl';
+import { uCy, uD_l, uCh, uNz_l, uWv, uTm, uKs, uMg, uFr } from '../dane.js';
 
+
+export const cyU = /*@__PURE__*/ Fn( ( [ d, r ] ) => {
+
+	const a = float( uCy.z.negate().add( mul( 2.55, log( max( r, 5. ).div( 20. ) ) ) ) ).toVar();
+
+	return vec2( d.x.mul( cos( a ) ).sub( d.y.mul( sin( a ) ) ), d.x.mul( sin( a ) ).add( d.y.mul( cos( a ) ) ) );
+
+}, { d: 'vec2', r: 'float', return: 'vec2' } );
+
+export const cyK = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	const d = vec2( p.sub( uCy.xy ).mul( 1e-3 ) ).toVar();
+	const r = float( length( d ) ).toVar();
+
+	If( r.greaterThan( 400. ), () => {
+
+		return 0.;
+
+	} );
+
+	const u = vec2( cyU( d, r ) ).toVar();
+	const n = float( uD_l( u.div( 95. ), 6., 0. ).r ).toVar(), n2 = float( uD_l( u.yx.div( 31. ).add( .37 ), 6., 0. ).r ).toVar();
+	const c2 = float( u.x.mul( u.x ).sub( u.y.mul( u.y ) ).div( max( r.mul( r ), .01 ) ) ).toVar();
+	const bd = float( add( .5, mul( .5, c2 ) ) ).toVar();
+	const ew = float( smoothstep( 16., 21.5, r.add( mul( 3., n2.sub( .5 ) ) ) ) ).toVar();
+	const so = float( mix( 1., smoothstep( .24, .70, bd.mul( .75 ).add( mul( .55, n.sub( .35 ) ) ).add( mul( .18, n2.sub( .5 ) ) ) ), smoothstep( 38., 120., r ) ) ).toVar();
+
+	return clamp( ew.mul( so ).mul( sub( 1., smoothstep( 290., 390., r.add( mul( 60., n.sub( .5 ) ) ) ) ) ), 0., 1. );
+
+}, { p: 'vec2', return: 'float' } );
+
+export const cyD = /*@__PURE__*/ Fn( ( [ p, z, dt ] ) => {
+
+	const h = float( z.sub( uCh.z ).div( uCh.w.sub( uCh.z ) ) ).toVar();
+
+	If( h.lessThanEqual( 0. ).or( h.greaterThanEqual( 1. ) ), () => {
+
+		return 0.;
+
+	} );
+
+	const d = vec2( p.xy.sub( uCy.xy ) ).toVar();
+	const r = float( length( d ).mul( 1e-3 ) ).toVar();
+	const re = float( max( r.sub( mul( 11., h ).mul( sqrt( h ) ) ), .1 ) ).toVar();
+	const k = float( cyK( uCy.xy.add( d.mul( re.div( max( r, .1 ) ) ) ) ) ).toVar();
+
+	If( k.lessThanEqual( 0. ), () => {
+
+		return 0.;
+
+	} );
+
+	const ht = float( mix( 1., .66, smoothstep( 26., 150., r ) ).mul( add( .72, mul( .28, k ) ) ) ).toVar();
+	const u = vec2( cyU( d.mul( 1e-3 ), r ) ).toVar();
+	const n0 = float( uNz_l( vec3( u.div( 47. ), z.div( 21000. ) ), 0. ).r ).toVar();
+	const n = float( uNz_l( vec3( u.div( 17. ).add( n0.mul( .35 ) ), z.div( 11000. ) ), 0. ).r ).toVar();
+
+	If( dt.greaterThan( .02 ), () => {
+
+		n.assign( n.mul( .55 ).add( n0.mul( .25 ) ).add( mul( .20, mix( .56, uNz_l( vec3( d.yx.div( 3900. ).add( n0 ), z.div( 3900. ) ), 0. ).r, dt ) ) ) );
+
+	} ).Else( () => {
+
+		n.assign( n.mul( .55 ).add( n0.mul( .25 ) ).add( .112 ) );
+
+	} );
+
+	n.assign( mix( n, .62, mul( .45, smoothstep( .55, .95, h.div( ht ) ) ).mul( smoothstep( 26., 60., r ) ) ) );
+	const s = float( smoothstep( 0., .45, k ).mul( smoothstep( 0., .05, h ) ).mul( smoothstep( ht, ht.sub( .24 ), h ) ) ).toVar();
+
+	return smoothstep( 0., .42, s.sub( sub( 1., n ).mul( 1.05 ) ) ).mul( add( .6, mul( .4, h ) ) ).mul( uCh.y );
+
+}, { p: 'vec3', z: 'float', dt: 'float', return: 'float' } );
 
 export const chK = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	If( uCy.w.greaterThan( .5 ), () => {
+
+		return cyK( p );
+
+	} );
 
 	const q = vec2( p.sub( uWv ).div( 52000. ) ).toVar();
 	const a = float( uD_l( q, 6., 0. ).r ).toVar(), b = float( uD_l( vec2( q.y, q.x.negate() ).mul( 3.3 ).add( uWv.mul( .0000040 ) ).add( .31 ), 6., 0. ).r ).toVar();
@@ -14,6 +93,12 @@ export const chK = /*@__PURE__*/ Fn( ( [ p ] ) => {
 }, { p: 'vec2', return: 'float' } );
 
 export const chD = /*@__PURE__*/ Fn( ( [ p, z, dt ] ) => {
+
+	If( uCy.w.greaterThan( .5 ), () => {
+
+		return cyD( p, z, dt );
+
+	} );
 
 	const h = float( z.sub( uCh.z ).div( uCh.w.sub( uCh.z ) ) ).toVar();
 
