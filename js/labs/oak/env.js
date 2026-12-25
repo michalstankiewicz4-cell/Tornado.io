@@ -1,6 +1,5 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, R, V3, clamp, cyl, depthMat, height, instGeo, merge, paint, patch, scene, seed, shadowOnly, sst, surf } from './core.js';
+import * as THREE from '../../../vendor/three/three.module.js';
+import { mergeGeometries, C, R, V3, clamp, cyl, depthMat, height, instGeo, merge, paint, patch, scene, seed, shadowOnly, sst, surf } from './core.js';
 
 /* ============================================================
    2. ŁĄKA: teren, trawa, kwiaty, odległy las. Wszystko reaguje na porę roku.

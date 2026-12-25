@@ -28,6 +28,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
   - Biologia (wzrost roślin rok po roku: dąb, lagerstremia, brzoza, wierzba płacząca, dzika róża; rośliny zielne w sezonie:
     słonecznik, pszenica, tulipan, oset, życica; pory roku, kwitnienie, owoce, opadanie liści, przycinanie dębu
     i lagerstremii): `labs/biology.html`
+  - Dąb z symulacji (wygląd pokazu „Dąb”, drzewo z danych Biologii, od żołędzia do 70 lat): `labs/oak.html`
   - Genetyka (rośliny z jednego DNA — geny pokroju, liścia, kory, kwiatu, kolców i pór roku od różnych gatunków,
     losowanie genów): `labs/genetics.html`
   - Kuźnia (stal z pierwiastków, kucie, damast, hartowanie, róg kowadła, szlifierka, ocena wyrobu): `labs/forge.html`

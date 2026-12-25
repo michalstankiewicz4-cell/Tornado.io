@@ -118,6 +118,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   wierzba) albo `herb`.
   Pędy zwisające i łukowate (wierzba, róża): pole gatunku `weep` w `grow.js` (grawitropizm wzdłuż pędu). Kwiaty
   i owoce drzew i krzewów na krótkich pędach: pole `bloom` (części z `HERB_FLOWER`).
+- Dąb z symulacji (2026-12-25): `labs/oak.html` (`js/labs/oak/`, opis `docs/labs/oak.md`) — wygląd z `pokazy/dab/`, drzewo z GrowKit (gatunek `OAK`)
+  liczone w `oak-worker.js`. Kształt, grubości, liście i fenologia tylko z danych; w tym folderze zmienia się wyłącznie wygląd. Jeszcze nierozbite na
+  wspólne części (właściciel). Po zmianie w `grow.js` albo `mesh.js` (miejsca liści) sprawdzić też tę stronę.
 - Laboratorium genetyczne (2026-12-16): `labs/genetics.html` — ta sama strona co biologia (`biology.js`, tryb
   `data-mode="genetics"`), DNA `js/models/plants/growkit/dna.js` (geny = allele gatunków, `fromDNA` składa gatunek),
   opis `docs/labs/genetics.md`. Nic spoza repertuaru: gen bierze pola dawcy bez zmian, bez wartości pośrednich.

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pl" data-own-pl>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Dąb z symulacji — 70 lat wzrostu na łące | Tornado.io</title>
+<meta name="description" content="Tornado.io: dąb szypułkowy na łące, od żołędzia do 70 lat. Każda gałąź i każdy liść pochodzą z symulacji wzrostu z danymi z literatury, a wygląd z pokazu „Dąb”: kora liczona dla każdego piksela, pory roku, śnieg, światło.">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/oak.css">
+</head>
+<!-- Dąb z symulacji (js/labs/oak/): wygląd z pokazy/dab, drzewo z GrowKit (js/models/plants/growkit/) liczone w oak-worker.js. -->
+<body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="An oak from the acorn…">Dąb od żołędzia…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"><canvas id="c" aria-label="Animacja 3D dębu rosnącego od żołędzia do siedemdziesięciu lat"></canvas></div>
+<div class="bar">
+  <button type="button" id="film" data-en="Film">Film</button>
+  <button type="button" id="pau">⏸ Pauza</button>
+  <button type="button" id="zero" data-en="From the acorn">Od żołędzia</button>
+  <label class="age"><span data-en="Age">Wiek</span> <input type="range" id="time" min="0" max="1000" step="1"><output id="age"></output></label>
+  <select id="viewSel" aria-label="Widok"><option value="drzewo" data-en="Whole tree">Całe drzewo</option><option value="korona" data-en="Under the crown">Pod koroną</option><option value="pien" data-en="Bark up close">Kora z bliska</option></select>
+  <select id="sea" aria-label="Pora roku"><option value="auto" data-en="Seasons pass">Pory roku płyną</option><option value="wiosna" data-en="Spring">Wiosna</option><option value="lato" data-en="Summer">Lato</option><option value="jesien" data-en="Autumn">Jesień</option><option value="zima" data-en="Winter">Zima</option></select>
+  <span class="sp"></span>
+  <button type="button" id="snd" data-en="Sound">Dźwięk</button>
+  <button type="button" id="full" data-en="Full screen">Pełny ekran</button>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Oak from the simulation">Dąb z symulacji</h2>
+  <p class="stdText" data-en="A pedunculate oak (Quercus robur) on a meadow, from the acorn to 70 years. The shape, the thickness of the branches, the dead ones and every single leaf come from the growth simulation of the biology lab. The bark, the light and the meadow come from the “Oak” show.">Dąb szypułkowy (Quercus robur) na łące, od żołędzia do 70 lat. Kształt, grubość gałęzi, usychanie i każdy liść pochodzą z symulacji wzrostu z laboratorium biologicznego. Kora, światło i łąka pochodzą z pokazu „Dąb”.</p>
+  <h3 id="stage" role="status"></h3>
+  <p class="note" id="desc"></p>
+  <dl class="oakStats">
+    <dt data-en="Height">Wysokość</dt><dd id="hgt"></dd>
+    <dt data-en="Trunk girth at 1.3 m">Obwód pnia na 1,3 m</dt><dd id="cir"></dd>
+    <dt data-en="Diameter at 1.3 m">Pierśnica</dt><dd id="dbh"></dd>
+    <dt data-en="Crown width">Szerokość korony</dt><dd id="crn"></dd>
+    <dt data-en="Leaves this year">Liście w tym roku</dt><dd id="lvs"></dd>
+    <dt data-en="Living shoot segments">Żywe odcinki pędów</dt><dd id="shs"></dd>
+    <dt data-en="Month">Miesiąc</dt><dd id="mon"></dd>
+  </dl>
+  <p class="note" id="note"></p>
+</aside>
+<aside class="panel" data-window="time" data-title="Time" data-title-pl="Czas" data-side="left">
+  <div class="row"><span data-en="Speed">Tempo</span><input type="range" id="speed" min="0" max="1000" step="1" aria-label="Tempo"></div>
+  <div class="btns oakSpeed"><button type="button" id="slower" aria-label="Wolniej">−</button><output id="sv"></output><button type="button" id="faster" aria-label="Szybciej">+</button></div>
+  <p class="note" data-en="Space — pause, arrows — slower and faster, F — full screen. Drag — turn, wheel — closer.">Spacja — pauza, strzałki — wolniej i szybciej, F — pełny ekran. Przeciągnij — obrót, kółko — bliżej.</p>
+</aside>
+<aside class="panel" data-window="image" data-title="Image" data-title-pl="Obraz" data-side="right">
+  <div class="row"><span data-en="Quality">Jakość</span><select id="q"><option value="auto">Auto</option><option value="high" data-en="High">Wysoka</option><option value="ultra">Ultra</option></select></div>
+</aside>
+<aside class="panel" data-std="perf"><div class="stats" id="stats"></div></aside>
+<div class="foot"><span id="fps"></span><span class="sp"></span><span>Tornado.io</span></div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/oak/app.js"></script>
+</body>
+</html>

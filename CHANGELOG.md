@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.141.0 — 2026-12-25
+- **Dąb z symulacji** (`labs/oak.html`, prośba właściciela): druga wersja pokazu „Dąb”. Wygląd (kora, światło, łąka, pory roku) zostaje, a drzewo pochodzi
+  z danych laboratorium biologicznego: układ i grubość gałęzi, usychanie, każdy liść osobno, fenologia, suche liście na młodym dębie zimą.
+  Od żołędzia do 70 lat, w naszym UI. Na globie w Rogalinie. Pokaz „Dąb” bez zmian. Opis: `docs/labs/oak.md`.
+
 ## 0.140.1 — 2026-12-25
 - „Pikselowy spacer”: w 0.140.0 trafiła tu starsza kopia. Teraz jest aktualna wersja artefaktu: kamera idzie za bohaterem albo stoi (przycisk
   „Zablokuj kamerę”), większa łąka z lasem dookoła, „Przetestuj animację” pokazuje klatki z arkusza w grze.

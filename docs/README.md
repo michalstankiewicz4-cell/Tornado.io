@@ -49,6 +49,7 @@ Układ folderów jest taki jak w kodzie.
 | [labs/rocks.md](labs/rocks.md) | Skały i minerały |
 | [labs/terrarium.md](labs/terrarium.md) | Terrarium w słoiku |
 | [labs/biology.md](labs/biology.md) | Biologia |
+| [labs/oak.md](labs/oak.md) | Dąb z symulacji (wygląd pokazu, drzewo z danych Biologii) |
 | [labs/genetics.md](labs/genetics.md) | Genetyka roślin |
 | [labs/animal-genetics.md](labs/animal-genetics.md) | Genetyka zwierząt |
 | [labs/chemistry.md](labs/chemistry.md) | Chemia |

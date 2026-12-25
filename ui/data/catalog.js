@@ -556,6 +556,26 @@ window.GameLabCatalog =
       "art": { "bg": ["#1d2a16", "#0a0f08"], "svg": "<path d=\"M100 100v-34M100 74l-18-16M100 66l16-14M82 58l-12-6M116 52l12-8M100 66v-18\" stroke=\"#8a6a4a\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"40\" r=\"16\" fill=\"#8fd45e\" opacity=\".85\"/><circle cx=\"74\" cy=\"50\" r=\"12\" fill=\"#6fb84a\" opacity=\".85\"/><circle cx=\"128\" cy=\"44\" r=\"13\" fill=\"#7cc552\" opacity=\".85\"/><rect x=\"40\" y=\"100\" width=\"120\" height=\"3\" fill=\"#e0b04a\" opacity=\".6\"/>" }
     },
     {
+      "file": "labs/oak.html",
+      "cat": "life",
+      "name": "Oak from the simulation",
+      "namePl": "Dąb z symulacji",
+      "doc": "docs/labs/oak.md",
+      "desc": "An oak on a meadow from the acorn to 70 years: every branch and every leaf comes from the growth simulation of the biology lab, the look from the “Oak” show. Seasons, falling leaves, snow, bark drawn for every pixel.",
+      "descPl": "Dąb na łące od żołędzia do 70 lat: każda gałąź i każdy liść pochodzą z symulacji wzrostu z laboratorium biologicznego, a wygląd z pokazu „Dąb”. Pory roku, opadanie liści, śnieg, kora liczona dla każdego piksela.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["dąb", "drzewo", "wzrost", "żołądź", "pory roku", "kora", "liście"],
+      "saved": ["tornado.oak."],
+      "art": {
+        "bg": [
+          "#d9a866",
+          "#4a3a22"
+        ],
+        "svg": "<path d=\"M92 104Q98 80 94 56H108Q104 80 112 104Z\" fill=\"#4e3a28\"/><circle cx=\"100\" cy=\"38\" r=\"26\" fill=\"#7a8a34\"/><circle cx=\"72\" cy=\"50\" r=\"18\" fill=\"#a8802c\"/><circle cx=\"130\" cy=\"48\" r=\"19\" fill=\"#93852f\"/><ellipse cx=\"156\" cy=\"94\" rx=\"7\" ry=\"9\" fill=\"#a8683a\"/><path d=\"M147 89Q156 78 165 89Z\" fill=\"#5c4228\"/>"
+      }
+    },
+    {
       "file": "labs/genetics.html",
       "cat": "life",
       "group": "biology",
