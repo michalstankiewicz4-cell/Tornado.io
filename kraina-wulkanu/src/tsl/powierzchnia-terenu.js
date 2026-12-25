@@ -126,6 +126,19 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 
 	} );
 
+	If( uMk.greaterThan( .01 ), () => {
+
+		const n0 = vec3( nrmOf( nm ) ).toVar();
+		const s0 = float( length( n0.xy ).div( n0.z ) ).toVar();
+		pd.assign( smoothstep( .055, .012, s0 ).mul( smoothstep( .55, .64, fb( P.xy.div( 31. ) ).mul( .6 ).add( fb( P.xy.div( 7. ) ).mul( .4 ).mul( sub( 1., smoothstep( .5, 3., fp ) ) ) ).add( mul( .2, smoothstep( .5, 3., fp ) ) ).add( mul( .16, uMk.sub( .6 ) ) ) ) ).mul( smoothstep( .35, .8, uMk ) ).mul( sub( 1., smoothstep( .02, .2, dune( P.xy ) ) ) ) );
+		pd.mulAssign( sub( 1., m.get( 'snow' ) ) );
+		m.get( 'a' ).mulAssign( mix( 1., .56, wm.mul( sub( 1., m.get( 'snow' ) ) ).mul( sub( 1., mul( .5, smoothstep( .3, .9, s0 ) ) ) ) ) );
+		m.get( 'a' ).assign( mix( m.get( 'a' ), m.get( 'a' ).mul( .55 ), pd ) );
+		m.get( 'wet' ).assign( max( m.get( 'wet' ), max( pd, mul( .35, wm ).mul( sub( 1., m.get( 'snow' ) ) ) ) ) );
+		m.get( 'n' ).assign( normalize( mix( m.get( 'n' ), vec3( 0., 0., 1. ), pd.mul( .96 ) ) ) );
+
+	} );
+
 	If( uSl.y.greaterThan( .004 ).and( om.lessThanEqual( 0. ).or( bl.y.greaterThan( 0. ) ) ), () => {
 
 		const gk = float( uSl.y.mul( smoothstep( 1.2, .5, length( nrmOf( nm ).xy ).div( nrmOf( nm ).z ) ) ).mul( add( .55, mul( .9, fb( P.xy.div( 2.3 ) ) ) ) ) ).toVar();
@@ -159,19 +172,6 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		m.get( 'a' ).assign( mix( m.get( 'a' ), vec3( .74, .79, .83 ), co.mul( .94 ) ) );
 		m.get( 'n' ).assign( normalize( mix( m.get( 'n' ), normalize( vec3( g, sqrt( max( sub( 1., dot( g, g ) ), .05 ) ) ) ), cv_.mul( nr ) ) ) );
 		m.get( 'wet' ).assign( max( m.get( 'wet' ), co.mul( .5 ) ) );
-
-	} );
-
-	If( uMk.greaterThan( .01 ), () => {
-
-		const n0 = vec3( nrmOf( nm ) ).toVar();
-		const s0 = float( length( n0.xy ).div( n0.z ) ).toVar();
-		pd.assign( smoothstep( .055, .012, s0 ).mul( smoothstep( .55, .64, fb( P.xy.div( 31. ) ).mul( .6 ).add( fb( P.xy.div( 7. ) ).mul( .4 ).mul( sub( 1., smoothstep( .5, 3., fp ) ) ) ).add( mul( .2, smoothstep( .5, 3., fp ) ) ).add( mul( .16, uMk.sub( .6 ) ) ) ) ).mul( smoothstep( .35, .8, uMk ) ).mul( sub( 1., smoothstep( .02, .2, dune( P.xy ) ) ) ) );
-		pd.mulAssign( sub( 1., m.get( 'snow' ) ) );
-		m.get( 'a' ).mulAssign( mix( 1., .56, wm.mul( sub( 1., m.get( 'snow' ) ) ).mul( sub( 1., mul( .5, smoothstep( .3, .9, s0 ) ) ) ) ) );
-		m.get( 'a' ).assign( mix( m.get( 'a' ), m.get( 'a' ).mul( .55 ), pd ) );
-		m.get( 'wet' ).assign( max( m.get( 'wet' ), max( pd, mul( .35, wm ).mul( sub( 1., m.get( 'snow' ) ) ) ) ) );
-		m.get( 'n' ).assign( normalize( mix( m.get( 'n' ), vec3( 0., 0., 1. ), pd.mul( .96 ) ) ) );
 
 	} );
 

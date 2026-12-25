@@ -1,5 +1,8 @@
 # Zmiany — Kraina wulkanu
 
+## 0.4.1 — 2026-12-25
+- Grad na mokrej ziemi jest biały (wcześniej przyciemniał go mokry grunt).
+
 ## 0.4.0 — 2026-12-25
 - Promienie światła: udział oświetlonego powietrza na drodze wzroku, z cieniem chmur, gór i słupa popiołu; w zapadlisku snop światła przez otwór.
 - Halo 22° i słońca poboczne. Nowe stany pogody: „Welon chmur, halo” i „Grad”.
