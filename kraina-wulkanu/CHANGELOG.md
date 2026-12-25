@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.9.0 — 2026-12-25
+- Rozpadlina: ziemia rozerwana na dwie części, kręta, z osypanymi brzegami i odnogami, głęboka na ok. 35 m. Można do niej wlecieć.
+- Spękana sucha ziemia: dno wyschniętego jeziorka, płyty ok. pół metra i szczeliny głębokie na 16 cm.
+- Trzy nowe miejsca w grupie „Osobliwości”: Rozpadlina, W przepaści, Spękana ziemia.
+
 ## 0.8.0 — 2026-12-25
 - Morze na południu krainy: szósta grupa miejsc „Morze” (plaża, przybój, klif, fale o skały, ujście rzeki, cisza, sztorm, orkan).
 - Fale w prawdziwej skali z widma, od ciszy po orkan; lista „Stan morza” albo stan według pogody. Nowa pogoda „Sztorm”.

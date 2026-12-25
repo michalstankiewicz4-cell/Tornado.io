@@ -4,6 +4,7 @@ import { uO, uK_l, uN_l, uBi_l, hL, uMz, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s
 import { inn, iu, nrmOf, VO, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
 import { pgM, usQ, usI, usT, usH, usB } from './rzezba.js';
+import { spM, rzQ } from './rozpad.js';
 import { osM } from './osobliwosci.js';
 import { tZ } from './slady.js';
 import { sunT, irr, PI } from './atmosfera.js';
@@ -103,6 +104,13 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	} );
 
 	den.mulAssign( sub( 1., mul( .8, pgM( p ) ) ) );
+
+	If( spM( p ).greaterThan( .02 ).or( rzQ( p ).x.lessThan( 1.5 ) ), () => {
+
+		return r_;
+
+	} );
+
 	const uq = vec4( usQ( p ) ).toVar();
 	const ui = bool( usI( uq ) ).toVar();
 

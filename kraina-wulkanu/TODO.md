@@ -5,17 +5,11 @@ na tę listę, dojdzie osobno.
 
 ## Do zrobienia
 
-### 5. Rozpadlina i spękana ziemia (zlecenie z 2026-12-25, następne w kolejności)
-
-- [ ] Rozpadlina: teren rozerwany na dwie części, między nimi ciemna przepaść; brzegi osypane, linia kręta, dalej zwęża się do pęknięcia
-      (według zdjęcia właściciela). To osobna forma obok uskoku, który zostaje
-- [ ] Spękana sucha ziemia z prawdziwą głębokością szczelin (dziś pęknięcia są tylko rysunkiem w błocie i na północnej równinie)
-
 ### 6. Rzeki i wodospady (zlecenie z 2026-12-25)
 
 - [ ] Źródło, strumyk, dopływy
 - [ ] Rwąca rzeka
-- [ ] Delta rzeki u ujścia
+- [ ] Delta rzeki u ujścia do morza (ujście już jest, na razie jednym korytem)
 - [ ] Małe wodospady
 - [ ] Wielki wodospad
 
@@ -53,6 +47,10 @@ na tę listę, dojdzie osobno.
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Rozpadlina i spękana ziemia (2026-12-25)
+- [x] Rozpadlina: teren rozerwany na dwie części z przepaścią i odnogami, kamera może wlecieć do środka
+- [x] Spękana sucha ziemia z prawdziwą głębokością szczelin
 
 ### Morze (2026-12-25)
 - [x] Fale z widma w prawdziwej skali: cisza, lekka fala, morze wzburzone, sztorm, orkan, albo według wiatru z pogody

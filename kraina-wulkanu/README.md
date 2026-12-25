@@ -28,6 +28,7 @@ np. `py -m http.server` w tym folderze.
 | `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
+| `src/rozpad-dane.js` | rozpadlina i spękana ziemia: położenie i wymiary |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
@@ -127,6 +128,13 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Linia jest łamana w czterech skalach, od 430 m do 6,5 m. Z bliska krawędź liczy wzór: ściana z warstwami, pod nią usypisko (do nachylenia
   ok. 33°) z głazami. **Wzory linii i przekroju są w trzech miejscach: `rzezba.py`, `narzedzia/rzezba.mjs` (karta), `src/osobliwosci.js`
   (kamera). Zmieniać razem.** Dalej niż ok. 1 km widać samą mapę 12 m.
+
+## Rozpadlina i spękana ziemia
+
+- Obie formy są węższe niż oczko mapy (12 m), więc nie ma ich w mapach: liczy je wzór na karcie (`narzedzia/rozpadlina.mjs`) i drugi raz
+  dla kamery (`src/osobliwosci.js`). Położenie i wymiary: `src/rozpad-dane.js`. Wzory zmieniać w obu miejscach.
+- Rozpadlina ma 2,6 km, do kilkunastu metrów szerokości i do ok. 35 m głębokości; to pęknięcie w miękkim gruncie, a nie w skale.
+- Szczeliny spękanej ziemi nie są siatką: promień wzroku idzie w głąb powierzchni (parallax), dlatego brzegi płyt zasłaniają dno.
 
 ## Morze
 

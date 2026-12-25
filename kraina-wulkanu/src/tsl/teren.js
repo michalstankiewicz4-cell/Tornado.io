@@ -3,6 +3,7 @@ import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs
 import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uO, uRg, uN_l, uK_l, uD_l, hL } from '../dane.js';
 import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
+import { rzH } from './rozpad.js';
 
 
 export const SZ = float( 49152. );
@@ -162,6 +163,8 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 			z.assign( mix( z, usH( p, uq, usB( p, uq ) ), ud ) );
 
 		} );
+
+		z.addAssign( rzH( p ).mul( ud ) );
 
 	} );
 
