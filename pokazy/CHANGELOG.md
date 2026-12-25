@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-25
+
+- „Pikselowy spacer”: nowy pokaz w jednym pliku.
+
 ## 2026-12-24
 
 - Dziewięć pokazów przeniesionych z artefaktów i podzielonych na pliki. Obraz porównany z oryginałami w wybranych chwilach: bez różnic.

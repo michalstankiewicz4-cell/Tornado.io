@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Pikselowy spacer</title>
+<meta name="claude:search" content="Pikselowa postać na łące widzianej ukośnie z góry. Lewy przycisk myszy prowadzi bohatera we wskazane miejsce, prawy wykonuje zamach mieczem. Panele zmieniają cienie, wielkość i piksele, a generator tworzy przezroczysty arkusz PNG z animacjami w 4, 8, 12 lub 16 kierunkach. Pixel art character demo, sprite sheet generator, top-down RPG.">
+<meta name="description" content="Mały pikselowy człowiek widziany ukośnie z góry idzie po trawie tam, gdzie klikniesz. Kamera stoi, Słońce świeci z góry od lewej pod kątem 45 stopni. Materiały i światło liczone metodą PBR w WebGL 2.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#4d7a2c}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:pointer}
+#h{position:fixed;inset-inline:16px;inset-block-end:18px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:9px 16px;box-sizing:border-box;background:#16210fe0;color:#f3f6e4;font:600 16px/1.35 ui-monospace,Consolas,Menlo,monospace;text-align:center;pointer-events:none;transition:opacity .5s}
+#h.off{opacity:0}
+#go{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content;min-height:52px;padding:14px 30px;border:0;border-radius:0;background:#16210ff5;color:#f3f6e4;font:600 20px/1.2 ui-monospace,Consolas,Menlo,monospace;cursor:pointer}
+#go:hover,#re:hover,#my:hover{background:#2b3f1c}#go:disabled{cursor:progress}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+details{position:fixed;inset-block-start:12px;inset-inline-end:12px;width:min(300px,calc(100vw - 24px));box-sizing:border-box;background:#16210fe8;color:#f3f6e4;font:600 14px/1.35 ui-monospace,Consolas,Menlo,monospace}
+summary{padding:12px 14px;cursor:pointer}
+details:not([open]){width:auto}
+.o{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;min-height:40px;padding:5px 14px;box-sizing:border-box;cursor:pointer}
+.o output{color:#ffe08a}
+.o input[type=range]{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:#ffd257;cursor:pointer}
+.o input[type=checkbox]{appearance:none;width:44px;height:24px;margin:0;background:#4b5a3d;cursor:pointer;position:relative}
+.o input[type=checkbox]::after{content:"";position:absolute;inset-block:4px;inset-inline-start:4px;width:16px;background:#f3f6e4}
+.o input[type=checkbox]:checked{background:#c98a1c}.o input[type=checkbox]:checked::after{inset-inline-start:24px}
+#re,#my{display:block;width:100%;min-height:42px;margin:0;border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}
+.r{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px 14px}
+.o i,.b i{position:absolute;inset-inline-end:calc(100% + 10px);inset-block-start:0;z-index:2;width:230px;box-sizing:border-box;padding:9px 12px;background:#fff6d8f7;color:#231c08;font-style:normal;font-weight:500;font-size:13.5px;pointer-events:none;display:none}
+.o:hover i,.o:focus-within:has(:focus-visible) i,.b:hover i,.b:has(:focus-visible) i{display:block}
+#ex{inset-block:auto 12px;inset-inline:12px auto}
+#ex .o i,#ex .b i{inset-inline:calc(100% + 10px) auto}
+#ex fieldset{margin:0;padding:6px 14px 8px;border:0;position:relative}#ex legend{padding:0 0 6px}
+.c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.c label,.c button{position:relative;display:grid;place-items:center;min-height:36px;border:1px solid #f3f6e455;background:none;color:inherit;font:inherit;cursor:pointer}
+.c input[type]{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.c label:has(:checked){background:#c98a1c;border-color:#c98a1c}.c label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.w{width:100%;min-height:44px;border:0;background:#ffd257;color:#231c08;font:inherit;cursor:pointer}.w:hover{background:#ffe08a}.w:disabled{background:#8d8a72;cursor:progress}
+#il{grid-template-columns:repeat(4,1fr)}#ki.k5{grid-template-columns:repeat(5,1fr);gap:5px}#ki.k5 label,#ki.k5 button{min-height:29px}#ki span{display:block;line-height:1}
+fieldset.o{display:block;cursor:auto}#g1{grid-template-columns:1fr}
+#kl{position:fixed;inset-block-start:12px;inset-inline-start:12px;display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0;padding:10px 14px;background:#16210fe8;color:#f3f6e4;font:600 14px/1.35 ui-monospace,Consolas,Menlo,monospace;pointer-events:none}
+#kl[hidden]{display:none}#kl dt{color:#ffe08a}#kl dd{margin:0}
+dialog{width:min(1200px,calc(100vw - 32px));max-height:calc(100vh - 32px);box-sizing:border-box;padding:18px;border:0;background:#16210ff7;color:#f3f6e4;font:500 14px/1.5 ui-monospace,Consolas,Menlo,monospace}
+dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:20px;line-height:1.2}
+#sv{overflow:auto;max-height:58vh;background:repeating-conic-gradient(#ffffff 0 25%,#d9dccf 0 50%) 0 0/20px 20px}#sv img{display:block;max-width:100%;margin:auto;image-rendering:pixelated}
+#dt{margin:10px 0 14px;white-space:pre-line;overflow-wrap:anywhere}.t{display:flex;flex-wrap:wrap;gap:10px}.t button{width:auto;min-width:130px;padding:0 20px;min-height:44px}
+#ds:not(:empty){margin-block-start:12px;color:#ffe08a}
+#cl{border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}
+@media(max-width:640px){#kl:has(~#ex[open]),body:has(#pn[open]) #kl{display:none}}
+@media(pointer:coarse){#kl{display:none}}
+@media(max-height:680px) and (min-width:641px){body:has(#ex[open]) #kl{inset-inline-start:324px}}
+@media(max-height:600px){details{max-height:calc(100vh - 24px);overflow:auto}}
+@media(max-width:600px){#ex .o i,#ex .b i{inset-inline:14px;inset-block:auto 100%}.o i,.b i{inset-inline:14px;width:auto;inset-block-start:100%}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Pikselowy człowiek na łące. Kliknij trawę, a podejdzie w to miejsce. Prawy przycisk myszy to zamach mieczem."></canvas>
+<button id="go">Uruchom</button>
+<details id="pn" hidden open><summary>Ustawienia</summary>
+<label class="o"><span>Animacja tła</span><input type="checkbox" id="o0" aria-describedby="t0"><i id="t0" role="tooltip">Włącza i wyłącza ruch trawy i kwiatów na wietrze. Bohater rusza się dalej.</i></label>
+<label class="o"><span>Cienie otoczenia</span><input type="checkbox" id="o1" checked aria-describedby="t1"><i id="t1" role="tooltip">Włącza i wyłącza wszystkie cienie oprócz cienia bohatera: drzew, krzaków i płotu.</i></label>
+<label class="o"><span>Cień bohatera</span><input type="checkbox" id="o2" checked aria-describedby="t2"><i id="t2" role="tooltip">Włącza i wyłącza cień, który bohater rzuca na trawę.</i></label>
+<label class="o"><span>Wielkość bohatera</span><output id="v3" for="o3"></output><input type="range" id="o3" min="50" max="250" step="5" value="100" aria-describedby="t3"><i id="t3" role="tooltip">Zmienia tylko bohatera, otoczenie zostaje takie samo. Większy robi dłuższe kroki, więc idzie szybciej.</i></label>
+<label class="o"><span>Piksele bohatera</span><output id="v4" for="o4"></output><input type="range" id="o4" min="1" max="8" step="1" aria-describedby="t4"><i id="t4" role="tooltip">Wielkość jednego kwadracika, z których składa się bohater, w pikselach ekranu. Mniej to więcej szczegółów, więcej to grubszy pixel art.</i></label>
+<label class="o"><span>Piksele całości</span><output id="v5" for="o5"></output><input type="range" id="o5" min="1" max="8" step="1" aria-describedby="t5"><i id="t5" role="tooltip">Wielkość kwadracików całego obrazu. Bohater zmienia się razem z resztą, potem możesz go ustawić osobno.</i></label>
+<div class="r"><div class="b"><button id="my" type="button" aria-describedby="t7">Twoje</button><i id="t7" role="tooltip">Te ustawienia chyba robią styl twojej gry</i></div>
+<div class="b"><button id="re" type="button" aria-describedby="t6">Przywróć</button><i id="t6" role="tooltip">Cofa wszystkie sześć ustawień do wartości początkowych.</i></div></div>
+</details>
+<dl id="kl" hidden><dt>PPM</dt><dd>atak</dd><dt>LPM</dt><dd>ruch</dd></dl>
+<details id="ex" hidden open><summary>Arkusz PNG</summary>
+<fieldset class="o"><legend>Animacja</legend><div class="c" id="an"><label><input type="checkbox" value="stoi">Stoi</label><label><input type="checkbox" value="idzie" checked>Idzie</label><label><input type="checkbox" value="atak">Atak</label></div><i role="tooltip">Możesz zaznaczyć kilka. Każda animacja w każdym kierunku to osobny wiersz arkusza.</i></fieldset>
+<fieldset class="o"><legend>Ilość kierunków</legend><div class="c" id="il"><label><input type="radio" name="il" value="4">4</label><label><input type="radio" name="il" value="8" checked>8</label><label><input type="radio" name="il" value="12">12</label><label><input type="radio" name="il" value="16">16</label></div><i role="tooltip">Na ile równych części dzielimy pełny obrót. Zmiana zaznacza od nowa wszystkie kierunki.</i></fieldset>
+<fieldset class="o"><legend>Kierunek</legend><div class="c" id="ki"></div><i role="tooltip">W którą stronę patrzy bohater. Środkowy przycisk zaznacza albo odznacza wszystkie.</i></fieldset>
+<label class="o"><span>Liczba klatek</span><output id="v6" for="o6">12</output><input type="range" id="o6" min="2" max="24" step="1" value="12" aria-describedby="t8"><i id="t8" role="tooltip">Ile klatek ma jedna animacja w jednym kierunku. Więcej to płynniejszy ruch i większy plik.</i></label>
+<div class="r" id="g1"><div class="b"><button class="w" id="ge" type="button" aria-describedby="t9">Generuj arkusz</button><i id="t9" role="tooltip">Rysuje samego bohatera na przezroczystym tle, w wielkości i pikselach z ustawień po prawej.</i></div></div>
+</details>
+<dialog id="dg" aria-labelledby="dh"><h2 id="dh">Arkusz gotowy</h2><div id="sv" tabindex="0"><img id="im" alt="Arkusz klatek animacji bohatera"></div><p id="dt"></p><div class="t"><button class="w" id="sa" type="button">Zapisz</button><button id="cl" type="button">Zamknij</button></div><div id="ds" role="status"></div></dialog>
+<p id="h" class="off" role="status"></p>
+
+<!-- Wspólne dla shaderów: kamera, Słońce, model światła PBR -->
+<script type="x-shader" id="common">#version 300 es
+precision highp float; precision highp int;
+uniform float S;                                     // pikseli na metr (dobrane do okna)
+const float PI=3.14159265;
+const float ST=.669131, CT=.743145;                  // kamera stoi i patrzy z góry pod kątem 42°
+const vec3 V=vec3(0.,ST,CT);                         // kierunek do kamery (X w prawo, Y w górę, Z do widza)
+const vec3 L=vec3(-.612372,.707107,.353553);         // kierunek do Słońca: z lewej, wysokość dokładnie 45°
+const vec3 SUN=vec3(1.,.925,.78)*1.42, SKY=vec3(.36,.52,.80)*.62, GND=vec3(.20,.27,.09)*.55;
+float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y); }
+float fb(vec2 p){ float a=0.,w=.5; for(int i=0;i<4;i++){ a+=w*vn(p); p=p*2.03+7.1; w*=.5; } return a; }
+vec3 env(vec3 r){ vec3 c=mix(vec3(.80,.88,.95),vec3(.26,.46,.86),smoothstep(0.,.8,r.y)); c=mix(vec3(.13,.19,.06),c,smoothstep(-.18,.12,r.y)); return c*.85; }
+/* Cook–Torrance: rozkład GGX, cienie Smitha, Fresnel Schlicka; rozproszenie Lamberta; niebo z przybliżenia Karisa */
+vec3 pbr(vec3 alb,float ro,float me,vec3 N,float sh,float ao,vec3 sss){
+  float nv=max(dot(N,V),.04),nl=dot(N,L); vec3 H=normalize(L+V); float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.),l=max(nl,0.);
+  float a=max(ro*ro,.02),a2=a*a,d=nh*nh*(a2-1.)+1.; vec3 F0=mix(vec3(.04),alb,me),F=F0+(1.-F0)*pow(1.-vh,5.);
+  float D=a2/(PI*d*d),k=(ro+1.)*(ro+1.)*.125,G=1./((nv*(1.-k)+k)*(l*(1.-k)+k)); vec3 dif=alb*(1.-me);
+  vec3 c=(dif*(1.-F)+PI*D*G*F*.25)*l*sh*SUN;
+  c+=dif*sss*SUN*mix(.35,1.,sh)*(max((nl+.5)/1.5,0.)-l)*.9;                  // światło rozchodzące się pod skórą i w listkach
+  c+=dif*mix(GND,SKY,N.y*.5+.5)*ao+dif*vec3(.16,.15,.12)*ao*max(N.x*.6+.2,0.); // niebo, trawa i odbicie z boku
+  vec4 q=ro*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float e=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;
+  return c+env(reflect(-V,N))*(F0*(-1.04*e+q.z)+1.04*e+q.w)*ao*mix(1.,.55,ro);
+}
+/* ograniczona paleta: 22 stopnie jasności, zaokrąglone odcienie */
+vec3 pal(vec3 c){ float y=dot(c,vec3(.30,.59,.11)),q=floor(y*22.+.5)/22.; vec3 h=floor(c/max(y,.004)*30.+.5)/30.; h=mix(vec3(dot(h,vec3(.30,.59,.11))),h,1.10); return clamp(h*max(q,.03),0.,1.); }
+vec3 tone(vec3 x){ x*=.98; x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); return pow(clamp(x,0.,1.),vec3(1./2.2)); }
+</script>
+
+<script type="x-shader" id="vs">#version 300 es
+void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }
+</script>
+
+<!-- Postać: bryły z pól odległości, materiał dla każdego piksela -->
+<script type="x-shader" id="body">
+uniform vec3 J[24]; uniform vec4 uC; uniform float uYaw,uBlink,uQ;     // uQ — pikseli bohatera na próbkę
+ uniform vec2 uFoot[2];
+/* J: 0 miednica 1 klatka 2 głowa | 3-6 prawa noga: biodro, kolano, kostka, – | 7-10 lewa | 11-14 prawa ręka: bark, łokieć, nadgarstek, dłoń | 15-18 lewa | 19-21 szalik | 22 torba | 23 kierunek ostrza (zero = bez miecza) */
+float seg(vec3 p,vec3 a,vec3 b){ vec3 d=b-a; return clamp(dot(p-a,d)/dot(d,d),0.,1.); }
+float cone(vec3 p,vec3 a,vec3 b,float r,float s){ float t=seg(p,a,b); return length(p-mix(a,b,t))-mix(r,s,t); }
+float ell(vec3 p,vec3 r){ float k=length(p/r),g=length(p/(r*r)); return k<1e-4?-min(r.x,r.y):k*(k-1.)/g; }
+float box(vec3 p,vec3 b,float r){ vec3 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
+float sU(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+float sI(float a,float b,float k){ return -sU(-a,-b,k); }
+/* materiały: 1 skóra 2 włosy 3 płaszcz 4 mosiądz 5 spodnie 6 but 7 podeszwa 8 sznurówka 9 szalik 10 torba 11 pasek torby 12 koszula 13 stal 14 oko 15 zegarek */
+vec2 R; void put(float d,float m){ if(d<R.x) R=vec2(d,m); }
+const float HS=1.34; vec3 hd(vec3 p){ vec3 h=(p-J[2])/HS+vec3(0,.10,0); h.xy=vec2(h.x*cos(uC.z)+h.y*sin(uC.z),-h.x*sin(uC.z)+h.y*cos(uC.z)); h.z*=.80; return h-vec3(0,.10,0); }   // układ głowy, obrót w szyi
+void pH(float d,float m){ put(d*HS,m); }
+float coat(vec3 p){ vec3 q=vec3(p.x,p.y,p.z*.69),a=J[0],b=J[1]; a.z=b.z=0.;
+  float d=cone(q,a+vec3(0,.02,0),b+vec3(0,-.02,0),.124,.132); d=sU(d,cone(p,J[11]+vec3(0,-.012,-.05),J[15]+vec3(0,-.012,.05),.066,.066),.09);
+  float sk=cone(q,a+vec3(-.005,.02,0),a+vec3(-.012,-.13,0),.124,.146); d=sU(d,sk,.05); return max(d,a.y-.155-p.y+.012*sin(p.x*26.+p.z*17.)); }
+void leg(vec3 p,int o,vec2 f){ vec3 h=J[o],k=J[o+1],a=J[o+2]; if(length(p-k)>.62) return; float t=seg(p,k,a);
+  float d=sU(cone(p,h,k,.088,.064),cone(p,k,a-(a-k)*.05,.063,.056),.03); d+=.0035*sin(p.y*95.+p.x*30.)*smoothstep(.13,.02,abs(length(p-k)-.05))+.003*sin(t*46.+p.z*30.)*smoothstep(.5,.9,t); put(d,5.);
+  put(max(cone(p,mix(k,a,.80),mix(k,a,.93),.066,.067),-(length(p-mix(k,a,.93))-.03)),5.5);           // podwinięta nogawka
+  vec3 q=p-a; q.xy=vec2(q.x*f.x+q.y*f.y,-q.x*f.y+q.y*f.x);                                            // układ stopy
+  float b=cone(q,vec3(-.012,.075,0),vec3(-.018,-.02,0),.049,.050); vec3 w=vec3(q.x,q.y,q.z*.92);
+  b=sU(b,cone(w,vec3(-.03,-.035,0),vec3(.105,-.048,0),.047,.036),.035); b=sU(b,ell(q-vec3(.135,-.050,0),vec3(.046,.034,.043)),.02); b=max(b,-q.y-.078); put(b,6.);
+  put(min(box(q-vec3(.052,-.080,0),vec3(.130,.010,.047),.008),box(q-vec3(-.036,-.088,0),vec3(.036,.014,.043),.006)),7.);
+  for(int i=0;i<4;i++){ float u=float(i)*.333; vec3 c=mix(vec3(.092,-.012,0),vec3(.031,.078,0),u); float s=(i&1)==0?1.:-1.; vec3 e=vec3(0,.006*s,.030);
+    put(cone(q,c-e,c+e,.0135,.0135),8.); }
+  vec3 bw=vec3(q.x,q.y,abs(q.z))-vec3(.050,.066,.0); put(cone(bw,vec3(0),vec3(.018,.016,.040),.010,.015),8.); put(cone(bw,vec3(0),vec3(.026,-.026,.022),.004,.004),8.); }
+void arm(vec3 p,int o,float side){ vec3 s=J[o],e=J[o+1],w=J[o+2],h=J[o+3]; if(length(p-e)>.52) return; float t=seg(p,e,w);
+  float d=sU(cone(p,s,e,.070,.055),cone(p,e,w,.055,.046),.03); d+=.0042*sin(length(p-e)*78.+p.z*20.)*smoothstep(.16,.02,length(p-e)); put(d,3.);
+  vec3 ax=normalize(w-e); put(max(cone(p,mix(e,w,.80),mix(e,w,.97),.051,.052),dot(p-mix(e,w,.97),ax)),3.5);   // mankiet
+  put(cone(p,mix(e,w,.98),w+ax*.012,.040,.038),12.);
+  vec3 fx=normalize(cross(vec3(0,0,1),ax)+1e-4); vec3 bt=mix(e,w,.88)+vec3(0,0,side*.046)-fx*.018; put(length(p-bt)-.021,4.); put(length(p-bt-ax*.055)-.021,4.);
+  if(side<0.){ vec3 q=p-w-ax*.004; put(max(abs(length(q-ax*dot(q,ax))-.040)-.004,abs(dot(q,ax))-.011),10.5); put(box(q-vec3(0,0,-.042),vec3(.014,.014,.006),.004),15.); }
+  vec3 f=normalize(h-w),n=normalize(cross(abs(f.z)<.7?vec3(0,0,1):vec3(f.z>0.?-1.:1.,0,0),f)); vec3 q=p-w; q=vec3(dot(q,f),dot(q,n),dot(q,cross(f,n)));
+  float k=ell(q-vec3(.050,0,0),vec3(.044,.036,.021)); k=sU(k,cone(q,vec3(.075,0,0),vec3(.112,.004,-side*.016),.026,.018),.02); k=sU(k,cone(q,vec3(.030,.026,-side*.008),vec3(.074,.046,-side*.022),.012,.009),.012); put(k,1.); }
+vec2 map(vec3 p){ R=vec2(9.,0.);
+  vec3 h=hd(p),P0=J[0],C=J[1];
+  if(length(h)<.30){
+    float f=sU(ell(h-vec3(-.006,.034,0),vec3(.098,.100,.079)),ell(h-vec3(.024,-.044,0),vec3(.070,.074,.056)),.04);
+    f=sU(f,cone(h,vec3(.086,.020,0),vec3(.110,-.018,0),.007,.0125),.018); f=sU(f,length(h-vec3(.100,-.022,.010*sign(h.z)))-.009,.012);  // nos
+    f=sU(f,ell(h-vec3(.078,.036,0),vec3(.016,.010,.050)),.02); f=sU(f,length(h-vec3(.074,-.096,0))-.018,.03);                         // łuk brwiowy, broda
+    f=sU(f,ell(h-vec3(.088,-.050,0),vec3(.011,.0065,.022)),.008); f=sU(f,ell(h-vec3(.085,-.063,0),vec3(.011,.0070,.020)),.008);          // usta
+    f=sU(f,cone(h,vec3(-.018,-.05,0),vec3(-.030,-.17,0),.050,.054),.03);
+    vec3 e=vec3(h.x+.008,h.y+.004,abs(h.z)-.080); float ear=max(ell(e,vec3(.021,.031,.012)),-ell(e-vec3(.004,.002,.011),vec3(.010,.018,.009))); pH(min(f,ear),1.);
+    vec3 ey=vec3(h.x-.070,h.y-.010,abs(h.z)-.037); pH(length(ey)-.0260,14.);
+    vec3 s=h-vec3(-.014,.047,0); float an=atan(s.y,s.x),st=.0045*sin(an*17.+3.*sin(h.z*40.)+h.z*24.)+.0025*sin(an*41.+h.z*60.);
+    float ha=ell(s,vec3(.113,.108,.094))+st; ha=sI(ha,(h.x-.018)-(h.y-.018)*1.25,.018); ha=max(ha,-(length(e)-.030));
+    ha=sU(ha,cone(h,vec3(.020,.132,.02),vec3(.082,.128+uC.w,.034),.032,.012)+st,.022); ha=sU(ha,cone(h,vec3(.020,.128,-.03),vec3(.090,.112+uC.w,-.030),.030,.011)+st,.018);   // grzywka
+    ha=sU(ha,cone(h,vec3(.0,.124,.0),vec3(.050,.138+uC.w*1.2,.012),.030,.012),.016); ha=sU(ha,cone(h,vec3(-.09,-.01,0),vec3(-.112,-.062-uC.w*.6,0),.030,.010)+st,.02);
+    pH(ha,2.); pH(cone(vec3(h.xy,abs(h.z)),vec3(.012,.018,.076),vec3(.016,-.022,.070),.010,.005),2.);                                     // bokobrody
+    pH(cone(vec3(h.xy,abs(h.z)),vec3(.090,.036,.016),vec3(.076,.040,.050),.0095,.008),2.5); }                                              // brwi
+  float c=coat(p); float body=c;
+  { vec3 q=p-C; float fr=smoothstep(.0,.08,q.x); c+=.0032*sin(q.y*62.+q.x*24.+q.z*9.)*smoothstep(-.18,-.30,q.y)*smoothstep(-.42,-.34,q.y);                        // fałdy w pasie
+    c+=.006*smoothstep(.006,.0,abs(q.z+.012-.0))*fr*step(-.6,q.y)*step(q.y,.02); put(c,3.);
+    float lp=max(body-.013,max(abs(abs(q.z)-.052-(.02-q.y)*.10)-.036+max(-q.y-.05,0.)*.22,max(-q.x+.02,max(-.16-q.y,q.y-.13)))); put(lp,3.6);                         // wyłogi
+    put(cone(vec3(q.x*.95,q.y,q.z*.80),vec3(-.045,.118,0),vec3(-.030,.142,0),.083,.074),3.6);                                                                      // kołnierz
+    for(int i=0;i<4;i++){ float y=-.10-float(i)*.092; vec3 b=vec3(q.x,q.y-y,abs(q.z)-.062); float g=max(length(b.yz)-.026,abs(body-.004)-.012); if(q.x>0.) put(g,4.); }
+    vec3 k=vec3(p.x-.045,p.y-P0.y+.020,abs(p.z)); float fl=max(body-.010,max(abs(k.x)-.052,abs(k.y)-.020)); if(k.z>.05) { put(fl,3.6); put(max(length(k.xy+vec3(0,.008,0).xy)-.0115,abs(body-.012)-.006),4.); }        // klapy kieszeni
+    vec3 sh=vec3(p.x-J[11].x,p.y-J[11].y-.05,abs(p.z)-.135); put(max(abs(body-.006)-.006,max(abs(sh.x)-.017,abs(sh.z)-.055)),3.6); put(length(vec3(sh.x,sh.y+.0,sh.z+.040)-vec3(0,.012,0))-.010,4.);                    // pagony
+    vec3 hb=vec3(p.x+.12,p.y-P0.y-.085,p.z); put(max(body-.009,max(hb.x,abs(hb.y)-.018)),3.6); if(p.x<0.) put(max(max(length(vec2(hb.y,abs(p.z)-.06))-.022,body-.016),-body),4.); }                                      // dragon z guzikami
+  for(int i=0;i<2;i++){ leg(p,3+4*i,uFoot[i]); arm(p,11+4*i,1.-2.*float(i)); }
+  { vec3 q=p-C-vec3(-.022,.158,0); q.z*=.90; float a=atan(q.z,q.x); vec2 r=vec2(length(q.xz)-.072,q.y+.012*cos(a)); float s=min(length(r)-.034,length(r-vec2(.006,-.040))-.030);
+    s+=.003*sin(a*30.+r.y*120.); put(s,9.); vec3 a0=J[19],a1=J[20],a2=J[21]; vec3 z=vec3(1,1,1.7);
+    put(sU(cone(p*z,a0*z,a1*z,.034,.040),cone(p*z,a1*z,a2*z,.040,.043),.01)+.0025*sin(p.y*150.),9.);
+    vec3 e=normalize(a2-a1); put(cone(p*z,(a2+e*.03)*z,(a2+e*.062)*z,.040,.036),9.5); }
+  { vec3 n=normalize(vec3(0,.50,-.86)); float pl=dot(p-C-vec3(0,.10,-.10),vec3(0,n.y,-n.z)); if(p.y>P0.y-.02) put(max(abs(body-.012)-.006,abs(pl)-.024),11.);                                                           // pasek przez pierś
+    vec3 b=p-J[22]; float d=box(b,vec3(.120,.088,.036),.020); put(d,10.); put(max(box(b-vec3(0,.030,.012),vec3(.125,.062,.036),.018),-b.y-.022),10.2);
+    vec3 s=vec3(abs(b.x)-.062,b.y,b.z); put(box(s-vec3(0,.0,.050),vec3(.017,.062,.007),.003),11.); put(max(box(s-vec3(0,-.030,.056),vec3(.027,.022,.008),.002),-box(s-vec3(0,-.030,.056),vec3(.012,.008,.02),.001)),4.); 
+    put(cone(p,J[22]+vec3(-.10,.06,0),vec3(P0.x-.06,P0.y+.10,.185),.010,.010),11.); }
+  float sw=length(J[23]); if(sw>.05){ vec3 d=J[23]/sw,g=mix(J[13],J[14],.75),q=p-g,u=normalize(vec3(0,1,0)-d*d.y); q=vec3(dot(q,d),dot(q,u),dot(q,cross(d,u)));
+    float x=q.x-.10,w=.040*min(1.,(.86*sw-x)/.13); put(max(max(abs(q.z)-w,abs(q.y)-.013*(1.-.6*abs(q.z)/.040)),max(-x,x-.86*sw))*.9,13.);   // głownia ze szpicem
+    put(cone(q,vec3(.095,0,-.110),vec3(.095,0,.110),.019,.019),4.); put(cone(q,vec3(-.09,0,0),vec3(.09,0,0),.017,.017),11.); put(length(q-vec3(-.105,0,0))-.028,4.); }   // jelec, rękojeść, głowica
+  return R; }
+vec3 loc(vec3 w){ float c=cos(uYaw),s=sin(uYaw); return vec3(w.x*c+w.z*s,w.y,-w.x*s+w.z*c); } vec3 wor(vec3 l){ float c=cos(uYaw),s=sin(uYaw); return vec3(l.x*c-l.z*s,l.y,l.x*s+l.z*c); }
+</script>
+
+<!-- Materiały: barwa, szorstkość i metaliczność -->
+<script type="x-shader" id="mats">
+struct M{ vec3 a; float r,m; vec3 s; float b; };
+/* barwa, szorstkość, metaliczność i drobna rzeźba materiału */
+M mat_(vec3 p,float id){ M m=M(vec3(.5),.8,0.,vec3(0),0.); vec3 h=hd(p),q=p-J[1],P0=J[0]; float g=vn(p.xy*70.+p.z*50.);
+  if(id<1.4){ m.a=vec3(.78,.47,.33); m.r=.46; m.s=vec3(.75,.28,.16); if(length(h)<.2){ float ck=smoothstep(.045,.0,length(h-vec3(.055,-.022,.052*sign(h.z)))); m.a=mix(m.a,vec3(.84,.36,.27),ck*.55); 
+      if(h.x>.070&&h.y<-.042&&h.y>-.072&&abs(h.z)<.028) m.a=vec3(.60,.20,.17);
+      float be=smoothstep(-.028,-.060,h.y)*smoothstep(-.03,.02,h.x)*step(-.115,h.y); m.a*=mix(vec3(1),vec3(.90,.88,.87),be*(.6+.4*g)); m.r+=.12*be; } }
+  else if(id<2.9){ vec3 s=h-vec3(-.014,.047,0); float an=atan(s.y,s.x),t=.5+.5*sin(an*17.+3.*sin(h.z*40.)+h.z*24.); m.a=mix(vec3(.115,.045,.018),vec3(.40,.175,.060),t*.85); if(id>2.2) m.a=vec3(.12,.05,.025); m.r=.38; }
+  else if(id<3.9){ m.a=vec3(.045,.115,.265); m.r=.86; m.b=g*.0022; if(id>3.55) m.a=vec3(.060,.145,.315); if(id>3.45&&id<3.55) m.a=vec3(.038,.095,.225);
+      float se=0.; se=max(se,smoothstep(.016,.006,abs(q.z+.030))*step(.06,q.x)*step(q.y,-.05)); se=max(se,smoothstep(.016,.008,abs(p.y-P0.y+.128))); if(id<3.2) m.a=mix(m.a,vec3(.20,.31,.47),se*.55*step(.35,fract(p.y*44.+p.x*44.+p.z*44.))); }
+  else if(id<4.5){ m.a=vec3(1.,.72,.26); m.r=.30; m.m=.60; }
+  else if(id<5.9){ m.a=vec3(.42,.30,.17); m.r=.88; m.b=.0016*sin(p.z*330.+p.x*120.); if(id>5.2) m.a=vec3(.60,.47,.30); int o=abs(p.z-J[4].z)<abs(p.z-J[8].z)?3:7; vec3 k=J[o+1]; float t=p.y>k.y?seg(p,J[o],k):seg(p,k,J[o+2]); vec3 c=p.y>k.y?mix(J[o],k,t):mix(k,J[o+2],t);
+      if(abs(p.x-c.x)<.0065) m.a*=.62; else if(abs(p.x-c.x-.014)<.005&&fract(p.y*36.)>.45) m.a=mix(m.a,vec3(.80,.62,.36),.6); if(id<5.2&&length(p-k-vec3(.03,0,0))<.06) m.a*=1.13; }
+  else if(id<6.9){ m.a=mix(vec3(.24,.090,.034),vec3(.36,.150,.060),g); m.r=.36; int o=length(p-J[5])<length(p-J[9])?3:7; vec2 f=uFoot[o==3?0:1]; vec3 a=p-J[o+2]; a.xy=vec2(a.x*f.x+a.y*f.y,-a.x*f.y+a.y*f.x); if(abs(a.x-.104)<.005&&a.y<-.02) m.a*=.40; if(a.x<-.045&&a.y<-.01) m.a*=.72; if(a.y>.055) m.a=vec3(.13,.055,.028); if(abs(a.z)<.026&&a.x>.0&&a.y>-.02) m.a=vec3(.16,.066,.030); }
+  else if(id<7.5){ m.a=vec3(.060,.050,.045); m.r=.92; if(fract(p.x*30.)<.3) m.a*=.5; }
+  else if(id<8.5){ m.a=vec3(.95,.90,.76); m.r=.85; }
+  else if(id<9.9){ float s=fract(id>9.2?.1:(length(p-J[1]-vec3(0,.16,0))*8.+atan(p.z,p.x+.02)*.0)); m.a=mix(vec3(.62,.045,.035),vec3(.86,.70,.48),step(.62,s)); m.a*=.82+.3*step(.5,fract(p.y*44.+p.x*22.)); m.r=.95; m.s=vec3(.08); }
+  else if(id<10.9){ m.a=mix(vec3(.30,.125,.045),vec3(.46,.215,.085),g); m.r=.42; vec3 b=p-J[22]; if(id>10.1&&id<10.4){ m.a*=1.14; float ed=max(abs(b.x)-.108,-b.y-.010); if(abs(ed)<.005&&fract((b.x+b.y)*40.)>.4) m.a=vec3(.80,.60,.34); } if(id>10.4) m.a=vec3(.13,.05,.025); }
+  else if(id<11.5){ m.a=vec3(.17,.070,.030); m.r=.48; }
+  else if(id<12.5){ m.a=vec3(.84,.82,.76); m.r=.85; }
+  else if(id<13.5){ m.a=vec3(.62,.62,.64); m.r=.28; m.m=1.; }
+  else if(id<14.5){ m.a=vec3(.88,.87,.84); m.r=.16; vec3 e=h-vec3(.070,.010,.037*sign(h.z)); if(length(e.yz-vec2(0.,.006*sign(h.z)))<.0215){ m.a=vec3(.018,.030,.045); m.r=.45; } if(uBlink>.5||e.y>.0170){ m.a=vec3(.60,.33,.23); m.r=.5; } if(uBlink>.5&&abs(e.y+.004)<.010) m.a=vec3(.12,.05,.03); }
+  else { m.a=vec3(.70,.72,.75); m.r=.16; m.m=1.; vec3 q=p-J[17]; if(max(abs(q.x),abs(q.y))<.008) { m.a=vec3(.9,.92,.9); m.m=0.; } }
+  return m; }
+</script>
+
+<script type="x-shader" id="fsTrace">
+/* jedna pętla marszu po promieniu: 0 — z kamery do postaci, 1 — z postaci do Słońca, 2 — z trawy do Słońca */
+out vec4 o; uniform int uMode; uniform vec2 uOff; uniform sampler2D uT,uN;
+void main(){ vec3 a,d; float t=0.,tm=4.2,r=1.; bool hit=false; vec2 m=vec2(0.); o=vec4(1.);
+  if(uMode==2){ vec2 p=gl_FragCoord.xy+uOff-uC.xy; a=vec3(p.x/S,0.,-p.y/(S*ST)); float u=dot(-a.xz,L.xz)/dot(L.xz,L.xz); float sw=length(J[23])*1.25; if(u<-.8-sw||u>3.+sw||length(a.xz+L.xz*u)>.62+sw) return; t=max(0.,u-.85-sw); tm=u+1.+sw; a=loc(a); d=loc(L); }
+  else { vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; a=loc(vec3(s.x,s.y*CT,-s.y*ST)+V*2.2); d=loc(-V); if(uMode==1){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); if(q.a<.5) return; a+=d*(q.r*255.*256.+q.g*255.)/65535.*4.2+(texelFetch(uN,ivec2(gl_FragCoord.xy),0).xyz*2.-1.)*.014; d=loc(L); t=.012; tm=1.3; } }
+  for(int i=0;i<80;i++){ m=map(a+d*t); if(uMode==0){ if(m.x<.002){ hit=true; break; } t+=m.x*.8; } else { if(m.x<.003){ r=0.; break; } r=min(r,13.*m.x/(t+(uMode==2?.25:0.))); t+=clamp(m.x*.82,.012,uMode==2?.25:.12); } if(t>tm) break; }
+  if(uMode==0){ float k=floor(clamp(t/4.2,0.,1.)*65535.); o=hit?vec4(floor(k/256.)/255.,mod(k,256.)/255.,m.y/16.,1.):vec4(0.); } else o=vec4(vec3(smoothstep(.05,.95,clamp(r,0.,1.))),1.); }
+</script>
+<script type="x-shader" id="fsNorm">
+/* wektor normalny (4 próbki) i zacienienie zakamarków (4 próbki) w jednej pętli */
+out vec4 o; uniform vec2 uOff; uniform sampler2D uT;
+void main(){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); o=vec4(0.); if(q.a<.5) return; vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; vec3 p=loc(vec3(s.x,s.y*CT,-s.y*ST)+V*2.2-V*(q.r*255.*256.+q.g*255.)/65535.*4.2),n=vec3(0.); float ao=0.,w=1.;
+  for(int i=0;i<8;i++){ float h=.018*float((i-3)*(i-3)); vec3 e=i<4?(vec3(((i+3)>>1)&1,(i>>1)&1,i&1)*2.-1.):n; float f=map(p+e*(i<4?.007:h)).x; if(i<4) n+=e*f; else { ao+=(h-f)*w; w*=.55; } if(i==3) n=normalize(n); }
+  o=vec4(n*.5+.5,clamp(1.-ao*4.6,.30,1.)*mix(.6,1.,smoothstep(-.02,.25,p.y))); }
+</script>
+<script type="x-shader" id="fsShade">
+layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform vec2 uOff; uniform sampler2D uT,uN,uS_,uK2; uniform vec4 uW;   // uW — stopy na mapie tła, skala, cienie otoczenia
+void main(){ ivec2 ip=ivec2(gl_FragCoord.xy); vec4 q=texelFetch(uT,ip,0),g=texelFetch(uN,ip,0); o0=o1=vec4(0.); if(q.a<.5) return; vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; float t=(q.r*255.*256.+q.g*255.)/65535.*4.2,id=floor(q.b*160.+.5)/10.;
+  vec3 W=vec3(s.x,s.y*CT,-s.y*ST)+V*(2.2-t),N=wor(normalize(g.xyz*2.-1.)); if(dot(N,V)<.05) N=normalize(N+V*.2); M m=mat_(loc(W),id+.001);
+  vec3 e=W-L*(W.y/L.y); float sh=texelFetch(uS_,ip,0).r*mix(1.,texelFetch(uK2,ivec2(uW.xy+vec2(e.x,-e.z*ST)*uW.z),0).b,uW.w);            // cień własny i cień drzew
+  vec3 c=pbr(m.a,m.r,m.m,N,sh,g.a,m.s); if(id>2.9&&id<3.9||id>8.9&&id<9.9) c+=m.a*pow(1.-max(dot(N,V),0.),3.)*(SKY+SUN*.25*sh)*1.6;   // meszek wełny
+  o0=vec4(tone(c*1.06),1.); o1=vec4(q.b,t/4.2,0.,1.); }
+</script>
+<script type="x-shader" id="fsFold">#version 300 es
+precision highp float; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2D uA,uB; uniform int uSS;      // cztery próbki w jeden piksel, brzeg zostaje ostry
+void main(){ if(uSS==1){ o0=texelFetch(uA,ivec2(gl_FragCoord.xy),0); o1=texelFetch(uB,ivec2(gl_FragCoord.xy),0); return; } ivec2 p=ivec2(gl_FragCoord.xy)*2; vec4 a=vec4(0.); vec3 b=vec3(0.); for(int i=0;i<4;i++){ ivec2 q=p+ivec2(i&1,i>>1); vec4 c=texelFetch(uA,q,0); if(c.a>.5){ a+=vec4(c.rgb*c.rgb,1.); b=max(b,vec3(texelFetch(uB,q,0).rg,0.)); } } if(a.a<1.5){ o0=o1=vec4(0.); return; } o0=vec4(sqrt(a.rgb/a.a),1.); o1=vec4(b,1.); }
+</script>
+
+<!-- Tło: liczone raz na rozmiar okna -->
+<script type="x-shader" id="fsBack">
+layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform vec2 uR; uniform float uF,uSw; uniform vec4 uTr[56];   // uSw — cienie włączone
+
+/* kula liści: środek względem podstawy pnia (metry) i promień; ujemny rozmiar = krzak */
+vec4 blob(vec4 t,int j){ float g=t.w*17.+float(j),a=h1(g)*6.283,q=sqrt(h1(g+.5)),k=h1(g+.7),s=abs(t.z); if(t.z<0.) return vec4(cos(a)*q*.55*s,(.20+.42*(1.-q)*k+.1)*s,sin(a)*q*.45*s,(.24+.16*h1(g+.2))*s); return vec4(cos(a)*q*1.12*s,(2.35+1.75*(1.-q*q)*k+.35*h1(g+.9))*s,sin(a)*q*1.0*s,(.46+.30*h1(g+.2))*s); }
+void main(){ vec2 p=floor(gl_FragCoord.xy); o0=vec4(0.); float base=9999.,sh=1.,fs=1.;
+  // cień na ziemi w tym miejscu: promień do Słońca przez kule liści, pnie i płot
+  for(int i=0;i<56;i++){ vec4 t=uTr[i]; if(t.z==0.) continue; float s=abs(t.z); vec3 g=vec3((p.x-t.x)/S,0.,-(p.y-t.y)/(S*ST)); if(g.x<-2.*s||g.x>6.*s||g.z>2.*s||g.z<-5.*s) continue;
+    for(int j=0;j<16;j++){ vec4 b=blob(t,j); vec3 w=b.xyz-g; float u=dot(w,L); if(u>0.&&dot(w,w)-u*u<b.w*b.w*(.25+1.05*vn(p*vec2(.13,.20)*32./S+float(j)*7.)+.22*h2(floor(p/2.)+float(j)))) { sh*=.12; break; } }
+    if(t.z>0.){ vec2 lh=normalize(L.xz); float al=dot(-g.xz,lh),la=abs(g.x*lh.y-g.z*lh.x); if(al>-.1&&al<2.6*s&&la<.13*s) sh*=.2; } sh*=mix(.62,1.,smoothstep(.10*s,.75*s,length(g.xz))); }
+  { float dz=(p.y-uF)/(S*ST),t=dz/L.z; if(dz>0.&&t<1.7){ float y=L.y*t,x=p.x*32./S+L.x*t*32.; if(abs(y-.47)<.06||abs(y-.86)<.06||(mod(x+9.,46.)<5.&&y<1.14)) fs=.2; } }
+  // drzewa i krzaki: wygrywa to, które stoi bliżej (niżej na ekranie)
+  for(int i=0;i<56;i++){ vec4 t=uTr[i]; if(t.z==0.||t.y>=base) continue; float s=abs(t.z); vec2 q=(p-t.xy)/S; if(abs(q.x)>2.2*s||q.y<-1.2*s||q.y>4.6*s) continue; float dep=-99.; vec3 n,W; int jj=-1; float rim=0.; vec2 cell=floor((p+t.x)/2.);
+    for(int j=0;j<16;j++){ vec4 b=blob(t,j); vec2 c=vec2(b.x,b.y*CT-b.z*ST); vec2 d=q-c+(vec2(h2(cell+float(j)*3.),h2(cell+float(j)*3.+50.))-.5)*b.w*.50; float l=dot(d,d); if(l<b.w*b.w){ float z=sqrt(b.w*b.w-l),e=b.y*ST+b.z*CT+z; if(e>dep){ dep=e; jj=j; rim=z/b.w; n=vec3(d.x,d.y*CT,-d.y*ST)/b.w+V*z/b.w; W=b.xyz+n*b.w; } } }
+    vec3 c; if(jj>=0){ float k=1.; for(int j=0;j<16;j++){ if(j==jj||uSw<.5) continue; vec4 b=blob(t,j); vec3 w=b.xyz-W; float u=dot(w,L); if(u>0.){ float dd=dot(w,w)-u*u; k*=mix(.30,1.,smoothstep(.40,1.0,dd/(b.w*b.w))); } } 
+        vec3 lf=vec3(h2(cell),h2(cell+3.),h2(cell+5.))-.5; float v=h1(t.w*2.3); vec3 al=mix(vec3(.026,.098,.026),vec3(.082,.150,.020),v)*(.70+.40*h2(cell+8.))*.86; if(t.z<0.) al=mix(vec3(.050,.120,.022),vec3(.10,.16,.03),v); float ao=clamp(.35+.65*smoothstep(1.7*s,4.0*s,W.y)*smoothstep(-1.2,.6,dot(n,normalize(L+V)))+(t.z<0.?.5:0.),.3,1.)*mix(.45,1.,smoothstep(.05,.55,rim)); k*=mix(.45,1.,smoothstep(.0,.45,rim)); c=pbr(al,.55,0.,normalize(n*1.25+lf*.85),k,ao,vec3(.5,.7,.1));
+        if(t.z<0.&&v>.55&&h2(cell+31.)>.93) c=pbr(vec3(.62,.05,.05),.35,0.,normalize(n+V*.5),k,1.,vec3(.2)); }
+    else if(t.z>0.){ float y=q.y/CT,w=(.115+.10*exp(-y*7.)+.02*vn(vec2(p.y*.3,t.w)))*s; float x=q.x-.03*sin(y*3.+t.w); if(q.y<-.06*s||y>3.*s||abs(x)>w) continue; float b=x/w; if(q.y<0.&&abs(b)>.75) continue; float br=h2(vec2(floor(p.x+t.x),floor(p.y*.4))); c=pbr(mix(vec3(.105,.070,.045),vec3(.23,.165,.11),br),.95,0.,normalize(vec3(b,.1,.75)+vec3(br-.5,0.,0.)*.7),mix(.95,uSw>.5?.22:.95,smoothstep(.5*s,1.5*s,y)),.75,vec3(0)); }
+    else continue; o0=vec4(tone(c),1.); base=t.y; }
+  // płot
+  if(uF<base){ float px=p.x*32./S,y=(p.y-uF)*32./S,x=mod(px+9.,46.),k=floor((px+9.)/46.),ph=25.+floor(2.5*h1(k)); vec4 f=vec4(0.);
+    for(int i=0;i<2;i++){ float ry=9.+float(i)*9.+floor(1.5*sin(px*.021+float(i)*2.)),t=y-ry; if(t>=0.&&t<4.){ vec3 al=mix(vec3(.25,.18,.12),vec3(.42,.33,.23),h2(vec2(floor(p.x*.16),p.y))); f=vec4(pbr(al,.85,0.,t>=3.?vec3(-.1,.98,.15):normalize(vec3(0.,(t-1.)*.35,.8)),x>5.&&x<8.&&uSw>.5?.25:1.,.9,vec3(0)),1.); } }
+    if(x<5.&&y>=0.&&y<ph+3.){ float b=(x-2.)/2.6; vec3 al=mix(vec3(.24,.175,.115),vec3(.40,.31,.21),h2(vec2(floor(p.y*.25),p.x))); f=vec4(pbr(al,.88,0.,y>=ph?normalize(vec3(b*.2,1.,.1)):normalize(vec3(b,.05,.7)),1.,smoothstep(-3.,8.,y),vec3(0)),1.); if(x>1.&&x<3.&&(abs(y-11.)<.6||abs(y-20.)<.6)) f=vec4(pbr(vec3(.56),.35,1.,normalize(vec3(-.5,.6,.6)),1.,1.,vec3(0)),1.); }
+    if(f.a>0.){ o0=vec4(tone(f.rgb),1.); base=uF; } }
+  float bb=clamp(base+64.,0.,65535.); o1=vec4(mod(bb,256.)/255.,floor(bb/256.)/255.,sh,fs); }
+</script>
+
+<!-- Cała klatka: niebo, tło, trawa z cieniem postaci, postać, paleta -->
+<script type="x-shader" id="fsFrame">
+out vec4 o; uniform sampler2D uK,uK2,uSh; uniform vec2 uR,uSOff; uniform vec3 uO;   // uO — skala bohatera, jego cień, cienie otoczenia
+ uniform vec4 uC,uRg; uniform float uF,uT; uniform vec4 uM;
+float shadowAt(vec2 p,float h){ if(uO.y<.5) return 1.; ivec2 q=ivec2(floor(p+vec2(-L.x,L.z*ST)*h*S/L.y))-ivec2(uSOff); return q.x<0||q.y<0||q.x>=int(uRg.z)||q.y>=int(uRg.w)?1.:texelFetch(uSh,q,0).r; }
+float tsh(vec2 p){ vec4 k=texelFetch(uK2,ivec2(max(p,vec2(0.))),0); return mix(1.,k.b*k.a,uO.z); }
+/* kępka trawy: x — wysokość na źdźble, y — pochylenie, z — odcień, w — trafienie */
+vec4 grass(vec2 p,out float base){ base=-1.; vec4 r=vec4(0.); vec2 cs=vec2(4.,3.),c0=floor(p/cs); for(int j=-3;j<=0;j++) for(int i=-2;i<=2;i++){ vec2 c=c0+vec2(i,j); float h=h2(c+.5),dens=.20+.52*smoothstep(.42,.62,vn(c*vec2(.075,.10)*32./S))+.35*smoothstep(uF-6.,uF+2.,c.y*cs.y); if(h>dens) continue; vec2 b=floor(c*cs+vec2(h2(c+3.),h2(c+7.))*cs); if(r.w>0.&&b.y>=base) continue; float dy=p.y-b.y; if(dy<0.) continue;
+    float tr=smoothstep(.42*S*uO.x,.18*S*uO.x,length((b-uC.xy)*vec2(1.,1.5))),gust=sin(uT*1.9+b.x*.045+b.y*.05)*.5+sin(uT*3.1+b.x*.11+h*9.)*.3;
+    for(int k=0;k<3;k++){ float g=h*37.+float(k),H=max(1.,floor(min(mix(2.,7.,h1(g))*S/32.,9.)*mix(1.,.35,tr)+.5)); if(dy>=H) continue; float t=dy/H,lean=(h1(g+.3)-.5)*5.+gust*2.*t+tr*sign(b.x-uC.x)*2.,x=b.x+float(k)-1.+floor(lean*t*t+.5); if(abs(p.x-floor(x))<.5){ base=b.y; r=vec4(t,sign(lean)*.5+(h1(g+.8)-.5),h1(g+.6),1.); } } } return r; }
+void main(){ vec2 p=floor(gl_FragCoord.xy); ivec2 ip=ivec2(p); vec4 k=texelFetch(uK,ip,0),k2=texelFetch(uK2,ip,0); float kb=floor(k2.r*255.+.5)+256.*floor(k2.g*255.+.5)-64.,front=9999.,bs; vec3 c; vec4 g=grass(p,bs);
+  if(k.a>.5&&!(g.w>.5&&bs<kb)) c=k.rgb;
+  else { vec2 b=g.w>.5?vec2(p.x,bs):p,w=vec2(b.x,b.y/ST)*32./S; float n1=fb(w*.016),n2=vn(w*.09),n3=vn(floor(w*.5)*.45); vec3 lo=mix(vec3(.046,.122,.018),vec3(.098,.170,.026),smoothstep(.35,.62,n1)); lo*=.84+.20*step(.5,n2)+.16*step(.62,n3); lo=mix(lo,vec3(.150,.125,.050),.55*smoothstep(.66,.74,fb(w*.03+31.))); lo*=mix(1.,.74,smoothstep(uF-4.,uF+16.,b.y));
+    vec3 N=normalize(vec3((vn(w*.05+vec2(.5,0.))-vn(w*.05-vec2(.5,0.)))*.9,1.,(vn(w*.05+vec2(0.,.5))-vn(w*.05-vec2(0.,.5)))*.9)),ss=vec3(.45,.65,.12); float ro=.80,ao=.80,hg=0.;
+    if(g.w>.5){ hg=g.x*.12; lo*=mix(.80,1.55,g.x)*(.84+.32*g.z); lo=mix(lo,vec3(.34,.33,.09),.25*step(.88,g.z)*g.x); N=normalize(vec3(g.y*.8,.85,.45)); ro=.46; ao=mix(.55,1.,g.x); front=bs; }
+    float sh=shadowAt(b,hg)*tsh(b); ao*=mix(1.-.28*uO.y,1.,smoothstep(.1*S*uO.x,.4*S*uO.x,length((b-uC.xy)*vec2(1.,1.5)))); c=pbr(lo,ro,0.,N,sh,ao,ss);
+    float K=max(S/32.,.35); vec2 cz=vec2(17.,12.)*K,cc=floor(p/cz); for(int j=-1;j<=0;j++) for(int i=-1;i<=1;i++){ vec2 q=cc+vec2(i,j); float h=h2(q+41.); vec2 a=floor(q*cz+vec2(h2(q+5.)*13.+2.,h2(q+6.)*9.)*K),d=p-a; float pt=smoothstep(.45,.6,vn(q*.35+3.));
+      if(h<(.10+.24*pt)*(K<.62?.4:1.)){ float hh=floor((3.+h2(q+8.)*3.)*K+.5),sw=floor(sin(uT*1.9+a.x*.045+a.y*.05)*.8+.5); if(d.x==0.&&d.y>=0.&&d.y<hh){ c=pbr(vec3(.07,.16,.03),.6,0.,vec3(0.,.8,.6),sh,.8,ss); front=a.y; } vec2 e=d-vec2(sw,hh+1.); if(abs(e.x)+abs(e.y)<(K<.62?.5:1.5)){ float u=h2(q+15.); vec3 pe=u<.45?vec3(.92,.90,.84):u<.75?vec3(.90,.62,.05):vec3(.50,.20,.62); if(K>.62&&e.x==0.&&e.y==0.) pe=u<.45?vec3(.90,.55,.04):vec3(.35,.12,.03); c=pbr(pe,.6,0.,normalize(vec3(e.x*.4,.9,.5)),shadowAt(a,.12)*tsh(a),1.,pe*.6); front=a.y; } }
+      else if(h>(K<.62?.98:.955)){ float z=(3.+3.*h2(q+19.))*K; vec2 e=(d-vec2(0.,z*.6))/vec2(z,z*.8); float l=dot(e,e); if(l<1.&&d.y>=0.){ vec3 n=normalize(vec3(e.x,0.,0.)+e.y*vec3(0.,CT,-ST)+V*sqrt(1.-l)+.35*(vec3(h2(p),h2(p+2.),h2(p+4.))-.5)); c=pbr(mix(vec3(.28,.26,.24),vec3(.46,.44,.40),h2(floor(p*.5)+q)),.75,0.,n,sh*step(-.35,dot(n,L)),clamp(.65+.4*e.y,.3,1.),vec3(0)); front=a.y; } } }
+    c=tone(c); if(k.a<.5) kb=9999.; else kb=9999.; }
+  if(uM.z>0.&&(k.a<.5||kb>9000.)){ float q=length((p-uM.xy)*vec2(1.,1.5)); if(abs(q-(5.*S/32.+uM.w))<.75) c=mix(c,vec3(1.,.96,.72),.85*uM.z); }
+  // w kanale alfa: czy w tym miejscu widać bohatera (1), czy zasłania go korona (0.5) albo źdźbło przed butami (0)
+  bool tree=k.a>.5&&kb<uC.y-1.; o=vec4(pal(c),tree?.5:front<uC.y-1.&&p.y<uC.y+.15*S*uO.x?0.:1.); }
+</script>
+<script type="x-shader" id="fsShow">
+/* ekran: tło i bohater, każde we własnych pikselach */
+uniform int uSheet; uniform sampler2D uX,uA,uB; uniform float uZ,uZB; uniform vec2 uHO; uniform vec4 uRg; out vec4 o;
+vec4 sprite(sampler2D t,ivec2 p){ return p.x<0||p.y<0||p.x>=int(uRg.x)||p.y>=int(uRg.y)?vec4(0.):texelFetch(t,p,0); }
+void main(){ vec4 w=texelFetch(uX,ivec2(gl_FragCoord.xy/uZ),0); vec3 c=w.rgb; ivec2 ip=ivec2(floor((gl_FragCoord.xy-uHO)/uZB)); vec4 ch=sprite(uA,ip),ci=sprite(uB,ip); bool on=ch.a>.5; float n=0.,edge=0.; vec3 q=vec3(0.);
+  for(int i=0;i<4;i++){ ivec2 d=i==0?ivec2(1,0):i==1?ivec2(-1,0):i==2?ivec2(0,1):ivec2(0,-1); vec4 a=sprite(uA,ip+d),b=sprite(uB,ip+d); if(a.a>.5){ q+=a.rgb; n+=1.; if(on&&ci.y-b.y>.022*max(1.,32./S)) edge=1.; } }
+  if(on) c=pal(ch.rgb*mix(vec3(1.),vec3(.68,.64,.72),edge)); else if(n>0.) c=mix(c,q/n*vec3(.26,.22,.32),.88);          // ciemny kontur na zewnątrz
+  if(uSheet==1){ o=on||n>0.?vec4(on?c:pal(q/n*vec3(.26,.22,.32)),1.):vec4(0.); return; }                                      // arkusz: sam bohater, reszta przezroczysta
+  o=vec4(w.a<.25?w.rgb:w.a<.75?mix(w.rgb,c,.52):c,1.); }                                                               // za koroną bohater prześwituje
+</script>
+
+<script>
+{
+const $ = (i) => document.getElementById(i), cv = $('c'), hint = $('h'); let gl = null;                  // karta graficzna rusza dopiero po kliknięciu „Uruchom”
+const say = (t) => { hint.textContent = t; hint.classList.remove('off'); };
+$('go').onclick = () => { $('go').disabled = true; $('go').textContent = 'Przygotowuję…'; gl = cv.getContext('webgl2', { alpha: false, antialias: false }); if (!gl) { $('go').hidden = true; say('Ta przeglądarka nie obsługuje WebGL 2.'); } else setTimeout(start, 30); };
+
+function start() {
+  const ST = .669131, CT = .743145, TICK = 1 / 20, FR = 12, STRIDE = 1.50, NT = 56;   // 20 klatek na sekundę, 12 klatek na dwa kroki po 75 cm
+  const src = (i) => $(i).textContent.replace(/^\s+/, '');
+  /* kompilacja w tle: sprawdzenie wyniku dopiero, gdy karta zgłosi, że skończyła, więc okno nie zamiera */
+  const par = gl.getExtension('KHR_parallel_shader_compile'), P = {}, made = [];
+  const prog = (k, f) => { const p = gl.createProgram(), hs = [[gl.VERTEX_SHADER, src('vs')], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return h; }); gl.linkProgram(p); made.push({ k, p, hs }); };
+  const ready = ({ p }) => !par || gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR);
+  const finish = ({ k, p, hs }) => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(k + ': ' + hs.map((h) => gl.getShaderInfoLog(h)).join(' ') + gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } P[k] = { p, u }; };
+  const c0 = src('common'), b0 = src('body');
+  gl.bindVertexArray(gl.createVertexArray());
+  const tex = (w, h) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); return t; };
+  const fbo = (...t) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); t.forEach((x, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0)); gl.drawBuffers(t.map((x, i) => gl.COLOR_ATTACHMENT0 + i)); return f; };
+  const bind = (u, ...l) => l.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[n], i); });
+
+  /* skala: PM pikseli ekranu na metr (stała dla okna), Z i ZB — wielkość piksela obrazu i bohatera, S = PM / Z */
+  const wind = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OPT = { anim: wind, env: true, hero: true, size: 100, hp: 0, px: 0 }, opt = { ...OPT };         // 0 = dobierz sam
+  let W = 0, H = 0, PM = 60, S = 30, Z = 1, ZB = 1, wM = 0, zF = 0, key = '', T = null, trees = [];      // wM — szerokość łąki, zF — odległość płotu (metry)
+  const me = { x: 0, z: 0, tx: 0, tz: 0, go: false, w: 0, ph: 0, yaw: 1.05, t: 0, blink: 0, hair: 0, tail: [0, 0], mark: 0, stuck: 0, cut: 0, bt: 0 };       // cut — klatka zamachu (0 = brak), bt — czas wiatru
+  function size() {
+    const d = devicePixelRatio || 1, w = Math.max(1, Math.round(innerWidth * d)), h = Math.max(1, Math.round(innerHeight * d)), ref = Math.min(h, w * 1.25), k0 = `${w} ${h}`;
+    Z = opt.px || Math.max(1, Math.round(ref / 540)); ZB = opt.hp || Z; panel(); const k = `${k0} ${Z} ${opt.env}`; if (k === key) return;
+    if (!key.startsWith(k0 + ' ')) { cv.width = w; cv.height = h; PM = ref * .095 / 1.56; const ow = wM, oz = zF; wM = w / PM; zF = (h / PM - 2) / ST; plant();             // postać ma ok. 1/10 wysokości okna
+      if (ow) { me.x *= wM / ow; me.z *= zF / oz; me.tx *= wM / ow; me.tz *= zF / oz; } else { me.x = me.tx = wM * .45; me.z = me.tz = zF * .5; } }
+    key = k; S = PM / Z; W = Math.ceil(w / Z); H = Math.ceil(h / Z);
+    if (T) { for (const q of ['k', 'k2', 'f']) gl.deleteTexture(T[q]); for (const q of ['fk', 'ff']) gl.deleteFramebuffer(T[q]); }
+    T = { k: tex(W, H), k2: tex(W, H), f: tex(W, H) }; T.fk = fbo(T.k, T.k2); T.ff = fbo(T.f); strip = 0;
+    const u = P.back.u, a = new Float32Array(NT * 4); trees.forEach((t, i) => a.set([Math.round(t[0] * S), Math.round(t[1] * S * ST), t[2], t[3]], i * 4)); gl.useProgram(P.back.p); gl.uniform1f(u.S, S); gl.uniform1f(u.uF, Math.round(zF * S * ST)); gl.uniform1f(u.uSw, opt.env ? 1 : 0); gl.uniform4fv(u['uTr[0]'], a);
+  }
+  /* tło liczy się raz, paskami po kilka na klatkę, żeby karta ani na chwilę nie stanęła */
+  let strip = 0; const STR = 36;
+  function backdrop() { const h = Math.ceil(H / STR); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fk); gl.viewport(0, 0, W, H); gl.useProgram(P.back.p); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, strip * h, W, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); strip++; }
+  /* płótna bohatera, wymieniane, gdy zmieni się jego wielkość albo wielkość jego pikseli */
+  let C = null; function canvases(rw, rh, ss, gw, gh) {
+    const k = [rw, rh, ss, gw, gh].join(); if (C && C.k === k) return; if (C) { C.all.forEach((t) => gl.deleteTexture(t)); C.fb.forEach((f) => gl.deleteFramebuffer(f)); }
+    const big = () => tex(rw * ss, rh * ss); C = { k, t: big(), n: big(), s: big(), a2: big(), b2: big(), a: tex(rw, rh), b: tex(rw, rh), sh: tex(gw, gh) }; C.all = [C.t, C.n, C.s, C.a2, C.b2, C.a, C.b, C.sh]; C.ft = fbo(C.t); C.fn = fbo(C.n); C.fs = fbo(C.s); C.fc = fbo(C.a2, C.b2); C.fo = fbo(C.a, C.b); C.fg = fbo(C.sh); C.fb = [C.ft, C.fn, C.fs, C.fc, C.fo, C.fg];
+  }
+  /* drzewa [x, odległość, rozmiar, ziarno] w metrach: las za płotem, kilka na łące; ujemny rozmiar to krzak */
+  function plant() {
+    trees = []; const rnd = (k) => { const v = Math.sin(k * 127.1) * 43758.5453; return v - Math.floor(v); }, n = Math.min(26, Math.ceil(wM / 1.5) + 1);
+    for (let i = 0; i < n; i++) trees.push([(i + .2 + .5 * rnd(i + 1)) * wM / (n - .4), zF + (.4 + .8 * rnd(i + 40)) / ST, .86 + .26 * rnd(i + 80), i + 3]);
+    // łąka: siatka z przesunięciami, środek zostaje wolny
+    const nx = Math.max(1, Math.round(wM / 4.6)), ny = Math.max(1, Math.round(zF / 5));
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = 200 + i * 7 + j * 31, x = (i + .15 + .7 * rnd(k)) / nx * wM, z = (j + .1 + .7 * rnd(k + .3)) / ny * zF, q = rnd(k + .6); if (trees.length >= NT || q < .42 || Math.hypot(x - .45 * wM, z - .5 * zF) < 3.2 || z > zF - 1.35) continue; trees.push([x, z, q > .72 ? .85 + .4 * rnd(k + .8) : -(.8 + .5 * rnd(k + .8)), trees.length + 3]); }
+  }
+
+  /* ---------- chód: stopa w podporze stoi w miejscu, resztę ustawia odwrotna kinematyka ---------- */
+  const lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t) => t * t * (3 - 2 * t), D = Math.PI / 180;
+  const SF = .57, A = SF * STRIDE / 2;
+  function foot(f, w, home) {                                   // f — faza nogi (0 = pięta dotyka ziemi)
+    const flat = (u) => (A * (1 - 2 * u) - .02) * w + home * (1 - w), st = (u) => {
+      const a = (u < .16 ? 20 * (1 - u / .16) : u > .55 ? -52 * ((u - .55) / .45) ** 1.6 : 0) * D * w, c = Math.cos(a), s = Math.sin(a), pv = a > 0 ? [-.045, -.095] : [.105, -.090];   // obrót na pięcie albo na palcach
+      const x = -pv[0], y = -pv[1]; return [flat(u) + pv[0] + x * c - y * s, .095 + pv[1] + x * s + y * c, a]; };
+    if (f < SF) return st(f / SF);
+    const v = (f - SF) / (1 - SF), a = st(1), b = st(0), e = sm(v); return [lerp(a[0], b[0], e), lerp(a[1], b[1], v) + .055 * Math.sin(Math.PI * v) * w, lerp(a[2], b[2], sm(cl(v * 1.15 - .05))) - 14 * D * Math.sin(Math.PI * cl(v * 2)) * w];
+  }
+  function ik(a, b, l1, l2, dir) { const dx = b[0] - a[0], dy = b[1] - a[1], d = cl(Math.hypot(dx, dy), .05, l1 + l2 - .002), k = Math.hypot(dx, dy) || 1, ux = dx / k, uy = dy / k, m = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - m * m)) * dir; return [a[0] + ux * m - uy * h, a[1] + uy * m + ux * h]; }
+  const J = new Float32Array(72), F2 = new Float32Array(4), put = (i, x, y, z) => { J[i * 3] = x; J[i * 3 + 1] = y; J[i * 3 + 2] = z; };
+  function pose() {
+    const { ph, w } = me, br = Math.sin(me.t * 1.9), q = 1 / (PM * opt.size / 100 / ZB * CT), snap = (y) => Math.round(y / q) * q, c2 = Math.cos((ph - .06) * 4 * Math.PI);
+    const hy = snap(.942 - .035 * w - .020 * w * c2), lean = .028 * w, cy = snap(hy + .36 + .004 * br * (1 - w)), tw = Math.cos(ph * 2 * Math.PI) * w;
+    put(0, 0, hy, 0); put(1, lean, cy, 0); put(2, lean + .012 + .012 * w, snap(cy + .345), 0);
+    [[3, ph, 1], [7, (ph + .5) % 1, -1]].forEach(([o, f, s], i) => { const [x, y, a] = foot(f, w, s * .045), hp = [.014 * tw * s, hy - .01], k = ik(hp, [x, y], .425, .425, 1); put(o, hp[0], hp[1], .088 * s); put(o + 1, k[0], k[1], .090 * s); put(o + 2, x, y, .088 * s); F2[i * 2] = Math.cos(a); F2[i * 2 + 1] = Math.sin(a); });
+    [[11, -tw, 1], [15, tw, -1]].forEach(([o, sw, s]) => { const a = (2 + 25 * sw) * D, e = a + (15 + 13 * w + 13 * sw + 1.5 * br * (1 - w)) * D, sx = lean + .022 * sw, sy = cy + .083, z = .178 * s, ex = sx + Math.sin(a) * .285, ey = sy - Math.cos(a) * .285, wx = ex + Math.sin(e) * .235, wy = ey - Math.cos(e) * .235, n = e + 6 * D; put(o, sx, sy, z); put(o + 1, ex, ey, z + .040 * s); put(o + 2, wx, wy, z + .042 * s); put(o + 3, wx + Math.sin(n) * .09, wy - Math.cos(n) * .09, z + .030 * s); });
+    const [t1, t2] = me.tail, nx = lean - .095, ny = cy + .13; put(19, nx, ny, -.02); put(20, nx - .05 - Math.sin(t1) * .15, ny - Math.cos(t1) * .15, -.03); put(21, nx - .05 - Math.sin(t1) * .15 - Math.sin(t2) * .16, ny - Math.cos(t1) * .15 - Math.cos(t2) * .16, -.02);
+    put(22, -.095 + .010 * tw, snap(hy - .055 + .006 * w * c2), .235);
+  }
+
+  /* ---------- zamach: poziomo, z lewej strony bohatera na prawą ---------- */
+  const CUT = [-112, -118, -104, -62, -4, 56, 98, 114, 118, 112], ik3 = (a, b, l1, l2, dn) => { const v = b.map((x, i) => x - a[i]), L = Math.hypot(...v) || 1, d = Math.min(L, l1 + l2 - .004), n = v.map((x) => x / L), m = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - m * m)), k = dn[0] * n[0] + dn[1] * n[1] + dn[2] * n[2], p = dn.map((x, i) => x - n[i] * k), q = Math.hypot(...p) || 1; return [a.map((x, i) => x + n[i] * m + p[i] / q * h), a.map((x, i) => x + n[i] * d)]; };
+  function slash() {
+    if (!me.cut) { put(23, 0, 0, 0); return; }
+    const c0 = Math.min(CUT.length - 1, Math.floor(me.cut - 1)), a = lerp(CUT[c0], CUT[Math.min(CUT.length - 1, c0 + 1)], me.cut - 1 - c0) * D, th = a * .30, cx = J[3], cy = J[4], sh = (s) => [cx - Math.sin(th) * .178 * s, cy + .083, Math.cos(th) * .178 * s], S1 = sh(1), S2 = sh(-1), off = S2.map((v, i) => v - J[45 + i]);
+    for (let j = 15; j < 19; j++) put(j, J[j * 3] + off[0], J[j * 3 + 1] + off[1], J[j * 3 + 2] + off[2]);                                    // tułów skręca się, więc drugi bark idzie za nim
+    const b = a * .82, rr = .36 + .10 * Math.sin(Math.max(0, b + .5) * .8), T = [cx + Math.cos(b) * rr + .06, cy - .04, Math.sin(b) * rr + .05], [e, w] = ik3(S1, T, .285, .235, [-.25, -1, .35]);
+    const dir = [Math.cos(a) * .995, .06 - .10 * Math.cos(a), Math.sin(a) * .995], fw = w.map((v, i) => (v - e[i]) / .235), h = fw.map((v, i) => v * .55 + dir[i] * .45), hl = Math.hypot(...h) || 1, k = me.cut < 1.5 || me.cut > CUT.length - .5 ? .55 : 1;
+    put(11, ...S1); put(12, ...e); put(13, ...w); put(14, ...w.map((v, i) => v + h[i] / hl * .09)); put(23, ...dir.map((v) => v * k));
+  }
+
+  /* ---------- jedna klatka animacji ---------- */
+  const RAD = (t) => (t[2] > 0 ? .42 * t[2] : .62 * -t[2]) + .16 * (opt.size / 100 - 1);     // jak blisko pnia albo krzaka można podejść
+  function free(x, z) { for (let k = 0; k < 3; k++) for (const t of trees) { const a = x - t[0], b = z - t[1], d = Math.hypot(a, b) || .01, r = RAD(t); if (d < r) { x = t[0] + a / d * r; z = t[1] + b / d * r; } } return [x, z]; }
+  function tick() {
+    me.t += TICK; if (opt.anim) me.bt = me.t; if (me.cut) me.cut = me.cut < CUT.length ? me.cut + 1 : 0; const dx = me.tx - me.x, dz = me.tz - me.z, dist = Math.hypot(dx, dz), hs = opt.size / 100;
+    if (me.go) {
+      let a = dx / (dist || 1), b = dz / (dist || 1);
+      for (const t of trees) { const p = t[0] - me.x, q = t[1] - me.z, f = p * a + q * b, l = p * b - q * a, r = RAD(t) + .10; if (f > 0 && f < Math.min(dist, r + .8) && Math.abs(l) < r) { const k = (r - Math.abs(l)) / r * 1.6 * (1 - Math.max(0, f - r) / .8), g = l > 0 ? -1 : 1; const u = a + b * g * k, v = b - a * g * k, m = Math.hypot(u, v); a = u / m; b = v / m; } }   // omijanie drzew
+      const want = Math.atan2(-b, a); let dy = ((want - me.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; if (dist < .1) dy = 0; const turn = Math.abs(dy) > .8; me.yaw += cl(dy, -.5, .5);
+      const goal = turn ? .2 : cl(dist / (.34 * hs), .25, 1); me.w = me.w < goal ? Math.min(goal, me.w + .2) : Math.max(goal, me.w - .25);
+      const st = Math.min(dist, STRIDE * hs / FR * me.w * (turn ? .3 : 1)), ox = me.x, oz = me.z; [me.x, me.z] = free(me.x + a * st, me.z + b * st); me.ph = (me.ph + 1 / FR) % 1;
+      me.stuck = Math.hypot(me.x - ox, me.z - oz) < .005 && !turn ? me.stuck + 1 : 0; if (dist - st < .01 || me.stuck > 12) { if (me.stuck <= 12) { me.x = me.tx; me.z = me.tz; } me.go = false; me.stuck = 0; }
+    } else if (me.w > 0) { me.w = Math.max(0, me.w - .25); me.ph = (me.ph + .5 / FR) % 1; }
+    me.mark = me.go ? 1 : Math.max(0, me.mark - .2);
+    const b = me.w * Math.cos((me.ph - .16) * 4 * Math.PI), g = wind ? Math.sin(me.t * 2.3) * .5 + Math.sin(me.t * 5.1) * .25 : 0; me.hair = .012 * b + .006 * g;
+    const t1 = .16 + me.w * .62 + .10 * b + .07 * g, t2 = .10 + me.w * .95 + .20 * Math.cos((me.ph - .30) * 4 * Math.PI) * me.w + .16 * g; me.tail[0] += (t1 - me.tail[0]) * .4; me.tail[1] += (t2 - me.tail[1]) * .3;
+    me.blink = me.t % 3.7 < .14 ? 1 : 0;
+  }
+  const go = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const pass = (k, f, w, h, sc, off, tx, mode) => { const { p, u } = P[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.useProgram(p); if (u.S) gl.uniform1f(u.S, sc); if (u['J[0]']) gl.uniform3fv(u['J[0]'], J); if (u['uFoot[0]']) gl.uniform2fv(u['uFoot[0]'], F2); if (u.uC) gl.uniform4f(u.uC, .5, .5, .10 + .42 * Math.max(0, Math.sin(me.yaw)), me.hair); if (u.uQ) gl.uniform1f(u.uQ, 1 / SSS); if (u.uYaw) gl.uniform1f(u.uYaw, me.yaw); if (u.uBlink) gl.uniform1f(u.uBlink, me.blink); if (u.uOff) gl.uniform2f(u.uOff, off[0], off[1]); if (u.uMode) gl.uniform1i(u.uMode, mode); bind(u, ...tx); return u; };
+  let SSS = 2;                                                                                                  // próbek na bok piksela bohatera
+  /* bohater w obecnej pozie na płótnach C.a i C.b; wide — miejsce na miecz; world — [x, y, skala, cienie] na mapie tła */
+  function hero(wide, world) {
+    pose(); slash(); const hs = opt.size / 100, SH = PM * hs / ZB, SG = S * hs, ss = SSS = SH > 80 ? 1 : 2;                 // SH — pikseli bohatera na metr, SG — jego skala na mapie tła
+    const rw = Math.ceil(SH * (wide ? 3.9 : 2.5)), rh = Math.ceil(SH * (wide ? 3.4 : 3)), gw = Math.ceil(SG * 5), gh = Math.ceil(SG * 3.2) + 2; canvases(Math.ceil(SH * 3.9), Math.ceil(SH * 3.4), ss, gw, gh);
+    const ox = -(rw >> 1), oy = -Math.round(SH * (wide ? 1.05 : .75)), at = [ox, oy], bw = rw * ss, bh = rh * ss;
+    pass('trace', C.ft, bw, bh, SH, at, [['uT', null], ['uN', null]], 0); go(); pass('norm', C.fn, bw, bh, SH, at, [['uT', C.t]]); go(); pass('trace', C.fs, bw, bh, SH, at, [['uT', C.t], ['uN', C.n]], 1); go();
+    let u = pass('shade', C.fc, bw, bh, SH, at, [['uT', C.t], ['uN', C.n], ['uS_', C.s], ['uK2', T.k2]]); gl.uniform4f(u.uW, ...world); go();
+    u = pass('fold', C.fo, rw, rh, SH, at, [['uA', C.a2], ['uB', C.b2]]); gl.uniform1i(u.uSS, ss); go();
+    return { hs, SH, SG, rw, rh, gw, gh, ox, oy, at };
+  }
+  function draw() {
+    const wx = Math.floor(me.x * S), wy = Math.floor(me.z * S * ST), { hs, SH, SG, rw, rh, gw, gh, ox, oy, at } = hero(me.cut > 0, [wx + .5, wy + .5, S * opt.size / 100, opt.env ? 1 : 0]), sx = -Math.round(SG * 1.7), sy = -Math.round(SG * .95);
+    if (opt.hero) { pass('trace', C.fg, gw, gh, SG, [sx, sy], [['uT', null], ['uN', null]], 2); go(); }
+    let u = pass('frame', T.ff, W, H, S, at, [['uK', T.k], ['uK2', T.k2], ['uSh', C.sh]]); gl.uniform4f(u.uC, wx + .5, wy + .5, 0, 0); gl.uniform3f(u.uO, hs, opt.hero ? 1 : 0, opt.env ? 1 : 0); gl.uniform4f(u.uRg, rw, rh, gw, gh); gl.uniform2f(u.uSOff, wx + sx, wy + sy); gl.uniform1f(u.uF, Math.round(zF * S * ST)); gl.uniform1f(u.uT, Math.floor(me.bt * 10) / 10); gl.uniform4f(u.uM, Math.round(me.tx * S), Math.round(me.tz * S * ST), me.mark, Math.floor(me.t * 4) % 2); go();
+    u = pass('show', null, cv.width, cv.height, SH, at, [['uX', T.f], ['uA', C.a], ['uB', C.b]]); gl.uniform1i(u.uSheet, 0); gl.uniform1f(u.uZ, Z); gl.uniform1f(u.uZB, ZB); gl.uniform2f(u.uHO, (Math.floor(me.x * PM / ZB) + ox) * ZB, (Math.floor(me.z * PM * ST / ZB) + oy) * ZB); gl.uniform4f(u.uRg, rw, rh, 0, 0); go();
+  }
+
+  /* ---------- arkusz PNG: animacje × kierunki w wierszach, klatki w kolumnach ---------- */
+  const NAZ = { 0: 'dół', 45: 'prawo-dół', 90: 'prawo', 135: 'prawo-góra', 180: 'góra', 225: 'lewo-góra', 270: 'lewo', 315: 'lewo-dół' };
+  let DIR = [];                                                                                                  // kierunki po kolei: od dołu, przeciwnie do zegara; yaw w radianach
+  function compass(n) {                                                                                          // przyciski na obwodzie siatki 3 × 3 (4 i 8) albo 5 × 5 (12 i 16)
+    const R = n > 8 ? 2 : 1, box = $('ki'); box.classList.toggle('k5', R === 2); box.replaceChildren();
+    DIR = Array.from({ length: n }, (_, k) => { const deg = 360 * k / n; return { deg, yaw: (.5 - 2 * k / n) * Math.PI, name: NAZ[deg] || `${String(deg).replace('.', ',')}°` }; });
+    const put = (e, x, y) => { e.style.gridArea = `${y} / ${x}`; box.append(e); return e; };
+    DIR.forEach((d, k) => {
+      const x = Math.cos(d.yaw), y = Math.sin(d.yaw), m = Math.max(Math.abs(x), Math.abs(y)), l = put(document.createElement('label'), R + 1 + Math.round(x / m * R), R + 1 + Math.round(y / m * R));
+      l.innerHTML = `<input type="checkbox" value="${k}" checked aria-label="${d.name}"><span>→</span>`; l.lastChild.style.transform = `rotate(${d.yaw}rad)`;
+    });
+    const a = document.createElement('button'); a.type = 'button'; a.id = 'al'; a.textContent = '⬤'; a.setAttribute('aria-label', 'Zaznacz albo odznacz wszystkie kierunki'); a.style.gridArea = `2 / 2 / ${2 * R + 1} / ${2 * R + 1}`; box.append(a);
+    a.onclick = () => { const l = [...box.querySelectorAll('input')], on = !l.every((x) => x.checked); l.forEach((x) => { x.checked = on; }); };
+  }
+  $('il').onchange = (e) => compass(+e.target.value); compass(+$('il').querySelector(':checked').value);
+  $('o6').oninput = (e) => { $('v6').textContent = e.target.value; };
+  function still(name, i, n) {                                                                                     // poza w i-tej z n klatek; stanie i chód domykają się w pętlę
+    const f = i / n, c = Math.cos((f - .16) * 4 * Math.PI), g = Math.sin(f * 2 * Math.PI) * .5;
+    if (name === 'idzie') return { w: 1, ph: f, t: 0, cut: 0, hair: .012 * c, tail: [.78 + .10 * c, 1.05 + .20 * Math.cos((f - .30) * 4 * Math.PI)] };
+    return { w: 0, ph: 0, t: name === 'stoi' ? f * 2 * Math.PI / 1.9 : 0, cut: name === 'atak' ? 1 + i / Math.max(1, n - 1) * (CUT.length - 1) : 0, hair: .006 * g, tail: [.16 + .07 * g, .10 + .16 * g] };
+  }
+  let sheetUrl = '', sheetName = '', sheetBlob = null;
+  async function sheet() {
+    const an = [...$('an').querySelectorAll('input:checked')].map((x) => x.value), ki = DIR.filter((d, i) => $('ki').querySelector(`input[value="${i}"]`).checked), n = +$('o6').value, b = $('ge');
+    const err = (t) => { b.textContent = t; setTimeout(() => { b.textContent = 'Generuj arkusz'; }, 2600); }; if (!an.length) return err('Zaznacz animację'); if (!ki.length) return err('Zaznacz kierunek');
+    const rows = an.flatMap((a) => ki.map((k) => [a, k])), SH = PM * opt.size / 100 / ZB, w = Math.ceil(SH * 3.9), h = Math.ceil(SH * 3.4), oy = Math.round(SH * 1.05), ox = w >> 1, sword = an.includes('atak');
+    if (n * SH * (sword ? 3.6 : 1.9) > 16000 || rows.length * SH * (sword ? 2.9 : 1.8) > 16000 || n * rows.length * w * h > 9e7) return err('Za duży: mniej klatek');
+    b.disabled = $('pn').inert = true; const t = tex(w, h), f = fbo(t), px = new Uint8Array(w * h * 4), all = []; let L = 0, U = 0, B = 0;                    // L, U, B — ile pikseli od stóp w bok, w górę i w dół
+    try {
+      for (let r = 0; r < rows.length; r++) for (let i = 0; i < n; i++) {
+        const keep = { ...me }; Object.assign(me, still(rows[r][0], i, n), { yaw: rows[r][1].yaw, blink: 0 }); const q = hero(true, [0, 0, 1, 0]); Object.assign(me, keep); if (Math.abs(q.SH - SH) > 1e-6) throw new Error('zmiana wielkości okna w trakcie');
+        const u = pass('show', f, w, h, q.SH, q.at, [['uX', T.f], ['uA', C.a], ['uB', C.b]]); gl.uniform1i(u.uSheet, 1); gl.uniform1f(u.uZ, 1); gl.uniform1f(u.uZB, 1); gl.uniform2f(u.uHO, 0, 0); gl.uniform4f(u.uRg, w, h, 0, 0); go(); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const im = new ImageData(w, h); for (let y = 0; y < h; y++) { const o = (h - 1 - y) * w * 4; im.data.set(px.subarray(y * w * 4, y * w * 4 + w * 4), o); for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3]) { L = Math.max(L, Math.abs(x - ox)); U = Math.max(U, y - oy); B = Math.max(B, oy - y); } } all.push(im);
+        if (i % 4 === 3 || i === n - 1) { b.textContent = `${all.length} z ${rows.length * n}`; await new Promise((z) => setTimeout(z, 0)); }
+      }
+      // wspólna komórka: stopy zawsze w tym samym miejscu
+      L += 1; U += 1; B += 1; const cw = L * 2 + 1, ch = U + B + 1, c = document.createElement('canvas'), top = h - 1 - oy - U; c.width = cw * n; c.height = ch * rows.length; const x = c.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const tx = tmp.getContext('2d');
+      all.forEach((im, k) => { tx.putImageData(im, 0, 0); x.drawImage(tmp, ox - L, top, cw, ch, k % n * cw, Math.floor(k / n) * ch, cw, ch); });
+      const blob = await new Promise((z) => c.toBlob(z, 'image/png')); if (!blob) throw new Error('za duży obraz'); if (sheetUrl) URL.revokeObjectURL(sheetUrl); sheetUrl = URL.createObjectURL(blob); sheetBlob = blob; $('ds').textContent = ''; sheetName = `arkusz-${an.join('-')}-${ki.length}kier-${n}kl.png`;
+      $('im').src = sheetUrl; $('dg').showModal(); $('im').width = c.width * Math.max(1, Math.min(4, Math.floor($('sv').clientWidth / c.width), Math.floor(innerHeight * .58 / c.height))); $('dt').textContent = `Arkusz ${c.width} × ${c.height} px, jedna klatka ${cw} × ${ch} px, w wierszu ${n}. Stopy w każdej klatce: ${L} px od lewej, ${U} px od góry.\n` + an.map((a, k) => `${{ stoi: 'Stoi', idzie: 'Idzie', atak: 'Atak' }[a]}: wiersze ${k * ki.length + 1}–${(k + 1) * ki.length} (${ki.map((d) => d.name).join(', ')})`).join('\n') + (ki.some((d) => !NAZ[d.deg]) ? '\nStopnie liczone od dołu przez prawo: 90° to prawo, 180° góra, 270° lewo.' : '');
+      b.textContent = 'Generuj arkusz';
+    } catch (e) { console.error(e); err('Nie udało się'); } finally { gl.deleteTexture(t); gl.deleteFramebuffer(f); b.disabled = $('pn').inert = false; }
+  }
+  for (const [a, c] of [['pn', 'ex'], ['ex', 'pn']]) $(a).addEventListener('toggle', () => { if ($(a).open && innerWidth <= 640) $(c).open = false; });       // na wąskim ekranie jeden panel naraz
+  const fit = () => { if (innerWidth <= 640 && $('pn').open) $('ex').open = false; }; fit(); addEventListener('resize', fit);
+  $('ge').onclick = sheet; $('cl').onclick = () => $('dg').close();
+  /* zapis: zwykły plik pobiera sam; strona opublikowana jako artifact prosi o zapis przeglądarkę wokół niej */
+  const host = window.claude && typeof window.claude.use === 'function'; let dl = null; if (host) window.claude.use('downloads').then((d) => { dl = d; }, () => {});
+  const HAND = 'Tutaj przycisk nie może zapisać pliku. Kliknij obraz prawym przyciskiem i wybierz „Zapisz obraz jako”.';
+  $('sa').onclick = async () => {
+    if (host) {
+      if (!dl) { $('ds').textContent = HAND; return; }
+      try { $('ds').textContent = ''; await dl.save({ filename: sheetName, data: sheetBlob }); $('ds').textContent = 'Zapisano.'; }
+      catch (e) { const c = e && e.code; $('ds').textContent = c === 'declined' ? 'Zapis anulowany.' : c === 'rate_limited' ? 'Za dużo zapisów naraz. Odczekaj chwilę i spróbuj ponownie.' : HAND; }
+      return;
+    }
+    const a = document.createElement('a'); a.href = sheetUrl; a.download = sheetName; document.body.append(a); a.click(); a.remove();
+  };
+
+  /* ---------- panel ---------- */
+  function panel() { $('o0').checked = opt.anim; $('o1').checked = opt.env; $('o2').checked = opt.hero; $('o3').value = opt.size; $('o4').value = ZB; $('o5').value = Z; $('v3').textContent = opt.size + '%'; $('v4').textContent = ZB + ' px'; $('v5').textContent = Z + ' px'; }
+  $('o0').onchange = (e) => { opt.anim = e.target.checked; }; $('o1').onchange = (e) => { opt.env = e.target.checked; size(); }; $('o2').onchange = (e) => { opt.hero = e.target.checked; };
+  $('o3').oninput = (e) => { opt.size = +e.target.value; panel(); };
+  $('o4').oninput = (e) => { opt.hp = +e.target.value; size(); };
+  $('o5').oninput = (e) => { opt.px = +e.target.value; opt.hp = 0; size(); };
+  $('my').onclick = () => { Object.assign(opt, { anim: false, env: false, hero: false, size: 85, hp: 1, px: 2 }); size(); };
+  $('re').onclick = () => { Object.assign(opt, OPT); size(); };
+
+  function walk(e) { const k = (devicePixelRatio || 1) / PM; [me.tx, me.tz] = free(cl(e.clientX * k, .4, wM - .4), cl((cv.height / PM - e.clientY * k) / ST, .28, zF - .42)); me.go = true; me.stuck = 0; hint.classList.add('off'); }
+  let held = false; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { if (e.button === 2) { if (!me.cut && shown) me.cut = 1; hint.classList.add('off'); return; } if (e.button) return; held = true; walk(e); }); cv.addEventListener('pointermove', (e) => { if (held && e.buttons & 1) walk(e); }); addEventListener('pointerup', () => { held = false; }); addEventListener('pointercancel', () => { held = false; });
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('Karta graficzna przerwała pracę. Odśwież stronę.'); });
+  addEventListener('resize', () => { if (P.frame) size(); });
+  let last = 0, acc = TICK; const loop = (t) => { requestAnimationFrame(loop); if (strip < STR) { for (let i = 0; i < 4 && strip < STR; i++) backdrop(); last = t; return; } acc += Math.min(.2, (t - last) / 1000); last = t; if (acc < TICK) return; if (me.cut) acc = TICK; while (acc >= TICK) { tick(); acc -= TICK; } draw(); if (!shown) { shown = true; $('go').remove(); $('pn').open = innerWidth > 700; $('pn').hidden = $('ex').hidden = $('kl').hidden = false; } };
+  let shown = false; const boot = async () => {
+    for (const [k, f] of [['trace', c0 + b0 + src('fsTrace')], ['norm', c0 + b0 + src('fsNorm')], ['shade', c0 + b0 + src('mats') + src('fsShade')], ['fold', src('fsFold')], ['back', c0 + src('fsBack')], ['frame', c0 + src('fsFrame')], ['show', c0 + src('fsShow')]]) prog(k, f);
+    for (const m of made) { while (!ready(m)) await new Promise((q) => setTimeout(q, 60)); finish(m); $('go').textContent = `Przygotowuję… ${Object.keys(P).length} z ${made.length}`; await new Promise((q) => setTimeout(q, 0)); }
+    size(); window.ludzik = { me, tick, draw, full: () => { while (strip < STR) backdrop(); }, opt, size, info: () => ({ W, H, S, Z, ZB, PM, wM, zF, n: trees.length }), trees: () => trees }; if (!window.__stop) requestAnimationFrame(loop);
+  };
+  boot().catch((e) => { console.error(e); $('go').hidden = true; say('Nie udało się uruchomić: ' + e.message.slice(0, 160)); });
+}
+}
+</script>
+</body>
+</html>

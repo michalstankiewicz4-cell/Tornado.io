@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.140.0 — 2026-12-25
+- „Pikselowy spacer” (`pokazy/pikselowy-spacer/`, prośba właściciela): pikselowy bohater na łące, ruch i zamach mieczem, ustawienia cieni i pikseli,
+  generator przezroczystego arkusza PNG (4, 8, 12 albo 16 kierunków). Na globie w Kioto, w widoku „UI” i w menu; otwiera się w nowej karcie.
+
 ## 0.139.0 — 2026-12-25
 - „Skraj lasu” (prośba właściciela): przezroczysty slajm skaczący ścieżką do domku i z powrotem (`js/slime.js`) i twarze robiące miny,
   wyłaniające się z kory sosen i dębów (`js/faces.js`). Nowe dźwięki w `audio.js`, trawa ugina się pod slajmem (`ground.js`).

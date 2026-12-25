@@ -244,6 +244,35 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "pokazy/pikselowy-spacer/index.html",
+      "blank": true,
+      "cat": "world",
+      "name": "Pixel walk",
+      "namePl": "Pikselowy spacer",
+      "doc": "pokazy/README.md",
+      "desc": "A small pixel-art hero on a meadow seen from above. The left button makes him walk, the right one swings his sword. The panels change shadows, size and pixels, and a generator makes a transparent PNG sprite sheet in 4, 8, 12 or 16 directions.",
+      "descPl": "Mały pikselowy bohater na łące widzianej z góry. Lewy przycisk prowadzi go po trawie, prawy to zamach mieczem. Panele zmieniają cienie, wielkość i piksele, a generator robi przezroczysty arkusz PNG w 4, 8, 12 lub 16 kierunkach.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "pixel art",
+        "piksele",
+        "bohater",
+        "miecz",
+        "sprite",
+        "arkusz",
+        "animacje",
+        "SDF"
+      ],
+      "art": {
+        "bg": [
+          "#6f9a3a",
+          "#2c4a1c"
+        ],
+        "svg": "<g fill=\"#3d6426\"><path d=\"M22 26h36v8h8v24h-8v8H22v-8h-8V34h8Z\"/><path d=\"M150 44h28v8h8v20h-8v8h-28v-8h-8V52h8Z\"/></g><path d=\"M36 66h8v16h-8ZM160 80h8v12h-8Z\" fill=\"#5a4028\"/><path d=\"M104 92h44v6h-44Z\" fill=\"#213a16\"/><path d=\"M90 20h20v6h4v14H86V26h4Z\" fill=\"#8a5630\"/><path d=\"M90 30h20v14H90Z\" fill=\"#f0c8a4\"/><path d=\"M93 34h4v4h-4ZM103 34h4v4h-4Z\" fill=\"#1c1a28\"/><path d=\"M84 44h32v26H84Z\" fill=\"#2f62b4\"/><path d=\"M98 48h4v4h-4ZM98 56h4v4h-4ZM98 64h4v4h-4Z\" fill=\"#ffd257\"/><path d=\"M86 70h12v22H86ZM102 70h12v22h-12Z\" fill=\"#c8b488\"/><path d=\"M84 92h14v6H84ZM102 92h14v6h-14Z\" fill=\"#7a4526\"/><path d=\"M116 50h12v6h-12Z\" fill=\"#f0c8a4\"/><path d=\"M128 44h4v18h-4Z\" fill=\"#c98a1c\"/><path d=\"M132 50h34v6h-34Z\" fill=\"#d5deea\"/>"
+      }
+    },
+    {
       "file": "labs/rocks.html",
       "cat": "geology",
       "group": "geology",
@@ -971,5 +1000,5 @@ window.GameLabCatalog =
       "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"30\" y=\"30\" width=\"140\" height=\"62\" rx=\"6\" fill=\"#3b4350\"/><path d=\"M90 46l24 15-24 15z\" fill=\"#ff6b6b\"/><rect x=\"30\" y=\"104\" width=\"140\" height=\"4\" rx=\"2\" fill=\"#5a6372\"/><rect x=\"30\" y=\"104\" width=\"62\" height=\"4\" rx=\"2\" fill=\"#ff6b6b\"/>" }
     }
   ],
-  "phraseEn": { "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "fenologia": "phenology", "botanika": "botany", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "rośliny": "plants", "mowa": "speech", "głos": "voice", "synteza mowy": "speech synthesis", "wymowa": "pronunciation", "fonetyka": "phonetics", "IPA": "IPA", "formanty": "formants", "spektrogram": "spectrogram", "akcent": "stress", "intonacja": "intonation", "TTS": "TTS", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon" }
+  "phraseEn": { "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "fenologia": "phenology", "botanika": "botany", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "rośliny": "plants", "mowa": "speech", "głos": "voice", "synteza mowy": "speech synthesis", "wymowa": "pronunciation", "fonetyka": "phonetics", "IPA": "IPA", "formanty": "formants", "spektrogram": "spectrogram", "akcent": "stress", "intonacja": "intonation", "TTS": "TTS", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon" }
 }/*END*/;

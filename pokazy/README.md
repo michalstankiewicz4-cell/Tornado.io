@@ -1,6 +1,6 @@
 # Pokazy
 
-Dziesięć osobnych scen 3D w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
+Jedenaście osobnych scen w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
 z plików poligonu i poligon nie korzysta z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; poligon ma r186).
@@ -18,11 +18,14 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
+| [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, generator arkusza PNG | samo WebGL 2 |
 
 ## Układ folderu
 
 - `index.html` — strona, `css/styl.css` — wygląd, `src/*.js` — kod w modułach ES (zaczyna plik wskazany na końcu `index.html`).
 - `skraj-lasu/` jest w układzie, w jakim przyszedł: style w `index.html`, kod w `js/`. Zmienione tylko: three.js z `lib/` zamiast z sieci i nazwa zapisu.
+- `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer”; działa także otwarty wprost z dysku. Bohater jest
+  bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. Niczego nie zapisuje w przeglądarce.
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
@@ -36,4 +39,4 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
-- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las) jest liczona kodem.
+- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater) jest liczona kodem.

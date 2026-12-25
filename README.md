@@ -6,7 +6,7 @@ dachówki odlatują, a dach spada, gdy zabraknie ścian.
 
 - Glob z wszystkimi scenami (strona startowa): `index.html` — https://michalstankiewicz4-cell.github.io/Tornado.io/ (opis `docs/globe.md`)
 - Kraina wulkanu (krajobraz 1:1, three.js + WebGPU): `kraina-wulkanu/`, osobny projekt w osobnym folderze, opis w `kraina-wulkanu/README.md`
-- Pokazy (pszczoła, film „Miód i Śruby”, człowiek, twarz, pelikan, gołąb, dąb, mikroskop, Ziemia, skraj lasu): `pokazy/`, osobne projekty w osobnym folderze, opis w `pokazy/README.md`
+- Pokazy (pszczoła, film „Miód i Śruby”, człowiek, twarz, pelikan, gołąb, dąb, mikroskop, Ziemia, skraj lasu, pikselowy spacer): `pokazy/`, osobne projekty w osobnym folderze, opis w `pokazy/README.md`
 - Gra: `game.html` — https://michalstankiewicz4-cell.github.io/Tornado.io/game.html
 - Laboratoria (poligon GameLaboratory — tu powstają, potem są przenoszone; opisy w `docs/labs/`):
   - Laboratorium zniszczeń: `labs/destruction.html`
