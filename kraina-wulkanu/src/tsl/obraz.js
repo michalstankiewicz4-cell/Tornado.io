@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec3, floor, float, If, fract, sin, dot, length, cross, normalize, pow, smoothstep, add, bool, select, exp, mul, vec2, sqrt, sub, mix, step, max, min, vec4, ivec2, Loop, int, clamp, div, abs, acos, atan, asin, mat3 } from 'three/tsl';
-import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uMd, uCi, uO, uTm, uSc_f, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uWn, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
+import { Fn, vec3, floor, float, If, fract, sin, dot, length, cross, normalize, pow, smoothstep, add, bool, select, mul, max, exp, abs, sub, clamp, mix, vec2, atan, cos, div, sqrt, step, vec4, min, ivec2, Loop, int, acos, asin, mat3 } from 'three/tsl';
+import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uNb, uMe0, uMe1, uMd, uMr, uEc, uSc_f, uCi, uO, uTm, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uWn, uZo, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
 import { ign, fb } from './szum.js';
 import { air, sunT, irr, phM } from './atmosfera.js';
 import { hs, H } from './kafelki.js';
@@ -47,12 +47,50 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 		const mu = float( dot( d, uSun ) ).toVar();
 		S.assign( vec3( 0. ) );
 		const dg = vec3( uGw.mul( d ) ).toVar();
-		const n = float( star( dg ).mul( smoothstep( - .02, - .16, uSun.z ) ) ).toVar();
-		S.addAssign( vec3( .85, .92, 1.1 ).mul( n ).mul( .034 ) );
-		const g = vec3( normalize( vec3( .42, .55, .72 ) ) ).toVar();
-		const mw = float( exp( pow( dot( dg, g ).mul( 4.2 ), 2. ).negate() ) ).toVar();
-		S.addAssign( vec3( .0011, .00105, .0012 ).mul( mw ).mul( smoothstep( - .06, - .22, uSun.z ) ).mul( add( .4, mul( 1.2, fb( dg.xy.mul( 7. ).add( dg.z.mul( 3. ) ) ) ) ) ) );
-		const sd = float( smoothstep( .00490, .00440, length( d.sub( uSun ) ) ) ).toVar();
+
+		If( true, () => {
+
+			const b = float( dot( dg, vec3( - .8677, - .1981, .4560 ) ) ).toVar(), l = float( dot( dg, vec3( - .0549, - .8734, - .4838 ) ) ).toVar();
+			const c1 = float( fb( dg.xy.mul( 6. ).add( dg.z.mul( 3. ) ).add( 4. ) ) ).toVar(), c2 = float( fb( dg.yz.mul( 15. ).add( dg.x.mul( 5. ) ) ) ).toVar();
+			const w = float( add( .135, mul( .10, max( l, 0. ) ) ) ).toVar();
+			const mw = float( exp( b.negate().mul( b ).div( w.mul( w ) ) ).mul( add( .42, mul( .75, smoothstep( - .4, 1., l ) ) ) ).mul( add( .35, mul( 1.1, c1 ) ) ) ).toVar();
+			const ry = float( smoothstep( .055, .0, abs( b.add( mul( .020, c2.sub( .5 ) ).mul( 3. ) ) ) ).mul( smoothstep( .36, .62, c2.mul( .6 ).add( c1.mul( .4 ) ) ) ).mul( smoothstep( - .3, .5, l ) ) ).toVar();
+			mw.mulAssign( sub( 1., mul( .78, ry ) ) );
+			S.addAssign( vec3( .0058, .0054, .0058 ).mul( mw ).mul( uNb ) );
+			S.addAssign( vec3( .0030, .0023, .0015 ).mul( exp( b.negate().mul( b ).mul( 260. ) ) ).mul( smoothstep( .90, 1., l ) ).mul( uNb ).mul( sub( 1., mul( .6, ry ) ) ) );
+
+		} );
+
+		If( uMe0.w.greaterThan( 0. ), () => {
+
+			const ab = vec3( uMe0.xyz.sub( uMe1.xyz ) ).toVar();
+			const h = float( clamp( dot( d.sub( uMe1.xyz ), ab ).div( max( dot( ab, ab ), 1e-7 ) ), 0., 1. ) ).toVar();
+			const x = float( length( d.sub( uMe1.xyz ).sub( ab.mul( h ) ) ).div( uPix.mul( add( .42, mul( .38, h ) ) ) ) ).toVar();
+			S.addAssign( mix( vec3( .45, .85, .55 ), vec3( 1., .95, .85 ), h ).mul( uMe0.w ).mul( .55 ).mul( h ).mul( h ).mul( exp( x.negate().mul( x ) ) ).mul( uNb ) );
+
+		} );
+
+		const sd = float( smoothstep( .00490, .00440, length( d.sub( uSun ) ) ).mul( smoothstep( .985, 1.006, length( d.sub( uMd ) ).div( uMr ) ) ) ).toVar();
+
+		If( uEc.lessThan( .30 ), () => {
+
+			const e1 = vec3( normalize( cross( uSun, vec3( 0., 0., 1. ) ) ) ).toVar(), e2 = vec3( cross( e1, uSun ) ).toVar();
+			const q = vec2( vec2( dot( d, e1 ), dot( d, e2 ) ).div( .00465 ) ).toVar();
+			const rs = float( length( q ) ).toVar();
+
+			If( rs.lessThan( 16. ), () => {
+
+				const an = float( atan( q.y, q.x ) ).toVar();
+				const sm_ = float( add( .55, mul( .9, fb( vec2( an.mul( 1.9 ).add( 3. ), rs.mul( .10 ).add( 1. ) ) ) ) ).add( mul( .35, fb( vec2( an.mul( 7. ), rs.mul( .22 ) ) ) ) ) ).toVar();
+				const eq = float( add( .75, mul( .45, pow( abs( cos( an.sub( .4 ) ) ), 2. ) ) ) ).toVar();
+				const k = float( smoothstep( .985, 1.01, length( d.sub( uMd ) ).div( uMr ) ).mul( smoothstep( .030, .004, uEc ) ) ).toVar();
+				const co = float( mul( 1.1, exp( max( rs.sub( 1. ), 0. ).negate().mul( 3.2 ) ) ).add( mul( .20, exp( max( rs.sub( 1. ), 0. ).negate().mul( .95 ) ) ).mul( sm_ ).mul( eq ) ).add( div( .030, add( 1., rs.mul( rs ) ) ).mul( sm_ ).mul( eq ).mul( smoothstep( 16., 8., rs ) ) ) ).toVar();
+				S.addAssign( vec3( .92, .95, 1. ).mul( co ).mul( .16 ).mul( k ).add( vec3( 1., .22, .30 ).mul( .55 ).mul( smoothstep( 1.035, 1.0, rs ) ).mul( k ).mul( smoothstep( .45, .75, fb( vec2( an.mul( 5. ), 2. ) ) ) ) ) );
+
+			} );
+
+		} );
+
 		S.addAssign( vec3( 1., .96, .9 ).mul( sd ).mul( 1350. ) );
 
 		If( true, () => {
@@ -62,7 +100,7 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 			If( mm.greaterThan( .99997 ), () => {
 
 				const e1 = vec3( normalize( cross( uMd, vec3( 0., 0., 1. ) ) ) ).toVar(), e2 = vec3( cross( e1, uMd ) ).toVar();
-				const q = vec2( vec2( dot( d, e1 ), dot( d, e2 ) ).div( .00452 ) ).toVar();
+				const q = vec2( vec2( dot( d, e1 ), dot( d, e2 ) ).div( uMr ) ).toVar();
 				const r2 = float( dot( q, q ) ).toVar();
 
 				If( r2.lessThan( 1. ), () => {
@@ -70,7 +108,9 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 					const nn = vec3( e1.mul( q.x ).add( e2.mul( q.y ) ).sub( uMd.mul( sqrt( sub( 1., r2 ) ) ) ) ).toVar();
 					const ma = float( smoothstep( .40, .62, fb( q.mul( 1.9 ).add( 4. ) ).mul( .75 ).add( fb( q.mul( 5. ).add( 9. ) ).mul( .25 ) ) ) ).toVar();
 					const lt = float( smoothstep( - .03, .25, dot( nn, uSun ) ) ).toVar();
-					S.assign( vec3( 1., .96, .88 ).mul( lt.mul( .11 ).mul( mix( 1., .42, ma ) ).add( .0011 ) ).mul( smoothstep( 1., .90, r2 ) ).add( S.mul( smoothstep( .90, 1., r2 ) ) ) );
+					const su_ = float( length( d.add( uSun ) ) ).toVar();
+					const cie_ = vec3( mix( vec3( .34, .075, .030 ).mul( .20 ).mul( add( .35, mul( .65, smoothstep( .0, .0122, su_ ) ) ) ), vec3( mix( .25, 1., smoothstep( .0124, .0215, su_ ) ) ), smoothstep( .0114, .0128, su_ ) ) ).toVar();
+					S.assign( cie_.mul( vec3( 1., .96, .88 ) ).mul( lt.mul( .11 ).mul( mix( 1., .42, ma ) ).add( .0011 ) ).mul( smoothstep( 1., .90, r2 ) ).add( S.mul( smoothstep( .90, 1., r2 ) ) ) );
 
 				} );
 
@@ -79,6 +119,20 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 		} );
 
 		S.mulAssign( step( - .02, d.z.add( .05 ) ) );
+
+		If( true, () => {
+
+			const q = vec4( uSc_f( px, 0 ) ).toVar();
+			S.assign( S.mul( sub( 1., q.a ) ).add( q.rgb ) );
+			L.mulAssign( sub( 1., mul( .92, q.a ) ) );
+
+		} );
+
+		If( uEc.lessThan( .20 ), () => {
+
+			L.addAssign( vec3( 1., .52, .24 ).mul( .0050 ).mul( exp( max( d.z, 0. ).negate().mul( 7. ) ) ).mul( smoothstep( .10, .004, uEc ) ) );
+
+		} );
 
 		If( d.z.greaterThan( .006 ).and( uCi.greaterThan( .01 ) ), () => {
 
@@ -141,7 +195,7 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 	} );
 
-	If( uCh.x.greaterThan( .01 ).or( uMg.x.greaterThan( 0. ) ).or( uGr.w.greaterThan( 0. ) ).or( uWn.x.greaterThan( 0. ) ), () => {
+	If( uCh.x.greaterThan( .01 ).or( uMg.x.greaterThan( 0. ) ).or( uGr.w.greaterThan( 0. ) ).or( uWn.x.greaterThan( 0. ) ).or( uZo.x.greaterThan( .002 ) ), () => {
 
 		const q = vec2( vec2( vUv.x, sub( 1., vUv.y ) ).mul( uVs ).sub( .5 ) ).toVar(), f = vec2( fract( q ) ).toVar();
 		const b = ivec2( floor( q ) ).toVar();
@@ -273,7 +327,7 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 		} );
 
-		col.addAssign( tc.mul( sunT( 1500. ) ).mul( .028 ).mul( uTe ).mul( smoothstep( 400., 5000., ds2 ) ).mul( smoothstep( - .12, .0, d.z.add( .06 ) ) ) );
+		col.addAssign( tc.mul( sunT( 1500. ) ).mul( .044 ).mul( uTe ).mul( smoothstep( 400., 5000., ds2 ) ).mul( smoothstep( - .12, .0, d.z.add( .06 ) ) ) );
 		col.addAssign( sunT( 1500. ).mul( .006 ).mul( uTe ).mul( smoothstep( 41., 34., an ) ).mul( smoothstep( 400., 5000., ds2 ) ) );
 
 	} );

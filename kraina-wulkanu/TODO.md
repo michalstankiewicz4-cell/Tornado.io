@@ -5,13 +5,6 @@ na tę listę, dojdzie osobno.
 
 ## Do zrobienia
 
-### 4. Niebo (zlecenie z 2026-12-25)
-
-- [ ] Zorza polarna
-- [ ] Gwiazdy: prawdziwe gwiazdozbiory (dziś gwiazdy są losowe)
-- [ ] Tęcza: już jest, gdy pada i świeci słońce; ewentualnie wyraźniejsza
-- [ ] Spadające gwiazdy, zaćmienie Słońca i Księżyca
-
 ### 5. Morze (zlecenie z 2026-12-25)
 
 - [ ] Morze ze stanami od ciszy po sztorm, fale w prawdziwej skali
@@ -19,8 +12,9 @@ na tę listę, dojdzie osobno.
 
 ### 6. Rzeki i wodospady (zlecenie z 2026-12-25)
 
-- [ ] Strumyk
+- [ ] Źródło, strumyk, dopływy
 - [ ] Rwąca rzeka
+- [ ] Delta rzeki u ujścia
 - [ ] Małe wodospady
 - [ ] Wielki wodospad
 
@@ -30,7 +24,18 @@ na tę listę, dojdzie osobno.
 - [ ] Spływ piroklastyczny
 - [ ] Lawiny i osuwiska
 
-### 8. Dźwięk (zlecenie z 2026-12-25)
+### 8. Rzeźba terenu (zlecenie z 2026-12-25)
+
+- [ ] Uskoki: teren przesunięty względem siebie w pionie i trochę w poziomie, krawędzie delikatnie poszarpane, linia łamana
+      jak spokojna błyskawica, nie prosta
+- [ ] Teren pagórkowaty (dziś go nie ma: są góry, wydmy, lessy i równina)
+
+### 9. Rodzaje chmur (zlecenie z 2026-12-25)
+
+- [ ] Różne rodzaje chmur. Dziś: kłębiaste, jednolita pokrywa, burzowe, pierzaste, welon z halo, mgły w dolinach. Brakuje osobnych
+      wyglądów m.in. dla baranków, chmur soczewkowatych za górami, kłębiastych wypiętrzonych i kowadła chmury burzowej
+
+### 10. Dźwięk (zlecenie z 2026-12-25)
 
 - [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
 
@@ -46,7 +51,7 @@ na tę listę, dojdzie osobno.
 ### Czas
 - [x] Pora dnia: suwak, zegar stojący albo doba w 10, 3 lub 1 min
 - [x] Słońce z torem i długością dnia dla pory roku, świt i zmierzch
-- [x] Noc: gwiazdy obracające się wokół bieguna, Droga Mleczna, Księżyc z fazami i światłem
+- [x] Noc: gwiazdy obracające się wokół bieguna, Księżyc z fazami i światłem
 - [x] Cztery pory roku z datą, także cały rok w 4 min
 
 ### Krainy
@@ -85,6 +90,15 @@ na tę listę, dojdzie osobno.
 - [x] Trąba powietrzna, nad jeziorem wodna
 - [x] Tornado z chmurą szczątków i obniżoną chmurą nad lejem
 - [x] Cyklon: oko, ściana oka, spiralne pasma; przechodzi nad krainą, w oku jest cisza
+
+### Niebo (2026-12-25)
+- [x] Prawdziwe gwiazdy (5044) z barwą i jasnością, Droga Mleczna, 59 gwiazdozbiorów z liniami i nazwami
+- [x] Zorza polarna z odbiciem w jeziorze
+- [x] Zaćmienie Słońca z koroną i zaćmienie Księżyca, wynikają z toru Księżyca
+- [x] Spadające gwiazdy, wyraźniejsza tęcza, doba w 2 h i 20 min
+
+### Języki (2026-12-25)
+- [x] Polski albo angielski według ustawień przeglądarki
 
 ### Wulkan
 - [x] Słup popiołu z symulacji, bryły lawy, płynąca lawa, pioruny w słupie, poświata nocą, huk z opóźnieniem

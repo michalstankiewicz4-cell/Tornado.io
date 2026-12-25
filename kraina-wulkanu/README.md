@@ -22,6 +22,8 @@ np. `py -m http.server` w tym folderze.
 | `src/scena.js` | renderer WebGPU, siatki, materiały, kolejne przebiegi obrazu |
 | `src/mapy.js` | przygotowanie terenu, cieni i dymu w shaderach obliczeniowych |
 | `src/pogoda.js` | Słońce, Księżyc, temperatura, śnieg, lód, stany pogody |
+| `src/niebo.js` | położenie Słońca i Księżyca, zaćmienia, gwiazdy, gwiazdozbiory, meteory |
+| `src/jezyk.js` | wybór języka i słownik polsko-angielski |
 | `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
@@ -31,12 +33,14 @@ np. `py -m http.server` w tym folderze.
 | `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały |
 | `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
 | `dane/jaskinie/` | dwie jaskinie: siatka, światło dzienne i pole odległości od skały (gzip) |
+| `dane/niebo/` | gwiazdy i gwiazdozbiory (d3-celestial, BSD-3, licencja obok) |
 | `narzedzia/` | generator shaderów, programy wypiekające teren i dym, zrzuty testowe |
 
 ## Shadery
 
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
-`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+`pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
+`niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -99,3 +103,18 @@ Stan 2026-12-25: 6084 nacieki i dwie ściany bez uwag. Reszta krainy to teren, b
 ## Zapisy przeglądarki
 
 Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
+
+## Niebo
+
+- 5044 gwiazdy do 6 wielkości z prawdziwym położeniem, jasnością i barwą; 59 gwiazdozbiorów. Dane robi `narzedzia/wypiek/gwiazdy.py`
+  z paczki npm `d3-celestial`. Linie i nazwy gwiazdozbiorów są widoczne razem z wymiarami (G).
+- Droga Mleczna jest wzorem ułożonym wzdłuż prawdziwego równika Galaktyki, nie zdjęciem.
+- Tor Księżyca jest nachylony o 5,1° do ekliptyki, więc zaćmienia wynikają z położenia tarcz, a nie ze skryptu. Miejsca „Zaćmienie” szukają
+  właściwego dnia i ustawiają węzeł orbity tak, żeby było całkowite. Zaćmiony Księżyc jest jaśniejszy niż w naturze, żeby było go widać.
+- Zorza to zasłony na wysokości 95–280 km: zieleń i czerwień tlenu, fiolet azotu na dolnym brzegu. Na 34° N jest w naturze rzadkością.
+- Meteory lecą częściej niż w naturze; ok. 12 sierpnia z radiantu Perseidów, ok. 14 grudnia Geminidów.
+
+## Języki
+
+Przeglądarka ustawiona na polski dostaje polski, każda inna angielski. `?lang=pl` albo `?lang=en` w adresie wymusza język. Teksty w kodzie
+są po polsku, słownik jest w `src/jezyk.js`. Nowy tekst na stronie = wpis w słowniku; braki pokazuje `python3 narzedzia/jezyk.py`.

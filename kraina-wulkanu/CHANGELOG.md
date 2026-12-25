@@ -1,5 +1,12 @@
 # Zmiany — Kraina wulkanu
 
+## 0.6.0 — 2026-12-25
+- Piąta grupa miejsc „Niebo”: zorza, gwiazdozbiory, Droga Mleczna, spadające gwiazdy, zaćmienia Słońca i Księżyca, tęcza, halo.
+- Prawdziwe gwiazdy i 59 gwiazdozbiorów z nazwami zamiast gwiazd losowych; zorza odbija się w wodzie; tęcza wyraźniejsza.
+- Tor Księżyca nachylony do ekliptyki, zaćmienia wynikają z położenia tarcz. Nowe tempo czasu: doba w 2 h i w 20 min.
+- Dwa języki, polski i angielski, według ustawień przeglądarki.
+- Po skoku do innej daty lód, szron i sople od razu pasują do pory roku.
+
 ## 0.5.1 — 2026-12-25
 - Jaskinie zbadane doktorem modeli: usunięte skały wiszące w powietrzu (jeden naciek wisiał na takiej skale).
 

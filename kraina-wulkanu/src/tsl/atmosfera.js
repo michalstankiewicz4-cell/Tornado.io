@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { float, div, add, vec3, mul, struct, Fn, exp, max, sub, abs, dot, If, vec2, sqrt, clamp, smoothstep, mix, bool, select, Loop, length, vec4, cos, sin, normalize, min } from 'three/tsl';
-import { uT_s, uM_s, uKs, uKc, uI_s, uSun, uMo, uOv, uOd, uCz } from '../dane.js';
+import { uT_s, uM_s, uKs, uKc, uI_s, uSun, uEc, uMo, uOv, uOd, uZo, uCz } from '../dane.js';
 import { H } from './kafelki.js';
 import { hz } from './pogoda.js';
 
@@ -111,7 +111,7 @@ export const irt = /*@__PURE__*/ Fn( ( [ m, z ] ) => {
 
 export const irr0 = /*@__PURE__*/ Fn( ( [ z ] ) => {
 
-	const q = vec3( irt( uSun.z, z ) ).toVar();
+	const q = vec3( irt( uSun.z, z ).mul( uEc ) ).toVar();
 
 	If( uMo.y.greaterThan( 0. ), () => {
 
@@ -131,6 +131,12 @@ export const irr = /*@__PURE__*/ Fn( ( [ z ] ) => {
 
 		const g = vec3( vec3( dot( q, vec3( .3, .45, .25 ) ) ).mul( .75 ).add( q.mul( .25 ) ).add( sunT( z ).mul( max( uKs.z, 0. ) ).mul( .42 ) ).mul( vec3( .94, 1., 1.05 ) ).mul( uOd ) ).toVar();
 		q.assign( mix( q, g, uOv ) );
+
+	} );
+
+	If( uZo.x.greaterThan( .002 ), () => {
+
+		q.addAssign( vec3( .12, .80, .34 ).mul( uZo.x ).mul( .0030 ).mul( sub( 1., mul( .9, uOv ) ) ) );
 
 	} );
 
@@ -188,6 +194,7 @@ export const air = /*@__PURE__*/ Fn( ( [ d, dist, n, jt ] ) => {
 		const st = vec3( exp( ex.negate().mul( dx ) ) ).toVar();
 		const m = float( dot( p, uSun ).div( r ) ).toVar();
 		const S = vec3( trans( r, m ).mul( sr.mul( pr ).add( sm.mul( pm ) ) ).add( ms( r, m ).mul( sr.add( sm ) ) ) ).toVar();
+		S.mulAssign( uEc );
 
 		If( uMo.y.greaterThan( 0. ), () => {
 

@@ -1,11 +1,12 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, If, vec4, float, vec3, normalize, vec2, abs, bool, smoothstep, length, max, mul, fract, mix, add, Loop, floor, mod, sin, sub, clamp, dot, min, pow, reflect, ivec2, select, exp, Break, log2, uv, sqrt } from 'three/tsl';
-import { uD_s, uTm, lind, uDe_f, uO, uPix, uPn, uNu_s, uLo, uWi, uOp, uRes, uSc_s, uKs, uOr_s, uSn, uSw, uN_l, uOv, uCh, uVP, uVo_s } from '../dane.js';
+import { uD_s, uTm, lind, uDe_f, uO, uPix, uPn, uNu_s, uLo, uWi, uOp, uRes, uSc_s, uKs, uOr_s, uSn, uSw, uN_l, uOv, uZo, uCh, uVP, uVo_s } from '../dane.js';
 import { inn, iu, hgt } from './teren.js';
 import { fb, h2 } from './szum.js';
 import { kra } from './slady.js';
 import { sunSh } from './swiatlo.js';
 import { sunT, irr, PI, air, irr0 } from './atmosfera.js';
+import { zorza } from './zorza.js';
 import { chK } from './chmury.js';
 
 
@@ -264,6 +265,12 @@ export const wodaF = /*@__PURE__*/ Fn( ( [ vP, vL, px, sc, w ] ) => {
 	} ).Else( () => {
 
 		rc.assign( air( r, 3e5, 12, 0. ).get( 'L' ) );
+
+		If( uZo.x.greaterThan( .002 ), () => {
+
+			rc.addAssign( zorza( r, .5, 9 ) );
+
+		} );
 
 		If( uCh.x.greaterThan( .01 ), () => {
 

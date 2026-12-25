@@ -1,12 +1,13 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { struct, Fn, vec2, fract, step, vec3, float, length, ivec2, If, vec4, min, max, Loop, dot, exp, add, mul, mix, select, abs, bool, sub, Break, clamp, smoothstep, Continue, atan, pow, floor, mod, div, sin } from 'three/tsl';
-import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uO, uKs, uJo, uJw, uOv, uCy, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
+import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uZo, uO, uKs, uJo, uJw, uOv, uCy, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
 import { ign, h2 } from './szum.js';
 import { sunSh } from './swiatlo.js';
 import { jaS, jaM } from './jaskinia.js';
 import { phM, sunT, irr0, RE, sph, irr, air } from './atmosfera.js';
 import { wM } from './wiry.js';
 import { mgl, chD } from './chmury.js';
+import { zorza } from './zorza.js';
 
 
 
@@ -35,7 +36,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 	r_.get( 'c' ).assign( vec4( 0. ) );
 	r_.get( 'd' ).assign( vec4( ds, 0., 0., 1. ) );
 
-	If( uCh.x.lessThanEqual( .01 ).and( uMg.x.lessThanEqual( 0. ) ).and( uGr.w.lessThanEqual( 0. ) ).and( uWn.x.lessThanEqual( 0. ) ), () => {
+	If( uCh.x.lessThanEqual( .01 ).and( uMg.x.lessThanEqual( 0. ) ).and( uGr.w.lessThanEqual( 0. ) ).and( uWn.x.lessThanEqual( 0. ) ).and( uZo.x.lessThanEqual( .002 ) ), () => {
 
 		return r_;
 
@@ -354,6 +355,12 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 	} );
 
+	If( uZo.x.greaterThan( .002 ).and( ds.greaterThan( 9e5 ) ).and( T.greaterThan( .02 ) ), () => {
+
+		L.addAssign( T.mul( zorza( d, jt, 30 ) ) );
+
+	} );
+
 	const A = float( sub( 1., T ) ).toVar();
 
 	If( T.lessThan( .03 ), () => {
@@ -608,7 +615,7 @@ export const opad = /*@__PURE__*/ Fn( ( [ col_immutable, d, ds ] ) => {
 
 export const naloz = /*@__PURE__*/ Fn( ( [ col, d, v, D, jt ] ) => {
 
-	If( v.a.lessThanEqual( .001 ), () => {
+	If( v.a.lessThanEqual( .001 ).and( v.g.lessThanEqual( 1e-6 ) ), () => {
 
 		return col;
 
