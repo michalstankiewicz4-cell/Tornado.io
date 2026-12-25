@@ -26,6 +26,8 @@ np. `py -m http.server` w tym folderze.
 | `src/jezyk.js` | wybór języka i słownik polsko-angielski |
 | `src/morze.js`, `src/fale.js` | stan morza z wiatru i pływy; fale z widma liczone na karcie (FFT) |
 | `src/rzeki.js` | rzeki: koryta, wstęgi wody, wodospady i jeziorka z `dane/rzeki.json` |
+| `src/zbocza.js` | gejzery, spływ piroklastyczny, lawina, osuwiska: czas, zmiany terenu, para |
+| `src/geotermia-dane.js`, `src/zbocza-dane.js` | pole geotermalne i obszary ruchów masowych, pliki liczone |
 | `src/wiry.js` | wiry i cyklon: ruch, życie, pogoda pod cyklonem |
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
@@ -36,6 +38,7 @@ np. `py -m http.server` w tym folderze.
 | `lib/` | three.js r188 (MIT), zmniejszone |
 | `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały |
 | `dane/rzeki.json` | bieg rzek co 8 m: poziom, szerokość, burzliwość, stopnie; plik liczony |
+| `dane/zbocza.bin.gz` | policzone ruchy masowe: grubość w 48 klatkach, erozja, czas dojścia, prędkość, wysokość obłoku |
 | `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
 | `dane/jaskinie/` | dwie jaskinie: siatka, światło dzienne i pole odległości od skały (gzip) |
 | `dane/niebo/` | gwiazdy i gwiazdozbiory (d3-celestial, BSD-3, licencja obok) |
@@ -46,7 +49,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -168,6 +171,29 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Delta: jedno koryto dzieli się cztery razy na 16 ujść, sięga ok. 3,5 km. Woda w jej korytach to morze, dlatego pływ podnosi ją i opuszcza.
   Fala nie wchodzi w głąb delty, a wokół ujść woda jest mętna.
 - Bufory rzek przechodzą przez `bufor()` w `src/dane.js`: bez tego three.js r188 myli ich nazwy między materiałami.
+
+## Gejzery i zbocza
+
+- Pole geotermalne leży 10 km od krateru. Gejzer stożkowy pulsuje przez 75 s i wyrzuca wodę do ok. 35 m, basenowy robi krótki wyrzut
+  do ok. 20 m, poprzedzony kopułą wody. Zmierzone prędkości wody w islandzkim Strokkurze to 5–28 m/s
+  (Collignon i in. 2023, JGR Solid Earth). Przerwy są skrócone: ok. 3 min i 40 s, w naturze gejzery czekają minuty albo godziny.
+- Gorące źródła to okrągłe baseny w tablicy rzek (`src/rzeki.js`), więc mają tę samą czystą wodę co potoki. Osad jest biały i rdzawy
+  od minerałów. Barwnych mat bakterii, znanych z Yellowstone, nie ma, bo w krainie nie ma życia.
+- Spływ piroklastyczny, lawinę, osuwisko skalne i spływ ziemi policzył `narzedzia/wypiek/zbocza.py`: równania płytkiej masy na
+  prawdziwym terenie z tarciem Voellmy'ego. Masa sama wybiera drogę. Współczynniki tarcia i objętości są założone, tak żeby prędkości
+  i zasięgi były typowe dla takich zjawisk.
+
+| Ruch | Objętość | Największa prędkość | Czas |
+|---|---|---|---|
+| spływ piroklastyczny | ok. 7 mln m³, zasięg ok. 7 km | 57 m/s (205 km/h) | 5 min |
+| lawina, deska śniegu 1,8 m | 0,33 mln m³ | 29 m/s (105 km/h) | 80 s |
+| osuwisko skalne | 1,5 mln m³ | 37 m/s (135 km/h) | 60 s |
+| spływ ziemi | 0,14 mln m³ | 6 m/s | 75 s |
+
+- Ruch zaczyna się po wejściu w miejsce z grupy „Zbocza”, w czasie rzeczywistym. Ślad zostaje do odświeżenia strony, a ponowne
+  wejście puszcza ruch od nowa. Pogoda „zmienna” czeka wtedy, aż ruch się skończy.
+- Gęsta masa zmienia wysokość terenu, a obłok pyłu albo śniegu jest objętościowy i rzuca cień. Wysokość obłoku wynika z prędkości,
+  ale nie z symulacji powietrza.
 
 ## Języki
 

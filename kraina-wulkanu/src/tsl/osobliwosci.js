@@ -1,6 +1,7 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { vec2, Fn, float, smoothstep, length, max, mul, vec3, If, add, pow, clamp, mix, dot, sub, sqrt, normalize, min, cos, sin, floor, fract, abs, vec4 } from 'three/tsl';
 import { uMk, uTm, uKs, uD_s } from '../dane.js';
+import { gtM, gtH } from './geotermia.js';
 import { vn } from './szum.js';
 import { hgt } from './teren.js';
 import { bb } from './swiatlo.js';
@@ -20,6 +21,7 @@ export const osM = /*@__PURE__*/ Fn( ( [ p ] ) => {
 	m.assign( max( m, smoothstep( 230., 150., length( p.sub( oBL ) ) ) ) );
 	m.assign( max( m, smoothstep( 290., 190., length( p.sub( oLW ).sub( vec2( 40., 20. ) ) ) ) ) );
 	m.assign( max( m, smoothstep( 90., 45., length( p.sub( oJ0 ) ) ) ) );
+	m.assign( max( m, gtM( p ) ) );
 
 	return max( m, smoothstep( 100., 55., length( p.sub( oJ1 ) ) ) );
 
@@ -196,6 +198,8 @@ export const osH = /*@__PURE__*/ Fn( ( [ p, z ] ) => {
 		} );
 
 	} );
+
+	h.assign( gtH( p, h ) );
 
 	return h;
 

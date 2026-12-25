@@ -2,6 +2,7 @@
 import { Fn, If, vec2, floor, float, Loop, mod, add, mul, pow, min, length, max, sqrt, sub, abs, vec4, step, mix, clamp, struct, vec3, smoothstep, dot } from 'three/tsl';
 import { uRt_l, uRn_l, uTm, uO } from '../dane.js';
 import { h2, vn } from './szum.js';
+import { gtN, gjK } from './geotermia.js';
 
 
 /* kamienie w bystrzach: komorki 3,1 m */
@@ -74,7 +75,7 @@ export const rvK = /*@__PURE__*/ Fn( ( [ p, d, s, z ] ) => {
 	} );
 
 	const w = float( t.y.mul( add( 1., mul( .20, vn( p.div( 3.3 ) ).sub( .5 ) ) ).add( mul( .12, vn( p.div( 11. ) ).sub( .5 ) ).mul( step( 2., t.y ) ) ) ) ).toVar();
-	const B = float( add( 1.6, mul( 1.1, t.y ) ) ).toVar();
+	const B = float( add( 1.6, mul( 1.1, t.y ).mul( sub( 1., mul( .88, step( t.z, - 1.5 ) ) ) ) ) ).toVar();
 
 	If( a.greaterThan( w.add( B ) ), () => {
 
@@ -104,8 +105,16 @@ export const rvH = /*@__PURE__*/ Fn( ( [ p, z ] ) => {
 
 	const n = vec4( uRn_l( p, 0. ) ).toVar();
 	const o = float( rvK( p, n.z, n.w, z ) ).toVar();
+	o.assign( rvK( p, n.x, n.y, o ) );
+	const g = vec2( gtN( p ) ).toVar();
 
-	return rvK( p, n.x, n.y, o );
+	If( g.y.greaterThan( 0. ), () => {
+
+		o.assign( rvK( p, g.x, g.y, o ) );
+
+	} );
+
+	return o;
 
 }, { p: 'vec2', z: 'float', return: 'float' } );
 
@@ -135,6 +144,20 @@ export const rvB = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 	} );
 
+	const g = vec2( gtN( p ) ).toVar();
+
+	If( g.y.greaterThan( 0. ), () => {
+
+		const t = vec4( uRt_l( vec2( g.y, 0. ), 0. ) ).toVar();
+
+		If( g.x.sub( t.y ).lessThan( o.x ), () => {
+
+			o.assign( vec4( g.x.sub( t.y ), t.y, t.z, t.x ) );
+
+		} );
+
+	} );
+
 	return o;
 
 }, { p: 'vec2', return: 'vec4' } );
@@ -152,6 +175,7 @@ export const rzekV = /*@__PURE__*/ Fn( ( [ p, a, l ] ) => {
 	const e = float( sub( 1., a.w ) ).toVar();
 	const k = float( smoothstep( 0., .5, sub( 1., abs( a.x ).div( max( a.z, .1 ) ) ) ) ).toVar();
 	P_.z.addAssign( e.mul( k ).mul( max( t.z, 0. ) ).mul( min( t.y, 3. ) ).mul( .11 ).mul( vn( vec2( a.y.mul( .9 ).sub( uTm.mul( 2.6 ) ), a.x.mul( 1.1 ) ) ).sub( .5 ).mul( 1.6 ).add( vn( vec2( a.y.mul( 2.3 ).sub( uTm.mul( 3.6 ) ), a.x.mul( 2.7 ) ) ).sub( .5 ).mul( .8 ) ).add( vn( p.xy.mul( .8 ) ).sub( .5 ).mul( 1.3 ) ) ) );
+	P_.z.addAssign( gjK( p.xy ) );
 
 	If( a.w.greaterThan( .5 ), () => {
 

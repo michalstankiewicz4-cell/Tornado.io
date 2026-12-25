@@ -5,6 +5,7 @@ import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
 import { rzH } from './rozpad.js';
 import { rvH } from './rzeki.js';
+import { zbH } from './masy.js';
 
 
 export const SZ = float( 49152. );
@@ -177,6 +178,7 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI ] ) => {
 
 	} );
 
+	z.assign( zbH( p, z ) );
 	const e = vec2( p.sub( uO.xy ) ).toVar();
 	const r_ = Tv().toVar();
 	r_.get( 'P' ).assign( vec3( p, z ) );

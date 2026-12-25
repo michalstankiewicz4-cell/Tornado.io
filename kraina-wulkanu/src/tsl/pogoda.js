@@ -1,11 +1,12 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { struct, Fn, vec2, fract, step, vec3, float, length, ivec2, If, vec4, min, max, Loop, dot, exp, add, mul, mix, select, abs, bool, sub, Break, clamp, smoothstep, Continue, atan, pow, floor, mod, div, sin } from 'three/tsl';
-import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uZo, uO, uKs, uJo, uJw, uOv, uCy, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
+import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uZo, uRc, uO, uKs, uJo, uJw, uOv, uCy, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
 import { ign, h2 } from './szum.js';
 import { sunSh } from './swiatlo.js';
 import { jaS, jaM } from './jaskinia.js';
 import { phM, sunT, irr0, RE, sph, irr, air } from './atmosfera.js';
 import { wM } from './wiry.js';
+import { zbM } from './masy.js';
 import { mgl, chD } from './chmury.js';
 import { zorza } from './zorza.js';
 
@@ -36,7 +37,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 	r_.get( 'c' ).assign( vec4( 0. ) );
 	r_.get( 'd' ).assign( vec4( ds, 0., 0., 1. ) );
 
-	If( uCh.x.lessThanEqual( .01 ).and( uMg.x.lessThanEqual( 0. ) ).and( uGr.w.lessThanEqual( 0. ) ).and( uWn.x.lessThanEqual( 0. ) ).and( uZo.x.lessThanEqual( .002 ) ), () => {
+	If( uCh.x.lessThanEqual( .01 ).and( uMg.x.lessThanEqual( 0. ) ).and( uGr.w.lessThanEqual( 0. ) ).and( uWn.x.lessThanEqual( 0. ) ).and( uZo.x.lessThanEqual( .002 ) ).and( uRc.x.lessThan( - .5 ) ), () => {
 
 		return r_;
 
@@ -207,6 +208,17 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 			} );
 
+			wa_.assign( sub( 1., T ) );
+
+		} );
+
+		If( mg.and( uRc.x.greaterThan( - .5 ) ), () => {
+
+			const q = zbM( d, ds, jt ).toVar();
+			L.addAssign( T.mul( q.get( 'c' ).rgb ) );
+			wd.addAssign( T.mul( q.get( 'c' ).a ).mul( q.get( 't' ) ) );
+			ws.addAssign( T.mul( q.get( 'c' ).a ) );
+			T.mulAssign( sub( 1., q.get( 'c' ).a ) );
 			wa_.assign( sub( 1., T ) );
 
 		} );

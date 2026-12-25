@@ -5,12 +5,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
 
-### 7. Wulkan i zbocza (zlecenie z 2026-12-25)
-
-- [ ] Gejzery i gorące źródła
-- [ ] Spływ piroklastyczny
-- [ ] Lawiny i osuwiska
-
 ### 8. Rodzaje chmur (zlecenie z 2026-12-25)
 
 - [ ] Różne rodzaje chmur. Dziś: kłębiaste, jednolita pokrywa, burzowe, pierzaste, welon z halo, mgły w dolinach. Brakuje osobnych
@@ -24,8 +18,26 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 - [ ] Bagno z roślinnością. Wyjątek od zasady „bez życia”: rośliny mają być prawdziwymi gatunkami, nie wymyślone
 
+### 11. Mokry piasek na plaży (zlecenie z 2026-12-25)
+
+- [ ] Piasek przy wodzie mokry, a po cofnięciu się fali powoli wysycha (dziś mokry pas jest stały)
+
+### 12. Płynne przejścia między krainami (zlecenie z 2026-12-25)
+
+- [ ] Znaleźć i poprawić miejsca, gdzie kraina kończy się prostą linią albo jest ucięta w niepasującym miejscu
+
+### 13. Deszcz i podłoże (zlecenie z 2026-12-25)
+
+- [ ] Deszcz moczy ziemię i piasek: podłoże stopniowo ciemnieje, a potem kałuże zbierają się tam, gdzie wynika to z ukształtowania terenu
+      (dziś grunt ciemnieje, ale kałuże leżą według szumu na płaskim)
+
+### 14. Zamieć śnieżna (zlecenie z 2026-12-25)
+
+- [ ] Zamieć: śnieg niesiony wiatrem przy ziemi (dziś jest śnieżyca)
+
 ## Do sprawdzenia
 
+- [ ] Cały świat doktorem modeli z GameLaboratory i ocena, które błędy są prawdziwe (zlecenie z 2026-12-25)
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
 - [ ] Przelot „Film” w wersji WebGPU
 - [ ] Wejście i wyjście z jaskiń myszą oraz dotykiem na prawdziwym sprzęcie
@@ -43,6 +55,11 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [x] Południe: wulkan z kraterem i rzeką lawy, góry, jezioro, rzeka z zakolami, pustynia z wydmami, równina
 - [x] Północ: lodowiec, jezioro z górami lodowymi, kanion, ostańce, kolorowe iły, lessy, solnisko, białe wydmy gipsowe, krater meteorytu
 - [x] Głazy dobrane do podłoża, 19 gotowych widoków i dwa przeloty filmowe
+
+### Wulkan i zbocza (2026-12-25)
+- [x] Gejzery i gorące źródła
+- [x] Spływ piroklastyczny
+- [x] Lawina, osuwisko skalne, spływ ziemi
 
 ### Rzeki i wodospady (2026-12-25)
 - [x] Źródło, strumyk, dopływy, rwąca rzeka

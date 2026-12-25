@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec3, float, vec4, vec2, If, add, mul, normalize, sign, sqrt, abs, sub, smoothstep, select, max, length, mix, step, Loop, cos, sin, min, div, Break, clamp, dot, atan, fract, pow, exp, floor } from 'three/tsl';
-import { uPix, uRn_l, uO, hL, uMk, uSl, uSw, uD_s, uMz, uKs, uTm, uLn_l, uLk, uK_s, uZi, uSun, uBo } from '../dane.js';
+import { Fn, vec3, float, vec4, vec2, If, add, mul, normalize, sign, sqrt, abs, sub, smoothstep, select, max, length, mix, bool, step, Loop, cos, sin, min, div, Break, clamp, dot, atan, fract, pow, exp, floor } from 'three/tsl';
+import { uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uMz, uKs, uTm, uLn_l, uLk, uK_s, uRc, uZi, uSun, uBo } from '../dane.js';
 import { nmap, hgt, nrmOf, inn, iu, dune, vq, VO } from './teren.js';
 import { osM, oGZ, osH, roJ, lwJ, blR, gzR, oLW, blW, lwF, osS, osG } from './osobliwosci.js';
 import { gd, gn } from './kafelki.js';
@@ -8,11 +8,14 @@ import { usQ, usI, usB, usS, usT, usH, usV, skl } from './rzezba.js';
 import { rzQ, rzH, spM, spH, spV } from './rozpad.js';
 import { rvB, rvK } from './rzeki.js';
 import { rn } from './bomby.js';
+import { gtN, gtM, oGJ } from './geotermia.js';
+import { zbR, zbL_, zbZ, zbG } from './masy.js';
 import { vn, fb, h2 } from './szum.js';
 import { mat_ } from './materialy.js';
 import { kom, tZ } from './slady.js';
 import { mzO } from './przyboj.js';
 import { sunSh, lavaAt, lavaDir, bb, LO, LS, plumeSh, lavaGlow } from './swiatlo.js';
+import { zbS } from './masy-cien.js';
 import { sunT, irr, PI } from './atmosfera.js';
 
 
@@ -112,6 +115,7 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		const e = float( add( .10, fp.mul( .7 ) ) ).toVar();
 		const gr_ = vec2( 0. ).toVar();
 		const rn = vec4( uRn_l( P.xy, 0. ) ).toVar();
+		const gw_ = bool( gtN( P.xy ).y.greaterThan( 0. ) ).toVar();
 		const ly = float( step( abs( rn.z ).sub( abs( rn.x ).mul( .98 ) ), 0. ) ).toVar();
 
 		Loop( 4, ( { i } ) => {
@@ -129,6 +133,14 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 
 			const rm = vec4( uRn_l( q, 0. ) ).toVar();
 			const ds_ = vec2( mix( rm.xy, rm.zw, ly ) ).toVar();
+
+			If( gw_, () => {
+
+				ds_.assign( gtN( q ) );
+				b.assign( osH( q, b ) );
+
+			} );
+
 			gr_.addAssign( of.mul( rvK( q, ds_.x, ds_.y, b ) ) );
 
 		} );
@@ -139,6 +151,36 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		nn.assign( normalize( mix( nrmOf( nm ), nn, rg ) ) );
 		nm.assign( vec4( sign( nn.xy ).mul( sqrt( abs( nn.xy ) ) ).mul( .5 ).add( .5 ), nm.b, nm.a ) );
 		us.mulAssign( sub( 1., rg.mul( .9 ) ) );
+
+	} );
+
+	const zo = vec4( zbR( P.xy ) ).toVar();
+	const zf = vec4( 0. ).toVar();
+
+	If( zo.x.greaterThanEqual( 0. ), () => {
+
+		zf.assign( uRa_l( vec3( zo.yz, zo.x ), 0. ) );
+
+		If( abs( zf.x ).greaterThan( .02 ).or( zf.y.greaterThan( .02 ) ), () => {
+
+			const sc = float( div( 256., zbL_( zo.x ) ) ).toVar();
+			const gb = vec2( zf.zw.mul( sc ) ).toVar();
+			const e = float( add( .12, fp.mul( .8 ) ) ).toVar();
+			const dl = float( 1. ).toVar();
+
+			If( zo.x.greaterThan( .5 ).and( zo.x.lessThan( 1.5 ) ).and( zf.x.lessThan( 0. ) ), () => {
+
+				dl.assign( zbZ( 1., zf.x.sub( .02 ), 0. ).sub( zbZ( 1., zf.x.add( .02 ), 0. ) ).div( - .04 ) );
+
+			} );
+
+			const gs = vec2( vec2( zbG( P.xy.add( vec2( e, 0. ) ), zo.x, zf.y ).sub( zbG( P.xy.sub( vec2( e, 0. ) ), zo.x, zf.y ) ), zbG( P.xy.add( vec2( 0., e ) ), zo.x, zf.y ).sub( zbG( P.xy.sub( vec2( 0., e ) ), zo.x, zf.y ) ) ).div( mul( 2., e ) ).mul( smoothstep( 1.6, .4, fp ) ) ).toVar();
+			const n0 = vec3( nrmOf( nm ) ).toVar();
+			const nn = vec3( normalize( vec3( n0.xy.div( n0.z ).sub( gb.mul( dl ) ).sub( gs ), 1. ) ) ).toVar();
+			nm.assign( vec4( sign( nn.xy ).mul( sqrt( abs( nn.xy ) ) ).mul( .5 ).add( .5 ), mix( nm.b, .5, smoothstep( .02, .4, zf.y ) ), nm.a ) );
+			us.mulAssign( sub( 1., smoothstep( .1, .6, zf.y ) ) );
+
+		} );
 
 	} );
 
@@ -450,14 +492,14 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		const zs = float( P.z.sub( rb.w ) ).toVar();
 		const k1 = vec4( mix( vec4( .5, .5, .5, .5 ), uD_s( P.xy.div( 1.35 ), 1. ), smoothstep( .05, .012, fp ) ) ).toVar(), k2 = vec4( mix( vec4( .5 ), uD_s( P.xy.div( 5.3 ), 1. ), smoothstep( .25, .06, fp ) ) ).toVar();
 		const zw_ = vec3( mix( vec3( .205, .185, .160 ), vec3( .400, .365, .310 ), k1.b.mul( .6 ).add( k2.a.mul( .4 ) ) ).mul( add( .72, mul( .56, k1.b ) ) ) ).toVar();
-		const br = float( smoothstep( add( 2., mul( 2.6, rb.y ) ), .3, rb.x ).mul( rf ) ).toVar();
+		const br = float( smoothstep( add( 2., mul( 2.6, rb.y ) ), .3, rb.x ).mul( rf ).mul( step( - 1.5, rb.z ) ) ).toVar();
 		m.get( 'a' ).assign( mix( m.get( 'a' ), zw_, br.mul( .92 ) ) );
 		m.get( 'n' ).assign( normalize( m.get( 'n' ).add( br.mul( vec3( k1.rg.mul( 2. ).sub( 1. ).mul( .55 ).add( k2.rg.mul( 2. ).sub( 1. ).mul( .35 ) ), 0. ) ) ) ) );
 		const mo = float( smoothstep( add( .45, mul( .5, rb.z ) ), .04, rb.x.add( k2.b.sub( .5 ).mul( .8 ) ) ).mul( rf ).mul( step( zs, add( 3., rb.z.mul( 3. ) ) ) ) ).toVar();
-		m.get( 'a' ).mulAssign( mix( 1., mix( .50, .86, smoothstep( .02, - .25, zs ) ), mo ) );
+		m.get( 'a' ).mulAssign( mix( 1., mix( .50, .86, smoothstep( .02, - .25, zs ).mul( step( rb.x, .8 ) ) ), mo ) );
 		m.get( 'wet' ).assign( max( m.get( 'wet' ), mo.mul( .55 ) ) );
 
-		If( zs.lessThan( - .04 ).and( zs.greaterThan( - 9. ) ).and( fp.lessThan( .5 ) ).and( rb.z.lessThan( .6 ) ), () => {
+		If( zs.lessThan( - .04 ).and( zs.greaterThan( - 9. ) ).and( fp.lessThan( .5 ) ).and( rb.z.lessThan( .6 ) ).and( rb.x.lessThan( .6 ) ), () => {
 
 			const u = vec2( P.xy.add( uKs.xy.mul( zs ) ) ).toVar();
 			const a = float( uD_s( u.div( 2.3 ).add( uTm.mul( vec2( .031, .019 ) ) ), 4. ).b ).toVar(), b = float( uD_s( u.yx.div( 1.8 ).sub( uTm.mul( vec2( .025, .034 ) ) ), 4. ).b ).toVar();
@@ -470,6 +512,106 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		const da = float( smoothstep( 760., 1050., vL ).mul( smoothstep( fp.mul( .7 ), fp.negate().mul( .7 ), rb.x ) ).mul( min( 1., rb.y.mul( 2. ).div( max( fp, .01 ) ) ) ) ).toVar();
 		m.get( 'a' ).assign( mix( m.get( 'a' ), mix( vec3( .040, .062, .066 ), vec3( .60, .63, .65 ), smoothstep( .35, 1., rb.z ).mul( .75 ) ), da ) );
 		m.get( 'snow' ).mulAssign( sub( 1., da ) );
+
+	} );
+
+	If( om.greaterThan( 0. ).and( gtM( P.xy ).greaterThan( 0. ) ), () => {
+
+		const d = vec2( P.xy.sub( oGJ ) ).toVar();
+		const k1 = vec4( mix( vec4( .5 ), uD_s( d.div( 1.7 ), 4. ), smoothstep( .05, .012, fp ) ) ).toVar(), k2 = vec4( mix( vec4( .5 ), uD_s( d.div( 6.3 ), 1. ), smoothstep( .25, .06, fp ) ) ).toVar();
+		const n1 = float( vn( d.mul( .045 ).add( 3. ) ).mul( .6 ).add( vn( d.mul( .16 ) ).mul( .4 ) ) ).toVar();
+		const sk = float( gtM( P.xy ).mul( smoothstep( .95, .35, length( d ).div( 165. ).add( mul( .75, n1.sub( .5 ) ) ) ) ) ).toVar();
+		const bl_ = float( 0. ).toVar(), a = float( 0. ).toVar();
+		a.assign( length( d.sub( vec2( 64., - 40. ) ) ).sub( 5. ) );
+		bl_.assign( max( bl_, smoothstep( 11.5, 0., a ) ) );
+		a.assign( length( d.sub( vec2( - 56., 40. ) ) ).sub( 17. ) );
+		bl_.assign( max( bl_, smoothstep( 22.3, 0., a ) ) );
+		a.assign( length( d.sub( vec2( - 36., - 58. ) ) ).sub( 9. ) );
+		bl_.assign( max( bl_, smoothstep( 15.1, 0., a ) ) );
+		a.assign( length( d.sub( vec2( 88., 42. ) ) ).sub( 12. ) );
+		bl_.assign( max( bl_, smoothstep( 17.8, 0., a ) ) );
+		a.assign( length( d.sub( vec2( 22., 82. ) ) ).sub( 7. ) );
+		bl_.assign( max( bl_, smoothstep( 13.3, 0., a ) ) );
+		a.assign( length( d.sub( vec2( - 104., - 18. ) ) ).sub( 6. ) );
+		bl_.assign( max( bl_, smoothstep( 12.4, 0., a ) ) );
+		bl_.assign( max( bl_, smoothstep( 30., 6., length( d ) ) ) );
+		const c = vec3( mix( vec3( .420, .390, .340 ), vec3( .640, .612, .560 ), smoothstep( .30, .70, k2.a.mul( .5 ).add( n1.mul( .5 ) ) ) ) ).toVar();
+		c.assign( mix( c, vec3( .735, .720, .680 ), bl_.mul( .75 ) ) );
+		c.mulAssign( add( .74, mul( .46, k1.a ) ) );
+		const zl = float( smoothstep( .52, .74, vn( vec2( atan( d.y, d.x ).mul( 9. ), length( d ).mul( .05 ) ) ).mul( .55 ).add( vn( d.mul( .30 ).add( 9. ) ).mul( .45 ) ) ).mul( sub( 1., bl_.mul( .4 ) ) ) ).toVar();
+		c.assign( mix( c, c.mul( vec3( .92, .60, .36 ) ), zl.mul( .62 ) ) );
+		const si = float( 0. ).toVar();
+		a.assign( length( d.sub( vec2( - 14., 28. ) ) ).add( mul( 3., vn( d.mul( .7 ) ).sub( .5 ) ) ) );
+		si.assign( max( si, smoothstep( 6.5, .8, a ) ) );
+		a.assign( length( d.sub( vec2( 38., 14. ) ) ).add( mul( 3., vn( d.mul( .7 ) ).sub( .5 ) ) ) );
+		si.assign( max( si, smoothstep( 6.5, .8, a ) ) );
+		a.assign( length( d.sub( vec2( - 78., - 52. ) ) ).add( mul( 3., vn( d.mul( .7 ) ).sub( .5 ) ) ) );
+		si.assign( max( si, smoothstep( 6.5, .8, a ) ) );
+		a.assign( length( d.sub( vec2( 56., 74. ) ) ).add( mul( 3., vn( d.mul( .7 ) ).sub( .5 ) ) ) );
+		si.assign( max( si, smoothstep( 6.5, .8, a ) ) );
+		a.assign( length( d.sub( vec2( 12., - 34. ) ) ).add( mul( 3., vn( d.mul( .7 ) ).sub( .5 ) ) ) );
+		si.assign( max( si, smoothstep( 6.5, .8, a ) ) );
+		c.assign( mix( c, vec3( .640, .560, .200 ).mul( add( .7, mul( .6, k1.a ) ) ), si.mul( .85 ) ) );
+		sk.assign( max( sk, max( bl_, si ) ) );
+		m.get( 'a' ).assign( mix( m.get( 'a' ), c, sk.mul( sub( 1., mul( .0, m.get( 'snow' ) ) ) ) ) );
+		m.get( 'snow' ).mulAssign( sub( 1., mul( .95, sk ) ) );
+		const mk = float( bl_.mul( smoothstep( .35, .62, vn( d.mul( .21 ).add( 5. ) ).mul( .6 ).add( mul( .4, bl_ ) ) ) ) ).toVar();
+		m.get( 'a' ).mulAssign( sub( 1., mul( .24, mk ).mul( sk ) ) );
+		m.get( 'wet' ).assign( max( m.get( 'wet' ), mk.mul( .85 ).mul( sk ) ) );
+		m.get( 'n' ).assign( normalize( m.get( 'n' ).add( sk.mul( vec3( k1.rg.mul( 2. ).sub( 1. ).mul( .30 ).add( k2.rg.mul( 2. ).sub( 1. ).mul( .22 ) ), 0. ) ).mul( sub( 1., mul( .7, mk ) ) ) ) ) );
+
+	} );
+
+	If( zo.x.greaterThanEqual( 0. ).and( abs( zf.x ).greaterThan( .02 ).or( zf.y.greaterThan( .02 ) ) ), () => {
+
+		const h = float( zf.y ).toVar();
+		const k1 = vec4( mix( vec4( .5 ), uD_s( P.xy.div( 2.3 ), 0. ), smoothstep( .09, .02, fp ) ) ).toVar(), k2 = vec4( mix( vec4( .5 ), uD_s( P.xy.div( 9.7 ), 1. ), smoothstep( .4, .1, fp ) ) ).toVar();
+		const ma = float( smoothstep( .06, .55, h.add( mul( .35, k2.b.sub( .5 ) ) ) ) ).toVar();
+
+		If( zo.x.greaterThan( 1.5 ), () => {
+
+			ma.assign( smoothstep( .45, .80, h.add( mul( 1.1, vn( P.xy.div( 6.3 ) ).sub( .5 ) ) ).add( mul( .6, vn( P.xy.div( 2.7 ) ).sub( .5 ) ) ) ) );
+
+		} );
+
+		const sr = float( smoothstep( .4, 3., zf.x.negate() ).mul( sub( 1., ma ) ) ).toVar();
+
+		If( zo.x.lessThan( .5 ), () => {
+
+			const st = float( smoothstep( .02, .35, h.add( mul( .10, k1.b.sub( .5 ) ) ) ) ).toVar();
+			const c = vec3( mix( vec3( .300, .280, .262 ), vec3( .455, .430, .402 ), k2.a.mul( .6 ).add( k1.a.mul( .4 ) ) ) ).toVar();
+			m.get( 'a' ).assign( mix( m.get( 'a' ), c, st ) );
+			m.get( 'snow' ).mulAssign( sub( 1., st ) );
+			m.get( 'wet' ).mulAssign( sub( 1., st ) );
+			m.get( 'n' ).assign( normalize( m.get( 'n' ).add( st.mul( vec3( k1.rg.mul( 2. ).sub( 1. ).mul( .25 ), 0. ) ) ) ) );
+
+		} ).ElseIf( zo.x.lessThan( 1.5 ), () => {
+
+			m.get( 'a' ).assign( mix( m.get( 'a' ), vec3( .84, .865, .90 ).mul( add( .86, mul( .20, k1.a ) ) ), ma ) );
+			m.get( 'snow' ).assign( max( m.get( 'snow' ), ma.mul( .95 ) ) );
+			m.get( 'n' ).assign( normalize( m.get( 'n' ).add( ma.mul( vec3( k1.rg.mul( 2. ).sub( 1. ).mul( .55 ).add( k2.rg.mul( 2. ).sub( 1. ).mul( .30 ) ), 0. ) ) ) ) );
+			const ko = float( smoothstep( .9, 2.2, length( zf.zw ).mul( 256. ).div( zbL_( 1. ) ).mul( 8. ) ).mul( smoothstep( .75, 1.1, zf.x.negate() ) ).mul( smoothstep( 1.35, 1.0, zf.x.negate() ) ) ).toVar();
+			m.get( 'a' ).mulAssign( sub( 1., mul( .22, ko ) ) );
+
+		} ).Else( () => {
+
+			const sw = vec3( m.get( 'a' ).mul( 1.28 ).add( vec3( .035, .028, .020 ) ) ).toVar();
+
+			If( zo.x.greaterThan( 2.5 ), () => {
+
+				sw.assign( mix( vec3( .120, .085, .058 ), vec3( .225, .165, .112 ), k1.a ) );
+
+			} );
+
+			const c = vec3( mix( sw.mul( .72 ), sw.mul( 1.12 ), k1.b.mul( .55 ).add( k2.a.mul( .45 ) ) ) ).toVar();
+			const pa = float( smoothstep( .55, .80, vn( P.xy.div( 6.1 ) ).mul( .6 ).add( k2.b.mul( .4 ) ) ) ).toVar();
+			c.assign( mix( c, c.mul( .62 ), pa.mul( .5 ) ) );
+			m.get( 'a' ).assign( mix( m.get( 'a' ), c, max( ma, sr ) ) );
+			m.get( 'snow' ).mulAssign( sub( 1., max( ma, sr ) ) );
+			m.get( 'wet' ).assign( mix( m.get( 'wet' ), select( zo.x.greaterThan( 2.5 ), .35, 0. ), max( ma, sr ) ) );
+			m.get( 'n' ).assign( normalize( m.get( 'n' ).add( max( ma, sr ).mul( vec3( k1.rg.mul( 2. ).sub( 1. ).mul( .75 ).add( k2.rg.mul( 2. ).sub( 1. ).mul( .4 ) ), 0. ) ) ) ) );
+
+		} );
 
 	} );
 
@@ -665,7 +807,15 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 
 	} );
 
-	const sh = float( sunSh( P.add( vec3( nrmOf( nm ).xy.mul( 6. ), add( 2., vL.mul( .0035 ) ) ) ) ) ).toVar();
+	const sh = float( sunSh( P.add( vec3( nrmOf( nm ).xy.mul( 6. ), add( 2., vL.mul( .0035 ) ) ) ) ).mul( zbS( P ) ) ).toVar();
+
+	If( zo.x.greaterThanEqual( 0. ).and( zo.x.lessThan( .5 ) ).and( zf.y.greaterThan( .4 ) ).and( uRc.z.greaterThan( .01 ) ), () => {
+
+		const kz = vec4( uD_s( P.xy.div( 7.1 ), 2. ) ).toVar();
+		em.addAssign( bb( uRc.z.mul( .62 ).mul( smoothstep( .45, .85, kz.b ) ).mul( smoothstep( .4, 2.5, zf.y ) ) ).mul( .8 ) );
+
+	} );
+
 	const E = vec3( sunT( P.z ) ).toVar();
 
 	If( om.greaterThan( 0. ), () => {

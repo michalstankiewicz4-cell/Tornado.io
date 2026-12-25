@@ -1,5 +1,12 @@
 # Zmiany — Kraina wulkanu
 
+## 0.11.0 — 2026-12-25
+- Ósma grupa miejsc „Zbocza”: gejzer, gorące źródła, gejzer w basenie, spływ piroklastyczny, lawina, osuwisko, spływ ziemi.
+- Pole geotermalne: dwa gejzery, pięć gorących źródeł z tarasami osadu, wyziewy pary i siarka.
+- Spływ piroklastyczny doliną wulkanu, lawina na lodowiec, osuwisko skalne z ostańca i spływ ziemi na pagórku. Ruch policzony na
+  terenie krainy; po każdym zostaje nisza i złoże.
+- W okienku informacji wiersz „Zbocza” z prędkością czoła.
+
 ## 0.10.0 — 2026-12-25
 - Rzeki: siódma grupa miejsc „Rzeki” (źródło, strumyk, górskie jeziorko, czysta woda, małe wodospady, dopływ, rwąca rzeka, wielki wodospad,
   na progu wodospadu, delta) i opisy z wymiarami.
