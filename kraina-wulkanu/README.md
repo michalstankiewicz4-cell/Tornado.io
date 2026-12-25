@@ -91,6 +91,11 @@ Folderu `node_modules` nie wysyłamy.
 `python3 narzedzia/zrzut.py SZER WYS nazwa KLATKI "x.go('jezioro',true)"` robi zrzut w Chrome z programowym WebGPU (Playwright). Zmienna `WY`
 wskazuje folder wyniku. W skrypcie `x` to `window.__e`, np. `x.pog('burza', 196, 16)` ustawia burzę 15 lipca o 16:00.
 
+## Doktor modeli
+
+`python3 narzedzia/doktor.py` bada obie jaskinie doktorem z poligonu. Znalazł sześć brył skały wiszących w powietrzu; wypiek teraz takie usuwa.
+Stan 2026-12-25: 6084 nacieki i dwie ściany bez uwag. Reszta krainy to teren, bryły z shadera i objętości, których doktor nie bada.
+
 ## Zapisy przeglądarki
 
 Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).

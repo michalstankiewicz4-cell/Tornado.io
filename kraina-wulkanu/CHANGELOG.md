@@ -1,5 +1,8 @@
 # Zmiany — Kraina wulkanu
 
+## 0.5.1 — 2026-12-25
+- Jaskinie zbadane doktorem modeli: usunięte skały wiszące w powietrzu (jeden naciek wisiał na takiej skale).
+
 ## 0.5.0 — 2026-12-25
 - Czwarta grupa miejsc „Wiry” i cztery nowe stany pogody: wiry pyłowe, trąba powietrzna, tornado, cyklon.
 - Leje są objętościowe, idą po ziemi, rosną i zanikają; nad wodą porywają wodę zamiast pyłu, przy tornadzie latają grudy ziemi.
