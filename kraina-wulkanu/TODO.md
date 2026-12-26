@@ -5,7 +5,7 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
 
-**Kolejność od właściciela (2026-12-26):** zamieć, deszcz z kałużami, dźwięk, narastanie śniegu z czasem, bagno, na samym końcu onomatopeje.
+**Kolejność od właściciela (2026-12-26):** deszcz z kałużami, dźwięk, narastanie śniegu z czasem, bagno, na samym końcu onomatopeje.
 
 ### 16. Narastanie śniegu z czasem (zlecenie z 2026-12-26)
 
@@ -24,10 +24,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Deszcz moczy ziemię i piasek: podłoże stopniowo ciemnieje, a potem kałuże zbierają się tam, gdzie wynika to z ukształtowania terenu
       (dziś grunt ciemnieje, ale kałuże leżą według szumu na płaskim)
 
-### 14. Zamieć śnieżna (zlecenie z 2026-12-25)
-
-- [ ] Zamieć: śnieg niesiony wiatrem przy ziemi (dziś jest śnieżyca)
-
 ### 17. Onomatopeje (zlecenie z 2026-12-26, na samym końcu)
 
 - [ ] Odgłosy krainy wymówione głosem, np. syntezatorem Piper, którym mówi film [„Miód i Śruby”](../pokazy/miod-i-sruby/)
@@ -41,6 +37,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Zamieć śnieżna (2026-12-26)
+- [x] Zamieć: śnieg niesiony wiatrem przy ziemi
 
 ### Mokry piasek na plaży (2026-12-26)
 - [x] Piasek przy wodzie mokry, a po cofnięciu się fali powoli wysycha

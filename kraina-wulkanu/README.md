@@ -49,7 +49,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -158,6 +158,15 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   dla kamery (`src/osobliwosci.js`). Położenie i wymiary: `src/rozpad-dane.js`. Wzory zmieniać w obu miejscach.
 - Rozpadlina ma 2,6 km, do kilkunastu metrów szerokości i do ok. 35 m głębokości; to pęknięcie w miękkim gruncie, a nie w skale.
 - Szczeliny spękanej ziemi nie są siatką: promień wzroku idzie w głąb powierzchni (parallax), dlatego brzegi płyt zasłaniają dno.
+
+## Zamieć
+
+- Zamieć to śnieg porwany z ziemi, a śnieżyca to śnieg padający z chmur. Tu potrzeba trzech rzeczy: śniegu na ziemi, mrozu i wiatru
+  (rusza przy ok. 6 m/s, przy 15 m/s jest gęsto). Dlatego śnieżyca z wiatrem też trochę zamiata, a w cieple śnieg leży.
+- Trzy części w `narzedzia/zamiec.mjs`: smugi pełzające po ziemi, warstwa zawiesiny leżąca na terenie (gęstość spada z wysokością: skale 1,1 m,
+  7 m i 36 m) i ziarna lecące obok kamery. Szczyty wystają ponad warstwę, bo jej wysokość liczy się od terenu, nie od poziomu morza.
+- Przy pełnej sile na wysokości oczu widać na ok. 330 m; odległość podaje okienko informacji. Rozkład gęstości jest dobrany do tej widzialności.
+- Uproszczenie: wiatr nie przenosi śniegu, więc zaspy nie rosną.
 
 ## Morze
 

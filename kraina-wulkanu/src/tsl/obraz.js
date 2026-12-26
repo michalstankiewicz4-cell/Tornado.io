@@ -1,10 +1,10 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec3, floor, float, If, fract, sin, dot, length, cross, normalize, pow, smoothstep, add, bool, select, mul, max, exp, abs, sub, clamp, mix, vec2, atan, cos, div, sqrt, step, vec4, min, ivec2, Loop, int, acos, asin, mat3 } from 'three/tsl';
-import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uNb, uMe0, uMe1, uMd, uMr, uEc, uSc_f, uCi, uO, uTm, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uWn, uZo, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
+import { uPix, uBs, uTan, lind, uDe_f, uSun, uGw, uNb, uMe0, uMe1, uMd, uMr, uEc, uSc_f, uCi, uO, uTm, uPl, uVs, uVd_f, uVo_f, uCh, uMg, uGr, uWn, uZo, uCd_f, uCo_f, uHl, uKs, uOv, uTe, uNa, uX_s, uBl_s, uEx, uEj, uRes, uFx_s } from '../dane.js';
 import { ign, fb } from './szum.js';
 import { air, sunT, irr, phM } from './atmosfera.js';
 import { hs, H } from './kafelki.js';
-import { hz, naloz, opad } from './pogoda.js';
+import { hz, naloz, nawiew, opad } from './pogoda.js';
 
 
 
@@ -329,6 +329,20 @@ export const zlozF = /*@__PURE__*/ Fn( ( [ vUv, px, fc ] ) => {
 
 		col.addAssign( tc.mul( sunT( 1500. ) ).mul( .044 ).mul( uTe ).mul( smoothstep( 400., 5000., ds2 ) ).mul( smoothstep( - .12, .0, d.z.add( .06 ) ) ) );
 		col.addAssign( sunT( 1500. ).mul( .006 ).mul( uTe ).mul( smoothstep( 41., 34., an ) ).mul( smoothstep( 400., 5000., ds2 ) ) );
+
+	} );
+
+	If( uNa.x.greaterThan( .01 ), () => {
+
+		const dn = float( ds ).toVar();
+
+		If( sky, () => {
+
+			dn.assign( 1e6 );
+
+		} );
+
+		col.assign( nawiew( col, d, dn ).rgb );
 
 	} );
 

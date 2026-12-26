@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.16.0 — 2026-12-26
+- Zamieć: wiatr porywa śnieg z ziemi. Smugi pełzną po śniegu, nad nimi leży mgła ze śniegu, a obok kamery lecą ziarna.
+- Nowa pozycja na liście pogody, nowe miejsce „Zamieć” w grupie „Niebo”; zimą losuje ją też pogoda zmienna.
+- Śnieżyca i sztorm na mrozie też niosą śnieg przy ziemi, zależnie od siły wiatru. Okienko podaje, na ile metrów widać.
+
 ## 0.15.0 — 2026-12-26
 - Mokry piasek na plaży: gdy fala się cofa, zostaje błyszcząca błona wody, potem ciemny piasek, który powoli wysycha.
 - Po przypływie zostaje wyżej wilgotny pas. W słońcu i na wietrze schnie szybciej.
