@@ -1,5 +1,11 @@
 # Zmiany — Kraina wulkanu
 
+## 0.18.0 — 2026-12-26
+- Dźwięk wody: strumyki i rzeki, wodospady od małych po wielki, przybój w rytmie widocznych fal, otwarte morze.
+- Dźwięk ognia i lawy: płonący krater, trzeszcząca rzeka lawy, bąble w jeziorach lawy.
+- Dźwięk gejzerów, gorących źródeł, spływu piroklastycznego, lawiny i osuwisk.
+- Dźwięki dochodzą z miejsca, w którym powstają, i cichną z odległością. Wszystkie liczy przeglądarka, bez nagrań.
+
 ## 0.17.0 — 2026-12-26
 - Deszcz moczy ziemię stopniowo: najpierw ciemnieje, a gdy nasiąknie, woda zbiera się w kałużach.
 - Kałuże leżą tam, gdzie wynika to z terenu: w dnach dolin i w zagłębieniach, nie na stokach. Na wydmach woda wsiąka.

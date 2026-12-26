@@ -32,6 +32,7 @@ np. `py -m http.server` w tym folderze.
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
 | `src/rozpad-dane.js` | rozpadlina i spękana ziemia: położenie i wymiary |
+| `src/dzwiek.js` | dźwięk liczony w przeglądarce: woda, ogień, lawa, gejzery, wiatr, deszcz, grzmoty, wulkan |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
@@ -159,6 +160,17 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Rozpadlina ma 2,6 km, do kilkunastu metrów szerokości i do ok. 35 m głębokości; to pęknięcie w miękkim gruncie, a nie w skale.
 - Szczeliny spękanej ziemi nie są siatką: promień wzroku idzie w głąb powierzchni (parallax), dlatego brzegi płyt zasłaniają dno.
 
+## Dźwięk
+
+- Wszystko liczy `src/dzwiek.js`, bez nagrań. Włącza się przyciskiem „Dźwięk”, próbki powstają wtedy w ok. pół sekundy.
+- Woda brzmi pęcherzykami powietrza: wysokość tonu wynika z promienia pęcherzyka (3,26 / promień; Minnaert 1933), zanikanie z tłumienia
+  (van den Doel 2005). Do tego szum, tym mocniejszy, im bardziej wzburzona rzeka i im wyższy wodospad.
+- Przybój gra w rytmie fal, które widać: huk, gdy grzbiet się łamie, syk, gdy woda biegnie po piasku, i bulgot, gdy spływa.
+- Płonący krater huczy i strzela, rzeka lawy trzeszczy pękającą skorupą i syczy gazem, a w jeziorach lawy pękają bąble.
+  Gejzer słychać w chwili wybuchu, gorące źródła bulgoczą, a lawina i osuwisko dudnią, dopóki się poruszają.
+- Źródło słychać z tej strony, z której jest; z odległością cichnie i traci wysokie tony. Pod ziemią dźwięki z powierzchni są przytłumione.
+- Uproszczenia: z każdego rodzaju gra jedno, najgłośniejsze źródło; brak pogłosu i zasłaniania przez góry; głośności są dobrane, nie zmierzone.
+
 ## Deszcz i podłoże
 
 - Najpierw kropki po kroplach, potem ziemia ciemnieje (ok. 15 s ulewy), a dopiero gdy nasiąknie, woda zaczyna stać. Pełne kałuże są po ok. minucie.
@@ -192,7 +204,7 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   miejsca. Najpierw jest błona wody z odbiciem nieba (kilka sekund), potem ciemny piasek, który schnie. Wyżej zostaje wilgotny pas po przypływie.
   Czas schnięcia jest przyspieszony: ok. 40–95 s zamiast kilkunastu minut i więcej, zależnie od Słońca i wiatru.
 - Morze zmienia stan w kilkanaście sekund, w naturze trwa to godziny. Kamera unosi się na fali, bo wysokość wody wraca z karty.
-- Rozbryzgi i pył wodny to obrazki wyrzucane, gdy grzbiet dochodzi do skał. Dźwięku morza jeszcze nie ma.
+- Rozbryzgi i pył wodny to obrazki wyrzucane, gdy grzbiet dochodzi do skał.
 
 ## Rzeki, wodospady i delta
 

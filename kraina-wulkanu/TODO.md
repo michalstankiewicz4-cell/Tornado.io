@@ -5,15 +5,11 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
 
-**Kolejność od właściciela (2026-12-26):** dźwięk, narastanie śniegu z czasem, bagno, na samym końcu onomatopeje.
+**Kolejność od właściciela (2026-12-26):** narastanie śniegu z czasem, bagno, na samym końcu onomatopeje.
 
 ### 16. Narastanie śniegu z czasem (zlecenie z 2026-12-26)
 
 - [ ] Śniegu przybywa stopniowo, gdy pada
-
-### 9. Dźwięk (zlecenie z 2026-12-25)
-
-- [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
 
 ### 10. Bagno (zlecenie z 2026-12-25)
 
@@ -27,12 +23,16 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do sprawdzenia
 
+- [ ] Brzmienie: Claude nie słyszy, sprawdza tylko poziomy, widmo i to, które źródło gra
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
 - [ ] Przelot „Film” w wersji WebGPU
 - [ ] Wejście i wyjście z jaskiń myszą oraz dotykiem na prawdziwym sprzęcie
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Dźwięk (2026-12-26)
+- [x] Woda, ogień, lawa, gejzery i ruchy zboczy
 
 ### Deszcz i podłoże (2026-12-26)
 - [x] Podłoże stopniowo ciemnieje, potem kałuże zbierają się tam, gdzie wynika to z ukształtowania terenu
