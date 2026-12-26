@@ -132,7 +132,7 @@ ok. 0,03 g na 168 g po roku).
 ### Obraz
 
 - **Słoik**: obrót przekroju ścianki (dno, walec, bark w górnych 15 % części walcowej, szyjka z gwintem). Szkło jak
-  w laboratorium chemicznym (`glassMat`). Zakrętka z blachy: radełkowana, z uszczelką; zdjęta leży na stole.
+  w laboratorium chemicznym GameLaboratory (`glassMat`). Zakrętka z blachy: radełkowana, z uszczelką; zdjęta leży na stole.
 - **Warstwy**:
   - keramzyt: kulki 8–16 mm przy szkle;
   - woda w drenażu: poziom z objętości wody i porów;

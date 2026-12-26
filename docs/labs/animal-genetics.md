@@ -3,7 +3,7 @@
 Właściciel, 2026-12-22: „genetyka zwierząt? dodatkowe labo trochę na wzór roślinnego”, „na ten czas tylko zwierzęta”,
 „spróbuj poza podstawowymi, automatyczne animacje pod wylosowany model”.
 
-Dziesięć gatunków z laboratoriów zwierząt ma tu jedno wspólne DNA. Zasada jest ta sama co u roślin (`genetics.md`):
+Dziesięć gatunków z laboratoriów zwierząt ma tu jedno wspólne DNA. Zasada jest ta sama co u roślin (GameLaboratory, `docs/labs/genetics.md`):
 **nic spoza repertuaru**. Każda część pochodzi w całości od jednego gatunku, bez wartości pośrednich.
 
 | Plik | Co robi |

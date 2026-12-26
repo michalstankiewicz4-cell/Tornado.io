@@ -16,12 +16,15 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
 
 ## Przegląd trzech laboratoriów (2026-11-25)
 
+> Laboratoria deformacji, zniszczeń, ulic i mechaniki są od 2026-12-26 tylko w GameLaboratory. Linki do plików prowadzą do ostatniego commita,
+> w którym tu były (`5ed4bbd`).
+
 Przegląd statyczny kodu laboratoriów deformacji, zniszczeń i ulic. Nie wprowadzono zmian w ich kodzie ani nie uruchamiano testów. Propozycje implementacji dotyczą JavaScriptu i powinny być zgodne z ogólnymi zasadami projektu.
 
 ### Najważniejsze uwagi
 
 1. **Deformacje — sprzątanie geometrii przy przebudowie sceny.** Funkcja `build()` czyści grupę sceny przez `holder.clear()`, ale nie zwalnia jawnie geometrii obiektów. Ponadto `shell.embed()` zastępuje geometrię modelu jej kopią. Przy wielokrotnym „Od nowa” i przełączaniu scen może to zwiększać zużycie pamięci GPU. Warto dodać kontrolowane zwalnianie geometrii i sprawdzić, które materiały są współdzielone.
-   - Pliki: [deformation.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/labs/deformation/deformation.js), [shell.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/deform/shell.js)
+   - Pliki: [deformation.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/labs/deformation/deformation.js), [shell.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/deform/shell.js)
    - **Claude:** 🟡 **Zrobione częściowo — trafne dla prostopadłościanów, nietrafne dla beczek.** Geometrie beczek były już
      zwalniane: `shell.embed()` zastępuje geometrię modelu kopią, a `r.shell.dispose()` (wołane w `build()` przed
      `holder.clear()`) zwalnia te kopie. Oryginały sprzed `embed()` nigdy nie trafiły na kartę (nie były rysowane), więc
@@ -32,7 +35,7 @@ Przegląd statyczny kodu laboratoriów deformacji, zniszczeń i ulic. Nie wprowa
      poprawka sprawdzona tylko w kodzie.
 
 2. **Ulice — nieużywana geometria próbnego tunelu.** W próbce tunelu `buildTunnel()` tworzy obiekt `probe` używany tylko do odczytania wymiarów. Nie jest on dodawany do sceny ani jawnie zwalniany, a sprzątanie przebudowy obejmuje geometrię obiektów z grupy `holder`. Może to pozostawiać zasoby GPU po kolejnych przebudowach. Można obliczać potrzebne wymiary bez tworzenia geometrii albo zwolnić geometrię tymczasową.
-   - Plik: [streets.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/labs/streets/streets.js)
+   - Plik: [streets.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/labs/streets/streets.js)
    - **Claude:** ⏸️ **Zostaje — to nie jest wyciek pamięci karty.** Powód: geometria trafia na kartę graficzną dopiero
      przy pierwszym narysowaniu, a `probe` nigdy nie jest dodawany do sceny ani rysowany. Po odczytaniu `probe.top`
      i `probe.half` nic go nie trzyma i zbiera go zwykły odśmiecacz JS — nie ma czego zwalniać przez `dispose()`.
@@ -41,7 +44,7 @@ Przegląd statyczny kodu laboratoriów deformacji, zniszczeń i ulic. Nie wprowa
      niż obecny jeden mały, jednorazowy obiekt przy przebudowie sceny.
 
 3. **DeformKit — brak obsługi braku trójkąta przy osadzaniu.** `nearestTri()` może zwrócić `-1`, gdy nie znajdzie trójkąta w sprawdzanym obszarze. `embed()` używa potem tego indeksu bez sprawdzenia, co może przerwać inicjalizację dla niektórych modeli lub siatek. Warto dodać pełne wyszukiwanie awaryjne i obsługę przypadku, w którym nie ma poprawnego trójkąta.
-   - Plik: [shell.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/deform/shell.js)
+   - Plik: [shell.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/deform/shell.js)
    - **Claude:** ✅ **Zrobione — trafne.** `nearestTri()` szukał tylko w promieniu 4 komórek siatki (ok. 0,5 m); wierzchołek
      modelu dalej od siatki fizycznej dostawał `-1`, a potem `T[-3]` dawało `NaN` w położeniach. Przy beczce się nie
      zdarza (model i siatka fizyczna pokrywają się), ale DeformKit ma trafić do GameLaboratory i działać z dowolnym
@@ -52,7 +55,7 @@ Przegląd statyczny kodu laboratoriów deformacji, zniszczeń i ulic. Nie wprowa
 ### Dalsze propozycje
 
 - **Zniszczenia:** walidować argumenty `type` i `seed` w `DestructionApi.build()`. API może otrzymać wartości spoza listy obsługiwanej przez interfejs.
-  - Plik: [destruction.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/labs/destruction/destruction.js)
+  - Plik: [destruction.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/labs/destruction/destruction.js)
   - **Claude:** 🟡 **Zapisane ustawienia były już sprawdzane, API — ✅ zrobione.** Zapisany typ budynku laboratorium
     sprawdzało już wcześniej (`if (!HOUSE_TYPES[S.type])`) — dlatego zapisany usunięty wieżowiec `tower` nie wykładał
     strony (sprawdzone). `DestructionApi.build()` przyjmował jednak dowolny typ i ziarno. Teraz typ tylko z
@@ -106,14 +109,14 @@ Oba zgłoszone problemy doktora — pusty filtr zwracający sukces oraz mylący 
 Przegląd statyczny aktualnego kodu na GitHubie. Nie zmieniono kodu laboratorium ani nie uruchamiano go niezależnie. Changelog podaje, że doktor modeli sprawdził 64 warianty mechaniki bez błędów i ostrzeżeń. Ten wynik obejmuje kontrolę modeli, nie zastępuje sprawdzenia interakcji i obliczeń.
 
 1. **Interakcja może pozostać aktywna po przerwaniu wskaźnika.** Obsługa przycisku chwilowego lub krańcówki zwalnia element przy `pointerup`, ale nie obsługuje `pointercancel` ani utraty przechwycenia wskaźnika. W takich sytuacjach element może pozostać w stanie wciśniętym.
-   - Plik: [mechanics.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/labs/mechanics/mechanics.js#L307-L316)
+   - Plik: [mechanics.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/labs/mechanics/mechanics.js#L307-L316)
    - **Propozycja:** obsłużyć anulowanie wskaźnika i zawsze zwalniać aktywne sterowanie.
    - **Claude:** ✅ **Zrobione — trafne.** Sterowanie puszczane jest teraz także przy `pointercancel`, `lostpointercapture`
      i utracie fokusu okna (`blur`) — wspólna `endPointer()`, która przy okazji kończy też obrót kamery. Sprawdzone na
      żywo: przycisk chwilowy wciśnięty prawdziwą myszą → „Wciśnięty: tak”, po `pointercancel` → „nie”.
 
 2. **Brak walidacji argumentów w `MechanicsApi`.** `run(sec)` nie ogranicza czasu symulacji — wartość `Infinity` może zatrzymać stronę w nieskończonej pętli. Metody `rpm(v)` i `brake(v)` przyjmują wartości bez walidacji; błędne dane mogą zepsuć dalsze obliczenia.
-   - Plik: [mechanics.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/labs/mechanics/mechanics.js#L445-L459)
+   - Plik: [mechanics.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/labs/mechanics/mechanics.js#L445-L459)
    - **Propozycja:** sprawdzać typy i zakresy wartości wejściowych oraz ustalić maksymalny czas jednego wywołania `run()`.
    - **Claude:** ✅ **Zrobione — trafne.** `run(sec)`: najwyżej 120 s na wywołanie; `Infinity` i `NaN` nie zawieszają strony
      (nie są liczbami skończonymi — 0 kroków). `rpm(v)`, `brake(v)`, `alpha(a)`: nie-liczby pomijane (zostaje obecna
@@ -123,7 +126,7 @@ Przegląd statyczny aktualnego kodu na GitHubie. Nie zmieniono kodu laboratorium
      `select()` i `control()` pomijają nieznane nazwy.
 
 3. **Błędna etykieta styków grzybka bezpieczeństwa.** Dla wariantu `1NC1NO` panel właściwości wyświetla `1 NC1 + NO` zamiast `1 NC + 1 NO`. Porty styków są tworzone osobno; błąd dotyczy tekstu opisu.
-   - Plik: [items.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/main/js/labs/mechanics/items.js#L360-L371)
+   - Plik: [items.js](https://github.com/michalstankiewicz4-cell/Tornado.io/blob/5ed4bbd/js/labs/mechanics/items.js#L360-L371)
    - **Propozycja:** użyć jawnych etykiet dla dostępnych wariantów styków.
    - **Claude:** ✅ **Zrobione — trafne.** Łańcuch zamian tekstu dawał „1 NC1 + NO”; teraz jawna mapa wariantów
      (`1 NC`, `2 NC`, `1 NC + 1 NO`). Sprawdzone na żywo.

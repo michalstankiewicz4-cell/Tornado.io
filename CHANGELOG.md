@@ -1,5 +1,11 @@
 # Zmiany
 
+## Dokumentacja — 2026-12-26
+- Sprawdzone po skasowaniu laboratoriów: 27 pozostałych stron i gra otwierają się bez błędów i bez martwych linków, a skasowany kod jest
+  w GameLaboratory taki sam albo nowszy. Jedyna brakująca tam poprawka (barwa napisów na ciemnych nakładkach) jest już skopiowana.
+- Uzupełnione opisy, które mówiły o skasowanych laboratoriach: glob, przedmioty, DestructKit, GrowKit, doktor, poprawki z GameLaboratory, UI. Linki
+  w `AI_COLLABORATION.md` prowadzą do ostatniego commita z tym kodem. Pomysły na biologię i genetykę roślin są w `TODO.md` GameLaboratory. Kod bez zmian.
+
 ## 0.145.0 — 2026-12-26
 - Skasowane laboratoria, które są już w GameLaboratory (prośba właściciela): mechanika, chemia z trybem gry i modelami sprzętu, kamera i studio
   filmowe, mowa, biologia, genetyka roślin, zniszczenia, deformacja, materiały budowlane, ulice, skały, cięcie kamienia, Strandbeest, Pascaline

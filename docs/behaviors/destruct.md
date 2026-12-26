@@ -1,7 +1,7 @@
 # DestructKit — zniszczenie wynikające z budowy modelu (`js/destruct/`)
 
-Środowisko: ląd. Używają go gra ([`../game.md`](../game.md)) i laboratorium zniszczeń
-(laboratorium zniszczeń: tryb laboratorium miasta w GameLaboratory). Budynki: HouseKit ([`../models/houses.md`](../models/houses.md)).
+Środowisko: ląd. Używa go gra ([`../game.md`](../game.md)); laboratorium zniszczeń jest w GameLaboratory
+(tryb zniszczeń laboratorium miasta). Budynki: HouseKit ([`../models/houses.md`](../models/houses.md)).
 
 | Plik | Co robi |
 |---|---|

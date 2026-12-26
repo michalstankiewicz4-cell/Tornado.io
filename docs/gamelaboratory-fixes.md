@@ -3,7 +3,11 @@
 Kod laboratoriów Tornado.io jest kopiowany do GameLaboratory (repozytorium `michalstankiewicz4-cell/GameLaboratory`).
 Tam przegląda go doktor modeli i czasem wychodzą błędy, które poprawiamy w obu miejscach. Ten plik mówi, co i dlaczego
 zmieniła sesja z GameLaboratory w kodzie Tornado.io — żeby nie cofnąć tych poprawek przy własnych zmianach i żeby
-wiedzieć, skąd się wzięły. Najnowsze na górze.
+wiedzieć, skąd się wzięły.
+
+**Stan 2026-12-26:** laboratoria, których dotyczą wszystkie wpisy niżej (chemia, materiały budowlane, sprzęt chemiczny, film i player, VoiceKit),
+są skasowane stąd i istnieją tylko w GameLaboratory. Wpisy zostają jako historia; nic z nich nie trzeba już tu przenosić. Nowe
+poprawki dotyczące plików, które tu są, dopisywać na górze.
 
 ## 2026-11-30 — Tornado.io 0.47.2: ChemKit (laboratorium chemiczne 0.3.1)
 

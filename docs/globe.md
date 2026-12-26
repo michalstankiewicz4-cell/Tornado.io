@@ -7,7 +7,7 @@ wszystkie nasze sceny, przecież nie muszą się wszystkie wczytywać naraz”, 
 | Plik | Co robi |
 |---|---|
 | `js/globe/places.js` | miejsca: scena → szerokość, długość, nazwa, powód, co tam stoi. **Nowa scena = wpis tutaj** i w `ui/data/catalog.js` |
-| `js/globe/sights.js` | to, co widać na miejscu: zwierzęta, rakiety, strandbeest i agat to modele z laboratoriów; pozostałe sceny mają budynek |
+| `js/globe/sights.js` | to, co widać na miejscu: zwierzęta i rakiety to modele z laboratoriów; pozostałe sceny mają budynek |
 | `js/globe/start.js`, `drawer.js` | przełącznik widoków, wysuwana kolumna na telefonie |
 | `js/globe/ui-view.js` | widok „UI”: kafelki |
 | `js/globe/globe.js` | glob, przeloty, znaczniki, karta, scena w ramce, `GlobeApi` |
@@ -49,7 +49,7 @@ miejscu jeszcze bliżej otwiera scenę. Enter — wejście, Esc — orbita. Szuk
 - Laboratoria są **otwierane na miejscu**, a nie przebudowane tak, żeby działały wprost na terenie globu.
 - Grunt przy miejscu to krążek na kuli ze zdjęcia satelitarnego (piksel ok. 10 km); prawdziwej rzeźby z bliska nie ma.
 - Słońce zawsze oświetla stronę, na którą patrzysz (poza nocnym pokazem fajerwerków), nie pokazuje prawdziwej pory dnia.
-- Miejsca wybrano z powodu (np. Strandbeest w Scheveningen), ale część to po prostu pasująca okolica, np. rakieta modelarska.
+- Miejsca wybrano z powodu (np. rakieta orbitalna na Māhii, skąd startuje Electron), ale część to po prostu pasująca okolica, np. rakieta modelarska.
 
 ## Wspólne UI
 

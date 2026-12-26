@@ -29,11 +29,11 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   z OpenStreetMap (`js/models/city/`, w tym `landmarks/` — Pałac Kultury i wieżowce), doktor modeli (`tools/doctor/`,
   opis `docs/tools/doctor.md` — z ulepszeniami do przeniesienia z powrotem).
 - Poprawki, które sesja z GameLaboratory wprowadziła w kodzie Tornado.io (co, gdzie, dlaczego): `docs/gamelaboratory-fixes.md`
-  — przeczytać przed zmianą plików, które tam są wymienione.
+  — przeczytać przed zmianą plików, które tam są wymienione (dotychczasowe wpisy dotyczą skasowanych laboratoriów).
 - Nowe: DestructKit (`js/destruct/`), HouseKit (`js/models/houses/`), scena (`js/core/stage.js`), grunt i przedmioty (`js/world/`), gra (`js/game/`).
 - **Skasowane 2026-12-26, bo są w GameLaboratory** (właściciel): laboratoria mechaniki, chemii (z trybem gry i modelami sprzętu), kamery i studia
   filmowego, mowy, biologii, genetyki roślin, zniszczeń, deformacji, materiałów budowlanych, ulic, skał, cięcia kamienia, Strandbeest, Pascaline
-  i player filmów, razem z częściami tylko dla nich. Ostatni commit z nimi: `5ed4bbd`. Zostały wspólne części: GrowKit i `js/labs/biology/`
+  i player filmów, razem z częściami tylko dla nich. Ostatni commit z nimi: `5ed4bbd`. Poprawki i pomysły do nich — w GameLaboratory. Zostały wspólne części: GrowKit i `js/labs/biology/`
   (nasz dąb), DestructKit i HouseKit (gra), `mechkit.js` i `fasteners.js` (silnik), `stone-saw.js` i `fps-hands.js` (kuźnia, terrarium).
 - GrowKit (2026-12-16; laboratorium biologiczne jest w GameLaboratory, tu `js/labs/biology/` prowadzi nasz dąb; opis i analiza `docs/labs/biology.md`) —
   GrowKit `js/models/plants/growkit/` (wzrost drzewa: model samoorganizujący się, reguła Leonarda, fenologia; kora

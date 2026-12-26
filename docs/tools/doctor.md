@@ -19,7 +19,7 @@ Modeli nie poprawiamy ręcznie pod doktora — poprawka idzie do budującego kod
 `tools/doctor/sources.js`: budynki HouseKit (`houses/…`, każda część jako osobna siatka) i beczka JunkKit (`deform/…`). Ulice, przedmioty
 mechaniki, sprzęt chemiczny, agaty, Strandbeest i Pascaline bada doktor GameLaboratory (skasowane stąd 2026-12-26).
 Przedmioty w skali milimetrów mają `planeEps: 0.0002` (domyślne 0,01 m jest dla budynków).
-Dąb GrowKit z laboratorium biologicznego (`plants/…`): dwa osobniki (ziarna 1 i 7) na etapach 1, 5, 12, 20 i 40 lat,
+Dąb GrowKit (`plants/…`): dwa osobniki (ziarna 1 i 7) na etapach 1, 5, 12, 20 i 40 lat,
 lato (z liśćmi) i zima (bez), oraz dąb 7 po cięciach w 12. roku oglądany w 14. (odrosty, kikut). Pozostałe gatunki:
 - lagerstremia (`plants/crape-…`, 11 modeli, w tym ogłowiona);
 - brzoza (`plants/birch-…`, 4);

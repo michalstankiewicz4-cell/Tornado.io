@@ -1,5 +1,8 @@
 # ui/ — the whole user interface of GameLaboratory
 
+A copy for Tornado.io (what differs: `docs/globe.md`, “Wspólne UI”). Dictionaries of pages that are not here were removed on 2026-12-26; pages
+named below as examples may exist only in GameLaboratory.
+
 One look for every lab, tool and the start page, in two themes (the sun / moon at the right end
 of the menu bar; automatic: the system's light / dark setting): **Day** — the light canvas (warm paper `#F5F0E9`,
 panels `#FFF9F2`, an orange accent `#F47D50`, navy text `#273247`, soft shadows); **Night** — the dark canvas
@@ -10,7 +13,7 @@ same in both themes.
 | Folder | What is in it |
 |---|---|
 | `ui.css` | every sheet a page needs, in one link (the styles and all the shell's sheets, the menu bar's and the console's too, so the menu bar is drawn with the page) |
-| `style/` | how things look: tokens, fonts, base, controls, the two page themes |
+| `style/` | how things look: tokens, fonts, base, controls, the page sheet |
 | `shell/` | what every page has around the lab: menu bar, the two bars, windows, standard windows, performance, console, log, loading card, environment switch |
 | `data/` | the catalog of labs and tools, the versions |
 | `pages/` | one page's own rules |

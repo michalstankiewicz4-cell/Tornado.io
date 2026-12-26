@@ -1,4 +1,8 @@
-# Laboratorium biologiczne (`labs/biology.html`)
+# GrowKit — wzrost roślin
+
+> Laboratorium biologiczne i genetyczne roślin są od 2026-12-26 tylko w GameLaboratory (`labs/biology.html`, `labs/genetics.html`). Tutaj GrowKit
+> i strona `js/labs/biology/` prowadzą nasz dąb ([oak-beauty.md](oak-beauty.md)), a z samego GrowKit korzysta też dąb z symulacji
+> ([oak.md](oak.md)). Opis obejmuje wszystkie gatunki, bo ich dane i reguły zostały w kodzie.
 
 Pierwszy moduł: **wzrost drzewa rok po roku**, zaczęty od dębu szypułkowego (*Quercus robur*) od żołędzia. Potem
 doszły kolejne gatunki:
