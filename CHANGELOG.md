@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.145.1 — 2026-12-26
+- „Nasz dąb z upiększeniami” 0.1.2: z kodu strony (`js/labs/biology/biology.js`) usunięty nieużywany tryb genetyki roślin (prośba właściciela).
+  Laboratorium genetyczne jest w GameLaboratory. Drzewo bez zmian. DNA roślin w GrowKit (`dna.js`) zostaje: bada je doktor modeli.
+
 ## Dokumentacja — 2026-12-26
 - Sprawdzone po skasowaniu laboratoriów: 27 pozostałych stron i gra otwierają się bez błędów i bez martwych linków, a skasowany kod jest
   w GameLaboratory taki sam albo nowszy. Jedyna brakująca tam poprawka (barwa napisów na ciemnych nakładkach) jest już skopiowana.
