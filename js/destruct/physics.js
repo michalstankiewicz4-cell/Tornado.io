@@ -23,7 +23,7 @@ export function stepBody(b, dt, env) {
   if (env.wind) { env.wind(b.p.x, b.p.y, b.p.z, _wind); ux = _wind[0]; uy = _wind[1]; uz = _wind[2]; }
   const rx = ux - b.v.x, ry = uy - b.v.y, rz = uz - b.v.z, rs = Math.hypot(rx, ry, rz);
   if (rs > 0.01) {
-    const k = Math.min(1 / dt, 0.5 * RHO * 1.1 * b.A * rs / b.m * (env.windGain || 1));
+    const k = Math.min(1 / dt, 0.5 * RHO * 1.1 * b.A * rs / b.m * (env.windGain ?? 1));
     b.v.x += rx * k * dt; b.v.y += ry * k * dt; b.v.z += rz * k * dt;
     // wiatr kręci lekkimi kawałkami
     if (rs > 6) { const s = Math.min(8, rs * b.A / b.m * 0.6) * dt; b.w.x += (Math.random() - 0.5) * s; b.w.y += (Math.random() - 0.5) * s; b.w.z += (Math.random() - 0.5) * s; }

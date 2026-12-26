@@ -436,7 +436,7 @@ export function createWorld(scene, opts = {}) {
       sArr[o + 13] = b.sleepT; sArr[o + 14] = b.age;
     });
     phys.list = list; phys.snap = sArr.slice();
-    phys.w.postMessage({ dt, wind: env.windState || null, windGain: env.windGain || 1, add: phys.add, del: phys.del, ids, s: sArr }, [ids.buffer, sArr.buffer]);
+    phys.w.postMessage({ dt, wind: env.windState || null, windGain: env.windGain ?? 1, add: phys.add, del: phys.del, ids, s: sArr }, [ids.buffer, sArr.buffer]);
     phys.add = []; phys.del = []; phys.busy = true;
   }
 
@@ -453,7 +453,9 @@ export function createWorld(scene, opts = {}) {
         if (bodies.has(b) && b.p.y < ground(b.p.x, b.p.z) - 30) removeBody(b);
       }
       phys.acc += dt;
-      if (!phys.busy) { sendStep(Math.min(phys.acc, 1 / 15)); phys.acc = 0; }
+      // krok najwyżej 1/15 s, reszta czasu czeka na następny (gruz nie zostaje za zegarem świata); zapas do 0,25 s —
+      // gdy wątek stale nie nadąża, gruz zwalnia, zamiast potem nadrabiać bez końca
+      if (!phys.busy) { const h = Math.min(phys.acc, 1 / 15); sendStep(h); phys.acc = Math.min(phys.acc - h, 0.25); }
     } else {
       if (phys && phys.busy) phys.stale = true;   // krok w wątku przestarzały — bryły policzone tutaj
       if (phys) phys.res = null;

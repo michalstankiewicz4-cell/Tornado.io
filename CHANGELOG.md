@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.146.2 — 2026-12-26
+- Gra, gruz w osobnym wątku (błędy P-17 i P-26 z audytu GPT): gdy wątek fizyki odpowiada wolniej niż co 1/15 s, reszta czasu nie przepada, tylko
+  czeka na następny krok (zapas do 0,25 s); siła wiatru `env.windGain = 0` naprawdę wyłącza wiatr (dotąd liczyła się jak 1).
+
 ## 0.146.1 — 2026-12-26
 - „Nasz dąb z upiększeniami” 0.1.3: starsze liczenie drzewa nie podmienia nowszego (błąd P-02 z audytu GPT, naprawiony też w GameLaboratory 0.204.4).
 
