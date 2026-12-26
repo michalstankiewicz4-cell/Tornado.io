@@ -1,5 +1,11 @@
 # Zmiany — Kraina wulkanu
 
+## 0.12.1 — 2026-12-26
+- Znaczniki szczytów stoją na szczytach: położenie i wysokość przeliczone z terenu, jaki widać. Dwa wisiały ok. 600 m nad zboczem.
+- Znacznik „Rzeka” leży na wodzie, „Gorące źródło” nad taflą, a „Kolorowe iły” i „Lessy” widać z ich miejsc.
+- Poprawione głębokości: jezioro do 155 m, morze do 91 m.
+- W okienku informacji odległość do wiru ma teraz jego nazwę. Opisy włączone przed „Gwiazdozbiorami” wracają po wyjściu stamtąd.
+
 ## 0.12.0 — 2026-12-26
 - Płynne przejścia między krainami: nic nie kończy się już prostą linią na krawędzi mapy szczegółowej.
 - Kanion biegnie dalej na wschód i wychodzi z płaskowyżu, a jego rzeka płynie do morza (61 km).

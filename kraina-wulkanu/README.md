@@ -224,6 +224,7 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   w `narzedzia/przejscia.mjs`, to samo dla kamery w `hMapa` (`src/kraina.js`) i dla map w `przejscia.py`. **Te trzy miejsca zmieniać razem.**
 - Obrzeża krain wewnątrz mapy: piasek pustyni kończy się językami i płatami, wokół lessów i iłów leży ich rozmyty osad, a granica barwnych
   gleb północy wynika z szumu.
+- Po każdej zmianie wysokości gór uruchomić `narzedzia/szczyty.py`: przelicza położenie i wysokość szczytów do znaczników (`src/liczby.js`).
 - Teren może próbkować najwyżej 16 tekstur w jednym materiale, dlatego maska kanionu dla wysokości leży w wolnym rogu atlasu (`uCa_l`).
 
 ## Języki
