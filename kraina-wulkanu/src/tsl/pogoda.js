@@ -1,13 +1,13 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { struct, Fn, vec2, fract, step, vec3, float, length, ivec2, If, vec4, min, max, Loop, dot, exp, add, mul, mix, select, abs, bool, sub, Break, clamp, smoothstep, Continue, atan, pow, floor, mod, div, sin } from 'three/tsl';
-import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uZo, uRc, uO, uKs, uJo, uJw, uOv, uCy, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
+import { struct, Fn, vec2, fract, step, vec3, float, length, ivec2, If, vec4, min, max, Loop, dot, exp, add, mul, mix, sub, sqrt, select, abs, bool, Break, clamp, smoothstep, Continue, atan, pow, floor, mod, div, sin } from 'three/tsl';
+import { uJt, uVs, uHi, uBs, uTan, lind, uDe_f, uRes, uCh, uMg, uGr, uWn, uZo, uRc, uO, uKs, uJo, uJw, uOv, uCy, uCg, uCq, uCb, uWa0, uWb0, uWc0, uWe0, uWa1, uWb1, uWc1, uWe1, uWa2, uWb2, uWc2, uWe2, uBo, uPix, uD_l, uWv, uLk, uWd, uPo, uPV, uCr_s, uCp_s, uHz, uHh, uOp, uOt, uTm } from '../dane.js';
 import { ign, h2 } from './szum.js';
 import { sunSh } from './swiatlo.js';
 import { jaS, jaM } from './jaskinia.js';
 import { phM, sunT, irr0, RE, sph, irr, air } from './atmosfera.js';
+import { cW, mgl, chD } from './chmury.js';
 import { wM } from './wiry.js';
 import { zbM } from './masy.js';
-import { mgl, chD } from './chmury.js';
 import { zorza } from './zorza.js';
 
 
@@ -149,6 +149,28 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 	} );
 
 	f.assign( min( min( f, ds ), mix( 1.5e5, 3.8e5, step( .5, uCy.w ) ) ) );
+
+	If( uCg.w.greaterThan( .02 ).and( uCq.z.lessThan( .03 ) ).and( uCg.x.add( uCg.y ).add( uCg.z ).lessThan( .03 ) ), () => {
+
+		const m = vec2( uCb.xy.add( cW.mul( 11000. ) ).sub( uO.xy ) ).toVar();
+		const lx = float( max( length( d.xy ), 1e-4 ) ).toVar(), al = float( dot( m, d.xy ).div( lx ) ).toVar(), q = float( sub( 33000. * 33000., dot( m, m ) ).add( al.mul( al ) ) ).toVar();
+
+		If( q.lessThanEqual( 0. ), () => {
+
+			f.assign( 0. );
+
+		} ).Else( () => {
+
+			const s = float( sqrt( q ) ).toVar();
+			n.assign( max( n, al.sub( s ).div( lx ) ) );
+			f.assign( min( f, al.add( s ).div( lx ) ) );
+			fa.assign( - 2. );
+			fb_.assign( - 1. );
+
+		} );
+
+	} );
+
 	const mn = float( 0. ).toVar(), mf = float( 0. ).toVar();
 
 	If( uMg.x.greaterThan( 0. ), () => {
@@ -276,7 +298,21 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 		If( mg.not().and( f.greaterThan( n ) ), () => {
 
-			const t = float( n.add( max( 55., n.mul( .020 ) ).mul( jt ) ) ).toVar();
+			const dq_ = float( .020 ).toVar();
+
+			If( uCq.w.greaterThan( .5 ), () => {
+
+				dq_.assign( .014 );
+
+			} );
+
+			If( uCg.w.greaterThan( .5 ), () => {
+
+				dq_.assign( .0075 );
+
+			} );
+
+			const t = float( n.add( max( 55., n.mul( dq_ ) ).mul( jt ) ) ).toVar();
 			const pd = float( 0. ).toVar(), fn = float( 0. ).toVar();
 
 			Loop( { start: 0, end: 124, name: 'k' }, () => {
@@ -287,7 +323,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 				} );
 
-				const dt = float( clamp( t.mul( .020 ), 55., 1500. ) ).toVar();
+				const dt = float( clamp( t.mul( dq_ ), 55., 1500. ) ).toVar();
 				const p = vec3( uO.add( d.mul( t ) ) ).toVar();
 				const z = float( p.z.add( dot( d.xy, d.xy ).mul( t ).mul( t ).div( 12742000. ) ) ).toVar();
 				const det = float( sub( 1., smoothstep( 9., 38., t.mul( uPix ) ) ) ).toVar();
@@ -309,14 +345,17 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 					If( uKs.z.greaterThan( - .05 ), () => {
 
-						const u = vec3( uKs.mul( 110. ) ).toVar();
-						ta.addAssign( chD( p.add( u ), z.add( u.z ), det ).mul( 150. ) );
-						u.assign( uKs.mul( 320. ) );
-						ta.addAssign( chD( p.add( u ), z.add( u.z ), 0. ).mul( 300. ) );
-						u.assign( uKs.mul( 800. ) );
-						ta.addAssign( chD( p.add( u ), z.add( u.z ), 0. ).mul( 620. ) );
-						u.assign( uKs.mul( 1700. ) );
-						ta.addAssign( chD( p.add( u ), z.add( u.z ), 0. ).mul( 1100. ) );
+						const a_ = float( 110. ).toVar(), b_ = float( 150. ).toVar(), c_ = float( det ).toVar();
+
+						Loop( 4, () => {
+
+							const u = vec3( uKs.mul( a_ ) ).toVar();
+							ta.addAssign( chD( p.add( u ), z.add( u.z ), c_ ).mul( b_ ) );
+							a_.mulAssign( 2.5 );
+							b_.mulAssign( 1.95 );
+							c_.assign( 0. );
+
+						} );
 
 					} );
 
@@ -410,7 +449,7 @@ export const chmF = /*@__PURE__*/ Fn( ( [ vUv, suv, fc ] ) => {
 
 		Loop( { start: 0, end: 2, name: 'k' }, () => {
 
-			const wf = float( 1.06 ).toVar();
+			const wf = float( mul( 1.06, sub( 1., max( uCg.z, uCg.w ) ) ) ).toVar();
 
 			If( uO.z.add( d0.z.mul( Dg ) ).lessThan( uMg.y ).and( uMg.x.greaterThan( 0. ) ), () => {
 

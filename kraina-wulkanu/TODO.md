@@ -5,11 +5,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
 
-### 8. Rodzaje chmur (zlecenie z 2026-12-25)
-
-- [ ] Różne rodzaje chmur. Dziś: kłębiaste, jednolita pokrywa, burzowe, pierzaste, welon z halo, mgły w dolinach. Brakuje osobnych
-      wyglądów m.in. dla baranków, chmur soczewkowatych za górami, kłębiastych wypiętrzonych i kowadła chmury burzowej
-
 ### 9. Dźwięk (zlecenie z 2026-12-25)
 
 - [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
@@ -43,6 +38,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Rodzaje chmur (2026-12-26)
+- [x] Baranki, soczewkowate, wypiętrzone, kłębiasto-warstwowe, pierzaste i burzowa z kowadłem, z własnymi miejscami
 
 ### Płynne przejścia między krainami (2026-12-26)
 - [x] Kraina nie kończy się prostą linią ani nie jest ucięta: lód, śnieg, kanion z rzeką, wydmy, gleby, pagórki, lessy, iły

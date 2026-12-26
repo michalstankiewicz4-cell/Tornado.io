@@ -7,7 +7,7 @@ import { vn } from './szum.js';
 import { sunSh } from './swiatlo.js';
 import { sunT, irr, air, irr0, PI } from './atmosfera.js';
 import { zorza } from './zorza.js';
-import { chK } from './chmury.js';
+import { chK, cbR } from './chmury.js';
 import { hs } from './kafelki.js';
 
 
@@ -188,6 +188,15 @@ export const morzF = /*@__PURE__*/ Fn( ( [ vP, vL, q, px, sc, w ] ) => {
 		const kc = float( chK( vP.xy.add( rr.xy.mul( tc ) ) ) ).toVar();
 		const ac = float( sub( 1., exp( kc.negate().mul( kc ).mul( 5. ).mul( uCh.y ) ) ).mul( smoothstep( 1.2e5, 4.5e4, tc ) ) ).toVar();
 		ac.assign( max( ac, mul( .92, uOv ) ) );
+
+		If( true, () => {
+
+			const cb = float( mul( .5, cbR( vP, rr ) ) ).toVar();
+			ac.assign( max( ac, cb ) );
+			kc.assign( max( kc, cb.mul( .9 ) ) );
+
+		} );
+
 		rc.assign( mix( rc, sunT( 4600. ).mul( add( .03, mul( .16, exp( kc.negate().mul( 2.6 ).mul( uCh.y ) ) ) ) ).add( irr0( 4000. ).mul( mix( .24, .15, uOv ) ) ).mul( mix( 1., add( .42, mul( 1.15, rr.z ) ), uOv ) ), ac ) );
 
 	} );

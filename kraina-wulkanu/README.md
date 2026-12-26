@@ -49,7 +49,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -212,6 +212,27 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   wejście puszcza ruch od nowa. Pogoda „zmienna” czeka wtedy, aż ruch się skończy.
 - Gęsta masa zmienia wysokość terenu, a obłok pyłu albo śniegu jest objętościowy i rzuca cień. Wysokość obłoku wynika z prędkości,
   ale nie z symulacji powietrza.
+
+## Rodzaje chmur
+
+Grupa miejsc „Chmury” i lista pogody. Wszystkie chmury poza pierzastymi są objętościowe: mają cień na ziemi i świecą według drogi światła.
+
+| Rodzaj | Pogoda | Wysokość spodu i wierzchu n.p.m. |
+|---|---|---|
+| pierzaste | Chmury pierzaste (i większość pogodnych dni) | ok. 8,8 km, warstwa płaska |
+| warstwowo-pierzaste | Welon chmur, halo | jak wyżej |
+| średnie kłębiaste (baranki) | Baranki | 4,4–4,8 km, kłębki ok. 340 m w wałach |
+| soczewkowate | Chmury soczewkowate | 5,2–8 km, stoją w fali za górami, choć wiatr przez nie wieje |
+| kłębiaste | Pogodnie | 2,6–4,2 km |
+| kłębiaste wypiętrzone | Chmury wypiętrzone | 1,6–8 km, gromady wież |
+| kłębiasto-warstwowe | Chmury kłębiasto-warstwowe | 1,6–2,4 km, z gór widać je z góry |
+| warstwowe i deszczowe | Pochmurno, Deszcz, Śnieżyca | 1,8–4,6 km |
+| burzowa z kowadłem | Burza w oddali, kowadło | 1,6–12,8 km, kowadło 35 km z wiatrem, smuga deszczu i pioruny pod spodem |
+
+- Wzory są w `narzedzia/chmury.mjs`, siła każdego rodzaju w stanach pogody (`ac`, `sc`, `so`, `ko`, `wz` w `src/pogoda.js`). Rodzaje przechodzą
+  w siebie przez zmianę siły, nie skali, żeby chmury nie skakały.
+- Chmura burzowa staje 46 km od kamery, w bok od wiatru, i zostaje w miejscu do zmiany pogody. Jej odbicie w morzu jest uproszczone (sylwetka).
+- Kształty chmur to wzory i szum, nie symulacja ruchu powietrza.
 
 ## Przejścia między krainami
 

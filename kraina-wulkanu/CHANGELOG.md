@@ -1,5 +1,11 @@
 # Zmiany — Kraina wulkanu
 
+## 0.13.0 — 2026-12-26
+- Rodzaje chmur: baranki, soczewkowate za górami, kłębiaste wypiętrzone, kłębiasto-warstwowe, pierzaste i burzowa z kowadłem.
+- Dziewiąta grupa miejsc „Chmury” z ośmioma widokami i sześć nowych pozycji na liście pogody. Pogoda zmienna też je losuje.
+- Burza w oddali ma smugę deszczu, pioruny pod chmurą i odbicie w morzu.
+- Pasek na dole mieści się w jednym rzędzie także na mniejszym ekranie, a liczby w okienku nie odrywają się od jednostek.
+
 ## 0.12.2 — 2026-12-26
 - Angielska wersja przeczytana i poprawiona: opisy z wymiarami mają naturalny szyk („up to 155 m deep” zamiast „depth up to 155 m”),
   liczby kropkę dziesiętną, a nazwy i wiersze okienka lepsze słowa.

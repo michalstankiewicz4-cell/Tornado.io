@@ -23,7 +23,7 @@ button[aria-pressed=true]{background:var(--ink);color:#0b1118;border-color:var(-
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #pl button{padding:0 10px;font-size:14px}
 #opt button,#opt select,#opt .sl{padding:0 10px;font-size:14px}
-@media (min-width:761px) and (max-width:1380px){#opt button,#opt select,#opt .sl{padding:0 7px;font-size:13.5px}}
+@media (min-width:761px) and (max-width:1380px){#ui #opt{gap:4px}#opt button,#opt select,#opt .sl{padding:0 5px;font-size:13px}#opt select{max-width:122px}}
 .sl{display:flex;gap:10px;align-items:center;cursor:default}
 .sl input{width:110px;accent-color:var(--ac)}
 #sp,#rg,#por{display:flex}
