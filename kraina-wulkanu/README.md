@@ -230,4 +230,8 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 ## Języki
 
 Przeglądarka ustawiona na polski dostaje polski, każda inna angielski. `?lang=pl` albo `?lang=en` w adresie wymusza język. Teksty w kodzie
-są po polsku, słownik jest w `src/jezyk.js`. Nowy tekst na stronie = wpis w słowniku; braki pokazuje `python3 narzedzia/jezyk.py`.
+są po polsku, tłumaczy je `src/jezyk.js`: `ZDANIA` (całe zwroty z liczbami, bo angielski ma inny szyk) i słownik (pozostałe teksty).
+
+**Tłumaczeń pilnujemy przy każdej zmianie** (właściciel, 2026-12-26): nowy tekst na stronie od razu dostaje angielski odpowiednik, a przed
+każdym wysłaniem `node narzedzia/teksty.mjs` ma pokazać `braków: 0` (kilka sekund, z kodu). `WSZYSTKO=1` wypisuje wszystkie pary do
+przeczytania, bo program widzi tylko braki, a nie złe tłumaczenie. Pełna kontrola na działającej stronie: `python3 narzedzia/jezyk.py`.

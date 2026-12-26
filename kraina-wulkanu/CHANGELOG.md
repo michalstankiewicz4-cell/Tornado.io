@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.12.2 — 2026-12-26
+- Angielska wersja przeczytana i poprawiona: opisy z wymiarami mają naturalny szyk („up to 155 m deep” zamiast „depth up to 155 m”),
+  liczby kropkę dziesiętną, a nazwy i wiersze okienka lepsze słowa.
+- Nowa szybka kontrola tłumaczeń `narzedzia/teksty.mjs`, uruchamiana przed każdym wysłaniem.
+
 ## 0.12.1 — 2026-12-26
 - Znaczniki szczytów stoją na szczytach: położenie i wysokość przeliczone z terenu, jaki widać. Dwa wisiały ok. 600 m nad zboczem.
 - Znacznik „Rzeka” leży na wodzie, „Gorące źródło” nad taflą, a „Kolorowe iły” i „Lessy” widać z ich miejsc.
