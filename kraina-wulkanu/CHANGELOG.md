@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.17.0 — 2026-12-26
+- Deszcz moczy ziemię stopniowo: najpierw ciemnieje, a gdy nasiąknie, woda zbiera się w kałużach.
+- Kałuże leżą tam, gdzie wynika to z terenu: w dnach dolin i w zagłębieniach, nie na stokach. Na wydmach woda wsiąka.
+- Po deszczu ziemia schnie pierwsza, a kałuże kurczą się powoli i zostawiają wilgotny brzeg.
+
 ## 0.16.0 — 2026-12-26
 - Zamieć: wiatr porywa śnieg z ziemi. Smugi pełzną po śniegu, nad nimi leży mgła ze śniegu, a obok kamery lecą ziarna.
 - Nowa pozycja na liście pogody, nowe miejsce „Zamieć” w grupie „Niebo”; zimą losuje ją też pogoda zmienna.
