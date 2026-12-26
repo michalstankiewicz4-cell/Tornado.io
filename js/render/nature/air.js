@@ -5,20 +5,25 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { NATURE, NOISE, WIND, instanced } from './parts.js';
 
 const VERT = /* glsl */`
-attribute vec4 iA,iB; uniform vec3 uBox,uDrift; uniform float uSize,uAmt,uH; uniform highp sampler2DShadow uSM; uniform mat4 uSMat; varying vec2 vQ; varying float vA,vL; varying vec3 vP;
+attribute vec4 iA,iB; uniform vec3 uBox,uDrift; uniform float uSize,uAmt,uH; uniform mat4 uSMat; varying vec2 vQ; varying float vA; varying vec3 vP,vS;
 ${NOISE}${WIND}
 void main(){ vec3 b=uBox; vec2 w=wind(cameraPosition.xz*3.); vec3 dr=uDrift*uTime*(.7+.6*iB.w)+vec3(w.x,0.,w.y)*.25+vec3(sin(uTime*.7+iB.x*30.),sin(uTime*.53+iB.y*30.)*.4,cos(uTime*.61+iB.z*30.))*b.y*.02;
   vec3 q=cameraPosition+mod(iA.xyz*b+dr-cameraPosition,b)-.5*b; vec3 e=abs(q-cameraPosition)/b; vA=smoothstep(.5,.36,max(e.x,max(e.y,e.z)))*smoothstep(0.,.1,q.y)*step(iA.w,uAmt);
-  vec4 s=uSMat*vec4(q,1.); vL=(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.)?1.:textureLod(uSM,vec3(s.xy,s.z-.001),0.);
+  vS=(uSMat*vec4(q,1.)).xyz;
   vec4 mv=viewMatrix*vec4(q,1.); float d=max(-mv.z,.01), k=projectionMatrix[1][1], sr=uSize*(.45+iB.w*iB.w)*k/d, r=max(sr,2./uH); vA*=min(1.,pow(sr/r,1.25)*1.4)*smoothstep(.08,.3,d);
   mv.xy+=position.xy*r*d/k; vQ=position.xy; vP=q; gl_Position=vA<.004?vec4(2.,2.,2.,1.):projectionMatrix*mv; }`;
+
+// Cień czytany w shaderze pikseli, nie wierzchołków: odczyt mapy cieni z porównaniem w shaderze wierzchołków zrywał WebGL w Chrome na Windows
+// (ANGLE, Direct3D 11, NVIDIA). Cała drobina ma to samo miejsce na mapie (vS), więc obraz jest ten sam.
+const FRAG = /* glsl */`uniform highp sampler2DShadow uSM; varying vec2 vQ; varying float vA; varying vec3 vP,vS; uniform vec3 uCol,uAmb,uDir;
+void main(){ float r=length(vQ); if(r>1.) discard; vec3 s=vS; float vL=textureLod(uSM,vec3(s.xy,s.z-.001),0.); if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.) vL=1.; `;
 
 export function createAir(sun) {
   const quad = new THREE.PlaneGeometry(2, 2), group = new THREE.Group(), rnd = (n) => { const a = new Float32Array(n * 4); let s = 77; for (let i = 0; i < a.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; a[i] = s / 4294967296; } return a; };
   group.visible = false;   // do pierwszej mapy cieni
   const dust = { value: 1 }, snow = { value: 0 }, shared = { uSM: { value: null }, uSMat: { value: new THREE.Matrix4() }, uH: { value: 800 }, uCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, 1, 0) } };
   const make = (n, box, size, drift, amt, frag, blending) => {
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending, vertexShader: VERT, fragmentShader: `varying vec2 vQ; varying float vA,vL; varying vec3 vP; uniform vec3 uCol,uAmb,uDir; void main(){ float r=length(vQ); if(r>1.) discard; ${frag} }`,
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending, vertexShader: VERT, fragmentShader: `${FRAG}${frag} }`,
       uniforms: { ...NATURE, ...shared, uBox: { value: new THREE.Vector3(...box) }, uSize: { value: size }, uDrift: { value: new THREE.Vector3(...drift) }, uAmt: amt } });
     const me = new THREE.Mesh(instanced(quad, { iA: rnd(n), iB: rnd(n) }, n), m); me.frustumCulled = false; me.renderOrder = 9; group.add(me); return me;
   };

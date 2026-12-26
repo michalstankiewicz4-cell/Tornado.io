@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.144.1 — 2026-12-26
+- „Nasz dąb z upiększeniami” i „Nasz gołąb z upiększeniami” nie otwierały się w Chrome na Windows (karta NVIDIA): przy pierwszym rysowaniu pyłu
+  karta zrywała WebGL, a konsola pokazywała przypadkowy błąd shadera. Pył i śnieg (`js/render/nature/air.js`) czytały mapę cieni w shaderze
+  wierzchołków; teraz robi to shader pikseli, obraz jest ten sam. Tak samo zabezpieczone cząstki w `labs/oak.html` i `labs/city-pigeon.html`.
+
 ## 0.144.0 — 2026-12-26
 - Kategoria „Nowe” (prośba właściciela): na globie, w widoku „UI” i w menu laboratoriów. Jest w niej 16 scen dodanych od 24 grudnia: Kraina wulkanu,
   jedenaście pokazów, dwa dęby i dwa gołębie. Każda zostaje też w swojej dotychczasowej kategorii. Pole `new` w `ui/data/catalog.js`.

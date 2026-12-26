@@ -6,8 +6,8 @@ import { NEARP, cam, nearShadow } from './app.js';
    4. CZĄSTKI: pył w słońcu, śnieg, spadające liście, ściółka
    ============================================================ */
 const PVS = /* glsl */`
-attribute vec4 iA; attribute vec4 iB; uniform float uFocus,uAp; uniform vec2 uRes; uniform float uAmt; ${WORLD} ${SUNVIS}
-varying vec2 vQ; varying float vA,vSun; varying vec3 vP;
+attribute vec4 iA; attribute vec4 iB; uniform float uFocus,uAp; uniform vec2 uRes; uniform float uAmt; ${WORLD}
+varying vec2 vQ; varying float vA; varying vec3 vP;
 // Kropka poza ostrością rośnie jak bokeh i proporcjonalnie blednie.
 void spr(vec3 c, vec3 vel, float s, float st){
   vec4 mv=viewMatrix*vec4(c,1.); float d=max(-mv.z,.01), k=projectionMatrix[1][1]; float sr=s*k/d, co=min(2.*uAp*abs(d-uFocus)/d,.075);
@@ -17,18 +17,19 @@ void spr(vec3 c, vec3 vel, float s, float st){
   mv.xy+=o; vQ=position.xy; vP=c; gl_Position=projectionMatrix*mv; }
 `;
 const quad = new THREE.PlaneGeometry(2, 2);
+// vSun (słońce w miejscu cząstki) liczy shader pikseli: mapa cieni z porównaniem czytana w shaderze wierzchołków zrywała WebGL na Windows
 function particles(n, vs, fs, blend = THREE.NormalBlending, extra = {}) {
   const A = new Float32Array(n * 4), B = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) { A[i] = R(); B[i] = R(); }
-  const m = new THREE.Mesh(instGeo(quad, { iA: A, iB: B }, n), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: blend, uniforms: { ...U, uAmt: { value: 1 }, ...extra }, vertexShader: PVS + vs, fragmentShader: `varying vec2 vQ; varying float vA,vSun; varying vec3 vP; uniform sampler2D uDep; uniform vec2 uRes; ${SKY}\n${fs.replace('void main(){', 'void main(){ if(texture2D(uDep,gl_FragCoord.xy/uRes).r<gl_FragCoord.z-1e-6) discard;')}` }));
+  const m = new THREE.Mesh(instGeo(quad, { iA: A, iB: B }, n), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: blend, uniforms: { ...U, uAmt: { value: 1 }, ...extra }, vertexShader: PVS + vs, fragmentShader: `varying vec2 vQ; varying float vA; varying vec3 vP; uniform sampler2D uDep; uniform vec2 uRes; ${SKY} ${SUNVIS} float vSun;\n${fs.replace('void main(){', 'void main(){ vSun=sunVis(vP); if(texture2D(uDep,gl_FragCoord.xy/uRes).r<gl_FragCoord.z-1e-6) discard;')}` }));
   m.frustumCulled = false; m.layers.set(2); m.renderOrder = 9; m.userData.max = n; scene.add(m); return m;
 }
 const DROP_FS = '';
 const DUST_FS = `uniform float uAmt; void main(){ float r=length(vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.); float e=smoothstep(1.,.82,r)*(.62+.38*smoothstep(.4,.95,r)); vec3 c=vec3(1.,.74,.40)*vSun*(.35+1.1*pow(g,3.)+5.*pow(g,14.))+vec3(.12,.13,.13); gl_FragColor=vec4(c*vA*e*uAmt,0.); }`;
 const wrapVS = (S, sz, sp) => `void main(){ vec3 b=vec3(${S[0]},${S[1]},${S[2]}); vec2 w=wind(uCam.xz)*.9+vec2(.12,.05); vec3 dr=vec3(w.x*0.+.42,0.,.18)*uTime*${sp}+vec3(sin(uTime*.7+iB.x*30.),sin(uTime*.53+iB.y*30.),cos(uTime*.61+iB.z*30.))*${sp}*.35;
-  vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=smoothstep(.5,.36,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z))); vA*=smoothstep(0.,.3,q.y-wmap(q.xz).r); vSun=sunVis(q); vA*=.55+.45*sin(uTime*2.+iB.w*40.); spr(q,vec3(0.),${sz}*(.45+iB.w*iB.w),0.); }`;
+  vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=smoothstep(.5,.36,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z))); vA*=smoothstep(0.,.3,q.y-wmap(q.xz).r); vA*=.55+.45*sin(uTime*2.+iB.w*40.); spr(q,vec3(0.),${sz}*(.45+iB.w*iB.w),0.); }`;
 const dustAmt = { uAmt: { value: 7 } }, dustA = particles(1800, wrapVS([9, 6, 9], .0062, '.35'), DUST_FS, THREE.AdditiveBlending, dustAmt), dustB = particles(2200, wrapVS([60, 30, 60], .024, '1.1'), DUST_FS, THREE.AdditiveBlending, dustAmt);
 
-const snowA = { uAmt: { value: 0 } }, snowP = particles(9000, `void main(){ vec3 b=vec3(1.,.8,1.)*clamp(uFocus*2.2,3.,70.); vec3 dr=vec3(.55,-1.,.28)*uTime*(b.y*.075)*(.7+.6*iB.w)+vec3(sin(uTime*.9+iB.x*30.),0.,cos(uTime*.8+iB.z*30.))*b.y*.02; vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=smoothstep(.5,.38,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z)))*smoothstep(0.,.05*b.y,q.y-wmap(q.xz).r)*step(iB.y,uAmt)*.9; vSun=sunVis(q); spr(q,vec3(0.),b.y*.0011*(.6+iB.x),0.); }`,
+const snowA = { uAmt: { value: 0 } }, snowP = particles(9000, `void main(){ vec3 b=vec3(1.,.8,1.)*clamp(uFocus*2.2,3.,70.); vec3 dr=vec3(.55,-1.,.28)*uTime*(b.y*.075)*(.7+.6*iB.w)+vec3(sin(uTime*.9+iB.x*30.),0.,cos(uTime*.8+iB.z*30.))*b.y*.02; vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=smoothstep(.5,.38,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z)))*smoothstep(0.,.05*b.y,q.y-wmap(q.xz).r)*step(iB.y,uAmt)*.9; spr(q,vec3(0.),b.y*.0011*(.6+iB.x),0.); }`,
   `void main(){ float r=length(vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); vec3 c=vec3(.62,.70,.84)+vec3(.9,.72,.5)*vSun*.55; c=fogMix(c,V,length(vP-cameraPosition),cameraPosition.y); gl_FragColor=vec4(c,vA*smoothstep(1.,.45,r)); }`, THREE.NormalBlending, snowA);
 /* ============================================================
    6. OBRAZ: odbicia, okluzja, promienie światła, głębia ostrości, bloom
