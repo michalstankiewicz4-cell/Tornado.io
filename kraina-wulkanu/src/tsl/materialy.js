@@ -1,8 +1,8 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec2, dFdx, dFdy, float, floor, fract, sin, vec4, mix, smoothstep, mul, struct, sub, clamp, select, add, mod, max, vec3, If, dot, atan, Loop, cos, length, min, mat2, pow, abs, step, normalize, div, sqrt } from 'three/tsl';
+import { Fn, vec2, dFdx, dFdy, float, floor, fract, sin, vec4, mix, smoothstep, mul, struct, sub, clamp, select, add, mod, max, vec3, If, dot, atan, Loop, cos, normalize, length, min, mat2, pow, abs, step, div, sqrt } from 'three/tsl';
 import { uD_g, uBi_s, uD_s, uK_s, uPt, uSl, uBi_l, uK_l, uSn, uSw, uN_l } from '../dane.js';
 import { vn, h2, fb } from './szum.js';
-import { SZ, inn, WD, rzO, nrmOf, vq, dune, iu, zwi, gorA, hgt } from './teren.js';
+import { SZ, inn, WD, rzO, nrmOf, vq, dune, iu, zwi, gorA, zwQ, zwB, hgt } from './teren.js';
 import { pgM } from './rzezba.js';
 import { tM } from './slady.js';
 
@@ -29,7 +29,8 @@ export const Bm = struct( {
 	sa: 'float',
 	ej: 'float',
 	fl: 'vec4',
-	rz: 'float'
+	rz: 'float',
+	pl: 'float'
 }, 'Bm' );
 
 export const biom = /*@__PURE__*/ Fn( ( [ p ] ) => {
@@ -45,6 +46,7 @@ export const biom = /*@__PURE__*/ Fn( ( [ p ] ) => {
 	b.get( 'ba' ).assign( a.a );
 	b.get( 'ca' ).assign( c.r.add( w0.g.mul( o_ ) ) );
 	b.get( 'rz' ).assign( rzO( p ).mul( o_ ) );
+	b.get( 'pl' ).assign( c.a.add( w1.a.mul( o_ ) ) );
 	b.get( 'lo' ).assign( c.g );
 	b.get( 'sa' ).assign( clamp( c.b.mul( 2. ).sub( 1. ), 0., 1. ) );
 	b.get( 'ej' ).assign( select( c.b.lessThan( .52 ), clamp( c.b.mul( 2.05 ), 0., 1. ), 0. ) );
@@ -179,6 +181,67 @@ export const cry = /*@__PURE__*/ Fn( ( [ p, d, s, o ] ) => {
 	return r;
 
 }, { p: 'vec2', d: 'vec2', s: 'float', o: 'float', return: 'vec4' } );
+
+/* wierzch: naga skała z łukami dawnych wydm, płaty czerwonego piasku */
+
+export const plT = /*@__PURE__*/ Fn( ( [ p, fp, n1, n2, g1 ] ) => {
+
+	const c = vec3( mix( vec3( .475, .275, .165 ), vec3( .560, .390, .265 ), smoothstep( .30, .68, n2 ) ) ).toVar();
+	const w = float( dot( p, vec2( .86, .51 ) ).div( 27. ).add( mul( 4.2, fb( p.div( 140. ) ) ) ).add( mul( .9, fb( p.div( 21. ) ) ) ) ).toVar();
+	const l = float( vn( vec2( w.mul( 2.1 ), 3. ) ) ).toVar();
+	const nr = float( sub( 1., smoothstep( .6, 5., fp ) ) ).toVar();
+	c.mulAssign( sub( 1., mul( .17, smoothstep( .52, .80, l ) ).mul( nr ) ) );
+	c.assign( mix( c, vec3( .60, .475, .36 ), mul( .45, smoothstep( .56, .70, fb( p.div( 310. ).add( 4. ) ) ) ) ) );
+	const sa = float( smoothstep( .47, .60, fb( p.div( 480. ).add( 17. ) ).mul( .75 ).add( mul( .25, n1 ) ).add( mul( .10, g1.b.sub( .5 ) ) ) ) ).toVar();
+	c.assign( mix( c, mix( vec3( .500, .265, .140 ), vec3( .560, .330, .190 ), g1.a ), sa.mul( .85 ) ) );
+
+	return c.mul( add( .84, mul( .32, g1.a ) ) );
+
+}, { p: 'vec2', fp: 'float', n1: 'float', n2: 'float', g1: 'vec4', return: 'vec3' } );
+
+/* ściany: głębokość pod dawną powierzchnią wybiera warstwę — pokrywa, pionowy klif z czarnymi zaciekami, ceglasty łupek z ławicami; nad nią jasny piaskowiec */
+
+export const plS = /*@__PURE__*/ Fn( ( [ P, n, sl, n1, n2, tn, T ] ) => {
+
+	const d = float( T.sub( P.z ).add( mul( 3., n2.sub( .5 ) ) ) ).toVar();
+	const tg = vec2( normalize( vec2( n.y.negate(), n.x ).add( 1e-4 ) ) ).toVar();
+	const u = float( dot( P.xy, vec2( .71, .70 ) ) ).toVar(), v = float( dot( P.xy, vec2( - .70, .71 ) ) ).toVar();
+	const vr = float( vn( vec2( u.mul( .060 ).add( P.z.mul( .003 ) ), v.mul( .060 ) ) ) ).toVar(), v2 = float( vn( vec2( u.mul( .19 ), v.mul( .19 ).add( P.z.mul( .006 ) ) ) ) ).toVar();
+	const la = float( vn( vec2( P.z.mul( .85 ).add( mul( 2., n2 ) ), n1.mul( 4. ) ) ) ).toVar(), lb = float( vn( vec2( P.z.mul( .24 ).add( n2.mul( 2. ) ), n1.mul( 3. ) ) ) ).toVar();
+	const c = vec3( 0 ).toVar();
+
+	If( d.lessThan( - 10. ), () => {
+
+		c.assign( mix( vec3( .560, .350, .225 ), vec3( .640, .520, .390 ), smoothstep( - 25., - 120., d.add( mul( 30., n1.sub( .5 ) ) ) ) ) );
+		c.mulAssign( add( .86, mul( .20, lb ) ).add( mul( .10, la ) ) );
+		c.assign( mix( c, c.mul( vec3( .62, .52, .48 ) ), mul( .55, smoothstep( .56, .80, vr ) ).mul( smoothstep( .5, 1.1, sl ) ) ) );
+
+	} ).ElseIf( d.lessThan( 17. ), () => {
+
+		c.assign( vec3( .385, .285, .200 ).mul( add( .80, mul( .40, la ) ) ) );
+
+	} ).ElseIf( d.lessThan( 143. ), () => {
+
+		c.assign( mix( vec3( .440, .170, .080 ), vec3( .535, .255, .130 ), smoothstep( .25, .75, lb.mul( .6 ).add( mul( .4, n1 ) ) ) ) );
+		c.mulAssign( add( .88, mul( .20, la ) ) );
+		const st = float( smoothstep( .55, .78, vr.mul( .65 ).add( mul( .35, v2 ) ) ).mul( smoothstep( .7, 1.4, sl ) ) ).toVar();
+		c.assign( mix( c, vec3( .125, .062, .046 ), st.mul( .68 ).mul( smoothstep( 150., 40., d ) ) ) );
+		c.assign( mix( c, vec3( .60, .34, .20 ), mul( .35, smoothstep( .70, .90, v2 ) ).mul( smoothstep( .7, 1.4, sl ) ) ) );
+
+	} ).Else( () => {
+
+		const t = float( d.sub( 143. ).div( 23. ) ).toVar();
+		const f = float( fract( t.add( mul( .35, n1.sub( .5 ) ) ) ) ).toVar(), b = float( h2( vec2( floor( t.add( mul( .35, n1.sub( .5 ) ) ) ), 11. ) ) ).toVar();
+		c.assign( mix( vec3( .300, .098, .060 ), vec3( .405, .160, .092 ), b ) );
+		c.assign( mix( c, vec3( .470, .255, .155 ), smoothstep( .80, .88, f ).mul( smoothstep( 1., .95, f ) ).mul( .8 ) ) );
+		c.mulAssign( add( .84, mul( .30, la ) ) );
+		c.assign( mix( c, vec3( .450, .215, .120 ), mul( .55, smoothstep( .40, .15, sl ) ) ) );
+
+	} );
+
+	return c.mul( mix( 1., add( .62, mul( .72, tn ) ), .75 ) );
+
+}, { P: 'vec3', n: 'vec3', sl: 'float', n1: 'float', n2: 'float', tn: 'float', T: 'float', return: 'vec3' } );
 
 export const Mt = struct( {
 	a: 'vec3',
@@ -406,10 +469,39 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 			const vr = float( vn( vec2( dot( p, vec2( .71, .70 ) ).mul( .055 ).add( P.z.mul( .004 ) ), dot( p, vec2( - .7, .71 ) ).mul( .055 ) ) ) ).toVar();
 			c.assign( mix( c, c.mul( vec3( .42, .36, .35 ) ), ck.mul( smoothstep( .52, .78, vr ) ).mul( sub( 1., so ) ).mul( .75 ) ) );
 			const fl_ = float( sub( 1., smoothstep( .08, .24, sl ) ) ).toVar();
-			c.assign( mix( c, mix( vec3( .43, .245, .140 ), vec3( .50, .335, .215 ), n2 ).mul( add( .8, mul( .4, g1.a ) ) ), fl_.mul( .85 ) ) );
+			c.assign( mix( c, mix( mix( vec3( .43, .245, .140 ), vec3( .50, .335, .215 ), n2 ).mul( add( .8, mul( .4, g1.a ) ) ), plT( p, fp, n1, n2, g1 ), mul( .75, smoothstep( 1190., 1225., z ) ) ), fl_.mul( .85 ) ) );
 			c.assign( mix( c, c.mul( .9 ).add( vec3( .03, .02, .012 ) ), smoothstep( .55, .85, sed ).mul( .5 ) ) );
 			a.assign( mix( a, c, B.get( 'ca' ).mul( sub( 1., B.get( 'sa' ) ) ) ) );
 			g3.addAssign( vec3( 0., 0., 1. ).mul( B.get( 'ca' ) ).mul( ck ).mul( vn( vec2( z.mul( .5 ), n2.mul( 5. ) ) ).sub( .5 ) ).mul( 1.4 ).mul( f1 ) );
+
+		} );
+
+		If( true, () => {
+
+			const mk = float( smoothstep( .12, .62, B.get( 'pl' ).add( mul( .30, n2.sub( .5 ) ) ) ) ).toVar();
+
+			If( mk.greaterThan( .01 ), () => {
+
+				const qp = vec2( p ).toVar();
+
+				If( in_.lessThan( 1. ).and( zwQ( p ) ), () => {
+
+					qp.assign( zwB( p ) );
+
+				} );
+
+				const T = float( add( 1096., qp.x.sub( 14000. ).mul( .0011 ) ).add( qp.y.sub( 64000. ).mul( .0042 ) ) ).toVar();
+				const fl_ = float( sub( 1., smoothstep( .10, .34, sl ) ) ).toVar();
+				const c = vec3( plS( P, n, sl, n1, n2, tn, T ) ).toVar();
+				const to = vec3( plT( p, fp, n1, n2, g1 ) ).toVar();
+				const nis = float( smoothstep( 60., 170., T.sub( z ) ) ).toVar();
+				const pi = vec3( mix( vec3( .470, .235, .125 ), vec3( .545, .315, .185 ), n2 ).mul( add( .84, mul( .32, g1.a ) ) ) ).toVar();
+				c.assign( mix( c, mix( to, pi, nis ), fl_.mul( .92 ) ) );
+				c.assign( mix( c, vec3( .560, .420, .300 ).mul( add( .8, mul( .4, g1.a ) ) ), ch.mul( nis ).mul( fl_ ).mul( .7 ) ) );
+				a.assign( mix( a, c, mk.mul( sub( 1., mul( .75, B.get( 'ej' ) ) ) ) ) );
+				g3.addAssign( vec3( 0., 0., 1. ).mul( mk ).mul( smoothstep( .5, 1.1, sl ) ).mul( vn( vec2( z.mul( .5 ), n2.mul( 5. ) ) ).sub( .5 ) ).mul( 1.4 ).mul( f1 ) );
+
+			} );
 
 		} );
 

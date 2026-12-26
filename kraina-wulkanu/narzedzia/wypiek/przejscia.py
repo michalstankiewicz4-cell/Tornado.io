@@ -31,7 +31,8 @@ XM=23300.; TD=4100.; py=ss(44500,45800,Y)*ss(63500,62200,Y)
 def dalej(A,x,y,k): f=lambda n:cv2.remap(A,wsp(x-TD*n,k),wsp(y+900*n,k),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); w=ss(XM+TD-900,XM+TD-100,x); return f(1)*(1-w)+f(2)*w
 def dolej(A,k):
     a,b,i=int((44500+S/2)/k),int((63500+S/2)/k),int((XM-700+S/2)/k); s2=np.s_[a:b,i:int(S/k)]; q,p=np.meshgrid((np.arange(i,int(S/k))+.5)*k-S/2,(np.arange(a,b)+.5)*k-S/2); f=ss(44500,45800,p)*ss(63500,62200,p)*ss(XM-700,XM,q); A[s2]=A[s2]*(1-f)+f*dalej(A.copy(),q,p,k)
-dolej(H,12); dolej(AO,24); dolej(PS,24)
+PS_=PS.copy(); lacz=lambda x,y:cv2.remap(PS_,wsp(np.minimum(x,XM-150),24),wsp(y,24),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*ss(27200,24600,x+2600*(fb(x/1900+3,y/1900)-.47))   # piasek łączy oba pola
+dolej(H,12); dolej(AO,24); dolej(PS,24); i_=int((XM-700+S/2)/24); a_,b_=int((44500+S/2)/24),int((63500+S/2)/24); q_,p_=np.meshgrid((np.arange(i_,2048)+.5)*24-S/2,(np.arange(a_,b_)+.5)*24-S/2); PS[a_:b_,i_:]=np.maximum(PS[a_:b_,i_:],lacz(q_,p_)*ss(44500,45800,p_)*ss(63500,62200,p_))
 def odbij(x,y,xm,g): return np.where(x>xm,2*xm-x,x),y+g(x)
 XC=24000.; gc=lambda x:5600*ss(0,10500,x-XC)+520*np.sin(np.maximum(x-XC,0)/1100.)
 def odb(A,k,m=cv2.INTER_LINEAR): a,b,i=int((26000+S/2)/k),int((45500+S/2)/k),int(XC+S/2)//k-2; q,p=np.meshgrid((np.arange(i,int(S/k))+.5)*k-S/2,(np.arange(a,b)+.5)*k-S/2); f=ss(26000,26400,p)*ss(45500,45100,p)*(q>XC); f=np.where(f>.5,1,0) if m==cv2.INTER_NEAREST else f; u,v=odbij(q,p,XC,gc); s2=np.s_[a:b,i:int(S/k)]; A[s2]=A[s2]*(1-f)+f*cv2.remap(A.copy(),wsp(u,k),wsp(v,k),m)
@@ -39,7 +40,7 @@ odb(H,12); SP=g8('splyw.webp'); OD=g8('osad.webp'); WO=wz('woda.webp')*.01+400
 for A in (AO,SP,OD): odb(A,24)
 odb(WO,48,cv2.INTER_NEAREST)
 HB=bl(H,4.5); pr=cv2.remap(HB,wsp(X,12),wsp(Y,12),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); w=ss(23900,24300,X); mg=pr*(1-w)+dalej(HB,X,Y,12)*w; nz=fb(X/3000+3,Y/3000); tg=ss(22800,23100,X)*ss(27900,24700,X+3000*(nz-.45))*py; W=W*(1-tg)+mg*tg
-pg_=dalej(PS,X,Y,24)/255*py*(X>XM)
+pg_=np.maximum(dalej(PS_,X,Y,24),lacz(X,Y))/255*py*(X>XM)*ss(29000,25600,X+4000*(nz-.45))
 
 # ---------- płaskowyż: kanion biegnie dalej do jego wschodniej ściany ----------
 bok=(X>20000)&(X<40000)&(Y>22000)&(Y<50000); PL=(W0>1000)&bok; n,l,st,_=cv2.connectedComponentsWithStats(PL.astype(np.uint8)); PL=l==(1+st[1:,4].argmax()); ca=np.clip(bl(cv2.dilate(PL.astype(np.uint8),np.ones((5,5))),1.),0,1)

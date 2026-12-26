@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, select, bool, abs, pow, mat2, cos, sin, clamp, normalize, cross, dFdx, dFdy } from 'three/tsl';
+import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, select, bool, abs, pow, mat2, cos, sin, clamp, normalize, step, cross, dFdx, dFdy } from 'three/tsl';
 import { uO, uK_l, uN_l, uBi_l, uRa_l, hL, uMz, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
 import { inn, iu, nrmOf, VO, SZ, hgt, skR } from './teren.js';
 import { vn } from './szum.js';
@@ -88,6 +88,7 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 
 		} );
 
+		den.assign( mix( den, add( .07, mul( .62, smoothstep( .14, .42, sl ) ).mul( sub( 1., smoothstep( .95, 1.25, sl ) ) ) ), smoothstep( .3, .7, B.a ) ) );
 		den.mulAssign( sub( 1., mul( .93, max( A.a, B.g ) ) ) );
 		den.assign( mix( den, .55, B.r.mul( smoothstep( .12, .4, sl ) ) ) );
 		den.mulAssign( mix( 1., .55, B.r.mul( sub( 1., smoothstep( .12, .3, sl ) ) ) ) );
@@ -290,7 +291,7 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	const ao4 = vec4( uOr_l( u, 0. ) ).toVar();
 	const al = vec3( ao4.rgb.mul( ao4.rgb ) ).toVar();
 	r_.get( 'W' ).assign( max( smoothstep( - 60., 170., ao4.a.mul( 5100. ).sub( 2600. ).sub( uSn ) ), smoothstep( .28, .62, uSw.mul( add( 1., mul( .3, smoothstep( 900., 2400., z ) ) ) ) ) ) );
-	r_.get( 'C' ).assign( mix( al, vec3( dot( al, vec3( .33 ) ) ).mul( vec3( 1.05, 1., .95 ) ).add( .02 ), .45 ).mul( add( .72, mul( .6, k.x ) ) ) );
+	r_.get( 'C' ).assign( mix( al, vec3( dot( al, vec3( .33 ) ) ).mul( vec3( 1.05, 1., .95 ) ).add( .02 ), mul( .45, sub( 1., mul( .8, smoothstep( .3, .7, uBi_l( p.sub( vec2( 0., 49152. ) ).div( SZ ).add( .5 ), 1., 0. ).a ) ).mul( step( 24600., p.y ) ) ) ) ).mul( add( .72, mul( .6, k.x ) ) ) );
 
 	If( p.y.greaterThan( 24600. ).and( uBi_l( p.sub( vec2( 0., 49152. ) ).div( SZ ).add( .5 ), 0., 0. ).r.greaterThan( .2 ) ), () => {
 

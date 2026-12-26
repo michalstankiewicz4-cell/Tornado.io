@@ -1,4 +1,4 @@
-import './chmury.mjs'; import { PARTS } from './pogoda.mjs'; import { calls, TSLEncoder, GLSLDecoder, Transpiler, miss } from './port.mjs'; import fs from 'fs';
+import './plaskowyz.mjs'; import { PARTS } from './pogoda.mjs'; import { calls, TSLEncoder, GLSLDecoder, Transpiler, miss } from './port.mjs'; import fs from 'fs';
 const NUM=new Set(['float','int','bool','vec2','vec3','vec4','ivec2','ivec3','mat2','mat3','mat4']); const ZERO=(t)=>t==='bool'?'bool( false )':`${t}( 0 )`;
 const VT={}, FNS=new Set();
 class Enc extends TSLEncoder { // kazda zmienna GLSL jest prawdziwa zmienna (toVar), pola struktur przez get()

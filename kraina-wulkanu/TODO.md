@@ -26,10 +26,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 - [ ] Zamieć: śnieg niesiony wiatrem przy ziemi (dziś jest śnieżyca)
 
-### 15. Płaskowyż (zlecenie z 2026-12-26)
-
-- [ ] Płaskowyż jak w Kolorado (Wyżyna Kolorado)
-
 ## Do sprawdzenia
 
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
@@ -38,6 +34,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Płaskowyż (2026-12-26)
+- [x] Płaskowyż jak w Kolorado: progi, góry stołowe, iglice, wcięte meandry
 
 ### Rodzaje chmur (2026-12-26)
 - [x] Baranki, soczewkowate, wypiętrzone, kłębiasto-warstwowe, pierzaste i burzowa z kowadłem, z własnymi miejscami

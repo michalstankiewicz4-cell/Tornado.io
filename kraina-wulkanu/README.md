@@ -36,7 +36,7 @@ np. `py -m http.server` w tym folderze.
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
 | `lib/` | three.js r188 (MIT), zmniejszone |
-| `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały; `swiat`, `b7`, `b8` — teren i krainy poza mapą szczegółową, 120 m na punkt |
+| `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały; `b9` — płaskowyż; `swiat`, `b7`, `b8` — teren i krainy poza mapą szczegółową, 120 m na punkt |
 | `dane/rzeki.json` | bieg rzek co 8 m: poziom, szerokość, burzliwość, stopnie; plik liczony |
 | `dane/zbocza.bin.gz` | policzone ruchy masowe: grubość w 48 klatkach, erozja, czas dojścia, prędkość, wysokość obłoku |
 | `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
@@ -49,7 +49,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -212,6 +212,19 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   wejście puszcza ruch od nowa. Pogoda „zmienna” czeka wtedy, aż ruch się skończy.
 - Gęsta masa zmienia wysokość terenu, a obłok pyłu albo śniegu jest objętościowy i rzuca cień. Wysokość obłoku wynika z prędkości,
   ale nie z symulacji powietrza.
+
+## Płaskowyż
+
+- Wzorem jest Wyżyna Kolorado: progi skalne, góry stołowe i iglice na przedpolu, wcięte meandry i krater meteorytu na wierzchu (jak w Arizonie).
+  Zajmuje północno-wschodni róg mapy, ok. 16 × 10 km, i ciągnie się dalej poza nią.
+- Wymiary z natury: góry stołowe mają ok. 300 m, jak największe w Monument Valley; od góry leży cienka pokrywa, pionowy klif piaskowca (ok. 125 m)
+  i stok z łupku z ławicami. Meandry są głębokie na ok. 300 m, jak Goosenecks nad rzeką San Juan. Kręcą się 3 razy bardziej niż linia
+  prosta (tam ok. 4), a ich dno jest suche.
+- Poziomy warstw są wspólne dla całego obszaru, dlatego wierzchołki gór stołowych leżą na wysokości dawnej powierzchni.
+- Teren: `narzedzia/wypiek/plaskowyz.py <folder z dane/mapy z commitu f66dae0>` (po `przejscia.py`), maska w `dane/mapy/b9.webp`; barwy warstw
+  w `narzedzia/plaskowyz.mjs`. Poza mapą to odbicie z zakrętem: `zwP` w `plaskowyz.py`, `zwB` w `plaskowyz.mjs` i `zwQ` w `src/kraina.js`
+  **zmieniać razem**.
+- Kształt krawędzi to szum, odległość od niej i profil warstw, nie symulacja erozji.
 
 ## Rodzaje chmur
 

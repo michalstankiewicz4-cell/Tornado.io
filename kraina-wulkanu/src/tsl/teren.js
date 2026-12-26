@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, select, vec4, min, sin, mod, sqrt, mix, dot, cos, sign, length, mat2, struct, fract, log2 } from 'three/tsl';
+import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, min, sin, If, vec4, select, mod, length, sqrt, mix, dot, cos, sign, mat2, struct, fract, log2 } from 'three/tsl';
 import { uH_f, uCa_l, hH, hW, uBi_l, uNw_s, uN_s, uN_l, uBi_s, uK_s, uK_l, uD_l, uO, uRg, hL } from '../dane.js';
 import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
@@ -50,6 +50,22 @@ export const inn = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 }, { p: 'vec2', return: 'float' } );
 
+export const zwQ = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	return p.x.greaterThan( 4500. ).and( p.x.lessThan( 45500. ) ).and( p.y.greaterThan( 63500. ) ).and( p.y.lessThan( 88000. ) );
+
+}, { p: 'vec2', return: 'bool' } );
+
+export const zwB = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	const a = float( max( p.y.sub( 73400. ), 0. ) ).toVar(), t = float( min( a.div( 11000. ), 1. ) ).toVar();
+	const x = float( p.x.add( mul( 2300., t ).mul( t ).mul( sub( 3., mul( 2., t ) ) ) ).add( mul( 300., sin( a.div( 1300. ) ) ) ) ).toVar();
+	const b = float( max( x.sub( 24000. ), 0. ) ).toVar(), u = float( min( b.div( 12000. ), 1. ) ).toVar(), w = float( min( b.div( 900. ), 1. ) ).toVar();
+
+	return vec2( x.sub( mul( 2., b ) ), p.y.sub( mul( 2., a ) ).sub( mul( 1500., u ).mul( u ).mul( sub( 3., mul( 2., u ) ) ) ).sub( mul( 260., sin( b.div( 1500. ) ) ).mul( w ).mul( w ).mul( sub( 3., mul( 2., w ) ) ) ) );
+
+}, { p: 'vec2', return: 'vec2' } );
+
 export const zwP = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 	return p.x.greaterThan( 22600. ).and( p.x.lessThan( 36500. ) ).and( p.y.greaterThan( 25000. ) ).and( p.y.lessThan( 63500. ) );
@@ -59,6 +75,12 @@ export const zwP = /*@__PURE__*/ Fn( ( [ p ] ) => {
 /* miejsce na mapie szczegółowej, z którego bierze się drobna rzeźba: białe wydmy (przesunięcie), kanion (odbicie w x = 24000, z zakrętem), góry; te same wzory w wypiek/przejscia.py */
 
 export const zwi = /*@__PURE__*/ Fn( ( [ o ] ) => {
+
+	If( zwQ( o ), () => {
+
+		return vec4( zwB( o ), 1., 1. );
+
+	} );
 
 	If( zwP( o ), () => {
 
@@ -84,6 +106,12 @@ export const zwi = /*@__PURE__*/ Fn( ( [ o ] ) => {
 }, { o: 'vec2', return: 'vec4' } );
 
 export const gorA = /*@__PURE__*/ Fn( ( [ p, w, k ] ) => {
+
+	If( zwQ( p ), () => {
+
+		return sub( 1., k ).mul( smoothstep( 4500., 7500., p.x ) ).mul( smoothstep( 45500., 42000., p.x ) ).mul( smoothstep( 88000., 84500., p.y ) ).mul( smoothstep( 63500., 65200., p.y ) ).mul( smoothstep( 1150., 1500., length( zwB( p ).sub( vec2( 15600., 67200. ) ) ) ) );
+
+	} );
 
 	If( zwP( p ), () => {
 
@@ -197,6 +225,13 @@ export const nmap = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 				const t = float( min( p.x.sub( 24000. ).div( 10500. ), 1. ) ).toVar();
 				dg.x.addAssign( dg.y.mul( mul( 3.2, t ).mul( sub( 1., t ) ).add( mul( .4727, cos( p.x.sub( 24000. ).div( 1100. ) ) ) ) ) );
+
+			} );
+
+			If( zwQ( p ), () => {
+
+				const q0 = vec2( zwB( p ) ).toVar(), qx = vec2( zwB( p.add( vec2( 20., 0. ) ) ).sub( q0 ).div( 20. ) ).toVar(), qy = vec2( zwB( p.add( vec2( 0., 20. ) ) ).sub( q0 ).div( 20. ) ).toVar();
+				dg.assign( vec2( dot( dg, qx ), dot( dg, qy ) ) );
 
 			} );
 

@@ -1,5 +1,11 @@
 # Zmiany — Kraina wulkanu
 
+## 0.14.0 — 2026-12-26
+- Płaskowyż na wzór Wyżyny Kolorado: czerwone progi skalne, góry stołowe i iglice, jasny piaskowiec w głębi i wcięte meandry.
+- Krater meteorytu leży teraz na płaskowyżu, a kanion ma na wierzchu nagą skałę i piasek zamiast jednolitej barwy.
+- Trzy nowe miejsca w grupie „Północ”: Płaskowyż, Góry stołowe, Wcięte meandry.
+- Poprawka: biały piasek poza mapą nie ciągnie się już kilkadziesiąt kilometrów na wschód.
+
 ## 0.13.0 — 2026-12-26
 - Rodzaje chmur: baranki, soczewkowate za górami, kłębiaste wypiętrzone, kłębiasto-warstwowe, pierzaste i burzowa z kowadłem.
 - Dziewiąta grupa miejsc „Chmury” z ośmioma widokami i sześć nowych pozycji na liście pogody. Pogoda zmienna też je losuje.
