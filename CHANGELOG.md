@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.146.1 — 2026-12-26
+- „Nasz dąb z upiększeniami” 0.1.3: starsze liczenie drzewa nie podmienia nowszego (błąd P-02 z audytu GPT, naprawiony też w GameLaboratory 0.204.4).
+
 ## 0.146.0 — 2026-12-26
 - „Pikselowy spacer” w aktualnej wersji artefaktu (prośba właściciela): przełącznik widoku postaci głębia / izo (także na arkuszu), podpisy klatek
   w podglądzie (kierunek / klatka / nazwa postaci, pięć stylów kierunków), zaznaczanie klatek i zapis każdej jako osobnego pliku PNG,
