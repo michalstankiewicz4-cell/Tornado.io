@@ -18,7 +18,8 @@ wszystkie nasze sceny, przecież nie muszą się wszystkie wczytywać naraz”, 
 Przełącznik jest na górze bocznej kolumny (właściciel, 2026-12-23). „UI” to strona startowa GameLaboratory z naszymi laboratoriami: szybki dostęp,
 frazy, kafelki do przypinania i przestawiania (`js/globe/ui-view.js`). Nowa wizyta zaczyna się od globu; w tej samej karcie po powrocie
 z laboratorium zostaje wybrany widok. Widoki przełącza `js/globe/start.js` i wczytuje je dopiero, gdy są potrzebne; ukryty glob nie rysuje.
-Kategorie są w obu widokach. Kafelek otwiera laboratorium jako zwykłą stronę, glob — w ramce.
+Kategorie są w obu widokach. „Nowe” (właściciel, 2026-12-26) to kategoria dodatkowa: scena z polem `new` w `ui/data/catalog.js` jest w niej
+i w swojej zwykłej kategorii. Kafelek otwiera laboratorium jako zwykłą stronę, glob — w ramce.
 
 Zapisy przeglądarki: CLAUDE.md → „Wygląd” (tylko `tornado.*`).
 

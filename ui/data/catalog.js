@@ -3,11 +3,16 @@
    =======================================================================
    Klasyczny skrypt przed ui/shell/menubar.js (UI skopiowane z GameLaboratory). Czyta go pasek menu (listy, nazwy,
    Pomoc → opis, Opcje → reset zapisanych ustawień). Nowe laboratorium: wpis tutaj i wersja w ui/data/versions.js.
+   Pole "new": true — scena jest dodatkowo w kategorii „Nowe” (swojej kategorii "cat" nie traci).
    ======================================================================= */
 window.GameLabCatalog =
 /*JSON*/{
   "start": { "saved": ["tornado.start.", "tornado.hub."] },
   "cats": {
+    "new": {
+      "name": "New",
+      "namePl": "Nowe"
+    },
     "vehicles": {
       "name": "Vehicles",
       "namePl": "Pojazdy"
@@ -111,6 +116,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/ziemia/index.html",
       "blank": true,
+      "new": true,
       "cat": "space",
       "name": "Earth",
       "namePl": "Ziemia",
@@ -183,6 +189,7 @@ window.GameLabCatalog =
     {
       "file": "kraina-wulkanu/index.html",
       "blank": true,
+      "new": true,
       "cat": "world",
       "name": "Volcano land",
       "namePl": "Kraina wulkanu",
@@ -215,6 +222,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/skraj-lasu/index.html",
       "blank": true,
+      "new": true,
       "cat": "world",
       "name": "Edge of the forest",
       "namePl": "Skraj lasu",
@@ -246,6 +254,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/pikselowy-spacer/index.html",
       "blank": true,
+      "new": true,
       "cat": "world",
       "name": "Pixel walk",
       "namePl": "Pikselowy spacer",
@@ -500,6 +509,7 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/city-pigeon.html",
+      "new": true,
       "cat": "life",
       "name": "City pigeon from data",
       "namePl": "Gołąb miejski z danych",
@@ -514,6 +524,7 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/pigeon-beauty.html",
+      "new": true,
       "cat": "life",
       "name": "Our pigeon, beautified",
       "namePl": "Nasz gołąb z upiększeniami",
@@ -585,6 +596,7 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/oak.html",
+      "new": true,
       "cat": "life",
       "name": "Oak from the simulation",
       "namePl": "Dąb z symulacji",
@@ -605,6 +617,7 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/oak-beauty.html",
+      "new": true,
       "cat": "life",
       "name": "Our oak, beautified",
       "namePl": "Nasz dąb z upiększeniami",
@@ -655,6 +668,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/pszczola/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "Flight of a bee",
       "namePl": "Lot pszczoły",
@@ -685,6 +699,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/czlowiek/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "Human",
       "namePl": "Człowiek",
@@ -715,6 +730,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/twarz/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "Face",
       "namePl": "Twarz",
@@ -744,6 +760,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/pelikan/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "Great white pelican",
       "namePl": "Pelikan różowy",
@@ -774,6 +791,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/golab/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "City pigeon",
       "namePl": "Gołąb miejski",
@@ -804,6 +822,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/dab/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "Oak",
       "namePl": "Dąb",
@@ -834,6 +853,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/mikroskop/index.html",
       "blank": true,
+      "new": true,
       "cat": "life",
       "name": "Under the microscope",
       "namePl": "Pod mikroskopem",
@@ -1009,6 +1029,7 @@ window.GameLabCatalog =
     {
       "file": "pokazy/miod-i-sruby/index.html",
       "blank": true,
+      "new": true,
       "cat": "film",
       "name": "Honey and Screws",
       "namePl": "Miód i Śruby",

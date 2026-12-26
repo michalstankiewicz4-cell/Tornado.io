@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.144.0 — 2026-12-26
+- Kategoria „Nowe” (prośba właściciela): na globie, w widoku „UI” i w menu laboratoriów. Jest w niej 16 scen dodanych od 24 grudnia: Kraina wulkanu,
+  jedenaście pokazów, dwa dęby i dwa gołębie. Każda zostaje też w swojej dotychczasowej kategorii. Pole `new` w `ui/data/catalog.js`.
+
 ## 0.143.0 — 2026-12-25
 - **Gołąb miejski z danych** (`labs/city-pigeon.html`, prośba właściciela): kopia pokazu „Gołąb miejski”. Wygląd piór, rynek i zachowania zostają,
   a przekroje ciała, kości, liczba i długość lotek, barwy, połysk szyi, chód z kiwaniem głową, dziobanie i lot pochodzą z danych laboratorium gołębia.

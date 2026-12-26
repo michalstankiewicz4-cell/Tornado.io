@@ -201,10 +201,11 @@ function render() { quick(); fill("labs", LABS, "labs"); fill("tools", TOOLS, "t
 
 // ---------- the side column: the categories as badges filter the labs and tools (one at a time; again — all); how many: the tooltip ----------
 let catOn = null;
+const inCat = (x, id) => (id === "new" ? !!x.new : x.cat === id);   // „Nowe” to dodatkowa kategoria: pole new w katalogu
 function sideCats() {
   const box = document.getElementById("sideCats"); box.textContent = "";
   for (const id of Object.keys(CAT.cats || {})) {
-    const n = ALL.filter((x) => x.cat === id).length; if (!n) continue;
+    const n = ALL.filter((x) => inCat(x, id)).length; if (!n) continue;
     const b = document.createElement("button"); b.type = "button"; b.dataset.cat = id; if (catOn === id) b.className = "on";
     const d = document.createElement("span"); d.className = "dot";
     b.append(d, document.createTextNode(catName(id)));
@@ -276,7 +277,7 @@ function applyFilter() {
   for (const id of ["labs", "tools"]) document.getElementById(id).querySelectorAll(".tile").forEach((t) => {
     const f = t.dataset.file, ph = PHRASES[f] || [], it = ALL.find((x) => x.file === f);
     const text = fold([it ? it.name : "", it && it.nameEn || "", f, (INFO[f] || [""])[0], INFO_PL[f] || "", ...ph, ...ph.map((w) => PHRASE_EN[w] || "")].join(" "));
-    const ok = (!catOn || (it && it.cat === catOn)) && [...chosen].every((w) => ph.includes(w)) && words.every((w) => text.includes(w));
+    const ok = (!catOn || (it && inCat(it, catOn))) && [...chosen].every((w) => ph.includes(w)) && words.every((w) => text.includes(w));
     t.classList.toggle("out", !ok); if (ok) shown++;
   });
   const active = chosen.size || words.length || catOn;

@@ -11,7 +11,7 @@ import { drawer } from './drawer.js';
 
 const $ = (id) => document.getElementById(id), MENU = window.LabMenu, PL = MENU.LANG === 'pl', t = (pl, en) => (PL ? pl : en), CAT = MENU.CATALOG, RE = 6371000, D2R = Math.PI / 180;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const P = PLACES.map((p, i) => { const c = CAT.labs.find((x) => x.file === p.file); return { ...p, i, cat: c.cat, blank: !!c.blank, name: PL ? c.namePl : c.name, desc: PL ? c.descPl : c.desc, art: c.art, kit: c.kit, phrases: c.phrases || [], en0: c.name, pl0: c.namePl, place: t(p.pl, p.en), why: t(p.whyPl, p.whyEn), v: [Math.cos(p.lat * D2R) * Math.cos(p.lon * D2R), Math.cos(p.lat * D2R) * Math.sin(p.lon * D2R), Math.sin(p.lat * D2R)] }; });
+const P = PLACES.map((p, i) => { const c = CAT.labs.find((x) => x.file === p.file); return { ...p, i, cat: c.cat, blank: !!c.blank, new: !!c.new, name: PL ? c.namePl : c.name, desc: PL ? c.descPl : c.desc, art: c.art, kit: c.kit, phrases: c.phrases || [], en0: c.name, pl0: c.namePl, place: t(p.pl, p.en), why: t(p.whyPl, p.whyEn), v: [Math.cos(p.lat * D2R) * Math.cos(p.lon * D2R), Math.cos(p.lat * D2R) * Math.sin(p.lon * D2R), Math.sin(p.lat * D2R)] }; });
 const catName = (id) => (CAT.cats[id] ? t(CAT.cats[id].namePl, CAT.cats[id].name) : '');
 
 /* ---------------- obraz ---------------- */
@@ -65,10 +65,11 @@ function tip(b, p) { clearTimeout(tipT); tipT = setTimeout(() => { const m = el(
 function tipOff() { clearTimeout(tipT); tipEl.classList.remove('on'); }
 
 /* ---------------- boczna kolumna: kategorie, lista, szukanie ---------------- */
+const inCat = (p, id) => (id === 'new' ? p.new : p.cat === id);   // „Nowe” to dodatkowa kategoria: pole new w katalogu
 let catOn = null; const globeOn = () => document.body.dataset.view === 'globe', chosen = $('fSearch'), fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
-function filter() { const w = fold(chosen.value.trim()).split(/\s+/).filter(Boolean); list = P.filter((p) => (!catOn || p.cat === catOn) && w.every((q) => fold([p.name, p.en0, p.pl0, p.pl, p.en, p.desc, p.file, ...p.phrases].join(' ')).includes(q))); side(); dirty = true; }
+function filter() { const w = fold(chosen.value.trim()).split(/\s+/).filter(Boolean); list = P.filter((p) => (!catOn || inCat(p, catOn)) && w.every((q) => fold([p.name, p.en0, p.pl0, p.pl, p.en, p.desc, p.file, ...p.phrases].join(' ')).includes(q))); side(); dirty = true; }
 function side() {
-  $('globeCats').replaceChildren(...Object.keys(CAT.cats).map((id) => [id, P.filter((p) => p.cat === id).length]).filter((q) => q[1]).map(([id, n]) => { const b = el('button', catOn === id ? 'on' : ''); b.type = 'button'; b.dataset.cat = id; b.append(el('span', 'dot'), catName(id)); b.title = `${catName(id)}: ${n}`; b.onclick = () => { catOn = catOn === id ? null : id; filter(); }; return b; }));
+  $('globeCats').replaceChildren(...Object.keys(CAT.cats).map((id) => [id, P.filter((p) => inCat(p, id)).length]).filter((q) => q[1]).map(([id, n]) => { const b = el('button', catOn === id ? 'on' : ''); b.type = 'button'; b.dataset.cat = id; b.append(el('span', 'dot'), catName(id)); b.title = `${catName(id)}: ${n}`; b.onclick = () => { catOn = catOn === id ? null : id; filter(); }; return b; }));
   $('sideList').replaceChildren(...(list.length ? list.map((p) => { const b = el('button', p.i === at ? 'on' : ''); b.type = 'button'; b.dataset.cat = p.cat; b.append(el('span', '', p.name.replace(/^Laboratorium\s+(\S)/, (_, c) => c.toUpperCase())), el('small', '', p.place)); b.onclick = () => { visit(p.i); drawer(false); }; return b; }) : [el('p', '', t('Żadna scena nie pasuje.', 'No scene matches.'))]));
   let r = null; try { r = JSON.parse(localStorage.getItem('tornado.hub.recent') || '[]')[0]; } catch { /* prywatny tryb */ } const p = P.find((q) => q.file === r); $('navLast').hidden = !p; if (p) { $('navLast').querySelector('span').textContent = t('Ostatnio: ', 'Last: ') + p.name.replace(/^Laboratorium\s+/, ''); $('navLast').onclick = (e) => { e.preventDefault(); visit(p.i); drawer(false); }; }
 }

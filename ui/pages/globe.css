@@ -46,3 +46,6 @@ body[data-view="globe"] .onUi, body[data-view="ui"] :is(.onGlobe, #globe, .gCard
 .gCard .lead { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 body[data-view="globe"]::before { display: none; }   /* pasek pod wyszukiwarką zasłaniał kafelki przy przewijaniu; tu nic się nie przewija */
 body.sceneOpen :is(#labMenu, .topSearch, .sideTog) { display: none; }
+/* kategoria „Nowe” (pole new w ui/data/catalog.js) */
+:root { --cat-new: #46d3f2; } :root[data-theme="day"], :root[data-theme="day"] #labMenu { --cat-new: #1287a8; }
+[data-cat="new"] { --cat: var(--cat-new); } #labMenu .lmDot[data-cat="new"] { --dot: var(--cat-new); }

@@ -312,10 +312,11 @@ function tools() {
   const d = [el("div", "lmLabel", t("Labs", "Laboratoria"))];
   // two kinds of grouping: the category (catalog "cat", in its order) — a heading and a coloured dot at each lab;
   // labs that belong together (catalog "group": the vehicles, the space labs) — their text glows in the group's colour
-  let cat = null;
-  LABS.filter((l) => !l.page || l.art).forEach((l) => {
+  // first the category "Nowe" (catalog "new"): its labs are listed again under their own categories
+  let cat = null; const labs = LABS.filter((l) => !l.page || l.art);
+  labs.filter((l) => l.new).map((l) => Object.assign({}, l, { cat: "new", self: l })).concat(labs).forEach((l) => {
     if (l.cat && l.cat !== cat) { cat = l.cat; const h = el("div", "lmCat"); h.append(catDot(cat), document.createTextNode(catName(cat))); d.push(h); }
-    d.push(link(short(l.name), ROOT + l.file, { on: me === l || (!!me && !me.art && me.page === l.file), group: l.group, cat: l.cat, blank: l.blank }));
+    d.push(link(short(l.name), ROOT + l.file, { on: me === (l.self || l) || (!!me && !me.art && me.page === l.file), group: l.group, cat: l.cat, blank: l.blank }));
   });
   // an item of a group under the pointer lights up the whole group, with a dot at each
   const light = (g, on) => d.forEach((x) => { if (x.dataset && x.dataset.group === g) x.classList.toggle("lmGrpOn", on); });
