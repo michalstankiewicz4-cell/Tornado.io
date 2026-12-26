@@ -36,7 +36,7 @@ np. `py -m http.server` w tym folderze.
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
 | `lib/` | three.js r188 (MIT), zmniejszone |
-| `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały |
+| `dane/mapy/` | mapy terenu: wysokość 12 m na punkt, woda, lód, piasek, lawa, skały; `swiat`, `b7`, `b8` — teren i krainy poza mapą szczegółową, 120 m na punkt |
 | `dane/rzeki.json` | bieg rzek co 8 m: poziom, szerokość, burzliwość, stopnie; plik liczony |
 | `dane/zbocza.bin.gz` | policzone ruchy masowe: grubość w 48 klatkach, erozja, czas dojścia, prędkość, wysokość obłoku |
 | `dane/dym/` | 181 klatek policzonej wcześniej symulacji słupa popiołu |
@@ -49,7 +49,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -212,6 +212,19 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   wejście puszcza ruch od nowa. Pogoda „zmienna” czeka wtedy, aż ruch się skończy.
 - Gęsta masa zmienia wysokość terenu, a obłok pyłu albo śniegu jest objętościowy i rzuca cień. Wysokość obłoku wynika z prędkości,
   ale nie z symulacji powietrza.
+
+## Przejścia między krainami
+
+- Mapa szczegółowa ma 49 × 98 km, a świat 246 × 246 km (120 m na punkt). Kiedyś lód, piasek, kanion, barwne gleby i śnieg istniały tylko na
+  mapie szczegółowej, więc kończyły się na jej krawędzi prostą linią. Teraz mają dalszy ciąg na mapach świata `b7` (lód, płaskowyż
+  kanionu, piasek) i `b8` (kierunek spływu lodu, rzeka). Liczy je `narzedzia/wypiek/przejscia.py <folder z dane/mapy z commitu 8680709>`.
+- Lód za grzbietem wynika z bilansu masy: śnieg przybywa powyżej linii wiecznego śniegu, a poniżej lód topnieje, zsumowane w dół doliny.
+  Rzeka z kanionu płynie dalej najniższą drogą do morza; poza mapą szczegółową woda jest barwą terenu, bez fal.
+- Drobna rzeźba poza mapą (góry, dalszy kanion, białe wydmy) pochodzi z mapy szczegółowej, przesuniętej albo odbitej: `gorH` i `zwi`
+  w `narzedzia/przejscia.mjs`, to samo dla kamery w `hMapa` (`src/kraina.js`) i dla map w `przejscia.py`. **Te trzy miejsca zmieniać razem.**
+- Obrzeża krain wewnątrz mapy: piasek pustyni kończy się językami i płatami, wokół lessów i iłów leży ich rozmyty osad, a granica barwnych
+  gleb północy wynika z szumu.
+- Teren może próbkować najwyżej 16 tekstur w jednym materiale, dlatego maska kanionu dla wysokości leży w wolnym rogu atlasu (`uCa_l`).
 
 ## Języki
 

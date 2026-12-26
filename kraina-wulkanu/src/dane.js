@@ -39,7 +39,7 @@ export function mapa(w, h, { fmt = THREE.RGBAFormat, typ = THREE.UnsignedByteTyp
 const R32 = { fmt: THREE.RedFormat, typ: THREE.FloatType }, F16 = { typ: THREE.HalfFloatType };
 export const M = {
 	H: mapa(4096, 8192, R32), Ha: mapa(3072, 5120, R32), Hw: mapa(2048, 2048, R32), W: mapa(1024, 2048, R32),
-	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 3 }), D: mapa(512, 512, { mip: true, rep: true, d: 7 }),
+	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 5 }), D: mapa(512, 512, { mip: true, rep: true, d: 7 }),
 	S0: mapa(2048, 4096, R32), S1: mapa(2048, 4096, R32), Sw0: mapa(2048, 2048, R32), Sw1: mapa(2048, 2048, R32), S2: mapa(2048, 4096, R32), Sw2: mapa(2048, 2048, R32), Ln: mapa(1024, 1024, { ...F16, mip: true }),
 	Fd: mapa(256, 256, { ...F16, mip: true, rep: true, d: 3 }), Fs: mapa(256, 256, { ...F16, mip: true, rep: true, d: 3 }), Br: mapa(2048, 608, R32),
 	Tr: mapa(256, 64, F16), Ms: mapa(32, 32, F16), Ir: mapa(256, 2, F16), At: mapa(256, 68, F16),
@@ -93,4 +93,6 @@ const poziom = (t, W, H, ox, base, dol, nazwa) => Fn(([uv, l]) => {
 const pH = poziom(uHa, 4096, 8192, 2048, 4096, 0, 'pH'), pW = poziom(uHa, 2048, 2048, 1024, 1024, 4096, 'pW');
 export const hH = Fn(([uv, l_i]) => { const l = clamp(l_i, 1, 8).toVar(), i = floor(l).toVar(), f = l.sub(i).toVar(), a = pH(uv, i).toVar(); return mix(a, pH(uv, min(i.add(1), 8)), f); }).setLayout({ name: 'hH', type: 'float', inputs: [{ name: 'uv', type: 'vec2' }, { name: 'l_i', type: 'float' }] });
 export const hW = Fn(([uv, l_i]) => { const l = clamp(l_i, 0, 7).toVar(), a = hW0(uv).toVar(), b = pW(uv, max(floor(l), 1)).toVar(), c = pW(uv, min(floor(l).add(1), 7)).toVar(); return l.lessThan(1).select(mix(a, c, l), mix(b, c, fract(l))); }).setLayout({ name: 'hW', type: 'float', inputs: [{ name: 'uv', type: 'vec2' }, { name: 'l_i', type: 'float' }] });
+/* maska płaskowyżu kanionu poza mapą (120 m): leży w wolnym rogu atlasu wysokości, żeby nie zajmować osobnej tekstury */
+export const uCa_l = Fn(([p]) => { const q = p.add(WORLD / 2).div(120).sub(vec2(1213.5, 1232.5)).clamp(vec2(0), vec2(126.99, 190.99)).toVar(), c = floor(q).toVar(), f = q.sub(c).toVar(), g = (x, y) => uHa.load(ivec2(c.add(vec2(2048 + x, 4096 + y)))).r; return mix(mix(g(0, 0), g(1, 0), f.x), mix(g(0, 1), g(1, 1), f.x), f.y); }).setLayout({ name: 'uCa_l', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
 export { THREE };

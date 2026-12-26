@@ -22,10 +22,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 - [ ] Piasek przy wodzie mokry, a po cofnięciu się fali powoli wysycha (dziś mokry pas jest stały)
 
-### 12. Płynne przejścia między krainami (zlecenie z 2026-12-25)
-
-- [ ] Znaleźć i poprawić miejsca, gdzie kraina kończy się prostą linią albo jest ucięta w niepasującym miejscu
-
 ### 13. Deszcz i podłoże (zlecenie z 2026-12-25)
 
 - [ ] Deszcz moczy ziemię i piasek: podłoże stopniowo ciemnieje, a potem kałuże zbierają się tam, gdzie wynika to z ukształtowania terenu
@@ -35,6 +31,10 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 - [ ] Zamieć: śnieg niesiony wiatrem przy ziemi (dziś jest śnieżyca)
 
+### 15. Płaskowyż (zlecenie z 2026-12-26)
+
+- [ ] Płaskowyż jak w Kolorado (Wyżyna Kolorado)
+
 ## Do sprawdzenia
 
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
@@ -43,6 +43,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Płynne przejścia między krainami (2026-12-26)
+- [x] Kraina nie kończy się prostą linią ani nie jest ucięta: lód, śnieg, kanion z rzeką, wydmy, gleby, pagórki, lessy, iły
 
 ### Czas
 - [x] Pora dnia: suwak, zegar stojący albo doba w 10, 3 lub 1 min

@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, mix, min, vec4, sqrt, dot, length, mat2, struct, fract, log2 } from 'three/tsl';
-import { uH_f, hW, hH, uNw_s, uN_s, uK_s, uN_l, uK_l, uD_l, uO, uRg, hL } from '../dane.js';
+import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, If, select, vec4, min, sin, mod, sqrt, mix, dot, cos, sign, length, mat2, struct, fract, log2 } from 'three/tsl';
+import { uH_f, uCa_l, hH, hW, uBi_l, uNw_s, uN_s, uN_l, uBi_s, uK_s, uK_l, uD_l, uO, uRg, hL } from '../dane.js';
 import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
 import { rzH } from './rozpad.js';
@@ -50,20 +50,91 @@ export const inn = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 }, { p: 'vec2', return: 'float' } );
 
+export const zwP = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	return p.x.greaterThan( 22600. ).and( p.x.lessThan( 36500. ) ).and( p.y.greaterThan( 25000. ) ).and( p.y.lessThan( 63500. ) );
+
+}, { p: 'vec2', return: 'bool' } );
+
+/* miejsce na mapie szczegółowej, z którego bierze się drobna rzeźba: białe wydmy (przesunięcie), kanion (odbicie w x = 24000, z zakrętem), góry; te same wzory w wypiek/przejscia.py */
+
+export const zwi = /*@__PURE__*/ Fn( ( [ o ] ) => {
+
+	If( zwP( o ), () => {
+
+		If( o.y.greaterThan( 44500. ), () => {
+
+			const n = float( select( o.x.greaterThan( 26900. ), 2., 1. ) ).toVar();
+
+			return vec4( o.x.sub( mul( 4100., n ) ), o.y.add( mul( 900., n ) ), 1., 1. );
+
+		} );
+
+		const d = float( max( o.x.sub( 24000. ), 0. ) ).toVar(), t = float( min( d.div( 10500. ), 1. ) ).toVar();
+
+		return vec4( o.x.sub( mul( 2., d ) ), o.y.add( mul( 5600., t ).mul( t ).mul( sub( 3., mul( 2., t ) ) ) ).add( mul( 520., sin( d.div( 1100. ) ) ) ), select( d.greaterThan( 0. ), - 1., 1. ), 1. );
+
+	} );
+
+	const p = vec2( o.add( vec2( mul( 420., sin( o.y.div( 1900. ) ) ).add( mul( 230., sin( o.y.div( 770. ).add( 1. ) ) ) ), mul( 420., sin( o.x.div( 1700. ).add( 2. ) ) ).add( mul( 230., sin( o.x.div( 810. ) ) ) ) ) ) ).toVar();
+	const x = float( mod( p.x.add( 35576. ), 28000. ) ).toVar(), y = float( mod( p.y.add( 54576. ), 195904. ) ).toVar();
+
+	return vec4( min( x, sub( 28000., x ) ).sub( 24400. ), min( y, sub( 195904., y ) ).sub( 24400. ), select( x.lessThan( 14000. ), 1., - 1. ), select( y.lessThan( 97952. ), 1., - 1. ) );
+
+}, { o: 'vec2', return: 'vec4' } );
+
+export const gorA = /*@__PURE__*/ Fn( ( [ p, w, k ] ) => {
+
+	If( zwP( p ), () => {
+
+		If( p.y.greaterThan( 44500. ), () => {
+
+			return sub( 1., k ).mul( smoothstep( 27600., 24800., p.x ) ).mul( smoothstep( 44500., 45800., p.y ) ).mul( smoothstep( 63500., 62200., p.y ) );
+
+		} );
+
+		return sub( 1., k ).mul( uCa_l( p ) );
+
+	} );
+
+	const g = float( smoothstep( - 8000., - 10000., p.x ) ).toVar();
+
+	return mul( .9, sqrt( sub( 1., k.mul( k ) ) ) ).mul( smoothstep( mix( 1300., 930., g ), mix( 1750., 1330., g ), w ) );
+
+}, { p: 'vec2', w: 'float', k: 'float', return: 'float' } );
+
+export const gorH = /*@__PURE__*/ Fn( ( [ p, w, l, k ] ) => {
+
+	const A = float( gorA( p, w, k ) ).toVar();
+
+	If( A.lessThanEqual( 0. ).or( l.greaterThan( 3.6 ) ), () => {
+
+		return 0.;
+
+	} );
+
+	const uv = vec2( iu( zwi( p ).xy ) ).toVar();
+
+	return A.mul( hH( uv, max( l, 1. ) ).sub( hH( uv, 3.6 ) ) );
+
+}, { p: 'vec2', w: 'float', l: 'float', k: 'float', return: 'float' } );
+
 export const hgt = /*@__PURE__*/ Fn( ( [ p, l ] ) => {
 
 	const k = float( inn( p ) ).toVar();
 	const w = float( 0. ).toVar();
+	const dw = float( 0. ).toVar();
 
 	If( k.lessThan( 1. ), () => {
 
 		w.assign( hW( p.div( WD ).add( .5 ), max( l.sub( 3.32 ), 0. ) ) );
+		dw.assign( gorH( p, w, l, k ) );
 
 	} );
 
 	If( k.lessThanEqual( 0. ), () => {
 
-		return w;
+		return w.add( dw );
 
 	} );
 
@@ -82,15 +153,62 @@ export const hgt = /*@__PURE__*/ Fn( ( [ p, l ] ) => {
 
 	} );
 
-	return mix( w, h, k );
+	return mix( w, h, k ).add( dw );
 
 }, { p: 'vec2', l: 'float', return: 'float' } );
+
+export const rzO = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	const d = float( mul( 600., sub( 1., uBi_l( p.div( WD ).add( .5 ), 4., 0. ).b ) ) ).toVar();
+	const w = float( add( 78., mul( 24., sin( p.x.div( 510. ).add( p.y.div( 390. ) ) ) ) ) ).toVar();
+
+	return smoothstep( w.add( 9. ), w.sub( 9. ), d );
+
+}, { p: 'vec2', return: 'float' } );
+
+export const nG = /*@__PURE__*/ Fn( ( [ c ] ) => {
+
+	const g = vec2( c.rg.mul( 2. ).sub( 1. ) ).toVar();
+	g.mulAssign( abs( g ) );
+
+	return g.div( sqrt( max( sub( 1., dot( g, g ) ), .02 ) ) );
+
+}, { c: 'vec4', return: 'vec2' } );
 
 export const nmap = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 	const k = float( inn( p ) ).toVar();
 	const w = vec4( uNw_s( p.div( WD ).add( .5 ) ) ).toVar(), a = vec4( uN_s( iu( p ) ) ).toVar();
-	const c = vec4( mix( w, a, k ) ).toVar();
+	const c = vec4( a ).toVar();
+
+	If( k.lessThan( 1. ), () => {
+
+		const g = vec2( mix( nG( w ), nG( a ), k ) ).toVar();
+		const b = float( mix( w.b, a.b, k ) ).toVar(), A = float( gorA( p, hW( p.div( WD ).add( .5 ), 1. ), k ) ).toVar();
+
+		If( A.greaterThan( 0. ), () => {
+
+			const q = vec4( zwi( p ) ).toVar();
+			const u = vec2( iu( q.xy ) ).toVar();
+			const b1 = vec4( uN_s( u ) ).toVar(), b2 = vec4( uN_l( u, 3.8 ) ).toVar();
+			const dg = vec2( nG( b1 ).sub( nG( b2 ) ).mul( q.zw ) ).toVar();
+
+			If( q.z.lessThan( 0. ).and( zwP( p ) ), () => {
+
+				const t = float( min( p.x.sub( 24000. ).div( 10500. ), 1. ) ).toVar();
+				dg.x.addAssign( dg.y.mul( mul( 3.2, t ).mul( sub( 1., t ) ).add( mul( .4727, cos( p.x.sub( 24000. ).div( 1100. ) ) ) ) ) );
+
+			} );
+
+			g.addAssign( A.mul( dg ) );
+			b.addAssign( A.mul( b1.b.sub( b2.b ) ) );
+
+		} );
+
+		g.divAssign( sqrt( add( 1., dot( g, g ) ) ) );
+		c.assign( vec4( sign( g ).mul( sqrt( abs( g ) ) ).mul( .5 ).add( .5 ), clamp( b, 0., 1. ), 1. ) );
+
+	} );
 
 	return c;
 
@@ -107,9 +225,7 @@ export const nrmOf = /*@__PURE__*/ Fn( ( [ c ] ) => {
 
 export const dune = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
-	const k = float( inn( p ) ).toVar();
-
-	return uK_s( iu( p ) ).b.mul( k );
+	return mix( uBi_s( p.div( WD ).add( .5 ), 3. ).b, uK_s( iu( p ) ).b, inn( p ) );
 
 }, { p: 'vec2', return: 'float' } );
 

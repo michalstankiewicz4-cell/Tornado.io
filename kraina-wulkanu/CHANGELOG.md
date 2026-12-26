@@ -1,5 +1,13 @@
 # Zmiany — Kraina wulkanu
 
+## 0.12.0 — 2026-12-26
+- Płynne przejścia między krainami: nic nie kończy się już prostą linią na krawędzi mapy szczegółowej.
+- Kanion biegnie dalej na wschód i wychodzi z płaskowyżu, a jego rzeka płynie do morza (61 km).
+- Lodowce i śnieg schodzą także na zachodnią stronę gór, a góry za grzbietem mają pełną rzeźbę.
+- Białe wydmy, piasek pustyni i barwne gleby północy mają nieregularne brzegi; wokół lessów i kolorowych iłów leży ich osad.
+- Usunięte równe cięcia wydm nad plażą i pagórków na północy i wschodzie.
+- Kamera zna teren poza mapą szczegółową dokładnie taki, jaki jest rysowany.
+
 ## 0.11.1 — 2026-12-26
 - Cały świat zbadany doktorem z GameLaboratory (nowy skrypt `narzedzia/doktor-swiat.py`, ocena wyników w `README.md`).
 - Usunięte szpary w terenie gór i głazy wiszące nad stromymi zboczami; góry z bliska mają pełną rzeźbę.

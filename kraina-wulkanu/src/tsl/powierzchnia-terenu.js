@@ -1,7 +1,7 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec3, float, vec4, vec2, If, add, mul, normalize, sign, sqrt, abs, sub, smoothstep, select, max, length, mix, bool, step, Loop, cos, sin, min, div, Break, clamp, dot, atan, fract, pow, exp, floor } from 'three/tsl';
-import { uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uMz, uKs, uTm, uLn_l, uLk, uK_s, uRc, uZi, uSun, uBo } from '../dane.js';
-import { nmap, hgt, nrmOf, inn, iu, dune, vq, VO } from './teren.js';
+import { uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uMz, uBi_l, uKs, uTm, uLn_l, uLk, uK_s, uRc, uZi, uSun, uBo } from '../dane.js';
+import { nmap, hgt, nrmOf, inn, iu, dune, vq, WD, VO, zwi, gorA, rzO } from './teren.js';
 import { osM, oGZ, osH, roJ, lwJ, blR, gzR, oLW, blW, lwF, osS, osG } from './osobliwosci.js';
 import { gd, gn } from './kafelki.js';
 import { usQ, usI, usB, usS, usT, usH, usV, skl } from './rzezba.js';
@@ -452,7 +452,7 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		const zs = float( P.z.sub( uMz.x ) ).toVar();
 		const n5 = float( vn( P.xy.div( 3.7 ) ).sub( .5 ) ).toVar();
 		const sl0 = float( length( nrmOf( nm ).xy ).div( nrmOf( nm ).z ) ).toVar();
-		const pl_ = float( smoothstep( .06, .5, dune( P.xy ).add( sub( 1., inn( P.xy ) ) ) ).mul( smoothstep( .6, .3, sl0 ) ) ).toVar();
+		const pl_ = float( smoothstep( .06, .5, dune( P.xy ).add( sub( 1., inn( P.xy ) ).mul( min( 1., mul( 2.5, uBi_l( P.xy.div( WD ).add( .5 ), 3., 2.5 ).b ) ) ) ) ).mul( smoothstep( .6, .3, sl0 ) ) ).toVar();
 		const be = float( pl_.mul( smoothstep( 13., 5., P.z.sub( uMz.y ) ) ) ).toVar();
 		const sa = vec3( mix( vec3( .545, .455, .335 ), vec3( .640, .555, .425 ), vn( P.xy.div( 61. ) ) ).mul( add( .90, mul( .20, uD_s( P.xy.div( 2.1 ), 1. ).a ) ) ) ).toVar();
 		m.get( 'a' ).assign( mix( m.get( 'a' ), sa, be.mul( .85 ) ) );
@@ -782,7 +782,7 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 
 	} );
 
-	const ao = float( mix( 1., uK_s( iu( P.xy ) ).r, inn( P.xy ) ) ).toVar();
+	const ao = float( mix( mix( 1., uK_s( iu( zwi( P.xy ).xy ) ).r, min( 1., mul( 1.1, gorA( P.xy, P.z, 0. ) ) ) ), uK_s( iu( P.xy ) ).r, inn( P.xy ) ) ).toVar();
 
 	If( rd.lessThan( - .4 ), () => {
 
@@ -919,6 +919,22 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 	If( m.get( 'snow' ).greaterThan( .01 ), () => {
 
 		c.addAssign( m.get( 'snow' ).mul( E ).mul( sh ).mul( pow( max( dot( v.negate(), uKs ), 0. ), 4. ) ).mul( .02 ) );
+
+	} );
+
+	const ro_ = float( sub( 1., inn( P.xy ) ) ).toVar();
+
+	If( ro_.greaterThan( 0. ), () => {
+
+		ro_.mulAssign( rzO( P.xy ) );
+
+	} );
+
+	If( ro_.greaterThan( .01 ), () => {
+
+		const Fr = float( add( .02, mul( .98, pow( sub( 1., clamp( v.z, 0., 1. ) ), 5. ) ) ) ).toVar();
+		const hr = vec3( normalize( v.add( uKs ) ) ).toVar();
+		c.assign( mix( c, irr( P.z ).mul( vec3( .40, .46, .54 ) ), Fr.mul( ro_ ) ).add( E.mul( sh ).mul( pow( max( hr.z, 0. ), 420. ) ).mul( .5 ).mul( ro_ ).mul( max( uKs.z, 0. ) ) ) );
 
 	} );
 
