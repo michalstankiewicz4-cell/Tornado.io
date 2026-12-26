@@ -35,20 +35,27 @@ details:not([open]){width:auto}
 .c label,.c button{position:relative;display:grid;place-items:center;min-height:36px;border:1px solid #f3f6e455;background:none;color:inherit;font:inherit;cursor:pointer}
 .c input[type]{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .c label:has(:checked){background:#c98a1c;border-color:#c98a1c}.c label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
-.w{width:100%;min-height:44px;border:0;background:#ffd257;color:#231c08;font:inherit;cursor:pointer}.w:hover{background:#ffe08a}.w:disabled{background:#8d8a72;cursor:progress}
-#il{grid-template-columns:repeat(4,1fr)}#ki.k5{grid-template-columns:repeat(5,1fr);gap:5px}#ki.k5 label,#ki.k5 button{min-height:29px}#ki span{display:block;line-height:1}
+.w{width:100%;min-height:44px;border:0;background:#ffd257;color:#231c08;font:inherit;cursor:pointer}.w:hover{background:#ffe08a}.w:disabled{background:#8d8a72;cursor:progress}#sk:disabled{cursor:default}
+#il{grid-template-columns:repeat(4,1fr)}#vw{grid-template-columns:1fr 1fr}#pn fieldset{margin:0;border:0}#pn legend{padding:0 0 6px}#ki.k5{grid-template-columns:repeat(5,1fr);gap:5px}#ki.k5 label,#ki.k5 button{min-height:29px}#ki span{display:block;line-height:1}
 fieldset.o{display:block;cursor:auto}#g1{grid-template-columns:1fr}
 #kl{position:fixed;inset-block-start:12px;inset-inline-start:12px;display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0;padding:10px 14px;background:#16210fe8;color:#f3f6e4;font:600 14px/1.35 ui-monospace,Consolas,Menlo,monospace;pointer-events:none}
 #kl[hidden]{display:none}#kl dt{color:#ffe08a}#kl dd{margin:0}
 dialog{width:min(1200px,calc(100vw - 32px));max-height:calc(100vh - 32px);box-sizing:border-box;padding:18px;border:0;background:#16210ff7;color:#f3f6e4;font:500 14px/1.5 ui-monospace,Consolas,Menlo,monospace}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:20px;line-height:1.2}
-#sv{overflow:auto;max-height:58vh;background:repeating-conic-gradient(#ffffff 0 25%,#d9dccf 0 50%) 0 0/20px 20px}#sv img{display:block;max-width:100%;margin:auto;image-rendering:pixelated}
+#sv{overflow:auto;max-height:58vh;background:repeating-conic-gradient(#ffffff 0 25%,#d9dccf 0 50%) 0 0/20px 20px}#im{display:block;max-width:100%;margin:auto;image-rendering:pixelated}#im[hidden]{display:none}
+#gr{display:grid;width:max-content;min-width:100%;justify-content:start;color:#231c08}
+#gr button{position:sticky;inset-inline-start:0;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:104px;padding:6px 10px;border:0;border-block-end:1px solid #16210f55;background:#e9e6cf;color:inherit;font:600 13px/1.25 inherit;font-family:inherit;text-align:start;cursor:pointer}#gr button:hover{background:#fff6d8}
+.k{position:relative;display:grid;justify-items:center;align-content:end;min-width:92px;padding:6px 6px 4px;border-block-end:1px solid #16210f33;border-inline-end:1px solid #16210f1f;cursor:pointer}.k:hover{background:#ffd25744}
+.k input{position:absolute;inset-block-start:6px;inset-inline-start:6px;width:18px;height:18px;margin:0;accent-color:#a86d08;cursor:pointer}.k:has(:checked){background:#ffd257b8;box-shadow:inset 0 0 0 2px #a86d08}.k:has(:focus-visible){outline:3px solid #16210f;outline-offset:-3px}
+.k b{display:block;background:var(--u) no-repeat;image-rendering:pixelated}.k small{font-size:13px;line-height:1.25;font-weight:600;max-width:150px;text-align:center;overflow-wrap:anywhere;background:#fffffcd9;padding:0 4px}
+@media(max-width:640px),(max-height:620px){dialog{padding:12px;font-size:13px}dialog h2{display:none}#nm{gap:6px 12px!important;margin-block-end:8px!important}#sv{max-height:none!important;min-height:180px!important}#dt{margin:6px 0 8px!important}.t{gap:6px!important}.t button{flex:1 1 auto;min-width:0!important;min-height:38px!important;padding:0 10px!important}}
+#nm{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-block-end:12px}#nm label{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}#na,#sy{min-height:38px;padding:0 10px;border:1px solid #f3f6e466;border-radius:0;background:#0d150a;color:inherit;font:inherit;font-size:16px}#na{width:150px}#sy{max-width:100%}
 #dt{margin:10px 0 14px;white-space:pre-line;overflow-wrap:anywhere}.t{display:flex;flex-wrap:wrap;gap:10px}.t button{width:auto;min-width:130px;padding:0 20px;min-height:44px}
 #ds:not(:empty){margin-block-start:12px;color:#ffe08a}
 dialog[open]{display:flex;flex-direction:column;overflow:hidden}dialog>*{flex:none}#sv{flex:0 1000 auto;min-height:110px;overflow-y:scroll}#dt{flex:0 1 auto;min-height:3em;overflow:auto;scrollbar-width:none}      /* okno mieści się w całości, przewija się arkusz */
 #sv::-webkit-scrollbar{width:18px;height:18px}#sv::-webkit-scrollbar-track,#sv::-webkit-scrollbar-corner{background:#2b3f1c}#sv::-webkit-scrollbar-thumb{background:#ffd257;border:3px solid #2b3f1c}#sv::-webkit-scrollbar-thumb:hover{background:#ffe08a}@supports not selector(::-webkit-scrollbar){#sv{scrollbar-color:#ffd257 #2b3f1c}}
 #tr:disabled{opacity:.45;cursor:default}#tr:not(:disabled):hover{background:#2b3f1c}
-#cl,#tt,#tr,#tk{border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}#tt:hover,#tk:hover{background:#2b3f1c}
+#cl,#tt,#tr,#tk,#sz{border:1px solid #f3f6e466;background:none;color:inherit;font:inherit;cursor:pointer}#tt:hover,#tk:hover,#sz:hover,#cl:hover{background:#2b3f1c}
 #te{position:fixed;inset-block-start:12px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:min(calc(100vw - 24px),420px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#16210fe8;color:#f3f6e4;font:600 14px/1.35 ui-monospace,Consolas,Menlo,monospace}#te[hidden]{display:none}#tk{flex:none;min-height:40px;padding:0 14px}
 @media(max-width:1060px),(max-height:680px){#te{inset-block:auto 12px;inset-inline:auto 12px;max-width:min(calc(100vw - 24px),360px)}}@media(max-width:640px){#te{inset-block-end:64px}}
 @media(max-width:640px){#kl:has(~#ex[open]),body:has(#pn[open]) #kl{display:none}}
@@ -62,6 +69,7 @@ details.lo{overflow:auto;scrollbar-width:none}
 <canvas id="c" aria-label="Pikselowy człowiek na łące. Kliknij trawę, a podejdzie w to miejsce. Prawy przycisk myszy to zamach mieczem."></canvas>
 <button id="go">Uruchom</button>
 <details id="pn" hidden open><summary>Ustawienia</summary>
+<fieldset class="o"><legend>Widok postaci</legend><div class="c" id="vw"><label><input type="radio" name="vw" value="0" checked>Głębia</label><label><input type="radio" name="vw" value="1">Izo</label></div><i role="tooltip">Głębia: bliższe części ciała są większe, jak w prawdziwej kamerze. Izo: wszystko w jednej skali, patrzone pod kątem 30°. Działa też na arkusz, mapa się nie zmienia.</i></fieldset>
 <label class="o"><span>Animacja tła</span><input type="checkbox" id="o0" aria-describedby="t0"><i id="t0" role="tooltip">Włącza i wyłącza ruch trawy i kwiatów na wietrze. Bohater rusza się dalej.</i></label>
 <label class="o"><span>Cienie otoczenia</span><input type="checkbox" id="o1" checked aria-describedby="t1"><i id="t1" role="tooltip">Włącza i wyłącza wszystkie cienie oprócz cienia bohatera: drzew, krzaków i płotu.</i></label>
 <label class="o"><span>Cień bohatera</span><input type="checkbox" id="o2" checked aria-describedby="t2"><i id="t2" role="tooltip">Włącza i wyłącza cień, który bohater rzuca na trawę.</i></label>
@@ -70,7 +78,7 @@ details.lo{overflow:auto;scrollbar-width:none}
 <label class="o"><span>Piksele całości</span><output id="v5" for="o5"></output><input type="range" id="o5" min="1" max="8" step="1" aria-describedby="t5"><i id="t5" role="tooltip">Wielkość kwadracików całego obrazu. Bohater zmienia się razem z resztą, potem możesz go ustawić osobno.</i></label>
 <div class="r" id="g2"><div class="b"><button id="kb" type="button" aria-pressed="true" aria-describedby="t10">Zablokuj kamerę</button><i id="t10" role="tooltip">Zablokowana kamera stoi w miejscu. Odblokowana idzie za bohaterem i trzyma go na środku ekranu.</i></div></div>
 <div class="r"><div class="b"><button id="my" type="button" aria-describedby="t7">Twoje</button><i id="t7" role="tooltip">Te ustawienia chyba robią styl twojej gry</i></div>
-<div class="b"><button id="re" type="button" aria-describedby="t6">Przywróć</button><i id="t6" role="tooltip">Cofa wszystkie sześć ustawień do wartości początkowych.</i></div></div>
+<div class="b"><button id="re" type="button" aria-describedby="t6">Przywróć</button><i id="t6" role="tooltip">Cofa wszystkie ustawienia do wartości początkowych. Kamera zostaje, jak jest.</i></div></div>
 </details>
 <dl id="kl" hidden><dt>PPM</dt><dd>atak</dd><dt>LPM</dt><dd>ruch</dd></dl>
 <details id="ex" hidden open><summary>Arkusz PNG</summary>
@@ -80,7 +88,7 @@ details.lo{overflow:auto;scrollbar-width:none}
 <label class="o"><span>Liczba klatek</span><output id="v6" for="o6">12</output><input type="range" id="o6" min="2" max="24" step="1" value="12" aria-describedby="t8"><i id="t8" role="tooltip">Ile klatek ma jedna animacja w jednym kierunku. Więcej to płynniejszy ruch i większy plik.</i></label>
 <div class="r" id="g1"><div class="b"><button class="w" id="ge" type="button" aria-describedby="t9">Generuj arkusz</button><i id="t9" role="tooltip">Rysuje samego bohatera na przezroczystym tle, w wielkości i pikselach z ustawień po prawej.</i></div></div>
 </details>
-<dialog id="dg" aria-labelledby="dh"><h2 id="dh">Arkusz gotowy</h2><div id="sv" tabindex="0"><img id="im" alt="Arkusz klatek animacji bohatera"></div><p id="dt"></p><div class="t"><button class="w" id="sa" type="button">Zapisz</button><button id="tt" type="button">Przetestuj animację</button><button id="tr" type="button" disabled>Przywróć animację</button><button id="cl" type="button">Zamknij</button></div><div id="ds" role="status"></div></dialog>
+<dialog id="dg" aria-labelledby="dh"><h2 id="dh">Arkusz gotowy</h2><div id="nm"><label>Nazwa postaci <input id="na" type="text" maxlength="40" value="Janusz" autocomplete="off" spellcheck="false"></label><label>Kierunki <select id="sy"><option value="0">north, south, west…</option><option value="1">N, S, W…</option><option value="2">up, down, left…</option><option value="3">U, D, L…</option><option value="4">góra, dół, lewo…</option></select></label></div><div id="sv" tabindex="0" autofocus><img id="im" hidden alt="Arkusz klatek animacji bohatera"><div id="gr"></div></div><p id="dt"></p><div class="t"><button class="w" id="sa" type="button">Zapisz arkusz</button><button class="w" id="sk" type="button" disabled>Zapisz zaznaczone</button><button id="sz" type="button">Zaznacz wszystkie</button><button id="tt" type="button">Przetestuj animację</button><button id="tr" type="button" disabled>Przywróć animację</button><button id="cl" type="button">Zamknij</button></div><div id="ds" role="status"></div></dialog>
 <div id="te" hidden><span id="tn" role="status"></span><button id="tk" type="button">Przywróć animację</button></div>
 <p id="h" class="off" role="status"></p>
 
@@ -91,7 +99,7 @@ uniform float S;                                     // pikseli na metr (dobrane
 uniform ivec2 uWr; ivec2 wr(ivec2 p){ return ((p%uWr)+uWr)%uWr; }   // miejsce w świecie -> miejsce na zawijanej mapie tła
 const float PI=3.14159265;
 const float ST=.669131, CT=.743145;                  // kamera stoi i patrzy z góry pod kątem 42°
-const vec3 V=vec3(0.,ST,CT);                         // kierunek do kamery (X w prawo, Y w górę, Z do widza)
+vec3 V=vec3(0.,ST,CT);                         // kierunek do kamery (X w prawo, Y w górę, Z do widza)
 const vec3 L=vec3(-.612372,.707107,.353553);         // kierunek do Słońca: z lewej, wysokość dokładnie 45°
 const vec3 SUN=vec3(1.,.925,.78)*1.42, SKY=vec3(.36,.52,.80)*.62, GND=vec3(.20,.27,.09)*.55;
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
@@ -193,6 +201,8 @@ vec2 map(vec3 p){ R=vec2(9.,0.);
     float x=q.x-.10,w=.040*min(1.,(.86*sw-x)/.13); put(max(max(abs(q.z)-w,abs(q.y)-.013*(1.-.6*abs(q.z)/.040)),max(-x,x-.86*sw))*.9,13.);   // głownia ze szpicem
     put(cone(q,vec3(.095,0,-.110),vec3(.095,0,.110),.019,.019),4.); put(cone(q,vec3(-.09,0,0),vec3(.09,0,0),.017,.017),11.); put(length(q-vec3(-.105,0,0))-.028,4.); }   // jelec, rękojeść, głowica
   return R; }
+/* promień z kamery bohatera: uVw — sinus i cosinus kąta patrzenia, siła perspektywy (0 = izometria, bez zmniejszania z odległością) */
+uniform vec3 uVw; void ray(vec2 s,out vec3 a,out vec3 d){ vec3 U=vec3(0.,uVw.y,-uVw.x),Q=vec3(s.x,0.,0.)+U*s.y; V=normalize(vec3(0.,uVw.xy)+(U*.62-Q)*uVw.z); a=Q+V*2.2; d=-V; }
 vec3 loc(vec3 w){ float c=cos(uYaw),s=sin(uYaw); return vec3(w.x*c+w.z*s,w.y,-w.x*s+w.z*c); } vec3 wor(vec3 l){ float c=cos(uYaw),s=sin(uYaw); return vec3(l.x*c-l.z*s,l.y,l.x*s+l.z*c); }
 </script>
 
@@ -228,21 +238,21 @@ M mat_(vec3 p,float id){ M m=M(vec3(.5),.8,0.,vec3(0),0.); vec3 h=hd(p),q=p-J[1]
 out vec4 o; uniform int uMode; uniform vec2 uOff; uniform sampler2D uT,uN;
 void main(){ vec3 a,d; float t=0.,tm=4.2,r=1.; bool hit=false; vec2 m=vec2(0.); o=vec4(1.);
   if(uMode==2){ vec2 p=gl_FragCoord.xy+uOff-uC.xy; a=vec3(p.x/S,0.,-p.y/(S*ST)); float u=dot(-a.xz,L.xz)/dot(L.xz,L.xz); float sw=length(J[23])*1.25; if(u<-.8-sw||u>3.+sw||length(a.xz+L.xz*u)>.62+sw) return; t=max(0.,u-.85-sw); tm=u+1.+sw; a=loc(a); d=loc(L); }
-  else { vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; a=loc(vec3(s.x,s.y*CT,-s.y*ST)+V*2.2); d=loc(-V); if(uMode==1){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); if(q.a<.5) return; a+=d*(q.r*255.*256.+q.g*255.)/65535.*4.2+(texelFetch(uN,ivec2(gl_FragCoord.xy),0).xyz*2.-1.)*.014; d=loc(L); t=.012; tm=1.3; } }
+  else { vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; ray(s,a,d); a=loc(a); d=loc(d); if(uMode==1){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); if(q.a<.5) return; a+=d*(q.r*255.*256.+q.g*255.)/65535.*4.2+(texelFetch(uN,ivec2(gl_FragCoord.xy),0).xyz*2.-1.)*.014; d=loc(L); t=.012; tm=1.3; } }
   for(int i=0;i<80;i++){ m=map(a+d*t); if(uMode==0){ if(m.x<.002){ hit=true; break; } t+=m.x*.8; } else { if(m.x<.003){ r=0.; break; } r=min(r,13.*m.x/(t+(uMode==2?.25:0.))); t+=clamp(m.x*.82,.012,uMode==2?.25:.12); } if(t>tm) break; }
   if(uMode==0){ float k=floor(clamp(t/4.2,0.,1.)*65535.); o=hit?vec4(floor(k/256.)/255.,mod(k,256.)/255.,m.y/16.,1.):vec4(0.); } else o=vec4(vec3(smoothstep(.05,.95,clamp(r,0.,1.))),1.); }
 </script>
 <script type="x-shader" id="fsNorm">
 /* wektor normalny (4 próbki) i zacienienie zakamarków (4 próbki) w jednej pętli */
 out vec4 o; uniform vec2 uOff; uniform sampler2D uT;
-void main(){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); o=vec4(0.); if(q.a<.5) return; vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; vec3 p=loc(vec3(s.x,s.y*CT,-s.y*ST)+V*2.2-V*(q.r*255.*256.+q.g*255.)/65535.*4.2),n=vec3(0.); float ao=0.,w=1.;
+void main(){ vec4 q=texelFetch(uT,ivec2(gl_FragCoord.xy),0); o=vec4(0.); if(q.a<.5) return; vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; vec3 a,d; ray(s,a,d); vec3 p=loc(a+d*(q.r*255.*256.+q.g*255.)/65535.*4.2),n=vec3(0.); float ao=0.,w=1.;
   for(int i=0;i<8;i++){ float h=.018*float((i-3)*(i-3)); vec3 e=i<4?(vec3(((i+3)>>1)&1,(i>>1)&1,i&1)*2.-1.):n; float f=map(p+e*(i<4?.007:h)).x; if(i<4) n+=e*f; else { ao+=(h-f)*w; w*=.55; } if(i==3) n=normalize(n); }
   o=vec4(n*.5+.5,clamp(1.-ao*4.6,.30,1.)*mix(.6,1.,smoothstep(-.02,.25,p.y))); }
 </script>
 <script type="x-shader" id="fsShade">
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform vec2 uOff; uniform sampler2D uT,uN,uS_,uK2; uniform vec4 uW;   // uW — stopy na mapie tła, skala, cienie otoczenia
 void main(){ ivec2 ip=ivec2(gl_FragCoord.xy); vec4 q=texelFetch(uT,ip,0),g=texelFetch(uN,ip,0); o0=o1=vec4(0.); if(q.a<.5) return; vec2 s=(gl_FragCoord.xy*uQ+uOff-uC.xy)/S; float t=(q.r*255.*256.+q.g*255.)/65535.*4.2,id=floor(q.b*160.+.5)/10.;
-  vec3 W=vec3(s.x,s.y*CT,-s.y*ST)+V*(2.2-t),N=wor(normalize(g.xyz*2.-1.)); if(dot(N,V)<.05) N=normalize(N+V*.2); M m=mat_(loc(W),id+.001);
+  vec3 a,d; ray(s,a,d); vec3 W=a+d*t,N=wor(normalize(g.xyz*2.-1.)); if(dot(N,V)<.05) N=normalize(N+V*.2); M m=mat_(loc(W),id+.001);
   vec3 e=W-L*(W.y/L.y); float sh=texelFetch(uS_,ip,0).r*mix(1.,texelFetch(uK2,wr(ivec2(floor(uW.xy+vec2(e.x,-e.z*ST)*uW.z))),0).b,uW.w);            // cień własny i cień drzew
   vec3 c=pbr(m.a,m.r,m.m,N,sh,g.a,m.s); if(id>2.9&&id<3.9||id>8.9&&id<9.9) c+=m.a*pow(1.-max(dot(N,V),0.),3.)*(SKY+SUN*.25*sh)*1.6;   // meszek wełny
   o0=vec4(tone(c*1.06),1.); o1=vec4(q.b,t/4.2,0.,1.); }
@@ -338,7 +348,7 @@ function start() {
   /* skala: PM pikseli ekranu na metr (stała dla okna), Z i ZB — wielkość piksela obrazu i bohatera, S = PM / Z */
   const wM = 60, zF = 44, MX = 30, MZ = 25;                                                              // łąka 60 × 44 m, dookoła pas lasu szeroki na pół ekranu
   const wind = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OPT = { anim: wind, env: true, hero: true, size: 100, hp: 0, px: 0 }, opt = { ...OPT };         // 0 = dobierz sam
+  const OPT = { anim: wind, env: true, hero: true, size: 100, hp: 0, px: 0, iso: false }, opt = { ...OPT };         // 0 = dobierz sam
   let W = 0, H = 0, PM = 60, S = 30, Z = 1, ZB = 1, key = '', T = null, trees = [];
   const me = { x: wM / 2 - 1.5, z: zF - 10.7, tx: wM / 2 - 1.5, tz: zF - 10.7, go: false, w: 0, ph: 0, yaw: 1.05, t: 0, blink: 0, hair: 0, tail: [0, 0], mark: 0, stuck: 0, cut: 0, bt: 0 };       // cut — klatka zamachu (0 = brak), bt — czas wiatru
   function size() {
@@ -402,7 +412,7 @@ function start() {
   function ik(a, b, l1, l2, dir) { const dx = b[0] - a[0], dy = b[1] - a[1], d = cl(Math.hypot(dx, dy), .05, l1 + l2 - .002), k = Math.hypot(dx, dy) || 1, ux = dx / k, uy = dy / k, m = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - m * m)) * dir; return [a[0] + ux * m - uy * h, a[1] + uy * m + ux * h]; }
   const J = new Float32Array(72), F2 = new Float32Array(4), put = (i, x, y, z) => { J[i * 3] = x; J[i * 3 + 1] = y; J[i * 3 + 2] = z; };
   function pose() {
-    const { ph, w } = me, br = Math.sin(me.t * 1.9), q = 1 / (PM * opt.size / 100 / ZB * CT), snap = (y) => Math.round(y / q) * q, c2 = Math.cos((ph - .06) * 4 * Math.PI);
+    const { ph, w } = me, br = Math.sin(me.t * 1.9), q = 1 / (PM * opt.size / 100 / ZB * (opt.iso ? .866025 : CT)), snap = (y) => Math.round(y / q) * q, c2 = Math.cos((ph - .06) * 4 * Math.PI);
     const hy = snap(.942 - .035 * w - .020 * w * c2), lean = .028 * w, cy = snap(hy + .36 + .004 * br * (1 - w)), tw = Math.cos(ph * 2 * Math.PI) * w;
     put(0, 0, hy, 0); put(1, lean, cy, 0); put(2, lean + .012 + .012 * w, snap(cy + .345), 0);
     [[3, ph, 1], [7, (ph + .5) % 1, -1]].forEach(([o, f, s], i) => { const [x, y, a] = foot(f, w, s * .045), hp = [.014 * tw * s, hy - .01], k = ik(hp, [x, y], .425, .425, 1); put(o, hp[0], hp[1], .088 * s); put(o + 1, k[0], k[1], .090 * s); put(o + 2, x, y, .088 * s); F2[i * 2] = Math.cos(a); F2[i * 2 + 1] = Math.sin(a); });
@@ -441,7 +451,7 @@ function start() {
     me.blink = me.t % 3.7 < .14 ? 1 : 0;
   }
   const go = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
-  const pass = (k, f, w, h, sc, off, tx, mode) => { const { p, u } = P[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.useProgram(p); if (u.S) gl.uniform1f(u.S, sc); if (u['J[0]']) gl.uniform3fv(u['J[0]'], J); if (u['uFoot[0]']) gl.uniform2fv(u['uFoot[0]'], F2); if (u.uC) gl.uniform4f(u.uC, .5, .5, .10 + .42 * Math.max(0, Math.sin(me.yaw)), me.hair); if (u.uQ) gl.uniform1f(u.uQ, 1 / SSS); if (u.uYaw) gl.uniform1f(u.uYaw, me.yaw); if (u.uWr) gl.uniform2i(u.uWr, T.nx * T.q, T.ny * T.q); if (u.uBlink) gl.uniform1f(u.uBlink, me.blink); if (u.uOff) gl.uniform2f(u.uOff, off[0], off[1]); if (u.uMode) gl.uniform1i(u.uMode, mode); bind(u, ...tx); return u; };
+  const pass = (k, f, w, h, sc, off, tx, mode) => { const { p, u } = P[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.useProgram(p); if (u.S) gl.uniform1f(u.S, sc); if (u['J[0]']) gl.uniform3fv(u['J[0]'], J); if (u['uFoot[0]']) gl.uniform2fv(u['uFoot[0]'], F2); if (u.uC) gl.uniform4f(u.uC, .5, .5, .10 + .42 * Math.max(0, Math.sin(me.yaw)), me.hair); if (u.uQ) gl.uniform1f(u.uQ, 1 / SSS); if (u.uYaw) gl.uniform1f(u.uYaw, me.yaw); if (u.uVw) gl.uniform3f(u.uVw, ...(opt.iso ? [.5, .866025, 0] : [ST, CT, .16])); if (u.uWr) gl.uniform2i(u.uWr, T.nx * T.q, T.ny * T.q); if (u.uBlink) gl.uniform1f(u.uBlink, me.blink); if (u.uOff) gl.uniform2f(u.uOff, off[0], off[1]); if (u.uMode) gl.uniform1i(u.uMode, mode); bind(u, ...tx); return u; };
   let SSS = 2;                                                                                                  // próbek na bok piksela bohatera
   /* bohater w obecnej pozie na płótnach C.a i C.b; wide — miejsce na miecz; world — [x, y, skala, cienie] na mapie tła */
   function hero(wide, world) {
@@ -497,6 +507,30 @@ function start() {
     $('tn').textContent = `Test: ${test.an.map((a) => ({ stoi: 'stoi', idzie: 'idzie', atak: 'atak' }[a])).join(', ')}. Kierunki: ${test.ki.length}, klatki: ${test.n}`;
   }
   $('tt').onclick = startTest; $('tk').onclick = $('tr').onclick = () => { test = null; me.cut = 0; $('te').hidden = $('tr').disabled = true; $('dg').close(); };       // wraca pełna, płynna animacja
+  /* podgląd arkusza: każda klatka podpisana i do zaznaczenia, wiersz zaznacza się przyciskiem po lewej */
+  const ANI = { stoi: 'Stoi', idzie: 'Idzie', atak: 'Atak' }, R16 = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  const WORD = [{ N: 'north', S: 'south', E: 'east', W: 'west' }, null, { N: 'up', S: 'down', E: 'right', W: 'left' }, { N: 'U', S: 'D', E: 'R', W: 'L' }, { N: 'góra', S: 'dół', E: 'prawo', W: 'lewo' }];
+  function dirName(d) {                                                                                            // d.deg liczone od dołu przez prawo; azymut od góry zgodnie z zegarem
+    const b = (540 - d.deg) % 360, i = b / 22.5, q = +$('sy').value, w = WORD[q]; if (Number.isInteger(i) && (i % 2 === 0 || !w)) return w ? [...R16[i]].map((x) => w[x]).join(q === 3 ? '' : '-') : R16[i]; return String(b).replace('.', '-') + 'deg';
+  }
+  const who = () => $('na').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/[\s_]+/g, '-').replace(/^\.+/, '') || 'postac';
+  let grid = null;                                                                                                 // { c, n, cw, ch, many, list: [{ a, d, i, x, y, box, cap }] }
+  const nameOf = (q) => [dirName(q.d), q.i + 1, who(), ...(grid.many ? [q.a] : [])];                                  // przy kilku animacjach dochodzi jej nazwa, inaczej pliki by się nadpisały
+  function cells(c, rows, n, cw, ch, many) {
+    const g = $('gr'), k = Math.max(1, Math.min(3, Math.floor(110 / cw))), list = []; grid = { c, n, cw, ch, many, list }; g.replaceChildren(); g.style.gridTemplateColumns = `auto repeat(${n}, auto)`; g.style.setProperty('--u', `url("${sheetUrl}")`);
+    rows.forEach(([a, d], r) => {
+      const h = document.createElement('button'), t = document.createElement('span'), row = []; h.type = 'button'; h.append(ANI[a], t); h.title = 'Zaznacz albo odznacz cały wiersz'; g.append(h);
+      for (let i = 0; i < n; i++) { const l = document.createElement('label'), box = document.createElement('input'), f = document.createElement('b'), cap = document.createElement('small'); l.className = 'k'; box.type = 'checkbox'; Object.assign(f.style, { width: cw * k + 'px', height: ch * k + 'px', backgroundSize: `${c.width * k}px ${c.height * k}px`, backgroundPosition: `${-i * cw * k}px ${-r * ch * k}px` }); l.append(box, f, cap); g.append(l); const q = { a, d, i, x: i * cw, y: r * ch, box, cap, row: t }; list.push(q); row.push(q); }
+      h.onclick = () => { const on = !row.every((q) => q.box.checked); row.forEach((q) => { q.box.checked = on; }); picked(); };
+    });
+    caption(); picked();
+  }
+  function caption() { if (grid) for (const q of grid.list) { const [d, i, w] = nameOf(q); q.cap.textContent = `${d} / ${i} / ${w}`; if (!q.i) q.row.textContent = d; q.box.setAttribute('aria-label', `${ANI[q.a]} ${d}, klatka ${i}`); } }
+  let saving = false; const chosen = () => grid.list.filter((q) => q.box.checked);
+  function picked() { const m = chosen().length; $('sk').disabled = !m || saving; $('sk').textContent = m ? `Zapisz zaznaczone (${m})` : 'Zapisz zaznaczone'; $('sz').textContent = m === grid.list.length ? 'Odznacz wszystkie' : 'Zaznacz wszystkie'; }
+  $('gr').onchange = picked; $('sz').onclick = () => { const on = chosen().length < grid.list.length; grid.list.forEach((q) => { q.box.checked = on; }); picked(); };
+  try { const v = JSON.parse(localStorage.getItem('tornado.pokazy.pikselowy-spacer.podpisy')); if (v) { $('na').value = v[0]; $('sy').value = v[1]; } } catch { }
+  $('na').oninput = $('sy').onchange = () => { caption(); try { localStorage.setItem('tornado.pokazy.pikselowy-spacer.podpisy', JSON.stringify([$('na').value, $('sy').value])); } catch { } };
   let sheetUrl = '', sheetName = '', sheetBlob = null;
   async function sheet() {
     const an = [...$('an').querySelectorAll('input:checked')].map((x) => x.value), ki = DIR.filter((d, i) => $('ki').querySelector(`input[value="${i}"]`).checked), n = +$('o6').value, b = $('ge');
@@ -515,7 +549,7 @@ function start() {
       L += 1; U += 1; B += 1; const cw = L * 2 + 1, ch = U + B + 1, c = document.createElement('canvas'), top = h - 1 - oy - U; c.width = cw * n; c.height = ch * rows.length; const x = c.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const tx = tmp.getContext('2d');
       all.forEach((im, k) => { tx.putImageData(im, 0, 0); x.drawImage(tmp, ox - L, top, cw, ch, k % n * cw, Math.floor(k / n) * ch, cw, ch); });
       const blob = await new Promise((z) => c.toBlob(z, 'image/png')); if (!blob) throw new Error('za duży obraz'); if (sheetUrl) URL.revokeObjectURL(sheetUrl); sheetUrl = URL.createObjectURL(blob); sheetBlob = blob; spec = { an, ki, n }; $('ds').textContent = ''; sheetName = `arkusz-${an.join('-')}-${ki.length}kier-${n}kl.png`;
-      $('im').src = sheetUrl; $('dg').showModal(); $('im').width = c.width * Math.max(1, Math.min(4, Math.floor($('sv').clientWidth / c.width), Math.floor(innerHeight * .58 / c.height))); $('dt').textContent = `Arkusz ${c.width} × ${c.height} px, jedna klatka ${cw} × ${ch} px, w wierszu ${n}. Stopy w każdej klatce: ${L} px od lewej, ${U} px od góry.\n` + an.map((a, k) => `${{ stoi: 'Stoi', idzie: 'Idzie', atak: 'Atak' }[a]}: wiersze ${k * ki.length + 1}–${(k + 1) * ki.length} (${ki.map((d) => d.name).join(', ')})`).join('\n') + (ki.some((d) => !NAZ[d.deg]) ? '\nStopnie liczone od dołu przez prawo: 90° to prawo, 180° góra, 270° lewo.' : '');
+      $('im').hidden = true; $('im').src = sheetUrl; cells(c, rows, n, cw, ch, an.length > 1); $('dg').showModal(); $('sv').scrollTop = $('sv').scrollLeft = 0; $('dt').textContent = `Arkusz ${c.width} × ${c.height} px, jedna klatka ${cw} × ${ch} px, w wierszu ${n}. Stopy w każdej klatce: ${L} px od lewej, ${U} px od góry.`;
       b.textContent = 'Generuj arkusz';
     } catch (e) { console.error(e); err('Nie udało się'); } finally { gl.deleteTexture(t); gl.deleteFramebuffer(f); b.disabled = $('pn').inert = false; }
   }
@@ -524,19 +558,36 @@ function start() {
   $('ge').onclick = sheet; $('cl').onclick = () => $('dg').close();
   /* zapis: zwykły plik pobiera sam; strona opublikowana jako artifact prosi o zapis przeglądarkę wokół niej */
   const host = window.claude && typeof window.claude.use === 'function'; let dl = null; if (host) window.claude.use('downloads').then((d) => { dl = d; }, () => {});
-  const HAND = 'Tutaj przycisk nie może zapisać pliku. Kliknij obraz prawym przyciskiem i wybierz „Zapisz obraz jako”.';
+  const HAND = 'Tutaj przycisk nie może zapisać pliku. Kliknij cały arkusz u góry prawym przyciskiem i wybierz „Zapisz obraz jako”.', note = (t) => { $('ds').textContent = t; }, wait = (ms) => new Promise((z) => setTimeout(z, ms));
+  const byHand = () => { note(HAND); $('im').hidden = false; $('sv').scrollTop = 0; };
+  async function put1(filename, data) {                                                                            // jeden plik; błąd ma pole code
+    if (host) { if (!dl) throw { code: 'unavailable' }; await dl.save({ filename, data }); return; }
+    const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
+  }
   $('sa').onclick = async () => {
-    if (host) {
-      if (!dl) { $('ds').textContent = HAND; return; }
-      try { $('ds').textContent = ''; await dl.save({ filename: sheetName, data: sheetBlob }); $('ds').textContent = 'Zapisano.'; }
-      catch (e) { const c = e && e.code; $('ds').textContent = c === 'declined' ? 'Zapis anulowany.' : c === 'rate_limited' ? 'Za dużo zapisów naraz. Odczekaj chwilę i spróbuj ponownie.' : HAND; }
-      return;
+    try { note(''); await put1(sheetName, sheetBlob); note('Zapisano.'); }
+    catch (e) { const c = e && e.code; if (c === 'declined') note('Zapis anulowany.'); else if (c === 'rate_limited') note('Za dużo zapisów naraz. Odczekaj chwilę i spróbuj ponownie.'); else byHand(); }
+  };
+  /* wybrane klatki, każda jako osobny plik; zapisana się odznacza, więc po przerwie wystarczy kliknąć jeszcze raz */
+  $('sk').onclick = async () => {
+    const todo = chosen(), { c, cw, ch } = grid, own = grid, t = document.createElement('canvas'), x = t.getContext('2d'); t.width = cw; t.height = ch; let done = 0, stop = ''; saving = true; picked();
+    for (const q of todo) {
+      if (!q.box.checked) continue; if (!$('dg').open || grid !== own) { stop = 'Przerwano.'; break; }
+      const f = nameOf(q).join('_') + '.png'; x.clearRect(0, 0, cw, ch); x.drawImage(c, q.x, q.y, cw, ch, 0, 0, cw, ch); const b = await new Promise((z) => t.toBlob(z, 'image/png'));
+      for (let tries = 0; ; tries++) {
+        note(`Zapisuję ${done + 1} z ${todo.length}: ${f}`);
+        try { await put1(f, b); done++; q.box.checked = false; picked(); break; }
+        catch (e) { const k = e && e.code; if (k === 'rate_limited' && tries < 8 && $('dg').open) { note(`Przeglądarka prosi o przerwę. Za chwilę klatka ${done + 1} z ${todo.length}.`); await wait(3000 + tries * 1500); continue; } stop = k === 'declined' ? 'Zatrzymano na Twoją prośbę.' : k === 'rate_limited' ? 'Za dużo zapisów naraz, odczekaj chwilę.' : 'x'; break; }
+      }
+      if (stop) break; if (!host) await wait(180);
     }
-    const a = document.createElement('a'); a.href = sheetUrl; a.download = sheetName; document.body.append(a); a.click(); a.remove();
+    saving = false; if (grid === own) picked(); if (stop === 'x') { byHand(); return; }
+    note(`${stop ? stop + ' ' : ''}Zapisane klatki: ${done}.${stop && done < todo.length ? ` Zostało zaznaczonych: ${todo.length - done}.` : ''}`);
   };
 
   /* ---------- panel ---------- */
-  function panel() { $('o0').checked = opt.anim; $('o1').checked = opt.env; $('o2').checked = opt.hero; $('o3').value = opt.size; $('o4').value = ZB; $('o5').value = Z; $('v3').textContent = opt.size + '%'; $('v4').textContent = ZB + ' px'; $('v5').textContent = Z + ' px'; }
+  function panel() { $('vw').querySelector(`[value="${+opt.iso}"]`).checked = true; $('o0').checked = opt.anim; $('o1').checked = opt.env; $('o2').checked = opt.hero; $('o3').value = opt.size; $('o4').value = ZB; $('o5').value = Z; $('v3').textContent = opt.size + '%'; $('v4').textContent = ZB + ' px'; $('v5').textContent = Z + ' px'; }
+  $('vw').onchange = (e) => { opt.iso = e.target.value === '1'; };
   $('o0').onchange = (e) => { opt.anim = e.target.checked; }; $('o1').onchange = (e) => { opt.env = e.target.checked; size(); }; $('o2').onchange = (e) => { opt.hero = e.target.checked; };
   $('o3').oninput = (e) => { opt.size = +e.target.value; panel(); };
   $('o4').oninput = (e) => { opt.hp = +e.target.value; size(); };

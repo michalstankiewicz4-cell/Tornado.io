@@ -18,18 +18,19 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
-| [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, generator arkusza PNG z testem animacji | samo WebGL 2 |
+| [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
 
 ## Układ folderu
 
 - `index.html` — strona, `css/styl.css` — wygląd, `src/*.js` — kod w modułach ES (zaczyna plik wskazany na końcu `index.html`).
 - `skraj-lasu/` jest w układzie, w jakim przyszedł: style w `index.html`, kod w `js/`. Zmienione tylko: three.js z `lib/` zamiast z sieci i nazwa zapisu.
-- `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer”; działa także otwarty wprost z dysku. Bohater jest
-  bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. Niczego nie zapisuje w przeglądarce.
+- `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
+  bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko
+  nazwę postaci i styl kierunków (`tornado.pokazy.pikselowy-spacer.podpisy`).
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
-- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość).
+- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), a w „Pikselowym spacerze” `.podpisy`.
 - Funkcje `set…` na końcu części plików (np. `setHistOK`): zmienną modułu może zmienić tylko jej plik, a inne robią to przez taką funkcję.
 - W filmie „Miód i Śruby” monitor w studiu pokazuje prawdziwy kod filmu — strona pobiera w tym celu własne pliki `src/`.
 

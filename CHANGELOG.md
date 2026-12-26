@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.146.0 — 2026-12-26
+- „Pikselowy spacer” w aktualnej wersji artefaktu (prośba właściciela): przełącznik widoku postaci głębia / izo (także na arkuszu), podpisy klatek
+  w podglądzie (kierunek / klatka / nazwa postaci, pięć stylów kierunków), zaznaczanie klatek i zapis każdej jako osobnego pliku PNG,
+  okno arkusza ciaśniejsze na małych ekranach. Zapis w przeglądarce pod `tornado.pokazy.pikselowy-spacer.podpisy`.
+
 ## 0.145.1 — 2026-12-26
 - „Nasz dąb z upiększeniami” 0.1.2: z kodu strony (`js/labs/biology/biology.js`) usunięty nieużywany tryb genetyki roślin (prośba właściciela).
   Laboratorium genetyczne jest w GameLaboratory. Drzewo bez zmian. DNA roślin w GrowKit (`dna.js`) zostaje: bada je doktor modeli.

@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-26
+
+- „Pikselowy spacer”: widok postaci głębia / izo, podpisane klatki w oknie arkusza, zapis wybranych klatek jako osobnych plików.
+
 ## 2026-12-25
 
 - „Pikselowy spacer”: nowy pokaz w jednym pliku.
