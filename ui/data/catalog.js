@@ -173,20 +173,6 @@ window.GameLabCatalog =
       "art": {"bg": ["#071018", "#17324a"], "svg": "<circle cx=\"100\" cy=\"186\" r=\"142\" fill=\"#23567f\"/><path d=\"M34 74Q58 54 84 56L92 84L70 112H30Z\" fill=\"#3f78e0\"/><path d=\"M88 54L116 48L122 72L108 100L94 86Z\" fill=\"#d8a92c\"/><path d=\"M120 48L160 56L166 86L128 82Z\" fill=\"#d9435a\"/><path d=\"M112 82L142 86L134 100L112 100Z\" fill=\"#2fa8a0\"/><path d=\"M42 98L74 82L106 72L140 66\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><g stroke=\"#0b0f13\" stroke-width=\"1.6\"><rect x=\"28\" y=\"24\" width=\"30\" height=\"20\" fill=\"#3f78e0\"/><path d=\"M28 24L58 44M58 24L28 44\"/><rect x=\"142\" y=\"18\" width=\"30\" height=\"20\" fill=\"#d9435a\"/><path d=\"M142 18L172 38M172 18L142 38\"/></g>"}
     },
     {
-      "file": "labs/streets.html",
-      "cat": "world",
-      "name": "Streets lab",
-      "namePl": "Laboratorium ulic",
-      "doc": "docs/labs/streets.md",
-      "desc": "Streets and other routes from a cross-section along a line: a city street, an avenue with two carriageways, a village road, a path, a cycle lane; curves, crossings with zebra crossings; asphalt, pavers, slabs, granite kerbs from MatKit.",
-      "descPl": "Ulice i inne trasy z przekroju prowadzonego po linii: ulica miejska, aleja z dwiema jezdniami, droga wiejska, ścieżka, droga dla rowerów; łuki, skrzyżowania z przejściami dla pieszych; asfalt, kostka, płyty, krawężniki granitowe z MatKit.",
-      "kind": "lab",
-      "kit": "StreetKit",
-      "phrases": ["ulice", "chodniki", "drogi", "skrzyżowania"],
-      "saved": ["tornado.streets."],
-      "art": { "bg": ["#2c3034", "#14171a"], "svg": "<path d=\"M0 60 H200 V80 H0Z\" fill=\"#3b3c3e\"/><path d=\"M10 70 H30 M50 70 H70 M90 70 H110 M130 70 H150 M170 70 H190\" stroke=\"#e8e8e2\" stroke-width=\"2\"/><path d=\"M0 54 H200 V60 H0Z M0 80 H200 V86 H0Z\" fill=\"#a7a49c\"/>" }
-    },
-    {
       "file": "kraina-wulkanu/index.html",
       "blank": true,
       "new": true,
@@ -282,50 +268,6 @@ window.GameLabCatalog =
       }
     },
     {
-      "file": "labs/rocks.html",
-      "cat": "geology",
-      "group": "geology",
-      "name": "Rocks and minerals lab",
-      "namePl": "Laboratorium skał i minerałów",
-      "doc": "docs/labs/rocks.md",
-      "desc": "A cut and polished agate on a stand: fortification bands following the wall of the old gas bubble, horizontal onyx layers, geodes lined with quartz or amethyst crystals; six kinds (Botswana, Brazil, Lake Superior, Uruguay, amethyst geode, tiger's eye), another stone of the same kind, size, one half or both opened like a book, studio, window or spotlight lighting; real size and mass, the model doctor.",
-      "descPl": "Przecięty i wypolerowany agat na podstawce: pasma fortyfikacyjne wzdłuż ściany dawnego pęcherza gazowego, poziome warstwy onyksowe, geody wyłożone kryształami kwarcu albo ametystu; sześć odmian (Botswana, Brazylia, Jezioro Górne, Urugwaj, geoda ametystowa, tygrysie oko), inny kamień tej samej odmiany, wielkość, jedna połówka albo obie rozłożone jak książka, światło studyjne, z okna albo reflektor; prawdziwa wielkość i masa, doktor modeli.",
-      "kind": "lab",
-      "kit": "AgateKit",
-      "phrases": ["agat", "geoda", "ametyst", "kwarc", "chalcedon", "skały", "minerały", "przekrój", "onyks", "tygrysie oko"],
-      "saved": ["tornado.rocks."],
-      "art": { "bg": ["#2a2430", "#0e0c10"], "svg": "<ellipse cx=\"100\" cy=\"68\" rx=\"62\" ry=\"46\" fill=\"#5e554c\"/><ellipse cx=\"100\" cy=\"68\" rx=\"56\" ry=\"40\" fill=\"#8fa3b8\"/><ellipse cx=\"100\" cy=\"68\" rx=\"48\" ry=\"33\" fill=\"#e8ecef\"/><ellipse cx=\"100\" cy=\"68\" rx=\"42\" ry=\"28\" fill=\"#4f6074\"/><ellipse cx=\"100\" cy=\"68\" rx=\"34\" ry=\"21\" fill=\"#bac6d2\"/><ellipse cx=\"100\" cy=\"68\" rx=\"28\" ry=\"16\" fill=\"#7b3db8\"/><path d=\"M80 68L88 58L92 70ZM96 62L104 52L108 66ZM110 70L118 60L120 72Z\" fill=\"#c9b3e0\"/>" }
-    },
-    {
-      "file": "labs/stone-cut.html",
-      "cat": "geology",
-      "group": "geology",
-      "name": "Cutting a stone",
-      "namePl": "Cięcie kamienia",
-      "doc": "docs/labs/stone-cut.md",
-      "desc": "First-person view at a wet stone saw (250 mm diamond blade, water from two nozzles onto the rim, sliding table): jointed hands switch the saw on, push an agate through the blade — water sprays where the rim leaves the stone — switch it off and lift both halves to the eyes, cut face first, dripping wet. The kind of agate, the stone, its size and the pace can be chosen.",
-      "descPl": "Z widoku pierwszej osoby przy pile do kamienia na mokro (tarcza diamentowa 250 mm, woda z dwóch dysz na wieniec, przesuwny stół): dłonie z przegubami włączają piłę, przepychają agat przez tarczę — woda pryska tam, gdzie wieniec wychodzi z kamienia — wyłączają ją i podnoszą obie połówki przekrojem do oczu, mokre, z kapiącą wodą. Do wyboru odmiana agatu, kamień, wielkość i tempo.",
-      "kind": "lab",
-      "kit": "SawKit, HandKit",
-      "phrases": ["piła", "cięcie", "kamień", "agat", "ręce", "dłonie", "woda", "pierwsza osoba", "FPS", "warsztat"],
-      "saved": ["tornado.stonecut."],
-      "art": { "bg": ["#2a3442", "#0e1116"], "svg": "<rect x=\"40\" y=\"70\" width=\"120\" height=\"30\" fill=\"#2f5fa8\"/><circle cx=\"100\" cy=\"72\" r=\"30\" fill=\"#b9bec2\"/><circle cx=\"100\" cy=\"72\" r=\"8\" fill=\"#4a4c4f\"/><rect x=\"40\" y=\"66\" width=\"120\" height=\"6\" fill=\"#c9cdd1\"/><ellipse cx=\"122\" cy=\"58\" rx=\"14\" ry=\"11\" fill=\"#6b5d4e\"/><path d=\"M84 44q4-8 8 0M78 40q3-6 6 0\" stroke=\"#9fd0e6\" stroke-width=\"2\" fill=\"none\"/>" }
-    },
-    {
-      "file": "labs/mechanics.html",
-      "cat": "machines",
-      "name": "Mechanics lab",
-      "namePl": "Laboratorium mechaniki",
-      "doc": "docs/labs/mechanics.md",
-      "desc": "Motion transmission: every part on its own with settings (teeth, module, pressure angle, chain type, belt profile, motor power…), computed data, warnings and ports; and one machine built from elements joined by ports — motor, jaw coupling, involute gears, a two-stage gearbox in an acrylic case, roller chain, V-belt, flange coupling, a shaft with two Cardan joints, a planetary gear and a disc brake; speed, direction and torque of every part follow from the connections.",
-      "descPl": "Transmisja ruchu: każdy przedmiot osobno z ustawieniami (zęby, moduł, kąt przyporu, rodzaj łańcucha, profil pasa, moc silnika…), wyliczonymi danymi, ostrzeżeniami i portami; oraz jedna maszyna z elementów połączonych portami — silnik, sprzęgło kłowe, zębatki o zarysie ewolwentowym, przekładnia dwustopniowa w obudowie z akrylu, łańcuch rolkowy, pas klinowy, sprzęgło kołnierzowe, wał z dwoma przegubami Cardana, przekładnia planetarna i hamulec tarczowy; prędkość, kierunek i moment każdej części wynikają z połączeń.",
-      "kind": "lab",
-      "kit": "MechKit",
-      "phrases": ["mechanika", "zębatki", "przekładnie", "łańcuch", "pas", "sprzęgła"],
-      "saved": ["tornado.mechanics."],
-      "art": { "bg": ["#2e2a22", "#121110"], "svg": "<circle cx=\"78\" cy=\"60\" r=\"26\" fill=\"#c09a4a\"/><circle cx=\"78\" cy=\"60\" r=\"8\" fill=\"#121110\"/><circle cx=\"124\" cy=\"60\" r=\"18\" fill=\"#8e959b\"/><circle cx=\"124\" cy=\"60\" r=\"6\" fill=\"#121110\"/>" }
-    },
-    {
       "file": "labs/engine.html",
       "cat": "machines",
       "name": "Combustion engine",
@@ -366,34 +308,6 @@ window.GameLabCatalog =
       "phrases": ["blackjack", "liczenie kart", "karty", "Hi-Lo", "tasowanie", "prawdopodobieństwo", "oczko", "card counting", "shuffle"],
       "saved": ["tornado.blackjack."],
       "art": { "bg": ["#2f7a4b", "#123421"], "svg": "<rect x=\"62\" y=\"24\" width=\"46\" height=\"66\" rx=\"5\" fill=\"#f1ede1\" transform=\"rotate(-10 85 57)\"/><path d=\"M84 42C74 54 70 58 76 64C80 67 84 63 84 61C83 68 81 70 79 72H89C87 70 85 68 84 61C84 63 88 67 92 64C98 58 94 54 84 42Z\" fill=\"#15171c\" transform=\"rotate(-10 85 57)\"/><rect x=\"96\" y=\"28\" width=\"46\" height=\"66\" rx=\"5\" fill=\"#f1ede1\" transform=\"rotate(8 119 61)\"/><path d=\"M119 76C105 64 105 50 113 50C117 50 119 54 119 56C119 54 121 50 125 50C133 50 133 64 119 76Z\" fill=\"#b3121d\" transform=\"rotate(8 119 61)\"/>" }
-    },
-    {
-      "file": "labs/strandbeest.html",
-      "cat": "machines",
-      "name": "Strandbeest lab",
-      "namePl": "Laboratorium Strandbeest",
-      "doc": "docs/labs/strandbeest.md",
-      "desc": "Theo Jansen's walking machine at beach scale on slightly uneven sand: 12 legs of 11 bars each (Jansen's numbers), a crankshaft with two Savonius rotors driven by the wind; the gait comes from rigid-body dynamics — pins, foot hitboxes with friction on sand, wind on the blades and tubes.",
-      "descPl": "Maszyna krocząca Theo Jansena w skali plażowej na lekko nierównym piasku: 12 nóg po 11 prętów (liczby Jansena), wał korbowy z dwoma wirnikami Savoniusa napędzany wiatrem; krok wynika z dynamiki brył sztywnych — sworznie, hitboksy stóp z tarciem o piasek, wiatr na łopatach i rurach.",
-      "kind": "lab",
-      "kit": "MechKit (linkage), XPBD",
-      "phrases": ["strandbeest", "jansen", "maszyna krocząca", "wiatr", "bryły sztywne"],
-      "saved": ["tornado.strandbeest."],
-      "art": { "bg": ["#3a3426", "#14120d"], "svg": "<path d=\"M60 54H140\" stroke=\"#e6d7a2\" stroke-width=\"5\"/><path d=\"M70 54L56 96M90 54L104 96M110 54L96 96M130 54L144 96\" stroke=\"#e6d7a2\" stroke-width=\"4\"/><circle cx=\"100\" cy=\"34\" r=\"16\" fill=\"none\" stroke=\"#c9cdd1\" stroke-width=\"4\"/>" }
-    },
-    {
-      "file": "labs/pascaline.html",
-      "cat": "machines",
-      "name": "Pascaline lab",
-      "namePl": "Laboratorium Pascaline",
-      "doc": "docs/labs/pascaline.md",
-      "desc": "A simplified Pascal's calculator with three columns: a stylus pushes the spokes, roller detents hold the digits, a lever with a pawl carries the tens; addition, subtraction by nines' complement, zeroing. Motion comes only from rigid bodies touching each other.",
-      "descPl": "Uproszczona maszyna Pascala z trzema kolumnami: rysik pcha szprychy, zapadki z rolkami ustalają cyfry, dźwignia z zapadką przenosi dziesiątki; dodawanie, odejmowanie przez dopełnienie do 9, zerowanie. Ruch wyłącznie ze styku brył sztywnych.",
-      "kind": "lab",
-      "kit": "MechKit (Pascaline), XPBD",
-      "phrases": ["pascaline", "kalkulator mechaniczny", "przeniesienie", "zapadka", "bryły sztywne"],
-      "saved": ["tornado.pascaline."],
-      "art": { "bg": ["#2f2618", "#120e08"], "svg": "<rect x=\"36\" y=\"40\" width=\"128\" height=\"56\" rx=\"4\" fill=\"#6b4428\"/><circle cx=\"66\" cy=\"62\" r=\"14\" fill=\"none\" stroke=\"#c8a24e\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"62\" r=\"14\" fill=\"none\" stroke=\"#c8a24e\" stroke-width=\"3\"/><circle cx=\"134\" cy=\"62\" r=\"14\" fill=\"none\" stroke=\"#c8a24e\" stroke-width=\"3\"/>" }
     },
     {
       "file": "labs/chameleon.html",
@@ -580,21 +494,6 @@ window.GameLabCatalog =
       "art": { "bg": ["#b9c4a4", "#5d6a3e"], "svg": "<path d=\"M112 108Q150 96 138 58Q132 32 152 24Q118 20 112 52Q108 84 104 106Z\" fill=\"#8a3d1c\"/><path d=\"M74 52Q104 62 108 108H72Q62 80 74 52Z\" fill=\"#a34e22\"/><path d=\"M72 62Q80 82 76 106H70Q62 82 72 62Z\" fill=\"#efe8da\"/><ellipse cx=\"70\" cy=\"44\" rx=\"16\" ry=\"13\" fill=\"#a34e22\"/><path d=\"M74 34L78 14L84 34Z\" fill=\"#7a3418\"/><circle cx=\"64\" cy=\"42\" r=\"3.4\" fill=\"#100b09\"/>" }
     },
     {
-      "file": "labs/biology.html",
-      "cat": "life",
-      "group": "biology",
-      "name": "Biology lab",
-      "namePl": "Laboratorium biologiczne",
-      "doc": "docs/labs/biology.md",
-      "desc": "A tree grows year by year from a self-organising model (Pałubicki et al. 2009): buds compete for light in the shade of the crown (voxel shadow propagation), Borchert–Honda resource allocation with apical control, Leonardo's rule for branch thickness, self-pruning of shaded branches, lammas shoots and phenology (bud burst, flush, autumn, leaf fall, marcescence). Pedunculate oak from the acorn, bark and leaves computed in the browser; height and DBH against the literature.",
-      "descPl": "Drzewo rośnie rok po roku z modelu samoorganizującego się (Pałubicki i in. 2009): pąki konkurują o światło w cieniu korony (cień w wokselach), przydział zasobu Borcherta–Hondy z kontrolą wierzchołkową, reguła Leonarda dla grubości gałęzi, samooczyszczanie z gałęzi w cieniu, pędy świętojańskie i fenologia (pękanie pąków, przyrost, jesień, opadanie, marcescencja). Dąb szypułkowy od żołędzia, kora i liście liczone w przeglądarce; wysokość i pierśnica na tle literatury.",
-      "kind": "lab",
-      "kit": "GrowKit",
-      "phrases": ["biologia", "drzewo", "wzrost", "dąb", "las", "liście", "kora", "fenologia", "botanika"],
-      "saved": ["tornado.biology."],
-      "art": { "bg": ["#1d2a16", "#0a0f08"], "svg": "<path d=\"M100 100v-34M100 74l-18-16M100 66l16-14M82 58l-12-6M116 52l12-8M100 66v-18\" stroke=\"#8a6a4a\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"40\" r=\"16\" fill=\"#8fd45e\" opacity=\".85\"/><circle cx=\"74\" cy=\"50\" r=\"12\" fill=\"#6fb84a\" opacity=\".85\"/><circle cx=\"128\" cy=\"44\" r=\"13\" fill=\"#7cc552\" opacity=\".85\"/><rect x=\"40\" y=\"100\" width=\"120\" height=\"3\" fill=\"#e0b04a\" opacity=\".6\"/>" }
-    },
-    {
       "file": "labs/oak.html",
       "new": true,
       "cat": "life",
@@ -635,21 +534,6 @@ window.GameLabCatalog =
         ],
         "svg": "<path d=\"M0 84Q60 66 110 80T200 76V120H0Z\" fill=\"#8fae3c\"/><path d=\"M94 100Q98 78 95 54H107Q104 78 110 100Z\" fill=\"#6a5038\"/><circle cx=\"101\" cy=\"36\" r=\"25\" fill=\"#5fa03a\"/><circle cx=\"76\" cy=\"50\" r=\"17\" fill=\"#4c8a30\"/><circle cx=\"128\" cy=\"48\" r=\"18\" fill=\"#74b545\"/><path d=\"M150 0L96 120H128L196 0Z\" fill=\"#fff3c4\" opacity=\".28\"/><circle cx=\"40\" cy=\"98\" r=\"3\" fill=\"#e4371c\"/><circle cx=\"58\" cy=\"106\" r=\"3\" fill=\"#e4371c\"/><circle cx=\"152\" cy=\"102\" r=\"3\" fill=\"#8a6be0\"/>"
       }
-    },
-    {
-      "file": "labs/genetics.html",
-      "cat": "life",
-      "group": "biology",
-      "name": "Genetics lab",
-      "namePl": "Laboratorium genetyczne",
-      "doc": "docs/labs/genetics.md",
-      "desc": "All plants of the biology lab share one DNA: nine genes (growth form, basal shoots, weeping shoots, leaf arrangement, leaf, bark, flower and fruit, prickles, seasons), each an allele of one species. Grow an oak with dog-rose flowers and birch leaves, or roll a random gene set; nothing outside the species repertoire.",
-      "descPl": "Wszystkie rośliny laboratorium biologicznego mają jedno DNA: dziewięć genów (pokrój i wzrost, pędy od nasady, pędy zwisające, ulistnienie, liść, kora, kwiat i owoc, kolce, pory roku), każdy to allel jednego gatunku. Dąb z kwiatami dzikiej róży i liśćmi brzozy albo losowy zestaw genów; nic spoza repertuaru gatunków.",
-      "kind": "lab",
-      "kit": "GrowKit",
-      "phrases": ["genetyka", "DNA", "geny", "mieszańce", "rośliny", "biologia"],
-      "saved": ["tornado.genetics."],
-      "art": { "bg": ["#1d2a16", "#0a0f08"], "svg": "<path d=\"M70 20c60 20 60 60 0 80M130 20c-60 20-60 60 0 80\" fill=\"none\" stroke=\"#8fd45e\" stroke-width=\"4\"/><path d=\"M82 34h36M78 50h44M78 70h44M82 86h36\" stroke=\"#e0b04a\" stroke-width=\"3\"/><circle cx=\"150\" cy=\"40\" r=\"9\" fill=\"#f0a6b8\"/>" }
     },
     {
       "file": "labs/animal-genetics.html",
@@ -882,93 +766,6 @@ window.GameLabCatalog =
       }
     },
     {
-      "file": "labs/destruction.html",
-      "cat": "matter",
-      "name": "Destruction lab",
-      "namePl": "Laboratorium zniszczeń",
-      "doc": "docs/labs/destruction.md",
-      "desc": "Buildings made of real parts that break the way they are built: brick walls into courses and bricks, concrete into slabs, planks along the grain, glass into radial shards, roofs into tiles and sheets; statics, debris physics, thrown objects and wind.",
-      "descPl": "Budynki z prawdziwych części, które pękają tak, jak są zbudowane: mur na warstwy i cegły, beton na płaty, deski wzdłuż słojów, szyby promieniście, dachy na dachówki i arkusze; statyka, fizyka odłamków, rzucone przedmioty i wiatr.",
-      "kind": "lab",
-      "kit": "DestructKit, HouseKit",
-      "phrases": ["zniszczenia", "budynki", "pękanie", "gruz"],
-      "saved": ["tornado.destruction."],
-      "art": { "bg": ["#3a2f2a", "#16120f"], "svg": "<path d=\"M30 92V50L70 26L110 50V92Z\" fill=\"#8e3b26\"/><path d=\"M120 92L130 70L150 80L160 92Z\" fill=\"#9a4b35\"/>" }
-    },
-    {
-      "file": "labs/deformation.html",
-      "cat": "matter",
-      "name": "Deformation lab",
-      "namePl": "Laboratorium deformacji",
-      "doc": "docs/labs/deformation.md",
-      "desc": "Steel 200 l drums under press blocks: upright, tilted 23°, 45° and 68° against concrete supports, and on the side between chocks; the sheet metal bends permanently (length and bending constraints with plasticity). Press speed from zero.",
-      "descPl": "Stalowe beczki 200 l pod blokami prasy: pionowo, pochylone o 23°, 45° i 68° na betonowych podporach i bokiem między klinami; blacha gnie się trwale (więzy długości i zginania z plastycznością). Prędkość prasy od zera.",
-      "kind": "lab",
-      "kit": "DeformKit",
-      "phrases": ["deformacja", "zgniatanie", "blacha", "beczki"],
-      "saved": ["tornado.deformation."],
-      "art": { "bg": ["#2a3038", "#121519"], "svg": "<path d=\"M60 30H140V44H60Z\" fill=\"#7c8388\"/><path d=\"M74 50H126L130 66L120 74L132 84L126 96H74L68 84L80 74L70 66Z\" fill=\"#1f4f8f\"/>" }
-    },
-    {
-      "file": "labs/building.html",
-      "cat": "matter",
-      "name": "Building materials lab",
-      "namePl": "Laboratorium materiałów budowlanych",
-      "doc": "docs/labs/building.md",
-      "desc": "Brick by brick on mortar: solid, perforated, clinker, calcium silicate and reclaimed bricks in four sizes snap to the masonry grid (65 mm in plan, 75 mm courses) and rotate; mortar fills the bed and head joints. Boards of four woods, floors (porcelain, terracotta, oak floorboards, laminate, parquet). Gypsum plaster applied with a trowel, smoothed while workable, sanded when dry, painted with a roller; drying over time and material quantities.",
-      "descPl": "Cegła po cegle na zaprawie: pełna, dziurawka, kratówka, klinkier, silikatowa i rozbiórkowa w czterech formatach przyciągają się do siatki murarskiej (65 mm w planie, warstwy co 75 mm) i obracają; zaprawa wypełnia spoiny wsporne i czołowe. Deski z czterech gatunków drewna, posadzki (gres, terakota, deski dębowe, panele, parkiet). Tynk gipsowy nakładany pacą, wygładzany, póki jest plastyczny, szlifowany suchy, malowany wałkiem; schnięcie w czasie i zużycie materiałów.",
-      "kind": "lab",
-      "kit": "BuildKit",
-      "phrases": ["cegły", "zaprawa", "tynk", "malowanie", "posadzki"],
-      "saved": ["tornado.building."],
-      "art": { "bg": ["#3a2f2a", "#16120f"], "svg": "<path d=\"M40 40H96V56H40ZM100 40H156V56H100ZM70 60H126V76H70ZM40 60H66V76H40ZM130 60H156V76H130ZM40 80H96V96H40ZM100 80H156V96H100Z\" fill=\"#9b4a33\"/><path d=\"M156 40H170V96H156Z\" fill=\"#e9e6de\"/>" }
-    },
-    {
-      "file": "labs/chem-models.html",
-      "cat": "matter",
-      "group": "chemistry",
-      "name": "Chemistry equipment models lab",
-      "namePl": "Laboratorium modeli sprzętu chemicznego",
-      "doc": "docs/labs/chem-models.md",
-      "desc": "Every model from the chemistry lab on its own, with settings: beakers, flasks, test tube, measuring cylinder, burette, funnel, reagent bottles, metals in jars, thermometer, stoppers, Bunsen burner, stand, stirrer, condenser, electrodes, multimeter, power supply; dimensions, data and the model doctor — or all of them on the bench at once.",
-      "descPl": "Każdy model z laboratorium chemicznego osobno, z ustawieniami: zlewki, kolby, probówka, cylinder miarowy, biureta, lejek, butelki z odczynnikami, metale w słoikach, termometr, korki, palnik Bunsena, statyw, mieszadło, chłodnica, elektrody, multimetr, zasilacz; wymiary, dane i doktor modeli — albo wszystkie naraz na stole.",
-      "kind": "lab",
-      "kit": "ChemKit",
-      "phrases": ["modele", "szkło laboratoryjne", "probówka", "zlewka", "kolba", "menzurka", "statyw", "palnik"],
-      "saved": ["tornado.chemmodels."],
-      "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M50 40H70V100H50Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M96 30H108V60L130 100H74L96 60Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M140 100V30M140 50H160\" stroke=\"#8e959b\" stroke-width=\"4\"/>" }
-    },
-    {
-      "file": "labs/chemistry.html",
-      "cat": "matter",
-      "group": "chemistry",
-      "name": "Chemistry lab",
-      "namePl": "Laboratorium chemiczne",
-      "doc": "docs/labs/chemistry.md",
-      "desc": "Glassware on a lab bench (beakers, Erlenmeyer flasks, a measuring cylinder), reagents on the shelves, a Bunsen burner with a tripod and gauze. Pour along a real stream, mix, heat: pH from the charge balance, precipitates from solubility products, gas bubbles, foam, boiling, flame tests; lithium, sodium, potassium, gallium and mercury moved with tweezers or a pipette into tubes, heated, with water or ethanol; elephant toothpaste, a volcano, golden rain.",
-      "descPl": "Szkło na stole laboratoryjnym (zlewki, kolby stożkowe, menzurka), odczynniki na półkach, palnik Bunsena z trójnogiem i siatką. Przelewanie po prawdziwym torze strugi, mieszanie, ogrzewanie: pH z bilansu ładunków, osady z iloczynów rozpuszczalności, bąble gazu, piana, wrzenie, próba płomieniowa; lit, sód, potas, gal i rtęć przekładane pęsetą albo pipetą do probówek, ogrzewane, z wodą albo etanolem; pasta do zębów dla słonia, wulkan, złoty deszcz.",
-      "kind": "lab",
-      "kit": "ChemKit",
-      "phrases": ["chemia", "reakcje", "zlewki", "palnik", "piana", "osady", "sód", "potas", "rtęć", "etanol", "tablica pierwiastków", "wypieranie metali"],
-      "saved": ["tornado.chemistry."],
-      "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#d0402c\"/><circle cx=\"96\" cy=\"78\" r=\"3\" fill=\"#f0d0c0\"/><circle cx=\"106\" cy=\"70\" r=\"2\" fill=\"#f0d0c0\"/>" }
-    },
-    {
-      "file": "labs/chem-play.html",
-      "cat": "matter",
-      "group": "chemistry",
-      "name": "Chemistry lab — play mode",
-      "namePl": "Laboratorium chemiczne — tryb gry",
-      "doc": "docs/labs/chem-play.md",
-      "desc": "The same chemistry lab without side windows — just the game: click any object to see its properties in a corner card, hold and drag to move it with a ghost showing where it will stand, drop a vessel or a reagent bottle onto another vessel to pour, an action ring around the selected object, an icon bar with drawers and a right-click menu.",
-      "descPl": "To samo laboratorium chemiczne bez bocznych okien — sama gra: kliknięcie dowolnego obiektu pokazuje jego właściwości w karcie w rogu, przytrzymanie i przeciąganie przenosi go z duchem pokazującym, gdzie stanie, naczynie albo butelkę z odczynnikiem upuszcza się na inne naczynie, żeby przelać, pierścień czynności wokół zaznaczonego obiektu, pasek ikon z szufladami i menu pod prawym przyciskiem.",
-      "kind": "lab",
-      "kit": "ChemKit",
-      "phrases": ["chemia", "tryb gry", "przeciąganie", "przelewanie", "duch", "nakładka"],
-      "saved": ["tornado.chemistry.play."],
-      "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#5fd0a0\" opacity=\".7\"/><circle cx=\"100\" cy=\"70\" r=\"38\" fill=\"none\" stroke=\"#e0b04a\" stroke-width=\"2\" stroke-dasharray=\"6 8\"/>" }
-    },
-    {
       "file": "labs/forge.html",
       "cat": "matter",
       "name": "Forge",
@@ -995,36 +792,6 @@ window.GameLabCatalog =
       "phrases": ["fajerwerki", "sztuczne ognie", "pokaz", "piwonia", "wierzba", "noc", "sylwester", "fireworks", "night show"],
       "saved": ["tornado.fireworks."],
       "art": { "bg": ["#050a1c", "#1a2747"], "svg": "<g stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M89.2 42.0L110.0 42.0\" stroke=\"#ff5a4a\"/><path d=\"M88.3 46.3L107.6 54.2\" stroke=\"#ff5a4a\"/><path d=\"M85.9 49.9L100.6 64.6\" stroke=\"#ff5a4a\"/><path d=\"M82.3 52.3L90.2 71.6\" stroke=\"#ff5a4a\"/><path d=\"M78.0 53.2L78.0 74.0\" stroke=\"#ff5a4a\"/><path d=\"M73.7 52.3L65.8 71.6\" stroke=\"#ff5a4a\"/><path d=\"M70.1 49.9L55.4 64.6\" stroke=\"#ff5a4a\"/><path d=\"M67.7 46.3L48.4 54.2\" stroke=\"#ff5a4a\"/><path d=\"M66.8 42.0L46.0 42.0\" stroke=\"#ff5a4a\"/><path d=\"M67.7 37.7L48.4 29.8\" stroke=\"#ff5a4a\"/><path d=\"M70.1 34.1L55.4 19.4\" stroke=\"#ff5a4a\"/><path d=\"M73.7 31.7L65.8 12.4\" stroke=\"#ff5a4a\"/><path d=\"M78.0 30.8L78.0 10.0\" stroke=\"#ff5a4a\"/><path d=\"M82.3 31.7L90.2 12.4\" stroke=\"#ff5a4a\"/><path d=\"M85.9 34.1L100.6 19.4\" stroke=\"#ff5a4a\"/><path d=\"M88.3 37.7L107.6 29.8\" stroke=\"#ff5a4a\"/><path d=\"M84.0 42.0L95.0 42.0\" stroke=\"#fff1c9\"/><path d=\"M82.8 45.5L91.8 52.0\" stroke=\"#fff1c9\"/><path d=\"M79.8 47.7L83.3 58.2\" stroke=\"#fff1c9\"/><path d=\"M76.2 47.7L72.7 58.2\" stroke=\"#fff1c9\"/><path d=\"M73.2 45.5L64.2 52.0\" stroke=\"#fff1c9\"/><path d=\"M72.0 42.0L61.0 42.0\" stroke=\"#fff1c9\"/><path d=\"M73.2 38.5L64.2 32.0\" stroke=\"#fff1c9\"/><path d=\"M76.2 36.3L72.7 25.8\" stroke=\"#fff1c9\"/><path d=\"M79.8 36.3L83.3 25.8\" stroke=\"#fff1c9\"/><path d=\"M82.8 38.5L91.8 32.0\" stroke=\"#fff1c9\"/><path d=\"M149.3 34.0L163.0 34.0\" stroke=\"#5fa0ff\"/><path d=\"M148.4 37.7L160.2 44.5\" stroke=\"#5fa0ff\"/><path d=\"M145.7 40.4L152.5 52.2\" stroke=\"#5fa0ff\"/><path d=\"M142.0 41.4L142.0 55.0\" stroke=\"#5fa0ff\"/><path d=\"M138.3 40.4L131.5 52.2\" stroke=\"#5fa0ff\"/><path d=\"M135.6 37.7L123.8 44.5\" stroke=\"#5fa0ff\"/><path d=\"M134.7 34.0L121.0 34.0\" stroke=\"#5fa0ff\"/><path d=\"M135.6 30.3L123.8 23.5\" stroke=\"#5fa0ff\"/><path d=\"M138.3 27.6L131.5 15.8\" stroke=\"#5fa0ff\"/><path d=\"M142.0 26.6L142.0 13.0\" stroke=\"#5fa0ff\"/><path d=\"M145.7 27.6L152.5 15.8\" stroke=\"#5fa0ff\"/><path d=\"M148.4 30.3L160.2 23.5\" stroke=\"#5fa0ff\"/></g><path d=\"M0 96H200V120H0Z\" fill=\"#0d2036\"/><path d=\"M78 94V74M142 94V58\" stroke=\"#ffb454\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><g fill=\"#ff5a4a\" opacity=\".55\"><rect x=\"62\" y=\"101\" width=\"32\" height=\"2\"/><rect x=\"68\" y=\"107\" width=\"20\" height=\"2\"/></g><rect x=\"133\" y=\"102\" width=\"19\" height=\"2\" fill=\"#5fa0ff\" opacity=\".6\"/><path d=\"M88 94H134L128 100H94Z\" fill=\"#c9d2da\"/>" }
-    },
-    {
-      "file": "labs/film-camera.html",
-      "cat": "film",
-      "group": "film",
-      "name": "Film camera",
-      "namePl": "Kamera filmowa",
-      "doc": "docs/labs/film-camera.md",
-      "desc": "A camera as on a film set: a lens with a real focal length, aperture and focus on a film sensor (Super 35, full frame, Super 16, IMAX), a shutter with its angle and frame rate. Every frame is made of subframes — moments within the shutter time and points across the aperture — so motion blur and depth of field come out as in a real camera. Shots from a tripod, a dolly, a crane, a drone, handheld, from a car alongside, from the bonnet and from the driver's eyes of a Polonez on a country road, with a tornado on the horizon.",
-      "descPl": "Kamera jak na planie filmowym: obiektyw z prawdziwą ogniskową, przysłoną i ostrością na sensorze filmowym (Super 35, pełna klatka, Super 16, IMAX), migawka z kątem i liczbą klatek. Każda klatka powstaje z podklatek — chwil z czasu otwarcia migawki i punktów z otworu przysłony — więc rozmycie ruchu i głębia ostrości wychodzą jak w kamerze. Ujęcia ze statywu, wózka, kranu, drona, z ręki, z auta obok, z maski i z oczu kierowcy Poloneza na wiejskiej drodze, z trąbą na horyzoncie.",
-      "kind": "lab",
-      "kit": "LensKit, ShootKit, RigKit, RoadKit",
-      "phrases": ["film", "kamera", "obiektyw", "ogniskowa", "przysłona", "głębia ostrości", "rozmycie ruchu", "migawka", "ujęcie", "dron", "Polonez"],
-      "saved": ["tornado.filmcamera."],
-      "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"0\" y=\"0\" width=\"200\" height=\"30\" fill=\"#000\"/><rect x=\"0\" y=\"110\" width=\"200\" height=\"30\" fill=\"#000\"/><rect x=\"58\" y=\"52\" width=\"62\" height=\"40\" rx=\"6\" fill=\"#3b4350\"/><circle cx=\"74\" cy=\"44\" r=\"12\" fill=\"#5a6372\"/><circle cx=\"102\" cy=\"44\" r=\"12\" fill=\"#5a6372\"/><path d=\"M120 62l24-10v40l-24-10z\" fill=\"#3b4350\"/><circle cx=\"150\" cy=\"72\" r=\"9\" fill=\"#f2b84b\"/><circle cx=\"89\" cy=\"72\" r=\"4\" fill=\"#e04b50\"/>" }
-    },
-    {
-      "file": "labs/film-studio.html",
-      "cat": "film",
-      "group": "film",
-      "name": "Film studio",
-      "namePl": "Studio filmowe",
-      "doc": "docs/labs/film-studio.md",
-      "desc": "Editing a film from film-camera shots on a timeline: shots in order, each with its own rig (tripod, dolly, crane, drone, handheld, car alongside, bonnet, driver's eyes), lens and colour grade; transitions — cut, dissolve, fade from and to black; titles, subtitles, captions and credits; sound tracks (engine, wind, tornado); the whole film saved to MP4. The project is data (JSON) — saved in the browser, to download and load.",
-      "descPl": "Montaż filmu z ujęć kamery filmowej na osi czasu: ujęcia po kolei, każde z własnym urządzeniem (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), obiektywem i korekcją barwną; przejścia — cięcie, przenikanie, z czerni i do czerni; tytuły, napisy dialogowe, podpisy miejsca i napisy końcowe; ścieżki dźwięku (silnik, wiatr, trąba); cały film do MP4. Projekt to dane (JSON) — zapisany w przeglądarce, do pobrania i wczytania.",
-      "kind": "lab",
-      "kit": "EditKit, CompositeKit, ShootKit, RecordKit, SoundtrackKit",
-      "phrases": ["film", "studio", "montaż", "oś czasu", "ujęcie", "przenikanie", "napisy", "korekcja barwna", "MP4"],
-      "saved": ["tornado.filmstudio."],
-      "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"20\" y=\"24\" width=\"160\" height=\"56\" rx=\"4\" fill=\"#3b4350\"/><rect x=\"20\" y=\"92\" width=\"44\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"66\" y=\"92\" width=\"34\" height=\"20\" rx=\"3\" fill=\"#ff6b6b\"/><rect x=\"102\" y=\"92\" width=\"50\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"154\" y=\"92\" width=\"26\" height=\"20\" rx=\"3\" fill=\"#5a6372\"/><rect x=\"40\" y=\"118\" width=\"40\" height=\"8\" rx=\"2\" fill=\"#f2b84b\"/><rect x=\"110\" y=\"86\" width=\"2\" height=\"44\" fill=\"#ff6b6b\"/><text x=\"100\" y=\"58\" font-size=\"14\" fill=\"#eef2f6\" text-anchor=\"middle\" font-family=\"sans-serif\">ŁOWCY BURZ</text>" }
     },
     {
       "file": "pokazy/miod-i-sruby/index.html",
@@ -1056,38 +823,9 @@ window.GameLabCatalog =
         ],
         "svg": "<circle cx=\"68\" cy=\"56\" r=\"26\" fill=\"#ffd257\"/><path d=\"M50 48H86M46 62H90\" stroke=\"#3a1a0a\" stroke-width=\"6\"/><circle cx=\"60\" cy=\"40\" r=\"4\" fill=\"#3a1a0a\"/><circle cx=\"76\" cy=\"40\" r=\"4\" fill=\"#3a1a0a\"/><rect x=\"112\" y=\"32\" width=\"46\" height=\"46\" rx=\"8\" fill=\"#cfd6da\"/><circle cx=\"126\" cy=\"50\" r=\"6\" fill=\"#1f5a70\"/><circle cx=\"145\" cy=\"50\" r=\"6\" fill=\"#1f5a70\"/><path d=\"M124 66H147M135 32V20\" stroke=\"#5a656c\" stroke-width=\"4\"/><circle cx=\"135\" cy=\"17\" r=\"5\" fill=\"#d9541a\"/>"
       }
-    },
-    {
-      "file": "labs/speech.html",
-      "cat": "ui",
-      "group": "sound",
-      "name": "Speech lab",
-      "namePl": "Laboratorium mowy",
-      "doc": "docs/labs/speech.md",
-      "desc": "Polish speech computed from scratch in the browser, without recordings: pronunciation from rules (soft consonants, nasal vowels depending on the next sound, voicing assimilation, final devoicing, stress on the penultimate syllable with exceptions, numbers and abbreviations), durations and sentence melody (statement, question, comma), a formant synthesizer with an LF glottal source; spectrogram with formant tracks, pitch, phones and words on the time axis, IPA and SAMPA transcription, voice settings and presets, WAV.",
-      "descPl": "Polska mowa liczona od zera w przeglądarce, bez nagrań: wymowa z reguł (zmiękczenia, samogłoski nosowe zależne od następnej głoski, upodobnienia dźwięczności, ubezdźwięcznienie wygłosu, akcent na przedostatniej sylabie z wyjątkami, liczby i skróty), długości i melodia zdania (oznajmienie, pytanie, przecinek), syntezator formantowy ze źródłem krtaniowym LF; spektrogram z torami formantów, ton, głoski i wyrazy na osi czasu, transkrypcja IPA i SAMPA, ustawienia i rodzaje głosu, WAV.",
-      "kind": "lab",
-      "kit": "SpeechKit",
-      "phrases": ["mowa", "głos", "synteza mowy", "wymowa", "fonetyka", "IPA", "formanty", "spektrogram", "akcent", "intonacja", "TTS"],
-      "saved": ["tornado.speech."],
-      "art": { "bg": ["#221f38", "#0c0b14"], "svg": "<path d=\"M30 70h10l6-24 8 48 8-60 8 70 8-52 8 30 8-14 8 6h50\" fill=\"none\" stroke=\"#9a8cff\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"100\" width=\"140\" height=\"4\" fill=\"#e0b04a\" opacity=\".7\"/>" }
     }
   ],
   "tools": [
-    {
-      "file": "tools/player.html",
-      "cat": "film",
-      "name": "Film player",
-      "namePl": "Player filmów",
-      "doc": "docs/tools/player.md",
-      "desc": "Plays MP4 recordings from the film studio (they land in the gallery on their own) and files from disk, and film-studio projects live in 3D with the same engine as the studio, with sound computed before playback. Gallery of recordings, examples, the studio's project and loaded JSON files; full screen, frame by frame, speed.",
-      "descPl": "Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D tym samym silnikiem co studio, z dźwiękiem policzonym przed startem. Galeria nagrań, przykładów, projektu ze studia i wczytanych plików JSON; pełny ekran, klatka po klatce, tempo.",
-      "kind": "tool",
-      "kit": "FilmLibrary, silnik filmu",
-      "phrases": ["film", "player", "odtwarzacz", "MP4", "galeria"],
-      "saved": ["tornado.player."],
-      "art": { "bg": ["#1d2430", "#08090c"], "svg": "<rect x=\"30\" y=\"30\" width=\"140\" height=\"62\" rx=\"6\" fill=\"#3b4350\"/><path d=\"M90 46l24 15-24 15z\" fill=\"#ff6b6b\"/><rect x=\"30\" y=\"104\" width=\"140\" height=\"4\" rx=\"2\" fill=\"#5a6372\"/><rect x=\"30\" y=\"104\" width=\"62\" height=\"4\" rx=\"2\" fill=\"#ff6b6b\"/>" }
-    }
   ],
-  "phraseEn": { "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "zniszczenia": "destruction", "budynki": "buildings", "pękanie": "fracture", "gruz": "rubble", "ulice": "streets", "chodniki": "sidewalks", "drogi": "roads", "skrzyżowania": "crossings", "deformacja": "deformation", "zgniatanie": "crushing", "blacha": "sheet metal", "beczki": "drums", "mechanika": "mechanics", "zębatki": "gears", "przekładnie": "gearboxes", "łańcuch": "chain", "pas": "belt", "sprzęgła": "couplings", "cegły": "bricks", "zaprawa": "mortar", "tynk": "plaster", "malowanie": "painting", "posadzki": "floors", "chemia": "chemistry", "reakcje": "reactions", "zlewki": "beakers", "maszyna krocząca": "walking machine", "kalkulator mechaniczny": "mechanical calculator", "przeniesienie": "carry", "zapadka": "pawl", "wiatr": "wind", "bryły sztywne": "rigid bodies", "palnik": "burner", "piana": "foam", "osady": "precipitates", "film": "film", "kamera": "camera", "obiektyw": "lens", "ogniskowa": "focal length", "przysłona": "aperture", "głębia ostrości": "depth of field", "rozmycie ruchu": "motion blur", "migawka": "shutter", "ujęcie": "shot", "dron": "drone", "Polonez": "Polonez", "studio": "studio", "montaż": "editing", "oś czasu": "timeline", "przenikanie": "dissolve", "napisy": "titles", "korekcja barwna": "colour grading", "MP4": "MP4", "player": "player", "odtwarzacz": "player", "galeria": "gallery", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "fenologia": "phenology", "botanika": "botany", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "rośliny": "plants", "mowa": "speech", "głos": "voice", "synteza mowy": "speech synthesis", "wymowa": "pronunciation", "fonetyka": "phonetics", "IPA": "IPA", "formanty": "formants", "spektrogram": "spectrogram", "akcent": "stress", "intonacja": "intonation", "TTS": "TTS", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon" }
+  "phraseEn": { "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon" }
 }/*END*/;

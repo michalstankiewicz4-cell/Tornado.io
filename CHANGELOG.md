@@ -1,5 +1,13 @@
 # Zmiany
 
+## 0.145.0 — 2026-12-26
+- Skasowane laboratoria, które są już w GameLaboratory (prośba właściciela): mechanika, chemia z trybem gry i modelami sprzętu, kamera i studio
+  filmowe, mowa, biologia, genetyka roślin, zniszczenia, deformacja, materiały budowlane, ulice, skały, cięcie kamienia, Strandbeest, Pascaline
+  i player filmów. Zniknęły też z globu, widoku „UI” i menu. Kod: ostatni raz w commicie `5ed4bbd`.
+- Skasowane nieużywane kopie z GameLaboratory: słowniki stron, których tu nie ma, SkinKit, `quad.js`, `strider.js`, dwa kroje pisma.
+- Film „Łowcy burz” przeniesiony do GameLaboratory (`assets/films/lowcy-burz.mp4`).
+- Przycisk „Laboratorium” w grze prowadzi do laboratorium miasta w GameLaboratory (tryb zniszczeń).
+
 ## 0.144.1 — 2026-12-26
 - „Nasz dąb z upiększeniami” i „Nasz gołąb z upiększeniami” nie otwierały się w Chrome na Windows (karta NVIDIA): przy pierwszym rysowaniu pyłu
   karta zrywała WebGL, a konsola pokazywała przypadkowy błąd shadera. Pył i śnieg (`js/render/nature/air.js`) czytały mapę cieni w shaderze

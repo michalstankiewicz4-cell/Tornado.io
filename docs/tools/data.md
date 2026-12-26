@@ -1,10 +1,9 @@
-# Skrypty budujące dane (`tools/atoms/`, `tools/earth/`, `tools/war/`)
+# Skrypty budujące dane (`tools/earth/`, `tools/war/`)
 
 Uruchamia się je tylko wtedy, gdy trzeba odtworzyć lub zmienić dane. Strony czytają gotowe pliki z repozytorium.
 
 | Skrypt | Wynik | Źródła |
 |---|---|---|
-| `tools/atoms/build-elements-chem.mjs <json>` | `js/models/atoms/elements-chem.js` | Periodic-Table-JSON (CC BY-SA 3.0), część wartości z tablic wpisana w skrypcie |
 | `tools/earth/build-earth.py <obrazy three-globe> <world-atlas>` | `assets/earth/`: barwy, wysokość, światła nocy, brzegi przy wyrzutniach | NASA Blue Marble i Black Marble, Natural Earth (domena publiczna) |
 | `tools/war/build-europe.py <katalog geojson>` | `assets/war/europe.json`: regiony, stolice, drogi, kolej | Natural Earth 1:10m (domena publiczna) |
 | `tools/war/build-height.py <elev-4320.png> <urban_areas.geojson>` | `assets/war/height.png`, `land.png` | NOAA ETOPO1 (domena publiczna), siatka z linad3d/contourlines (MIT) |

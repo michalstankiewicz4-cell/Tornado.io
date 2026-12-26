@@ -532,7 +532,7 @@ Dopasowanie:
 - róża: liczby `basal.lam`, `q`, `life` z pomiarów, gdy się znajdą;
 - okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają.
 
-Wspólne DNA roślin (mieszanie cech gatunków) — zrobione jako osobne laboratorium genetyczne: `docs/labs/genetics.md`.
+Wspólne DNA roślin (mieszanie cech gatunków) — zrobione jako osobne laboratorium genetyczne (GameLaboratory, `docs/labs/genetics.md`).
 
 Lista pomysłów do zrobienia (z grzybami): `TODO.md`.
 

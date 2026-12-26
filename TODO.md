@@ -3,7 +3,7 @@
 Lista pomysłów do zrobienia później, czyli propozycji z rozmów, które właściciel kazał zapisać (2026-12-16).
 Zrobione rzeczy przenosi się do `CHANGELOG.md` i opisów laboratoriów. Kto zgłosił, napisane przy pomyśle.
 
-## Laboratorium biologiczne (`labs/biology.html`, opis `docs/labs/biology.md`)
+## Laboratorium biologiczne (od 2026-12-26 tylko w GameLaboratory: `labs/biology.html`; GrowKit opisuje też `docs/labs/biology.md`)
 
 Nowe rośliny i części:
 - **Grzyby** (pomysł właściciela, 2026-12-16). Najpierw research: grzybnia w glebie, owocniki (kapelusz, blaszki albo
@@ -32,7 +32,7 @@ Dopasowanie:
 - Okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają. Wyszarzyć je albo dać własne ustawienia,
   np. liczbę pędów.
 
-## Laboratorium genetyczne (`labs/genetics.html`, opis `docs/labs/genetics.md`)
+## Laboratorium genetyczne (od 2026-12-26 tylko w GameLaboratory: `labs/genetics.html`)
 
 - Krzyżowanie dwóch roślin: każdy gen losowo od jednego z rodziców.
 - Mutacja jednego genu.
@@ -88,7 +88,7 @@ Zrobione: sześć krajów, wojna toczy się sama. Dalej, według prośby właśc
 
 W tej kolejności:
 
-1. **Mieszanie genów zwierząt** — zrobione 2026-12-22 (`labs/animal-genetics.html`), podobnie jak mieszanie genów roślin w `labs/genetics.html`. Gatunki są już danymi
+1. **Mieszanie genów zwierząt** — zrobione 2026-12-22 (`labs/animal-genetics.html`), podobnie jak mieszanie genów roślin (laboratorium genetyczne w GameLaboratory). Gatunki są już danymi
    (`js/models/life/creatures/`): chomik, wiewiórka, gołąb, kura, kaczka, zwinka, padalec, żaba trawna, rzekotka,
    kameleon.
 2. **Mieszanie genów roślin i zwierząt** — dopiero po punkcie 1.

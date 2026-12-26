@@ -23,7 +23,6 @@ same in both themes.
 | `fonts.css` | the self-hosted fonts (`fonts/`, latin + latin-ext) |
 | `base.css` | thin scroll bars without arrow buttons, everywhere |
 | `controls.css` | what is inside a window (`.labWin`) or any `.labUi`: buttons (`.tBtn`, `.btn`, `.btns button`), sliders (the accent up to `--fill`), check boxes, radio buttons, drop-downs, fields, headings |
-| `space.css` | the page and panels of the labs from Space (`#hud`, `#opt`, `.hudPanel`, rows, sliders' labels) |
 | `sea.css` | the page and panels of the labs from Battle (`.panel`, rows, the doctor's lists) |
 
 ## shell/
@@ -54,7 +53,7 @@ same in both themes.
 
 ```html
 <link rel="stylesheet" href="../ui/ui.css">
-<link rel="stylesheet" href="../ui/style/space.css">   <!-- or sea.css -->
+<link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/pages/<lab>.css">   <!-- if the lab has its own rules -->
 …
 <body>

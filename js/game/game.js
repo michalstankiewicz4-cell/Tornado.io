@@ -171,7 +171,7 @@ addEventListener('blur', () => keys.clear());
 function togglePause() { paused = !paused; $('pauseBtn').classList.toggle('on', paused); status(paused ? 'Pauza' : ''); }
 $('pauseBtn').onclick = togglePause;
 $('newGame').onclick = () => location.reload();
-$('labLink').onclick = () => { location.href = 'labs/destruction.html'; };
+$('labLink').onclick = () => { location.href = 'https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/city.html'; };
 const cam = { yaw: Math.PI / 2, dist: 1 };   // kamera patrzy na wschód, wzdłuż drogi
 const cv = renderer.domElement, ndc = new THREE.Vector2(0, -0.2), ray = new THREE.Raycaster();
 let rdrag = null;

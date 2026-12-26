@@ -11,23 +11,14 @@ niżej (przeniesione do GL) i nowe sprawdzenia `dangling`, `uvstretch`, `uvsmear
 - `facing` zaczyna promienie najwyżej 1 cm od ściany (było 0,2 % modelu — na 40-metrowej ulicy 8 cm, więcej niż
   krawężnik).
 
-Modele: `tools/doctor/sources.js` — StreetKit (wszystkie przekroje, skrzyżowania, sygnalizatory, latarnie, znaki, słupki,
-barierki, ekrany, pikietaż, parkingi, wiadukty, tunele, rampa, kładki, przejście podziemne) i HouseKit (każda część
-budynku jako osobna siatka, jak w DestructKit przed zniszczeniem).
-
-Użycie: `python3 tools/doctor.py` (wszystkie), `python3 tools/doctor.py streets/` (wybrane); kod wyjścia 1 przy błędzie.
-Modeli nie poprawiamy ręcznie pod doktora — poprawka idzie do budującego kodu (StreetKit, HouseKit), ogólnie.
+Użycie: `python3 tools/doctor.py` (wszystkie), `python3 tools/doctor.py houses/` (wybrane); kod wyjścia 1 przy błędzie.
+Modeli nie poprawiamy ręcznie pod doktora — poprawka idzie do budującego kodu (np. HouseKit), ogólnie.
 
 ## Modele Tornado.io w doktorze
 
-`tools/doctor/sources.js`: ulice (`streets/…`), budynki HouseKit (`houses/…`), przedmioty laboratorium mechaniki
-(`mech/…` — z katalogu `js/labs/mechanics/items.js`, ustawienia domyślne i warianty skrajne z `MECH_VARIANTS`) i beczka
-z laboratorium deformacji (`deform/…`) oraz cały sprzęt laboratorium chemicznego (`chem/…` — z katalogu
-`js/labs/chem-models/catalog.js`, ustawienia domyślne i każdy wariant pól wyboru do 12 wartości; ten sam katalog
-pokazuje laboratorium modeli `labs/chem-models.html`, które ma przycisk badania doktorem). Przedmioty w skali milimetrów mają `planeEps: 0.0002` (domyślne 0,01 m jest dla
-ulic i budynków). Uruchomienie dla jednej rodziny: `python3 tools/doctor.py mech/`.
-Przecięty agat (`rocks/…` — każda odmiana z `js/models/rocks/agate.js`, dwa kamienie, szczegóły 1 i 0,6); laboratorium
-skał i minerałów ma przycisk badania doktorem.
+`tools/doctor/sources.js`: budynki HouseKit (`houses/…`, każda część jako osobna siatka) i beczka JunkKit (`deform/…`). Ulice, przedmioty
+mechaniki, sprzęt chemiczny, agaty, Strandbeest i Pascaline bada doktor GameLaboratory (skasowane stąd 2026-12-26).
+Przedmioty w skali milimetrów mają `planeEps: 0.0002` (domyślne 0,01 m jest dla budynków).
 Dąb GrowKit z laboratorium biologicznego (`plants/…`): dwa osobniki (ziarna 1 i 7) na etapach 1, 5, 12, 20 i 40 lat,
 lato (z liśćmi) i zima (bez), oraz dąb 7 po cięciach w 12. roku oglądany w 14. (odrosty, kikut). Pozostałe gatunki:
 - lagerstremia (`plants/crape-…`, 11 modeli, w tym ogłowiona);
@@ -38,7 +29,7 @@ lato (z liśćmi) i zima (bez), oraz dąb 7 po cięciach w 12. roku oglądany w 
 
 Razem 50 modeli. Kora to siatka widoku przycięta do tego, co jest rysowane. Liście, kwiaty z części (`kwiaty`)
 i kwiatostany są kopiami (InstancedMesh); kotki i kolce doktor pomija. `python3 tools/doctor.py plants/`.
-Piła do kamienia na mokro (`workshop/stone-saw`), imadło (`workshop/saw-vise-…`) i dłoń z przegubami w ułożeniach z `POSES`
+Piła do kamienia na mokro (`workshop/stone-saw`) i dłoń z przegubami w ułożeniach z `POSES`
 (`human/fps-hand-…`) — skóra na kościach (SkinnedMesh) „upieczona” w ułożeniu (`bakeHand`), bo SkinnedMesh doktor pomija.
 
 ## Zwierzęta (`life/…`)
@@ -93,7 +84,7 @@ Pary części (popychacze, drążki, dźwigienki) dają ostrzeżenie `floating`,
 ## Włosy i inne kształty z shadera (do przeniesienia do GameLaboratory)
 
 - `userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników
-  w „floating” — dla siatek, których kształt powstaje w shaderze (włosy SkinKit: jedna wstęga, nasady w atrybutach,
+  w „floating” — dla siatek, których kształt powstaje w shaderze (np. włosy: jedna wstęga, nasady w atrybutach,
   macierze kopii jednakowe).
 - `floating`: `find` w zbiorach rozłącznych pętlą ze skracaniem ścieżki zamiast rekurencji — tysiące kopii o tym samym
   pudełku przepełniały stos (agat w futrze, `rocks/agate-tigereye-…`).

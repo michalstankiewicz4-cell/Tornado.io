@@ -321,8 +321,8 @@ function tools() {
   // an item of a group under the pointer lights up the whole group, with a dot at each
   const light = (g, on) => d.forEach((x) => { if (x.dataset && x.dataset.group === g) x.classList.toggle("lmGrpOn", on); });
   d.forEach((x) => { if (x.dataset && x.dataset.group) { x.addEventListener("mouseenter", () => light(x.dataset.group, true)); x.addEventListener("mouseleave", () => light(x.dataset.group, false)); } });
-  d.push(el("div", "lmSep"), el("div", "lmLabel", t("Tools", "Narzędzia")));
-  TOOLS.filter((x) => x.kind !== "wiki" && x.kind !== "blog").forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));   // the wiki and the blog are in Help
+  const tl = TOOLS.filter((x) => x.kind !== "wiki" && x.kind !== "blog"); if (tl.length) d.push(el("div", "lmSep"), el("div", "lmLabel", t("Tools", "Narzędzia")));
+  tl.forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));   // the wiki and the blog are in Help
   return d;
 }
 function help() {

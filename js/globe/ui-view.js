@@ -15,6 +15,7 @@ const phrase = (w) => (PL ? w : PHRASE_EN[w] || w);
 const STATUS = { tool: tr("Tool", "Narzędzie") };
 const catName = (id) => { const c = (CAT.cats || {})[id]; return c ? (PL ? c.namePl : c.name) : ""; };
 const LABS = window.LabMenu.ITEMS.LABS.filter((l) => !l.page || l.art), TOOLS = window.LabMenu.ITEMS.TOOLS.filter((t) => t.kind !== "blog" && t.kind !== "wiki");   // another page of a lab gets a tile when it has its own picture; the wiki and the blog: no tile (Help menu, the blog's round icon)
+if (!TOOLS.length) { document.getElementById("nTools").closest(".stat").remove(); document.querySelector('#uiNav a[href="#toolsSec"]').remove(); }   // bez narzędzi w katalogu nie ma do czego prowadzić
 // ---------- the tiles' tip: a card beside the tile under the pointer (or in focus) with what the square tile leaves out ----------
 const TIPS = new WeakMap();
 const tipEl = document.createElement("div"); tipEl.className = "tileTip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl);
@@ -366,7 +367,7 @@ document.addEventListener("keydown", (e) => {
   g.focus();
 });
 document.getElementById("nLabs").textContent = LABS.length;
-document.getElementById("nTools").textContent = TOOLS.length;
+if (TOOLS.length) document.getElementById("nTools").textContent = TOOLS.length;
 document.getElementById("labsVer").textContent = "v" + window.LabMenu.APP_VERSION;
 
 /** po powrocie do tego widoku: to samo słowo w wyszukiwarce, świeże liczniki */

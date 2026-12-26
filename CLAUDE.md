@@ -5,7 +5,7 @@
 - Po każdym zadaniu: commit i push na `main` (jedyna gałąź; GitHub Pages wdraża ją sam — `.github/workflows/static.yml`).
 - Mapa dokumentacji: `docs/README.md`. Nowe laboratorium albo kit = dokument w `docs/` i wiersz w tej mapie.
 - Pomysły na później (propozycje, które właściciel kazał zapisać): `TODO.md`.
-- Kopiowanie do GameLaboratory (właściciel, 2026-12-18: kopiujemy, nie przenosimy): plan w GameLaboratory `docs/guides/poligon.md`,
+- Kopiowanie do GameLaboratory (właściciel, 2026-12-18: kopiujemy; skopiowane laboratoria kazał skasować stąd 2026-12-26): plan w GameLaboratory `docs/guides/poligon.md`,
   stan plików — jego narzędzie `tools/poligon.mjs`; tu tylko odnośnik `docs/do-przeniesienia.md`. Przy kopiowaniu
   z GameLaboratory tutaj najpierw commit samej kopii („Kopia z GameLaboratory <commit>”), potem zmiany.
 
@@ -30,78 +30,12 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   opis `docs/tools/doctor.md` — z ulepszeniami do przeniesienia z powrotem).
 - Poprawki, które sesja z GameLaboratory wprowadziła w kodzie Tornado.io (co, gdzie, dlaczego): `docs/gamelaboratory-fixes.md`
   — przeczytać przed zmianą plików, które tam są wymienione.
-- Nowe: DestructKit (`js/destruct/`), HouseKit (`js/models/houses/`), scena (`js/core/stage.js`), grunt i przedmioty
-  (`js/world/`), gra (`js/game/`), laboratorium zniszczeń (`labs/destruction.html`, `js/labs/destruction/`),
-  ulice StreetKit (`js/models/streets/`) i laboratorium ulic (`labs/streets.html`) — próbki, w grze jeszcze nieużyte;
-  DeformKit (`js/deform/` — deformacja blachy podpinana do zwykłego modelu) i laboratorium deformacji
-  (`labs/deformation.html`) — do przeniesienia do GameLaboratory; MechKit (`js/models/mech/` — elementy mechaniczne),
-  napęd z portami (`js/behaviors/mech/drive.js`) i laboratorium mechaniki (`labs/mechanics.html`).
-- Strandbeest (2026-12-07): maszyna krocząca Jansena napędzana wiatrem — model `js/models/mech/linkage/`, bryły sztywne
-  XPBD `js/behaviors/mech/rigid.js` (sworznie, hitboksy z tarciem o grunt), wiatr `js/behaviors/mech/strandbeest.js`,
-  laboratorium `labs/strandbeest.html` (opis `docs/labs/strandbeest.md`). Ruch tylko z sił i więzów — bez ustawiania
-  kątów i bez wyliczania kroku z geometrii.
-- Pierwiastki w laboratorium chemicznym (2026-12-07): Li, Na, K, Ga, Hg — model `js/behaviors/chem/metals.js`
-  (dane z AtomKit `js/models/atoms/`, kopia z GameLaboratory), obraz `js/render/chem/metal-pieces.js`, etanol jako
-  drugi rozpuszczalnik w `chem.js`, okno Pierwiastki w `labs/chemistry.html` (opis `docs/labs/chemistry.md`).
-- Chemia z danych i reguł (2026-12-07): baza substancji `js/behaviors/chem/substances.js` (ΔfH, ΔfG, S°, Ksp — z niej
-  ciepła reakcji i stałe równowagi), właściwości pierwiastków `js/models/atoms/elements-chem.js` (generator
-  `tools/atoms/build-elements-chem.mjs`) i `props.js`, tablica pierwiastków w laboratorium chemicznym. Nowe reakcje
-  dopisuje się jako klasę (reguła + dane), nie jako parę substancji; liczby z tablic, nie dobierane do efektu.
-- Warstwy cieczy i skraplanie (2026-12-09): ciecze niemieszające się z wodą `ORG` w `chem.js` (warstwy nad i pod wodą,
-  zmydlanie `SAPONIFY`), metal w stosie warstw (`metals.js`), skraplanie pary wodnej `js/behaviors/chem/condense.js`.
-- Tryb gry laboratorium chemicznego (2026-12-09): `labs/chem-play.html` — to samo laboratorium bez bocznych okien,
-  nakładka `js/labs/chemistry/play.js` (zaznaczanie, duch przy przenoszeniu, przelewanie przeciąganiem, pierścień
-  czynności, szuflady, menu PPM), wygląd `ui/pages/chem-play.css`, opis `docs/labs/chem-play.md`.
-- Lampa UV, warunki pracowni, mikroskop (2026-12-09): fluorescencja `js/behaviors/chem/fluo.js`, temperatura
-  i ciśnienie `js/behaviors/chem/env.js` (zamarzanie i termostat w `chem.js`/`chemistry.js`), mikroskop z pipetą
-  i szkiełkiem `js/labs/chemistry/scope.js`, pokrój kryształów `js/behaviors/chem/crystals.js`.
-- Laboratorium chemiczne — wydajność (2026-12-09): butelki na półkach bez kroku chemii w spoczynku (`v.calm`), szkło
-  z półek jako instancje (`shelfGlass`, oryginały na warstwie 1 dla promienia wybierania), nieruchome meble scalone
-  (`js/render/merge-static.js`, części ruchome oznaczać `userData.moves`), cienie tylko po zmianie (`shadowWatch`),
-  bąble w shaderze; nowy duży sprzęt — sprawdzić, czy nie psuje tych założeń (np. rzuca cień i rusza się bez zmiany
-  macierzy).
-- Laboratorium modeli sprzętu chemicznego (2026-12-07): `labs/chem-models.html`, katalog `js/labs/chem-models/catalog.js`
-  (każdy model ChemKit z ustawieniami; ten sam katalog czyta doktor modeli — nowy model chemiczny dopisuje się tam).
-- Pascaline (2026-12-07): kalkulator Pascala (3 kolumny) — model `js/models/mech/pascaline/`, maszyna w świecie brył
-  `js/behaviors/mech/pascaline.js` (rysik w ręce, ręka skryptowa), laboratorium `labs/pascaline.html` (opis
-  `docs/labs/pascaline.md`). `rigid.js` ma styk kapsuł między bryłami, sprężyny w sworzniach i uchwyt punktu.
-- Skały i minerały (2026-12-14): przecięty agat AgateKit `js/models/rocks/agate.js` (pasma z odległości od ściany
-  pustki, geody z kwarcem i ametystem; prawdziwa geometria połówki, bez płaszczyzn przycinania — pod doktora),
-  laboratorium `labs/rocks.html` (opis `docs/labs/rocks.md`), doktor `python3 tools/doctor.py rocks/`.
-- Cięcie kamienia (2026-12-14): scena z widoku pierwszej osoby `labs/stone-cut.html` (`js/labs/stone-cut/`, opis
-  `docs/labs/stone-cut.md`) — piła do kamienia na mokro `js/models/workshop/stone-saw.js`, imadło `saw-vise.js`, dłonie z przegubami i IK
-  `js/models/human/fps-hands.js` (proporcje z LifeKit GameLaboratory), woda LiquidKit `js/render/fluid/liquid.js`
-  i `js/core/units.js` (kopie z GameLaboratory); doktor `workshop/`, `human/`. Dźwięk: SfxKit i mikser z GameLaboratory
-  (`js/audio/`) z nowym dźwiękiem `stonesaw` — do przeniesienia z powrotem.
-- Kamera filmowa (2026-12-14, początek studia filmowego — plan: film „Łowcy burz”): `labs/film-camera.html`
-  (`js/labs/film-camera/`, opis `docs/labs/film-camera.md`) — obiektyw i migawka z optyki (LensKit
-  `js/render/film/lens.js`), klatka z podklatek: rozmycie ruchu i głębia ostrości (ShootKit `js/render/film/shoot.js`),
-  ujęcia jako funkcje czasu bez pamięci (RigKit `js/render/film/rigs.js` — nowe ujęcie dopisuje się tam); Polonez
-  z GameLaboratory (kopia RoadKit `js/models/road/`). Wszystko, co się rusza w kadrze, ustawiać z czasu (podklatki
-  pytają o dowolną chwilę w czasie otwarcia migawki), nie przyrostami z klatki na klatkę. Zapis do MP4: RecordKit
-  `js/render/film/record.js` (WebCodecs, mp4-muxer w `vendor/mp4-muxer/`), dźwięk offline SoundtrackKit
-  `js/render/film/sound.js` (SfxKit `loopInto` — do przeniesienia z powrotem).
-- Studio filmowe (2026-12-14): `labs/film-studio.html` (`js/labs/film-studio/`, opis `docs/labs/film-studio.md`) —
-  montaż jako dane (EditKit `js/render/film/edit.js`: projekt JSON, `normalizeProject`, `layout`, `at`, napisy),
-  złożenie klatki (CompositeKit `js/render/film/composite.js`: korekcja, przenikanie, czerń, napisy), plan zdjęciowy
-  wspólny z kamerą (`js/labs/film-camera/set.js`). Nowe pole projektu — w `normalizeProject` (tylko poprawne wartości).
-  Animacja: klatki kluczowe AnimKit `js/render/film/anim.js` (ujęcie: `shot.anim`, akcja: `world.speedKeys`,
-  `tornadoKeys`), ścieżki PathKit `js/render/film/path.js`, kierowca `set.drive` (droga z całki prędkości, skręt
-  z krzywizny trasy) — wszystko z czasu, bez pamięci między klatkami. Obsada (`js/labs/film-camera/cast.js`: ludzie
-  LifeKit z GameLaboratory w fotelach, IK rąk na kierownicy, wsiadanie) i dialog (kwestie w czasie akcji; VoiceKit
-  `planBabble` — jeden plan dla głosu i ust, LipsyncKit `js/render/film/lipsync.js`). Kopie z GameLaboratory: LifeKit,
-  `js/models/human/`, VoiceKit (z `planBabble` — do przeniesienia z powrotem). Silnik filmu `js/labs/film-studio/engine.js`
-  (wspólny ze playerem `tools/player.html`, opis `docs/tools/player.md`), narzędzia AI: scenariusz ScriptKit
-  `js/render/film/script.js`, samokadrowanie, storyboard i lekarz filmu `js/labs/film-studio/tools.js`, dziennik
-  poleceń w studiu; galeria nagrań FilmLibrary `js/render/film/library.js` (IndexedDB).
-- Laboratorium mowy (2026-12-14): `labs/speech.html` (`js/labs/speech/`, opis `docs/labs/speech.md`) — SpeechKit
-  `js/audio/speech/` (wymowa z reguł `g2p.js`, prozodia `prosody.js`, syntezator formantowy LF `synth.js`, głoski
-  `phones.js`). Kod własny z opisów fonetyki — nie kopiować cudzych syntezatorów (eSpeak NG itp.). Nowa kategoria
-  laboratoriów „sound” (kropka w `ui/shell/menubar.css` — do przeniesienia). Studio mówi kwestie SpeechKit
-  (`js/labs/film-camera/set.js` → `script`), film „Łowcy burz” to przykład `SAMPLE_FILM` w `edit.js`; trąba z kluczy
-  miejsca (`set.tornadoPath`, `tornadoPos`). W `js/envs/sky/tornado.js` poprawione: kolor lejka nad lądem w sRGB i dół
-  lejka przy gruncie — do przeniesienia do GameLaboratory.
-- Laboratorium biologiczne (2026-12-16): `labs/biology.html` (`js/labs/biology/`, opis i analiza `docs/labs/biology.md`) —
+- Nowe: DestructKit (`js/destruct/`), HouseKit (`js/models/houses/`), scena (`js/core/stage.js`), grunt i przedmioty (`js/world/`), gra (`js/game/`).
+- **Skasowane 2026-12-26, bo są w GameLaboratory** (właściciel): laboratoria mechaniki, chemii (z trybem gry i modelami sprzętu), kamery i studia
+  filmowego, mowy, biologii, genetyki roślin, zniszczeń, deformacji, materiałów budowlanych, ulic, skał, cięcia kamienia, Strandbeest, Pascaline
+  i player filmów, razem z częściami tylko dla nich. Ostatni commit z nimi: `5ed4bbd`. Zostały wspólne części: GrowKit i `js/labs/biology/`
+  (nasz dąb), DestructKit i HouseKit (gra), `mechkit.js` i `fasteners.js` (silnik), `stone-saw.js` i `fps-hands.js` (kuźnia, terrarium).
+- GrowKit (2026-12-16; laboratorium biologiczne jest w GameLaboratory, tu `js/labs/biology/` prowadzi nasz dąb; opis i analiza `docs/labs/biology.md`) —
   GrowKit `js/models/plants/growkit/` (wzrost drzewa: model samoorganizujący się, reguła Leonarda, fenologia; kora
   i liście liczone kodem). Kształt drzewa wynika z symulacji — nie poprawiać go ręcznie, tylko parametrami gatunku
   (`species.js`) albo regułami modelu. Kopia z GameLaboratory: `js/render/translucency.js`.
@@ -125,10 +59,6 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   `docs/labs/oak-beauty.md`. Upiększenia tylko dokładają się z zewnątrz do gotowych materiałów (`js/render/nature/`, łąka `js/world/meadow.js`,
   spis i przełączniki `js/labs/biology/beauty.js` → `PARTS`); każde da się wyłączyć, a wszystkie wyłączone = widok biologii. Drzewa nie zmieniają.
   Nowe upiększenie = wpis w `PARTS` i osobny plik. `mesh.js` `{ fine: true }` tylko tu — biologia i genetyka bez zmian.
-- Laboratorium genetyczne (2026-12-16): `labs/genetics.html` — ta sama strona co biologia (`biology.js`, tryb
-  `data-mode="genetics"`), DNA `js/models/plants/growkit/dna.js` (geny = allele gatunków, `fromDNA` składa gatunek),
-  opis `docs/labs/genetics.md`. Nic spoza repertuaru: gen bierze pola dawcy bez zmian, bez wartości pośrednich.
-  Nowy gatunek w `species.js` — dopisać literę w `CODE` i sprawdzić allele genów (`GENES`).
 - Kuźnia (2026-12-21): `labs/forge.html` (`js/labs/forge/forge.js`, opis i źródła `docs/labs/forge.md`) — ForgeKit:
   stal z pierwiastków `js/behaviors/forge/steel.js` (wzory z literatury, założenia opisane w docs), kęs jako siatka
   materiału `js/behaviors/forge/billet.js` (współrzędna w = miejsce w stosie warstw; kucie, skręcanie i szlif zmieniają
@@ -154,7 +84,7 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   Ruch: `js/models/life/move/bird.js` (chód, pływanie, lot; postawa z `pose`) i `rodent.js` (chód, kłus, skoki, siad), `herp.js` (jaszczurka, pełzanie, skok żaby,
   gałąź). Barwa kameleona: `js/behaviors/life/chameleon-skin.js` — zmieniać stan skóry (odstęp kryształów, melanina), nie kolor. Wzory piór
   (pasy, prążki, lusterko) to pola piór w shaderze (`glsl` gatunku). Strona: `js/labs/shared/animal-lab.js` (chomik ma jeszcze
-  własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`. SkinKit i `quad.js` skopiowane z GameLaboratory, nieużywane.
+  własną), szkielet `js/labs/shared/bone-view.js`. Doktor `life/`.
 - Gołąb miejski z danych (2026-12-25): `labs/city-pigeon.html` (`js/labs/city-pigeon/`, opis `docs/labs/city-pigeon.md`) — wygląd z `pokazy/golab/`, a przekroje,
   kości, pióra, barwy i ruch przez `data.js` z `creatures/pigeon.js`, BirdKit (`wingFeathers`, `wingSolver` — wspólny układ skrzydła) i `move/bird.js`. Liczb
   gatunku nie wpisywać w tym folderze. Zachowania z pokazu (gruchanie, czyszczenie piór, kąpiel, drzemka) to dodatek do pozy z danych.

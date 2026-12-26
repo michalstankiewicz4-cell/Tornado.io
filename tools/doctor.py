@@ -1,8 +1,8 @@
 """Doktor modeli Tornado.io bez okna (Playwright + SwiftShader): otwiera tools/doctor.html, czeka na wszystkie modele
 i wypisuje wyniki (logika doktora — kopia z GameLaboratory: tools/doctor/modeldoctor.js).
   python3 tools/doctor.py             # wszystkie modele
-  python3 tools/doctor.py streets/    # tylko modele, których id zaczyna się od podanego
-  python3 tools/doctor.py --scene labs/mechanics.html   # złożenie: czy modele nie wchodzą jeden w drugi (clash)
+  python3 tools/doctor.py houses/     # tylko modele, których id zaczyna się od podanego
+  python3 tools/doctor.py --scene labs/<strona>.html   # złożenie: czy modele nie wchodzą jeden w drugi (clash)
 Scena: strona wystawia window.LabScene = { prepare?() (async), root(), components() → [Object3D] (osobne modele),
 clashOk?(a, b) }; doktor bada „clash” między modelami całej sceny.
 Kod wyjścia 1, gdy jest błąd (severity error), model się nie zbudował albo strona zgłosiła błąd."""

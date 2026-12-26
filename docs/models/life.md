@@ -19,8 +19,7 @@ Gatunek to dane, a zwierzę składa zestaw. Nowe zwierzę to nowy plik danych, n
 | HerpKit | [zwinka](../labs/sand-lizard.md), [padalec](../labs/slow-worm.md), [żaba trawna](../labs/common-frog.md), [rzekotka](../labs/tree-frog.md), [kameleon](../labs/chameleon.md) |
 
 Wspólna strona laboratorium to `js/labs/shared/animal-lab.js` (chomik ma jeszcze własną), a szkielet rysuje `bone-view.js`.
-Barwę kameleona liczy `js/behaviors/life/chameleon-skin.js`. `move/quad.js` i `js/render/skin/skinkit.js` są skopiowane z GameLaboratory
-i na razie nieużywane.
+Barwę kameleona liczy `js/behaviors/life/chameleon-skin.js`.
 
 ## Nowe zwierzę
 

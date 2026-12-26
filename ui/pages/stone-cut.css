@@ -1,9 +1,0 @@
-/* Cięcie kamienia: pasek, okno Kamień i tempo */
-#cutSet .row { display: grid; grid-template-columns: 8em 1fr auto; align-items: center; gap: 6px; margin-block-end: 6px; }
-#cutSet .row output { font-family: var(--mono); min-inline-size: 4em; text-align: end; }
-#cutSet .kinds { display: flex; flex-direction: column; gap: 4px; margin-block-end: 10px; }
-#cutSet .kinds button { text-align: start; }
-#cutSet button.on { border-color: var(--accent); color: var(--accent); }
-#cutSet .note { margin-block-start: 8px; }
-.keys { position: fixed; inset-inline-start: 50%; inset-block-end: 40px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; background: rgba(10, 12, 16, 0.7); color: #a9b0bc; font-size: 12px; pointer-events: none; white-space: nowrap; }
-.keys[hidden] { display: none; }
