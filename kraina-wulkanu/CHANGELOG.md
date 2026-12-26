@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.15.0 — 2026-12-26
+- Mokry piasek na plaży: gdy fala się cofa, zostaje błyszcząca błona wody, potem ciemny piasek, który powoli wysycha.
+- Po przypływie zostaje wyżej wilgotny pas. W słońcu i na wietrze schnie szybciej.
+- Woda wygładza piasek: tam, gdzie sięga, nie ma już zmarszczek od wiatru.
+
 ## 0.14.0 — 2026-12-26
 - Płaskowyż na wzór Wyżyny Kolorado: czerwone progi skalne, góry stołowe i iglice, jasny piaskowiec w głębi i wcięte meandry.
 - Krater meteorytu leży teraz na płaskowyżu, a kanion ma na wierzchu nagą skałę i piasek zamiast jednolitej barwy.

@@ -5,6 +5,12 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
 
+**Kolejność od właściciela (2026-12-26):** zamieć, deszcz z kałużami, dźwięk, narastanie śniegu z czasem, bagno, na samym końcu onomatopeje.
+
+### 16. Narastanie śniegu z czasem (zlecenie z 2026-12-26)
+
+- [ ] Śniegu przybywa stopniowo, gdy pada
+
 ### 9. Dźwięk (zlecenie z 2026-12-25)
 
 - [ ] Woda, ogień, lawa (dziś słychać wulkan, wiatr, deszcz, grad i grzmoty)
@@ -12,10 +18,6 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 ### 10. Bagno (zlecenie z 2026-12-25)
 
 - [ ] Bagno z roślinnością. Wyjątek od zasady „bez życia”: rośliny mają być prawdziwymi gatunkami, nie wymyślone
-
-### 11. Mokry piasek na plaży (zlecenie z 2026-12-25)
-
-- [ ] Piasek przy wodzie mokry, a po cofnięciu się fali powoli wysycha (dziś mokry pas jest stały)
 
 ### 13. Deszcz i podłoże (zlecenie z 2026-12-25)
 
@@ -26,6 +28,11 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 - [ ] Zamieć: śnieg niesiony wiatrem przy ziemi (dziś jest śnieżyca)
 
+### 17. Onomatopeje (zlecenie z 2026-12-26, na samym końcu)
+
+- [ ] Odgłosy krainy wymówione głosem, np. syntezatorem Piper, którym mówi film [„Miód i Śruby”](../pokazy/miod-i-sruby/)
+      („chyba, że lepszy pomysł”: propozycja Claude'a, osobny tryb z gotowymi nagraniami i napisem przy miejscu dźwięku, czeka na decyzję)
+
 ## Do sprawdzenia
 
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
@@ -34,6 +41,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Mokry piasek na plaży (2026-12-26)
+- [x] Piasek przy wodzie mokry, a po cofnięciu się fali powoli wysycha
 
 ### Płaskowyż (2026-12-26)
 - [x] Płaskowyż jak w Kolorado: progi, góry stołowe, iglice, wcięte meandry

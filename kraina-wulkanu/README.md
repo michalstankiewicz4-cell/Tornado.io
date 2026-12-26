@@ -49,7 +49,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -170,6 +170,9 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Przy brzegu fale idą z prędkością zależną od głębokości, rosną i łamią się, gdy wysokość przekroczy 0,78 głębokości. To wzór na profil fali,
   nie symulacja cieczy: grzbiet się nie zawija.
 - Pływy wynikają z położenia Księżyca i Słońca; wzmocnienie do ok. 2,3 m między skrajnymi stanami jest założeniem.
+- Mokry piasek (`mokro.mjs`) liczy się z tych samych dobiegów, które rysuje woda: dla ostatnich dziesięciu fal wiadomo, kiedy woda zeszła z danego
+  miejsca. Najpierw jest błona wody z odbiciem nieba (kilka sekund), potem ciemny piasek, który schnie. Wyżej zostaje wilgotny pas po przypływie.
+  Czas schnięcia jest przyspieszony: ok. 40–95 s zamiast kilkunastu minut i więcej, zależnie od Słońca i wiatru.
 - Morze zmienia stan w kilkanaście sekund, w naturze trwa to godziny. Kamera unosi się na fali, bo wysokość wody wraca z karty.
 - Rozbryzgi i pył wodny to obrazki wyrzucane, gdy grzbiet dochodzi do skał. Dźwięku morza jeszcze nie ma.
 

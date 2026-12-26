@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, select, vec2, float, length, mul, smoothstep, floor, add, mod, max, pow, clamp, div, min, mix, exp, step, vec4, sub, If, abs, struct, vec3, log2, fract, dot } from 'three/tsl';
-import { uBr_l, uMs, uMz, uFd_l, uO, uRg, uD_l } from '../dane.js';
+import { Fn, select, vec2, float, length, mul, smoothstep, floor, add, mod, max, pow, clamp, div, min, mix, exp, step, vec4, sub, If, abs, Loop, Continue, sqrt, struct, vec3, log2, fract, dot } from 'three/tsl';
+import { uBr_l, uMs, uMz, uMw, uFd_l, uO, uRg, uD_l } from '../dane.js';
 import { inn, SZ, hgt } from './teren.js';
 import { vn } from './szum.js';
 import { H } from './kafelki.js';
@@ -97,6 +97,54 @@ export const dnoM = /*@__PURE__*/ Fn( ( [ p, l ] ) => {
 	return hgt( p, l );
 
 }, { p: 'vec2', l: 'float', return: 'float' } );
+
+export const moB = /*@__PURE__*/ Fn( ( [ p, zs ] ) => {
+
+	If( zs.lessThanEqual( - .05 ), () => {
+
+		return vec2( 1. );
+
+	} );
+
+	const f = float( uMs.x.sub( p.x.mul( .0016 ) ).add( mul( .55, vn( vec2( p.x.mul( .0042 ), 3. ).add( 7. ) ).sub( .5 ) ) ).add( mul( .34, vn( vec2( p.x.mul( .017 ), 1. ) ).sub( .5 ) ) ).add( mul( .12, vn( vec2( p.x.mul( .09 ), 5. ) ).sub( .5 ) ) ) ).toVar();
+	const n = float( floor( f ) ).toVar(), t = float( f.sub( n ) ).toVar(), fi = float( 0. ).toVar(), da = float( 0. ).toVar(), ko_ = float( exp( float( - 9. ).mul( uMs.y ).div( uMw.x ) ) ).toVar();
+
+	Loop( 10, ( { i } ) => {
+
+		const m = float( n.sub( float( i ) ) ).toVar();
+		const hn = float( add( .35, mul( 1.0, vn( vec2( mod( m, 97. ).mul( 7.31 ), p.x.div( 140. ).add( mod( m, 31. ).mul( 3.7 ) ) ) ) ) ) ).toVar();
+		const q = float( sub( 1., zs.add( .05 ).div( uMz.z.mul( hn ) ) ) ).toVar();
+
+		If( q.lessThanEqual( 0. ), () => {
+
+			Continue();
+
+		} );
+
+		const s = float( mul( .5, sqrt( q ) ) ).toVar(), a = float( t.add( float( i ) ).sub( .5 ).sub( s ) ).toVar();
+
+		If( a.lessThan( 0. ), () => {
+
+			If( t.greaterThan( sub( .5, s ) ), () => {
+
+				fi.assign( 1. );
+				da.assign( 1. );
+
+			} );
+
+			Continue();
+
+		} );
+
+		a.mulAssign( uMs.y );
+		fi.assign( max( fi, exp( a.negate().div( 3.4 ) ) ) );
+		da.assign( max( da, exp( a.negate().div( uMw.x ) ).sub( ko_ ).div( sub( 1., ko_ ) ) ) );
+
+	} );
+
+	return vec2( fi, da );
+
+}, { p: 'vec2', zs: 'float', return: 'vec2' } );
 
 export const Mv = struct( {
 	P: 'vec3',

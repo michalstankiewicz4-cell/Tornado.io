@@ -27,7 +27,7 @@ export const uCq = v4(3000, 4500, 0, 0), uCg = v4(), uCb = v4();
 /* niebo: część Słońca niezasłonięta w zaćmieniu, promień tarczy Księżyca, noc (gwiazdy), zorza (siła, czerwień), meteor (głowa i jasność, ogon) */
 export const uEc = uniform(1), uMr = uniform(.00452), uNb = uniform(0), uZo = v2(), uMe0 = v4(), uMe1 = v4();
 /* morze: poziom teraz, poziom średni, dobieg na plaży, wysokość fali przy brzegu; cykl fali przyboju, okres, wysokość znacząca, wiatr; fala wiatrowa i rozkołys (Hs, Tp, kierunek); przesunięcie poziome, progi piany, smugi */
-export const uMz = v4(722, 722, .5, 1), uMs = v4(0, 11, 1, 4), uMg0 = v4(.4, 3, 1, 0), uMg1 = v4(1, 11, 0, 1), uMk0 = v4(1, .2, .2, 0);
+export const uMz = v4(722, 722, .5, 1), uMs = v4(0, 11, 1, 4), uMw = v4(50, 722, 0, 0), uMg0 = v4(.4, 3, 1, 0), uMg1 = v4(1, 11, 0, 1), uMk0 = v4(1, .2, .2, 0);
 /* ekspozycja liczona i trzymana na karcie */
 export const bufEx = instancedArray(1, 'float'), uEx = storage(bufEx.value, 'float', 1).toReadOnly().element(0);
 
