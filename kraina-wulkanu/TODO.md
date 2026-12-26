@@ -5,11 +5,7 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 
 ## Do zrobienia
 
-**Kolejność od właściciela (2026-12-26):** narastanie śniegu z czasem, bagno, na samym końcu onomatopeje.
-
-### 16. Narastanie śniegu z czasem (zlecenie z 2026-12-26)
-
-- [ ] Śniegu przybywa stopniowo, gdy pada
+**Kolejność od właściciela (2026-12-26):** bagno, na samym końcu onomatopeje.
 
 ### 10. Bagno (zlecenie z 2026-12-25)
 
@@ -30,6 +26,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Narastanie śniegu z czasem (2026-12-26)
+- [x] Śniegu przybywa stopniowo, gdy pada, i topnieje w odwilży
 
 ### Dźwięk (2026-12-26)
 - [x] Woda, ogień, lawa, gejzery i ruchy zboczy

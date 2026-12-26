@@ -28,7 +28,7 @@ const S = {
 	'nów': 'new moon', 'przybywający sierp': 'waxing crescent', 'pierwsza kwadra': 'first quarter', 'przed pełnią': 'waxing gibbous', 'po pełni': 'waning gibbous', 'pełnia': 'full moon', 'ostatnia kwadra': 'last quarter', 'ubywający sierp': 'waning crescent' };
 /* zdania z liczbami: całe zwroty, bo angielski ma inny szyk; kolejność ma znaczenie, N to liczba albo zakres */
 const N = '([+−]?\\d(?:[\\d.,–\\u00a0]*\\d)?)', ZDANIA = [
-	['wiatr niesie śnieg, widać na N km', 'blowing snow, visibility $1 km'], ['wiatr niesie śnieg, widać na N m', 'blowing snow, visibility $1 m'],
+	['warstwa N cm', '$1 cm deep'], ['wiatr niesie śnieg, widać na N km', 'blowing snow, visibility $1 km'], ['wiatr niesie śnieg, widać na N m', 'blowing snow, visibility $1 m'],
 	['przesunięty w pionie do N m, w bok do N m', 'shifted up to $1 m vertically and $2 m sideways'], ['ok. N m nad równiną', 'about $1 m above the plain'], ['wzniesienia do N m nad dolinami', 'hills up to $1 m above the valleys'], ['nachylenie ok. N°', 'sloping at about $1°'],
 	['słup wody do ok. N m', 'jet of water up to about $1 m high'], ['wyrzut do ok. N m', 'bursts up to about $1 m high'], ['czoło ok. N km/h', 'front moving at about $1 km/h'],
 	['lej N m przy ziemi, wiatr ok. N km/h', 'funnel $1 m wide at the ground, winds of about $2 km/h'], ['sala ok. N m długości', 'chamber about $1 m long'], ['lód do N m grubości', 'ice up to $1 m thick'], ['największe N m', 'largest is $1 m across'],

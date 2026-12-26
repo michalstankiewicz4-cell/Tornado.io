@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, mul, max, log2, float, mix, smoothstep, add, vec3, vec4, vec2, If, normalize, sign, sqrt, abs, sub, select, length, bool, step, Loop, cos, sin, min, div, Break, clamp, dot, atan, fract, pow, exp, floor } from 'three/tsl';
-import { uD_l, uK_l, uKl, uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uMz, uBi_l, uMw, uKs, uTm, uLn_l, uLk, uK_s, uRc, uZi, uSun, uBo } from '../dane.js';
+import { uD_l, uK_l, uKl, uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uSg, uMz, uBi_l, uMw, uKs, uTm, uLn_l, uLk, uK_s, uRc, uZi, uSun, uBo } from '../dane.js';
 import { iu, inn, nmap, hgt, nrmOf, dune, vq, WD, VO, zwi, gorA, rzO } from './teren.js';
 import { osM, oGZ, osH, roJ, lwJ, blR, gzR, oLW, blW, lwF, osS, osG } from './osobliwosci.js';
 import { gd, gn } from './kafelki.js';
@@ -343,6 +343,14 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 		const s = float( rs.mul( smoothstep( .12, .55, uSw.mul( add( 1., mul( .3, smoothstep( 900., 2400., P.z ) ) ) ) ) ).mul( smoothstep( .50, .72, m.get( 'n' ).z.add( mul( .22, uD_s( P.xy.div( 4.7 ), 0. ).b.sub( .5 ) ) ) ) ) ).toVar();
 		m.get( 'a' ).assign( mix( m.get( 'a' ), vec3( .84, .87, .92 ), s.mul( .92 ) ) );
 		m.get( 'snow' ).assign( max( m.get( 'snow' ), s ) );
+
+	} );
+
+	If( uSg.greaterThan( .03 ).and( m.get( 'snow' ).greaterThan( .01 ) ), () => {
+
+		const gs = float( smoothstep( .04, .42, uSg.mul( add( 1., mul( .6, smoothstep( 900., 2400., P.z ) ) ) ) ).mul( m.get( 'snow' ) ) ).toVar();
+		m.get( 'n' ).assign( normalize( mix( m.get( 'n' ), nrmOf( nm ), mul( .82, gs ) ) ) );
+		m.get( 'a' ).assign( mix( m.get( 'a' ), vec3( .86, .885, .93 ), mul( .75, gs ) ) );
 
 	} );
 

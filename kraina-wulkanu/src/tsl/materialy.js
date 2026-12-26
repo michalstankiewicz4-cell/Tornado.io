@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec2, dFdx, dFdy, float, floor, fract, sin, vec4, mix, smoothstep, mul, struct, sub, clamp, select, add, mod, max, vec3, If, dot, atan, Loop, cos, normalize, length, min, mat2, pow, abs, step, div, sqrt } from 'three/tsl';
-import { uD_g, uBi_s, uD_s, uK_s, uPt, uSl, uBi_l, uK_l, uSn, uSw, uN_l } from '../dane.js';
+import { uD_g, uBi_s, uD_s, uK_s, uPt, uSl, uBi_l, uK_l, uSn, uSw, uSg, uN_l } from '../dane.js';
 import { vn, h2, fb } from './szum.js';
 import { SZ, inn, WD, rzO, nrmOf, vq, dune, iu, zwi, gorA, zwQ, zwB, hgt } from './teren.js';
 import { pgM } from './rzezba.js';
@@ -578,7 +578,7 @@ export const mat_ = /*@__PURE__*/ Fn( ( [ P, nm, fp ] ) => {
 
 	If( uSw.greaterThan( .005 ), () => {
 
-		const fc = float( uSw.mul( add( 1., mul( .30, smoothstep( 900., 2400., z ) ) ) ) ).toVar();
+		const fc = float( uSw.mul( add( 1., mul( .30, smoothstep( 900., 2400., z ) ) ) ).add( mul( .42, smoothstep( .10, .80, uSg.mul( add( 1., mul( .6, smoothstep( 900., 2400., z ) ) ) ) ) ) ) ).toVar();
 		const tr_ = float( mul( .26, n2 ).add( mul( .24, n1 ) ).add( mul( .34, r1.b.mul( .5 ).add( r2.b.mul( .5 ) ) ) ).add( mul( .95, smoothstep( .42, 1.25, sl ) ) ).sub( mul( .24, cv ) ).sub( mul( .22, n.y ) ).add( mul( .12, smoothstep( .02, .3, du ) ) ) ).toVar();
 		const fr = float( smoothstep( tr_.sub( .05 ), tr_.add( .13 ), fc ) ).toVar();
 		fr.mulAssign( sub( 1., smoothstep( 2.4, 1.0, q ).mul( .96 ) ) );

@@ -50,7 +50,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, `kaluze.mjs` kałuże po deszczu, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, `kaluze.mjs` kałuże po deszczu, `snieg.mjs` narastanie śniegu, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -179,6 +179,15 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   razem to wskaźnik wilgotności topograficznej, Beven i Kirkby 1979), i z drobnych zagłębień. Dna dolin zalewa, na stokach i grzbietach woda nie stoi.
 - Na wydmach kałuż nie ma, bo piasek przepuszcza wodę. Po deszczu ziemia schnie pierwsza, kałuże kurczą się wolniej i mają wilgotny brzeg.
 - Uproszczenie: zagłębienia węższe niż 24 m nie pochodzą z mapy, tylko z szumu, i są za płytkie (kilka cm), żeby widać je było bez wody.
+
+## Narastanie śniegu
+
+- Świeży śnieg liczy się w centymetrach. W śnieżycy przybywa ok. 7 cm na minutę, najwyżej do 1,2 m; w naturze tyle spada w kilka godzin.
+  W odwilży topnieje tym szybciej, im cieplej. Grubość podaje okienko informacji.
+- Najpierw bieleją dna dolin i płaskie miejsca (1–2 cm), przy ok. 4 cm biała jest cała równina, potem warstwa wchodzi na stoki.
+  Grubszy śnieg wygładza nierówności (`narzedzia/snieg.mjs`) i zasypuje kamienie: małe znikają, duże wystają coraz mniej.
+- Zimą na równinie leży do 12 cm także bez śnieżycy, a w górach śniegu jest do 1,6 raza więcej.
+- Uproszczenie: teren zostaje na swojej wysokości, to kamienie zapadają się o grubość śniegu.
 
 ## Zamieć
 

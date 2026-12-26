@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.19.0 — 2026-12-26
+- Śnieg narasta z czasem: najpierw bieleją zagłębienia i płaskie miejsca, potem cała równina i stoki.
+- Gruba warstwa wygładza teren i zasypuje kamienie, a w odwilży stopniowo topnieje.
+- Okienko informacji podaje grubość świeżego śniegu.
+
 ## 0.18.0 — 2026-12-26
 - Dźwięk wody: strumyki i rzeki, wodospady od małych po wielki, przybój w rytmie widocznych fal, otwarte morze.
 - Dźwięk ognia i lawy: płonący krater, trzeszcząca rzeka lawy, bąble w jeziorach lawy.

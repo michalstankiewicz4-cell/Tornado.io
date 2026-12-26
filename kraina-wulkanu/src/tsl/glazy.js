@@ -1,6 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, vec4, fract, dot, struct, vec3, ivec2, vec2, floor, mod, If, float, length, add, mul, smoothstep, sub, mix, max, select, bool, abs, pow, mat2, cos, sin, clamp, normalize, step, cross, dFdx, dFdy } from 'three/tsl';
-import { uO, uK_l, uN_l, uBi_l, uRa_l, hL, uMz, uLn_l, uPix, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
+import { uO, uK_l, uN_l, uBi_l, uRa_l, hL, uMz, uLn_l, uPix, uSg, uKs, uOr_l, uSn, uSw, uD_s, uMk, uZi } from '../dane.js';
 import { inn, iu, nrmOf, VO, SZ, hgt, skR } from './teren.js';
 import { vn } from './szum.js';
 import { pgM, usQ, usI, usT, usH, usB } from './rzezba.js';
@@ -266,7 +266,8 @@ export const glazV = /*@__PURE__*/ Fn( ( [ aV, iid, uCe, uNn, uSh ] ) => {
 	v.mulAssign( vec3( 1., add( .62, mul( .38, k.z ) ), add( .50, mul( .35, k.w ) ) ) );
 	v.yz.assign( mat2( cos( t ), sin( t ), sin( t ).negate(), cos( t ) ).mul( v.yz ) );
 	v.xy.assign( mat2( cos( a ), sin( a ), sin( a ).negate(), cos( a ) ).mul( v.xy ) );
-	const P = vec3( vec3( p, z.sub( s.mul( .18 ) ) ).add( v.mul( s ) ) ).toVar();
+	const zs_ = float( uSg.mul( add( 1., mul( .6, smoothstep( 900., 2400., z ) ) ) ) ).toVar();
+	const P = vec3( vec3( p, z.sub( s.mul( .18 ) ).sub( zs_ ) ).add( v.mul( s ) ) ).toVar();
 
 	If( uSh.greaterThan( .5 ), () => {
 
@@ -333,7 +334,7 @@ export const glazF = /*@__PURE__*/ Fn( ( [ vP, vN, vC, vS, vW ] ) => {
 
 	} );
 
-	a.assign( mix( a, vec3( .86, .885, .93 ), vW.mul( smoothstep( .30, .62, n.z.add( mul( .30, t.b.sub( .5 ) ) ) ) ) ) );
+	a.assign( mix( a, vec3( .86, .885, .93 ), vW.mul( smoothstep( sub( .30, mul( .28, smoothstep( .05, .5, uSg ) ) ), sub( .62, mul( .30, smoothstep( .05, .5, uSg ) ) ), n.z.add( mul( .30, t.b.sub( .5 ) ) ) ) ) ) );
 	const ao = float( clamp( add( .45, mul( .55, vN.z.mul( .5 ).add( .5 ) ).mul( 1.5 ) ), 0., 1. ) ).toVar();
 	const E = vec3( sunT( vP.z ).mul( max( dot( n, uKs ), 0. ) ).mul( sunSh( vP.add( vec3( 0., 0., 2.5 ) ) ) ) ).toVar();
 	const Ek = vec3( irr( vP.z ).mul( add( .55, mul( .45, n.z ) ) ).mul( ao ).add( vec3( .017, .024, .036 ).mul( add( .5, mul( .5, n.z ) ) ) ).add( sunT( vP.z ).mul( max( uKs.z, 0. ) ).mul( .5 ).mul( .24 ).mul( sub( 1., n.z.mul( .5 ) ) ).mul( vec3( 1.1, 1., .85 ) ) ) ).toVar();
