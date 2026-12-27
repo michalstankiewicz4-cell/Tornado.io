@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { vec2, Fn, float, smoothstep, length, max, mul, vec3, If, add, pow, clamp, mix, dot, sub, sqrt, normalize, min, cos, sin, floor, fract, abs, vec4 } from 'three/tsl';
+import { vec2, Fn, float, smoothstep, length, max, mul, vec3, If, add, sub, step, pow, clamp, mix, dot, sqrt, normalize, min, cos, sin, floor, fract, abs, vec4 } from 'three/tsl';
 import { uMk, uTm, uKs, uD_s } from '../dane.js';
 import { gtM, gtH } from './geotermia.js';
 import { vn } from './szum.js';
@@ -19,6 +19,7 @@ export const osM = /*@__PURE__*/ Fn( ( [ p ] ) => {
 	const m = float( smoothstep( 170., 80., length( p.sub( oGZ ) ) ) ).toVar();
 	m.assign( max( m, smoothstep( 220., 130., length( p.sub( oRO ) ) ) ) );
 	m.assign( max( m, smoothstep( 230., 150., length( p.sub( oBL ) ) ) ) );
+	m.assign( max( m, smoothstep( 230., 152., length( p.sub( vec2( 7002., - 8994. ) ) ) ) ) );
 	m.assign( max( m, smoothstep( 290., 190., length( p.sub( oLW ).sub( vec2( 40., 20. ) ) ) ) ) );
 	m.assign( max( m, smoothstep( 90., 45., length( p.sub( oJ0 ) ) ) ) );
 	m.assign( max( m, gtM( p ) ) );
@@ -113,6 +114,40 @@ export const roJ = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
 }, { p: 'vec2', return: 'vec3' } );
 
+export const oBG = vec2( 7002., - 8994. );
+export const oBZ = float( 772.24 );
+
+export const bgD = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	const a = vec2( p.sub( oBG ) ).toVar();
+	const d = vec2( a.x.mul( .82 ).sub( a.y.mul( .57 ) ), a.x.mul( .57 ).add( a.y.mul( .82 ) ) ).toVar();
+
+	return d.add( mul( 12., vec2( vn( d.mul( .047 ).add( 1. ) ), vn( d.mul( .047 ).add( 31. ) ) ).sub( .5 ) ) );
+
+}, { p: 'vec2', return: 'vec2' } );
+
+export const bgR = /*@__PURE__*/ Fn( ( [ p ] ) => {
+
+	const d = vec2( bgD( p ) ).toVar();
+	const w = float( smoothstep( 150., 88., length( p.sub( oBG ) ).add( mul( 34., vn( d.mul( .021 ).add( 6. ) ).sub( .5 ) ) ) ) ).toVar();
+	const g = float( mul( 1.75, vn( d.mul( .0165 ).add( 13. ) ).sub( .60 ) ).add( mul( .62, vn( d.mul( .052 ).add( 3. ) ).sub( .5 ) ) ).add( mul( .20, vn( d.mul( .21 ) ).sub( .5 ) ) ).add( mul( .06, vn( d.mul( 1.1 ) ).sub( .5 ) ) ) ).toVar();
+
+	return vec2( g.add( mul( .75, sub( 1., w ) ) ), w );
+
+}, { p: 'vec2', return: 'vec2' } );
+
+/* pokrycie roślinami wysokimi: x trzcina, y pałka, z turzyca; dp głębokość wody [m], ujemna na lądzie */
+
+export const bgZ = /*@__PURE__*/ Fn( ( [ p, dp ] ) => {
+
+	const d = vec2( bgD( p ) ).toVar();
+	const a = float( vn( d.mul( .026 ).add( 21. ) ) ).toVar(), b = float( vn( d.mul( .075 ).add( 40. ) ) ).toVar();
+	const g = float( smoothstep( .20, .34, b ) ).toVar();
+
+	return vec3( step( .43, a ).mul( step( a, .62 ) ).mul( smoothstep( - .55, - .30, dp ) ).mul( smoothstep( .62, .42, dp ) ), step( .62, a ).mul( smoothstep( - .10, .02, dp ) ).mul( smoothstep( .72, .52, dp ) ), max( step( a, .43 ).mul( smoothstep( - .42, - .20, dp ) ).mul( smoothstep( .46, .30, dp ) ).mul( g ), mul( .30, smoothstep( - .85, - .55, dp ) ).mul( smoothstep( - .24, - .44, dp ) ).mul( smoothstep( .42, .62, vn( d.mul( .09 ).add( 9. ) ) ) ) ) ).mul( vec3( g, g, 1. ) );
+
+}, { p: 'vec2', dp: 'float', return: 'vec3' } );
+
 /* bloto: rzezba w metrach wzgledem gruntu i udzial zaglebienia */
 
 export const blR = /*@__PURE__*/ Fn( ( [ p ] ) => {
@@ -194,6 +229,20 @@ export const osH = /*@__PURE__*/ Fn( ( [ p, z ] ) => {
 		If( b.y.greaterThan( 0. ), () => {
 
 			h.assign( z.add( b.x.mul( b.y ) ) );
+
+		} );
+
+	} );
+
+	d.assign( p.sub( oBG ) );
+
+	If( dot( d, d ).lessThan( 48400. ), () => {
+
+		const b = vec2( bgR( p ) ).toVar();
+
+		If( b.y.greaterThan( 0. ), () => {
+
+			h.assign( mix( z, oBZ.add( b.x ), b.y ) );
 
 		} );
 

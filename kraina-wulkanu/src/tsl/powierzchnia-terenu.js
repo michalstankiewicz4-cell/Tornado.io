@@ -1,8 +1,8 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { Fn, mul, max, log2, float, mix, smoothstep, add, vec3, vec4, vec2, If, normalize, sign, sqrt, abs, sub, select, length, bool, step, Loop, cos, sin, min, div, Break, clamp, dot, atan, fract, pow, exp, floor } from 'three/tsl';
-import { uD_l, uK_l, uKl, uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uSg, uMz, uBi_l, uMw, uKs, uTm, uLn_l, uLk, uK_s, uRc, uZi, uSun, uBo } from '../dane.js';
+import { uD_l, uK_l, uKl, uPix, uRn_l, uRa_l, uO, hL, uMk, uSl, uSw, uD_s, uSg, uZi, uRo, uMz, uBi_l, uMw, uKs, uTm, uLn_l, uLk, uK_s, uRc, uSun, uBo } from '../dane.js';
 import { iu, inn, nmap, hgt, nrmOf, dune, vq, WD, VO, zwi, gorA, rzO } from './teren.js';
-import { osM, oGZ, osH, roJ, lwJ, blR, gzR, oLW, blW, lwF, osS, osG } from './osobliwosci.js';
+import { osM, oGZ, osH, roJ, lwJ, blR, gzR, oLW, bgR, oBZ, bgZ, blW, lwF, osS, osG } from './osobliwosci.js';
 import { gd, gn } from './kafelki.js';
 import { usQ, usI, usB, usS, usT, usH, usV, skl } from './rzezba.js';
 import { rzQ, rzH, spM, spH, spV } from './rozpad.js';
@@ -372,6 +372,17 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 
 		m.get( 'a' ).mulAssign( mix( 1., .56, wm.mul( sub( 1., m.get( 'snow' ) ) ).mul( sub( 1., mul( .5, smoothstep( .3, .9, s0 ) ) ) ) ) );
 		m.get( 'a' ).assign( mix( m.get( 'a' ), mix( m.get( 'a' ).mul( .62 ), vec3( .105, .080, .056 ), clamp( zg_.mul( 11. ), 0., .75 ) ), pd ) );
+
+		If( uZi.w.greaterThan( .01 ).and( pd.greaterThan( 0. ) ), () => {
+
+			/* lód od brzegu ku środkowi */
+
+			const zl = float( smoothstep( .0, .03, uZi.w.mul( .16 ).sub( max( zg_, 0. ) ).add( mul( .02, vn( P.xy.mul( 1.9 ) ).sub( .5 ) ) ) ) ).toVar();
+			const k0 = vec4( uD_s( P.xy.div( 2.7 ), 4. ) ).toVar();
+			m.get( 'a' ).assign( mix( m.get( 'a' ), mix( vec3( .13, .145, .145 ), vec3( .50, .55, .58 ), clamp( add( .2, mul( .8, smoothstep( .45, .9, k0.b ) ) ).add( mul( .5, vn( P.xy.mul( 3.1 ) ).sub( .5 ) ) ), 0., 1. ) ), pd.mul( zl ).mul( .85 ) ) );
+
+		} );
+
 		m.get( 'wet' ).assign( max( m.get( 'wet' ), max( pd, mul( .35, wm ).mul( sub( 1., m.get( 'snow' ) ) ) ) ) );
 		m.get( 'n' ).assign( normalize( mix( m.get( 'n' ), vec3( 0., 0., 1. ), pd.mul( .96 ) ) ) );
 
@@ -460,6 +471,26 @@ export const terenF = /*@__PURE__*/ Fn( ( [ vP, vL ] ) => {
 			m.get( 'a' ).assign( mix( m.get( 'a' ), mix( vec3( .052, .044, .038 ), vec3( .020, .017, .015 ), smoothstep( 5., .5, e ) ).mul( add( .7, mul( .6, t0.a ) ) ).mul( sub( 1., mul( .5, smoothstep( .5, .9, kc.b ) ) ) ), k ) );
 			m.get( 'wet' ).assign( max( m.get( 'wet' ), k.mul( .55 ).mul( smoothstep( 6., 1., e ) ) ) );
 			m.get( 'snow' ).mulAssign( mix( 1., .55, k ) );
+
+		} );
+
+		const bg = vec2( bgR( P.xy ) ).toVar();
+
+		If( bg.y.greaterThan( 0. ), () => {
+
+			const dp = float( oBZ.sub( P.z ) ).toVar();
+			const zn = vec3( bgZ( P.xy, dp ) ).toVar();
+			const su = float( smoothstep( .02, .45, dp.negate().add( mul( .12, t1.b.sub( .5 ) ) ) ) ).toVar();
+			const to = vec3( mix( vec3( .045, .034, .023 ), vec3( .155, .120, .078 ), su ).mul( add( .7, mul( .6, t0.a ) ) ) ).toVar();
+			const sc = float( smoothstep( .30, .62, t0.b.mul( .55 ).add( t1.a.mul( .45 ) ) ).mul( clamp( zn.x.add( zn.y ).add( zn.z ), 0., 1. ) ) ).toVar();
+			to.assign( mix( to, vec3( .235, .180, .105 ).mul( add( .55, mul( .9, t0.a ) ) ), sc.mul( add( .35, mul( .4, su ) ) ) ) );
+			const rz_ = vec3( mix( vec3( .33, .255, .140 ), mix( vec3( .095, .150, .040 ), vec3( .110, .160, .066 ), zn.y ), uRo.z ).mul( add( .55, mul( .35, t1.a ) ) ) ).toVar();
+			to.assign( mix( to, rz_, clamp( zn.x.add( zn.y ).add( zn.z.mul( .8 ) ), 0., 1. ).mul( smoothstep( 110., 420., vL ) ).mul( .85 ) ) );
+			const k = float( smoothstep( .05, .75, bg.y.add( mul( .35, t1.b.sub( .5 ) ) ) ) ).toVar();
+			m.get( 'a' ).assign( mix( m.get( 'a' ), to, k ) );
+			m.get( 'wet' ).assign( max( m.get( 'wet' ).mul( sub( 1., k.mul( .5 ) ) ), k.mul( sub( 1., su ) ).mul( .75 ) ) );
+			m.get( 'n' ).assign( normalize( mix( m.get( 'n' ), normalize( vec3( nrmOf( nm ).xy.add( t0.rg.mul( 2. ).sub( 1. ).mul( .35 ).mul( d9 ) ), 1. ) ), k ) ) );
+			m.get( 'snow' ).mulAssign( mix( 1., smoothstep( - .02, .10, dp.negate() ), k ) );
 
 		} );
 

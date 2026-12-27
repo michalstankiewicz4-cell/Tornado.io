@@ -32,6 +32,7 @@ np. `py -m http.server` w tym folderze.
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
 | `src/rozpad-dane.js` | rozpadlina i spękana ziemia: położenie i wymiary |
+| `src/bagno.js` | bagno: miejsca roślin, ich kształt, pory roku i trzy stopnie szczegółu |
 | `src/dzwiek.js` | dźwięk liczony w przeglądarce: woda, ogień, lawa, gejzery, wiatr, deszcz, grzmoty, wulkan |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
@@ -50,7 +51,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, `kaluze.mjs` kałuże po deszczu, `snieg.mjs` narastanie śniegu, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, `kaluze.mjs` kałuże po deszczu, `snieg.mjs` narastanie śniegu, `bagno.mjs` bagno i jego rośliny, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -183,11 +184,35 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 ## Narastanie śniegu
 
 - Świeży śnieg liczy się w centymetrach. W śnieżycy przybywa ok. 7 cm na minutę, najwyżej do 1,2 m; w naturze tyle spada w kilka godzin.
-  W odwilży topnieje tym szybciej, im cieplej. Grubość podaje okienko informacji.
+  Grubość podaje okienko informacji.
 - Najpierw bieleją dna dolin i płaskie miejsca (1–2 cm), przy ok. 4 cm biała jest cała równina, potem warstwa wchodzi na stoki.
   Grubszy śnieg wygładza nierówności (`narzedzia/snieg.mjs`) i zasypuje kamienie: małe znikają, duże wystają coraz mniej.
 - Zimą na równinie leży do 12 cm także bez śnieżycy, a w górach śniegu jest do 1,6 raza więcej.
+- Topnienie zależy od temperatury i pogody: słońce i deszcz je przyspieszają, mróz zatrzymuje. Woda z roztopów najpierw moczy ziemię, potem
+  stoi w kałużach, a na końcu wszystko wysycha: szybciej w cieple, słońcu i na wietrze, wolniej pod chmurami. Na mrozie kałuże zamarzają od brzegu.
+  Śnieg leżący zimą bez śnieżycy też topnieje w odwilży i wraca po mrozie. Tempo jest przyspieszone, a współczynniki dobrane, nie zmierzone.
 - Uproszczenie: teren zostaje na swojej wysokości, to kamienie zapadają się o grubość śniegu.
+
+## Bagno
+
+Jedyne miejsce z życiem w krainie: niecka ok. 300 m szeroka i do 1 m głęboka. Rośliny to prawdziwe gatunki, które w naturze rosną razem
+w szuwarach. Wymiary pochodzą z bazy flory Pladias i opisów zbiorowisk Vegetace České republiky, z FloraVeg.EU oraz RHS (grzybienie):
+
+| Gatunek | Wymiary | Gdzie rośnie w niecce |
+|---|---|---|
+| trzcina pospolita *Phragmites australis* | ok. 2–3 m, wiecha od lipca do września | od mokrego brzegu do ok. 0,6 m wody |
+| pałka szerokolistna *Typha latifolia* | 1,7–2,3 m (w naturze 1–2,5 m), brunatna kolba | do ok. 0,7 m wody |
+| turzyca sztywna *Carex elata* | kępa do 50 cm szeroka, liście do 1,2 m | płycizny i mokry brzeg |
+| grzybienie białe *Nymphaea alba* | liście do 30 cm, kwiaty do 20 cm | 0,4–1,4 m wody |
+| rzęsa drobna *Lemna minor* | kożuch na wodzie | zaciszne płycizny, często przy pałce |
+
+- Rośliny zmieniają się z porą roku: wiosną część suchych źdźbeł się kładzie i rosną nowe, latem kwitną, jesienią żółkną, zimą stoją suche.
+  Grzybienie i rzęsa zimą znikają. Terminy kwitnienia trzciny i kolb są z tych samych baz, reszta kalendarza to założenie.
+- Uginają się na wietrze, a podmuchy przebiegają po całym łanie. Woda jest brunatna od humusu.
+- Rośliny nie zasłaniają innych rodzajów ziemi: rosną tylko w niecce, a i w niej zostają odsłonięte torf, brzeg i woda (zlecenie właściciela).
+- Uproszczenia: kępki są rzadsze niż w naturze, rośliny nie rzucają cieni na siebie (w głębi łanu jest po prostu ciemniej) i nie odbijają się
+  w wodzie szczegółowo. Szerokość liści i liczba liści na źdźble są przyjęte.
+- Wzór na rzeźbę i strefy jest w trzech miejscach: `narzedzia/bagno.mjs`, `src/osobliwosci.js` i `src/bagno.js`; zmieniać razem.
 
 ## Zamieć
 

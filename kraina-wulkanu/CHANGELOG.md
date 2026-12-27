@@ -1,5 +1,16 @@
 # Zmiany — Kraina wulkanu
 
+## 0.21.0 — 2026-12-27
+- Roztopy: śnieg topnieje zależnie od temperatury, słońca i deszczu, woda moczy ziemię i zbiera się w kałużach, a potem wszystko wysycha.
+- Schnięcie zależy od temperatury, słońca, chmur i wiatru. Na mrozie ustaje, a kałuże zamarzają od brzegu.
+- Okienko informacji mówi, kiedy śnieg topnieje.
+
+## 0.20.0 — 2026-12-27
+- Bagno: niecka z brunatną wodą i szuwarami z prawdziwych gatunków. Trzcina pospolita, pałka szerokolistna, turzyca sztywna w kępach,
+  grzybienie białe i rzęsa drobna rosną tam, gdzie pozwala im głębokość wody.
+- Rośliny zmieniają się z porami roku i uginają na wietrze.
+- Nowe miejsce „Bagno” w grupie „Osobliwości” i znacznik.
+
 ## 0.19.0 — 2026-12-26
 - Śnieg narasta z czasem: najpierw bieleją zagłębienia i płaskie miejsca, potem cała równina i stoki.
 - Gruba warstwa wygładza teren i zasypuje kamienie, a w odwilży stopniowo topnieje.

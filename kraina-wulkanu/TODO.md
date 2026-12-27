@@ -1,21 +1,16 @@
 # Lista zadań — Kraina wulkanu
 
 Zlecenia właściciela z 2026-12-24. Następny etap zaczyna się na jego znak, on też ustala kolejność. Życie (rośliny, zwierzęta) nie wchodzi
-na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
+na tę listę, dojdzie osobno; wyjątkiem jest bagno. Rośliny nie mogą w pełni zasłaniać żadnego rodzaju ziemi (właściciel, 2026-12-27).
 
 ## Do zrobienia
-
-**Kolejność od właściciela (2026-12-26):** bagno, na samym końcu onomatopeje.
-
-### 10. Bagno (zlecenie z 2026-12-25)
-
-- [ ] Bagno z roślinnością. Wyjątek od zasady „bez życia”: rośliny mają być prawdziwymi gatunkami, nie wymyślone
 
 ### 17. Onomatopeje (zlecenie z 2026-12-26, na samym końcu)
 
 - [ ] Odgłosy krainy wymówione głosem, np. syntezatorem Piper, którym mówi film [„Miód i Śruby”](../pokazy/miod-i-sruby/)
       (potwierdzone 2026-12-26: osobny tryb obok prawdziwych dźwięków, gotowe nagrania w plikach, odgłos wychodzi z miejsca, w którym powstaje,
       i pokazuje się też jako napis)
+- [ ] Głosy kobiety i mężczyzny razem, jakby dwie osoby współpracowały: czasem na zmianę, czasem prawie jednocześnie, z losowymi przerwami
 
 ## Do sprawdzenia
 
@@ -26,6 +21,12 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno (punkt 10).
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Topnienie śniegu (2026-12-27)
+- [x] Śnieg topnieje, z wody robią się kałuże, potem ziemia wysycha, zależnie od temperatury i pogody
+
+### Bagno (2026-12-27)
+- [x] Bagno z prawdziwych gatunków roślin
 
 ### Narastanie śniegu z czasem (2026-12-26)
 - [x] Śniegu przybywa stopniowo, gdy pada, i topnieje w odwilży

@@ -15,6 +15,7 @@ const v3 = (...a) => uniform(new THREE.Vector3(...a)), v4 = (...a) => uniform(ne
 export const uKs = v3(0, 0, 1), uKc = v3(1, 1, 1), uMo = v3(), uMd = v3(0, 0, -1), uGw = uniform(new THREE.Matrix3()); // światło kluczowe (Słońce lub Księżyc), Księżyc, obrót nieba
 export const uCh = v4(0, 1, 3000, 4500), uWv = v2(), uWd = v2(), uCi = uniform(1), uOv = uniform(0), uOd = uniform(1); // chmury: pokrycie, gęstość, spód, wierzch; wiatr; pierzaste; zachmurzenie i jego jasność
 export const uMg = v4(0, 1000, 0, 0), uFr = v4(1, 0, 0, 0), uHz = v4(1, 1, 1, 0), uHh = uniform(1500); // mgła i pył przy gruncie, czoło burzy piaskowej, zamglenie
+export const uRo = v4(1, 1, 1, 0), uRp = v4(.4, 0, 0, 0), uRq = uniform(0); // bagno: nowe pędy, zieleń starych i nowych, kwitnienie; liście zimą, grzybienie, ich kwiaty, rzęsa; droga podmuchów
 export const uSg = uniform(0); // grubość świeżego śniegu na równinie [m]
 export const uKl = uniform(0); // woda stojąca w kałużach po deszczu, 0–1
 export const uNa = v4(), uNs = v2(); // zamieć: siła, -, wiatr m/s; kamera w układzie wiatru
