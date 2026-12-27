@@ -187,12 +187,12 @@ void main(){ if(hole(vB,vG)) discard; vec3 V=normalize(uEye-vP),N=normalize(vNo)
 </script>
 <script type="x-shader" id="vleaf">#version 300 es
 precision highp float; layout(location=0) in vec2 aQ; layout(location=1) in vec4 b0; layout(location=2) in vec4 b1; layout(location=3) in vec4 b2;
-uniform mat4 uVP; uniform float uLeaf,uSeason; out vec3 vP,vNo,vO; out vec2 vQ; out vec4 vI;
+uniform mat4 uVP; uniform float uLeaf,uBud,uSeason; out vec3 vP,vNo,vO; out vec2 vQ; out vec4 vI;
 //WIND
 void main(){ float r=b1.w,r2=fract(r*57.31),ti=.50+.27*r2,c=1./(1.+exp(30.*(uSeason-ti))),fa=smoothstep(ti+.095,ti+.165,uSeason),born=smoothstep(0.,.09,uSeason-.08*r2+.02); vec3 D=b1.xyz,U=b2.xyz,A=b0.xyz+sway(b0.xyz,b0.w);
   float a=r*40.; vec3 gD=normalize(vec3(cos(a),.10,sin(a))),gU=normalize(vec3(.25*sin(a*3.),1.,.25*cos(a*2.))); vec2 dr=vec2(cos(a*1.7),sin(a*2.3))*(1.5+3.*r2)*fa; A.xz+=dr+vec2(sin(fa*9.+a),cos(fa*8.+a))*fa*(1.-fa)*2.4; A.y=mix(A.y,.10+.30*r,fa); D=normalize(mix(D,gD,fa)); U=normalize(mix(U,gU,fa));
   U=normalize(U-D*dot(U,D)); vec3 S=cross(D,U); float fl=sin(uTime*(2.6+r*1.6)+r*50.)*.28*uWind*(1.-fa); U=normalize(U+S*fl); S=cross(D,U);
-  float l=(.46+.24*r)*uLeaf*born,x=aQ.x,t=aQ.y; vP=A+D*(t*l)+S*(x*.27*l)+U*(abs(x)*.075*l)-vec3(0.,t*t*.16*l*(1.-fa),0.); vNo=normalize(U-S*x*.28+D*t*.22); vO=b0.xyz-vec3(0.,11.,0.); vQ=aQ; vI=vec4(c,r,b2.w,fa); gl_Position=uVP*vec4(vP,1.); }
+  float l=(.46+.24*r)*uLeaf*born*smoothstep(b0.w*.55,b0.w*.55+.30+.15*r2,uBud),x=aQ.x,t=aQ.y; vP=A+D*(t*l)+S*(x*.27*l)+U*(abs(x)*.075*l)-vec3(0.,t*t*.16*l*(1.-fa),0.); vNo=normalize(U-S*x*.28+D*t*.22); vO=b0.xyz-vec3(0.,11.,0.); vQ=aQ; vI=vec4(c,r,b2.w,fa); gl_Position=uVP*vec4(vP,1.); }
 </script>
 <script type="x-shader" id="leaf">
 /* obrys liścia: ogonek, sinusoida i ząbki */
@@ -327,7 +327,7 @@ function start(){
   const goal=()=>{const A=cam.A;if(!A)return mid();if(A.p)return A.p;const o=A.k*4,n=(COL+A.k)*4;return[D[o]+D[n]*A.n+D[n+2]*A.f,A.y,D[o+2]+D[n+2]*A.n-D[n]*A.f]};
   function place(){const t=goal(),as=Math.max(.2,cv.clientWidth/Math.max(1,cv.clientHeight)),ds=BR()*1.02/Math.tan(FOV/2)/Math.min(1,as*1.02)*cam.zoom,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let p=cam.pitch,eye;for(let i=0;;i++){const c=Math.cos(p);eye=[t[0]+sy*c*ds,t[1]+Math.sin(p)*ds,t[2]+cy*c*ds];if(i>90||p>=1.5||(obj==='t'?eye[1]>.7:cam.zoom>.35||!inside(eye,.10)))break;p+=.02}
     const f=nor(sub(t,eye)),r=[cy,0,-sy];return{t,ds,eye,f,r,u:cross(r,f)}}
-  const mode={W:1,wire:0,scale:1,col:1,line:0,grow:1,leaf:1},want=()=>({W:stage===0?.045:1,wire:stage===1?1:0,scale:stage>=3?1:0,col:stage>=4?1:0,line:stage===0?1:stage===1?.85:0,leaf:obj==='t'&&stage<4?0:1});
+  const mode={W:1,wire:0,scale:1,col:1,line:0,grow:1,leaf:1,bud:1},want=()=>({W:stage===0?.045:1,wire:stage===1?1:0,scale:stage>=3?1:0,col:stage>=4?1:0,line:stage===0?1:stage===1?.85:0,leaf:obj==='t'&&stage<4?0:1});
   let tN=0,lN=0,last=0,time=2.3,caT=0,dirty=true,playing=0;
   sow();for(let i=0;i<46;i++)step();fade(1);upCA();info();
   function upCA(){gl.bindTexture(gl.TEXTURE_2D,tC);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,CW,CH,gl.RED,gl.UNSIGNED_BYTE,bytes)}
@@ -368,12 +368,12 @@ function start(){
   function hitTree(e,d){let b=d[1]<-.01?-e[1]/d[1]:1e9;const go=(A,st,rr)=>{for(let i=0;i<A.length;i+=st){const x=A[i]-e[0],y=A[i+1]-e[1],z=A[i+2]-e[2],u=x*d[0]+y*d[1]+z*d[2];if(u<.15||u>b)continue;const r=rr||A[i+3]*1.05,q=x*x+y*y+z*z-u*u;if(q<r*r)b=Math.min(b,u-Math.sqrt(r*r-q)*(rr?.2:1))}};go(HS,4,0);if(stage===4&&P.ts>.05&&P.ts<.62)go(HL,12,.2);return b>1e8?null:add(e,d,b)}
   const wind=()=>calm?0:mix(.10,1,ss(.02,.5,cam.zoom));
   function tree(d,vp){let k='tree'+d,u=U[k];gl.useProgram(pr[k]);units(u);gl.uniformMatrix4fv(u.uVP,false,vp);gl.uniform1f(u.uTime,time);gl.uniform1f(u.uWind,wind());gl.uniform1f(u.uW,mode.W);gl.uniform1f(u.uGrow,mode.grow);gl.uniform1f(u.uWire,mode.wire);if(!d){common(u);gl.uniform1f(u.uBark,P.tb)}gl.bindVertexArray(tv);gl.drawElements(gl.TRIANGLES,tN,gl.UNSIGNED_INT,0);
-    if(mode.leaf>.01){k='leaf'+d;u=U[k];gl.useProgram(pr[k]);units(u);gl.uniformMatrix4fv(u.uVP,false,vp);gl.uniform1f(u.uTime,time);gl.uniform1f(u.uWind,wind());gl.uniform1f(u.uLeaf,mode.leaf);gl.uniform1f(u.uSeason,P.ts);if(!d)common(u);gl.bindVertexArray(lv);gl.drawElementsInstanced(gl.TRIANGLES,48,gl.UNSIGNED_SHORT,0,lN)}}
+    if(mode.leaf>.01&&mode.bud>0){k='leaf'+d;u=U[k];gl.useProgram(pr[k]);units(u);gl.uniformMatrix4fv(u.uVP,false,vp);gl.uniform1f(u.uTime,time);gl.uniform1f(u.uWind,wind());gl.uniform1f(u.uLeaf,mode.leaf);gl.uniform1f(u.uBud,mode.bud);gl.uniform1f(u.uSeason,P.ts);if(!d)common(u);gl.bindVertexArray(lv);gl.drawElementsInstanced(gl.TRIANGLES,48,gl.UNSIGNED_SHORT,0,lN)}}
   let eye=[0,0,0],sv;function common(u){gl.uniform1f(u.uTree,obj==='t'?1:0);gl.uniform3fv(u.uEye,eye);gl.uniformMatrix4fv(u.uSV,false,sv);gl.uniform4f(u.uBox,box.x,box.z,box.r,0);if(u.uScale)gl.uniform1f(u.uScale,mode.scale);if(u.uCol)gl.uniform1f(u.uCol,mode.col);if(u.uLine)gl.uniform1f(u.uLine,mode.line);if(u.uBlink)gl.uniform1f(u.uBlink,time%5.3<.16?1:0)}
   function frame(dt){
     const TR=obj==='t';time+=calm?0:dt;if(TR)plant();else{build(time);gl.bindTexture(gl.TEXTURE_2D,tT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,COL,76,gl.RGBA,gl.FLOAT,D)}
     if(!TR&&todo>0){caT+=dt;if(caT>.11){caT=0;step();todo--;info()}}if(!TR&&fade(todo>0?.30:.2))upCA();
-    const q=want(),e=calm?1:1-Math.exp(-dt*3.2);for(const k in q)mode[k]+=(q[k]-mode[k])*e;mode.grow=Math.min(1,mode.grow+dt/2.6);
+    const q=want(),e=calm?1:1-Math.exp(-dt*3.2);for(const k in q)mode[k]+=(q[k]-mode[k])*e;mode.grow=Math.min(1,mode.grow+dt/2.6);/* liście dopiero na wyrośniętych gałęziach */mode.bud=mode.grow<.8||mode.leaf<.02?0:Math.min(1,mode.bud+dt/2);
     const t=mid(),R=BR()+1;sv=mul(orto(R*1.25,1,90),look(add(t,LD,45),t,[0,1,0]));
     gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.bindFramebuffer(gl.FRAMEBUFFER,fS);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);TR?tree('D',sv):lizard('depth',sv);gl.disable(gl.POLYGON_OFFSET_FILL);
     if(!TR){gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,fA);gl.viewport(0,0,512,512);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);const top=new Float32Array([1/box.r,0,0,0,0,0,0,0,0,1/box.r,0,0,-box.x/box.r,-box.z/box.r,0,1]);lizard('depth',top);gl.disable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.bindTexture(gl.TEXTURE_2D,tA);gl.generateMipmap(gl.TEXTURE_2D)}
@@ -391,7 +391,7 @@ function start(){
   function setLang(l){lang=l;root.lang=l;root.dataset.l=l;$('lpl').setAttribute('aria-pressed',l==='pl');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',L10('Model 3D, który można obracać i przybliżać','3D model you can rotate and zoom'));$('msg').textContent=err?L10(...err):L10('Przeciągnij, żeby obrócić. Kółko albo dwa palce przybliżają wskazane miejsce.','Drag to rotate. Use the wheel or two fingers to zoom in on a spot.');label();vals();info()}
   for(const l of['pl','en'])$('l'+l).onclick=()=>{setLang(l);try{localStorage.setItem('tornado.pokazy.swiat-z-funkcji.jezyk',l)}catch{}keep()};
   function show_(o){obj=o;root.dataset.o=o;cam=cams[o];stage=stages[o];$('oj').setAttribute('aria-pressed',o==='j');$('ot').setAttribute('aria-pressed',o==='t');Object.assign(mode,want());mode.grow=1;pick(stage)}
-  for(const o of['j','t'])$('o'+o).onclick=()=>{halt();show_(o)};
+  for(const o of['j','t'])$('o'+o).onclick=()=>{const n=obj!==o;halt();show_(o);if(n&&o==='t')mode.grow=0};
   for(const k of SL)$(k).oninput=(e)=>{P[k]=+e.target.value;vals();if(k==='N'){for(let i=0;i<14;i++)step();info()}keep()};
   $('grow').onclick=()=>{seed=(Date.now()&0xffffff)|1;sow();todo=46;info()};
   $('seed').onclick=()=>{P.seed=1+(Date.now()%99991);mode.grow=0;keep()};
@@ -411,7 +411,7 @@ function start(){
   const auto=()=>{let l=null;try{l=localStorage.getItem('tornado.pokazy.swiat-z-funkcji.jezyk')}catch{}return l==='pl'||l==='en'?l:/^pl/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'pl':'en'};
   const boot=(s)=>{s=s||{};if(s.P)Object.assign(P,s.P);if(s.cam)Object.assign(cams.j,s.cam);if(s.cams)for(const o of['j','t'])Object.assign(cams[o],s.cams[o]);if(s.stages)Object.assign(stages,s.stages);else if(s.stage>=0)stages.j=s.stage;for(const k of SL)$(k).value=P[k];show_('t');show_(s.obj==='t'?'t':'j');setLang(s.lang==='pl'||s.lang==='en'?s.lang:auto())};if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
   const loop=(n)=>{requestAnimationFrame(loop);const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){playing+=dt;const i=AT.filter((a)=>playing>=a).length-1;if(i!==stage)pick(i);if(playing>14)halt()}if(!window.__stop)frame(dt)};
-  window.jaszczurka={frame,mode,get cam(){return cam},P,pick,box,tb,show:show_,set time(v){time=v},snap(){const q=want();Object.assign(mode,q);mode.grow=1}};
+  window.jaszczurka={frame,mode,get cam(){return cam},P,pick,box,tb,show:show_,set time(v){time=v},snap(){const q=want();Object.assign(mode,q);mode.grow=mode.bud=1}};
   requestAnimationFrame(loop);
 }
 }

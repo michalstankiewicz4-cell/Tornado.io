@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.147.1 — 2026-12-27
+- „Świat z funkcji, kątów i powierzchni”: po wejściu na zakładkę „Drzewo” i po posadzeniu innego drzewa liście były od razu, zanim wyrosły gałęzie
+  (zgłoszenie właściciela). Teraz drzewo rośnie od zera, a liście rozwijają się dopiero na gotowych gałęziach. Ta sama poprawka w artefakcie.
+
 ## 0.147.0 — 2026-12-27
 - „Świat z funkcji, kątów i powierzchni” (`pokazy/swiat-z-funkcji/`, prośba właściciela): jaszczurka perłowa i drzewo z samych wzorów, po pięć kroków
   z suwakami, po polsku i angielsku. Osobna scena w nowej karcie: na globie w Grenadzie, w widoku „UI” i w menu, także w „Nowe”. Kopia artefaktu;

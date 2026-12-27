@@ -3,6 +3,7 @@
 ## 2026-12-27
 
 - „Świat z funkcji, kątów i powierzchni”: nowy pokaz w jednym pliku.
+- „Świat z funkcji, kątów i powierzchni”: liście pojawiają się dopiero, gdy wyrosną gałęzie.
 
 ## 2026-12-26
 
