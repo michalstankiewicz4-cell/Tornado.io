@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.147.0 — 2026-12-27
+- „Świat z funkcji, kątów i powierzchni” (`pokazy/swiat-z-funkcji/`, prośba właściciela): jaszczurka perłowa i drzewo z samych wzorów, po pięć kroków
+  z suwakami, po polsku i angielsku. Osobna scena w nowej karcie: na globie w Grenadzie, w widoku „UI” i w menu, także w „Nowe”. Kopia artefaktu;
+  inna jest tylko nazwa zapisu języka (`tornado.pokazy.swiat-z-funkcji.jezyk`).
+
 ## 0.146.2 — 2026-12-26
 - Gra, gruz w osobnym wątku (błędy P-17 i P-26 z audytu GPT): gdy wątek fizyki odpowiada wolniej niż co 1/15 s, reszta czasu nie przepada, tylko
   czeka na następny krok (zapas do 0,25 s); siła wiatru `env.windGain = 0` naprawdę wyłącza wiatr (dotąd liczyła się jak 1).

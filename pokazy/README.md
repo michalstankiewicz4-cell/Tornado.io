@@ -1,6 +1,6 @@
 # Pokazy
 
-Jedenaście osobnych scen w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
+Dwanaście osobnych scen w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
 z plików poligonu i poligon nie korzysta z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; poligon ma r186).
@@ -19,6 +19,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
+| [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami; po polsku i angielsku | samo WebGL 2 |
 
 ## Układ folderu
 
@@ -27,10 +28,14 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 - `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
   bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko
   nazwę postaci i styl kierunków (`tornado.pokazy.pikselowy-spacer.podpisy`).
+- `swiat-z-funkcji/` to jeden plik `index.html`, taki sam jak artefakt „A World of Functions, Angles and Surfaces” (inna jest tylko nazwa zapisu), i `thumb.jpg`,
+  miniatura do linków. Działa także wprost z dysku. Jaszczurkę liczy procesor co klatkę (krzywa kręgosłupa i rurki), drzewo raz po zmianie suwaka;
+  łuski, barwy, kora i liście to wzory w shaderach. Reguła barw łusek uproszczona według Manukyan i in., Nature 544 (2017).
+  W przeglądarce zapisuje tylko wybrany język (`tornado.pokazy.swiat-z-funkcji.jezyk`).
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
-- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), a w „Pikselowym spacerze” `.podpisy`.
+- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), w „Pikselowym spacerze” `.podpisy`, a w „Świecie z funkcji” `.jezyk`.
 - Funkcje `set…` na końcu części plików (np. `setHistOK`): zmienną modułu może zmienić tylko jej plik, a inne robią to przez taką funkcję.
 - W filmie „Miód i Śruby” monitor w studiu pokazuje prawdziwy kod filmu — strona pobiera w tym celu własne pliki `src/`.
 
@@ -40,4 +45,4 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
-- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater) jest liczona kodem.
+- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji) jest liczona kodem.

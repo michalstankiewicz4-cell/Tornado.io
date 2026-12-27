@@ -33,6 +33,7 @@ export const PLACES = [
   ['kraina-wulkanu/index.html', 63.63, -19.62, 'Eyjafjallajökull, Islandia', 'Eyjafjallajökull, Iceland', 'wulkan pod lodowcem', 'a volcano under a glacier', H(12, 5, 8, null, 'stone')],
   ['pokazy/skraj-lasu/index.html', 50.60, 23.02, 'Roztocze', 'Roztocze, Poland', 'leśne ścieżki i drewniane domy', 'forest paths and wooden houses', H(8, 4, 7, 'mixed')],
   ['pokazy/pikselowy-spacer/index.html', 34.97, 135.76, 'Kioto, Japonia', 'Kyoto, Japan', 'siedziba Nintendo, dom wielu pikselowych bohaterów', 'the seat of Nintendo, home of many pixel heroes', { kind: 'town', d: 120, up: 10, soil: 'asphalt' }],
+  ['pokazy/swiat-z-funkcji/index.html', 37.176, -3.588, 'Grenada, Hiszpania', 'Granada, Spain', 'geometryczne mozaiki Alhambry, a w okolicy żyje jaszczurka perłowa', 'the geometric mosaics of the Alhambra, in ocellated lizard country', H(11, 6, 9, 'broad', 'sand')],
   ['pokazy/pszczola/index.html', 47.774, 13.376, 'Brunnwinkl, Austria', 'Brunnwinkl, Austria', 'tu Karl von Frisch odczytał taniec pszczół', 'where Karl von Frisch decoded the dance of the bees', H(12, 6, 9)],
   ['pokazy/miod-i-sruby/index.html', 37.628, -122.426, 'San Bruno, USA', 'San Bruno, USA', 'siedziba YouTube\u2019a', 'the home of YouTube', { kind: 'town', d: 120, up: 10, soil: 'asphalt' }],
   ['pokazy/czlowiek/index.html', -2.99, 35.35, 'Wąwóz Olduvai, Tanzania', 'Olduvai Gorge, Tanzania', 'ślady pierwszych ludzi', 'traces of the first humans', H(9, 4, 6, 'broad', 'sand')],

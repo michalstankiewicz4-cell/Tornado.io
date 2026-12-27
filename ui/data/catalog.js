@@ -268,6 +268,38 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "pokazy/swiat-z-funkcji/index.html",
+      "blank": true,
+      "new": true,
+      "cat": "world",
+      "name": "A World of Functions, Angles and Surfaces",
+      "namePl": "Świat z funkcji, kątów i powierzchni",
+      "doc": "pokazy/README.md",
+      "desc": "A lizard and a tree in 3D made only of mathematical formulas, step by step: a logarithmic spiral, Gaussian curves, a honeycomb of scales and a cellular automaton for the skin, the golden angle, Leonardo's rule, bark from noise and leaves that change with the season. Sliders change the formulas, and the zoom goes down to a single scale.",
+      "descPl": "Jaszczurka i drzewo w 3D z samych wzorów matematycznych, krok po kroku: spirala logarytmiczna, krzywe Gaussa, plaster miodu z łusek i automat komórkowy na skórze, złoty kąt, reguła Leonarda, kora z szumu i liście zmieniające się z porą roku. Suwaki zmieniają wzory, a zoom sięga pojedynczej łuski.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "matematyka",
+        "wzory",
+        "jaszczurka",
+        "drzewo",
+        "złoty kąt",
+        "automat komórkowy",
+        "pory roku"
+      ],
+      "saved": [
+        "tornado.pokazy.swiat-z-funkcji."
+      ],
+      "art": {
+        "bg": [
+          "#e2dba8",
+          "#7f9a45"
+        ],
+        "svg": "<path d=\"M0 104H200V74Q110 62 0 78Z\" fill=\"#8fae48\"/><path d=\"M146 90Q150 70 148 48\" stroke=\"#4a3826\" stroke-width=\"7\" fill=\"none\"/><g fill=\"#3f7a2a\"><circle cx=\"132\" cy=\"40\" r=\"16\"/><circle cx=\"164\" cy=\"40\" r=\"16\"/><circle cx=\"148\" cy=\"24\" r=\"18\"/><circle cx=\"148\" cy=\"46\" r=\"14\"/></g><path d=\"M44 62Q34 56 30 64Q28 74 40 74Q18 82 16 64Q18 46 38 50Q58 56 74 78\" stroke=\"#2c3a1c\" stroke-width=\"5\" fill=\"none\"/><path d=\"M60 66Q76 70 90 82Q104 82 116 90Q106 98 92 94Q74 90 60 66Z\" fill=\"#6f9a2c\"/><path d=\"M72 80L62 92M84 78L92 68M90 92L84 102M98 84L108 74\" stroke=\"#6f9a2c\" stroke-width=\"4\"/><g fill=\"#2f8fe0\"><circle cx=\"74\" cy=\"78\" r=\"2.6\"/><circle cx=\"82\" cy=\"84\" r=\"2.6\"/><circle cx=\"91\" cy=\"88\" r=\"2.6\"/></g><circle cx=\"107\" cy=\"88\" r=\"1.8\" fill=\"#1c1a10\"/>"
+      }
+    },
+    {
       "file": "labs/engine.html",
       "cat": "machines",
       "name": "Combustion engine",
@@ -827,5 +859,5 @@ window.GameLabCatalog =
   ],
   "tools": [
   ],
-  "phraseEn": { "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon" }
+  "phraseEn": { "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton" }
 }/*END*/;
