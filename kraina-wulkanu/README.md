@@ -163,7 +163,7 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 
 ## Dźwięk
 
-- Wszystko liczy `src/dzwiek.js`, bez nagrań. Włącza się przyciskiem „Dźwięk”, próbki powstają wtedy w ok. pół sekundy.
+- Prawdziwe dźwięki liczy `src/dzwiek.js`, bez nagrań. Włącza się przyciskiem „Dźwięk”, próbki powstają wtedy w ok. pół sekundy.
 - Woda brzmi pęcherzykami powietrza: wysokość tonu wynika z promienia pęcherzyka (3,26 / promień; Minnaert 1933), zanikanie z tłumienia
   (van den Doel 2005). Do tego szum, tym mocniejszy, im bardziej wzburzona rzeka i im wyższy wodospad.
 - Przybój gra w rytmie fal, które widać: huk, gdy grzbiet się łamie, syk, gdy woda biegnie po piasku, i bulgot, gdy spływa.
@@ -171,6 +171,16 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   Gejzer słychać w chwili wybuchu, gorące źródła bulgoczą, a lawina i osuwisko dudnią, dopóki się poruszają.
 - Źródło słychać z tej strony, z której jest; z odległością cichnie i traci wysokie tony. Pod ziemią dźwięki z powierzchni są przytłumione.
 - Uproszczenia: z każdego rodzaju gra jedno, najgłośniejsze źródło; brak pogłosu i zasłaniania przez góry; głośności są dobrane, nie zmierzone.
+
+### Odgłosy na głos
+
+- Kolejne kliknięcia przycisku „Dźwięk” włączają dźwięki prawdziwe, potem „Głosy”, a potem ciszę. W trybie głosów te same źródła wymawia dwoje ludzi: „Szuuum!”, „Łubudu!”,
+  „Bul, bul, bul!”. Głos dochodzi z miejsca źródła, a napis pokazuje się przy nim.
+- Kobieta i mężczyzna współpracują, a nie mówią na zmianę według planu: ok. 1/3 odgłosów robią prawie razem, ok. 40% to odpowiedź,
+  czasem wchodząca w słowo, reszta to jeden głos. Przerwy są losowe (`duet()` w `src/dzwiek.js`).
+- 60 odgłosów po dwa nagrania zrobił `narzedzia/odglosy.py` syntezatorem Piper (głosy „gosia” i „darkman”, zbiory CC0, te same co w filmie
+  „Miód i Śruby”). Strona wczytuje gotowy plik `dane/odglosy.mp3` (ok. 1 MB) dopiero po włączeniu tego trybu.
+- Nagrania są po polsku, dlatego napisy odgłosów w wersji angielskiej też zostają polskie.
 
 ## Deszcz i podłoże
 

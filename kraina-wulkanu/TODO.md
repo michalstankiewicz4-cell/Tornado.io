@@ -5,12 +5,7 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno. Rośliny nie mogą w pełn
 
 ## Do zrobienia
 
-### 17. Onomatopeje (zlecenie z 2026-12-26, na samym końcu)
-
-- [ ] Odgłosy krainy wymówione głosem, np. syntezatorem Piper, którym mówi film [„Miód i Śruby”](../pokazy/miod-i-sruby/)
-      (potwierdzone 2026-12-26: osobny tryb obok prawdziwych dźwięków, gotowe nagrania w plikach, odgłos wychodzi z miejsca, w którym powstaje,
-      i pokazuje się też jako napis)
-- [ ] Głosy kobiety i mężczyzny razem, jakby dwie osoby współpracowały: czasem na zmianę, czasem prawie jednocześnie, z losowymi przerwami
+Wszystkie zlecenia z listy są zrobione.
 
 ## Do sprawdzenia
 
@@ -21,6 +16,9 @@ na tę listę, dojdzie osobno; wyjątkiem jest bagno. Rośliny nie mogą w pełn
 - [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Onomatopeje (2026-12-27)
+- [x] Odgłosy krainy wymówione głosem kobiety i mężczyzny, z napisem przy miejscu dźwięku
 
 ### Topnienie śniegu (2026-12-27)
 - [x] Śnieg topnieje, z wody robią się kałuże, potem ziemia wysycha, zależnie od temperatury i pogody

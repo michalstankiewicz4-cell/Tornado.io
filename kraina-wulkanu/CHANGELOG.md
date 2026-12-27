@@ -1,5 +1,10 @@
 # Zmiany — Kraina wulkanu
 
+## 0.22.0 — 2026-12-27
+- Odgłosy na głos: drugie kliknięcie przycisku „Dźwięk” zmienia go na „Głosy”. Kobieta i mężczyzna wymawiają to, co słychać w krainie, od „Szuuum!” po „Łubudu!”.
+- Czasem mówią na zmianę, czasem prawie jednocześnie, z losowymi przerwami.
+- Głos dochodzi z miejsca dźwięku, a przy nim pokazuje się napis.
+
 ## 0.21.0 — 2026-12-27
 - Roztopy: śnieg topnieje zależnie od temperatury, słońca i deszczu, woda moczy ziemię i zbiera się w kałużach, a potem wszystko wysycha.
 - Schnięcie zależy od temperatury, słońca, chmur i wiatru. Na mrozie ustaje, a kałuże zamarzają od brzegu.
