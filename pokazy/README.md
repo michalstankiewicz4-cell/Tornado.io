@@ -19,7 +19,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
-| [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami; po polsku i angielsku | samo WebGL 2 |
+| [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami, i przemiana drzewa w jaszczurkę; po polsku i angielsku | samo WebGL 2 |
 
 ## Układ folderu
 
@@ -28,9 +28,11 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 - `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
   bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko
   nazwę postaci i styl kierunków (`tornado.pokazy.pikselowy-spacer.podpisy`).
-- `swiat-z-funkcji/` to jeden plik `index.html`, taki sam jak artefakt „A World of Functions, Angles and Surfaces” (inna jest tylko nazwa zapisu), i `thumb.jpg`,
+- `swiat-z-funkcji/` to jeden plik `index.html`, taki sam jak artefakt „A World of Functions, Angles and Surfaces” (inna jest nazwa zapisu, a przemianę drzewa w jaszczurkę ma na razie tylko ta kopia), i `thumb.jpg`,
   miniatura do linków. Działa także wprost z dysku. Jaszczurkę liczy procesor co klatkę (krzywa kręgosłupa i rurki), drzewo raz po zmianie suwaka;
   łuski, barwy, kora i liście to wzory w shaderach. Reguła barw łusek uproszczona według Manukyan i in., Nature 544 (2017).
+  Przemiana (`mor`, `morphRows`): rdzeniem jest kręgosłup jaszczurki z tych samych wzorów, prostowany do pnia; cztery gałęzie z najbliższych kierunków to nogi,
+  ich ostatnie gałązki to palce, a kora trzyma współrzędne drzewa, więc rozciąga się razem z kształtem.
   W przeglądarce zapisuje tylko wybrany język (`tornado.pokazy.swiat-z-funkcji.jezyk`).
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.

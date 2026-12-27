@@ -275,8 +275,8 @@ window.GameLabCatalog =
       "name": "A World of Functions, Angles and Surfaces",
       "namePl": "Świat z funkcji, kątów i powierzchni",
       "doc": "pokazy/README.md",
-      "desc": "A lizard and a tree in 3D made only of mathematical formulas, step by step: a logarithmic spiral, Gaussian curves, a honeycomb of scales and a cellular automaton for the skin, the golden angle, Leonardo's rule, bark from noise and leaves that change with the season. Sliders change the formulas, and the zoom goes down to a single scale.",
-      "descPl": "Jaszczurka i drzewo w 3D z samych wzorów matematycznych, krok po kroku: spirala logarytmiczna, krzywe Gaussa, plaster miodu z łusek i automat komórkowy na skórze, złoty kąt, reguła Leonarda, kora z szumu i liście zmieniające się z porą roku. Suwaki zmieniają wzory, a zoom sięga pojedynczej łuski.",
+      "desc": "A lizard and a tree in 3D made only of mathematical formulas, step by step: a logarithmic spiral, Gaussian curves, a honeycomb of scales and a cellular automaton for the skin, the golden angle, Leonardo's rule, bark from noise and leaves that change with the season. The tree can topple over and turn into a lizard of bark and leaves. Sliders change the formulas, and the zoom goes down to a single scale.",
+      "descPl": "Jaszczurka i drzewo w 3D z samych wzorów matematycznych, krok po kroku: spirala logarytmiczna, krzywe Gaussa, plaster miodu z łusek i automat komórkowy na skórze, złoty kąt, reguła Leonarda, kora z szumu i liście zmieniające się z porą roku. Drzewo potrafi się przewrócić i zamienić w jaszczurkę z kory i liści. Suwaki zmieniają wzory, a zoom sięga pojedynczej łuski.",
       "kind": "lab",
       "kit": "WebGL 2",
       "phrases": [

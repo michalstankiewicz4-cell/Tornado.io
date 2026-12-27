@@ -4,6 +4,7 @@
 
 - „Świat z funkcji, kątów i powierzchni”: nowy pokaz w jednym pliku.
 - „Świat z funkcji, kątów i powierzchni”: liście pojawiają się dopiero, gdy wyrosną gałęzie.
+- „Świat z funkcji, kątów i powierzchni”: przemiana drzewa w jaszczurkę i z powrotem.
 
 ## 2026-12-26
 

@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.148.0 — 2026-12-27
+- „Świat z funkcji, kątów i powierzchni”: drzewo zamienia się w jaszczurkę i z powrotem (prośba właściciela). Wierzchołek zwija się jak ogon, gałęzie
+  chowają się poza czterema, pień przewraca się, a jego dół staje się głową. Kora i część liści zostają na jaszczurce. Przycisk w zakładce „Drzewo”.
+
 ## 0.147.1 — 2026-12-27
 - „Świat z funkcji, kątów i powierzchni”: po wejściu na zakładkę „Drzewo” i po posadzeniu innego drzewa liście były od razu, zanim wyrosły gałęzie
   (zgłoszenie właściciela). Teraz drzewo rośnie od zera, a liście rozwijają się dopiero na gotowych gałęziach. Ta sama poprawka w artefakcie.
