@@ -49,7 +49,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   więc nową scenę dopisuje się jak scenariusz. Postać jest nasza, pomysł na linię z podłoża znany z „La Linea” Osvalda Cavandolego.
   Przy każdym otwarciu pokazuje okienko o pierwowzorze i prawach autorskich (`INFO`, bez linków — tak chciał właściciel).
   Po zmianie sprawdzić, czy linia w każdej klatce sięga od brzegu do brzegu. Zapisuje tylko język (`tornado.pokazy.kreska.jezyk`).
-  Licencja MIT w `kreska/LICENSE`; nie obejmuje „La Linea”, do której prawa ma kto inny.
+  Prawa do „La Linea” ma kto inny.
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.

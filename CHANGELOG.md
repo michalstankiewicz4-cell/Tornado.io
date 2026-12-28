@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.152.6 — 2026-12-28
+- „Kreska”: usunięty osobny plik `pokazy/kreska/LICENSE` i wzmianki o licencji w opisie i w kodzie (właściciel). Główny `LICENSE` bez zmian.
+
 ## 0.152.5 — 2026-12-28
 - `LICENSE` i `pokazy/kreska/LICENSE`: usunięty akapit o „Kresce” i „La Linea” (właściciel). Licencja MIT bez zmian.
 
