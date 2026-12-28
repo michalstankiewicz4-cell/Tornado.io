@@ -44,8 +44,9 @@ Maps and data
 - assets/earth/ — NASA Blue Marble and Black Marble images, Natural Earth coastlines (public domain).
 - assets/war/ — Natural Earth, NOAA ETOPO1 (public domain); elevation grid taken from
   linad3d/contourlines (MIT).
-- Chemical elements (js/models/atoms/elements-data.js) — compiled from Periodic-Table-JSON
-  (github.com/Bowserinator/Periodic-Table-JSON), CC BY-SA 3.0; the Polish names were added here.
+- Chemical elements (js/models/atoms/elements-data.js) — plain facts about the elements, which
+  copyright does not cover. Taken from Periodic-Table-JSON
+  (github.com/Bowserinator/Periodic-Table-JSON), whose own files are published under CC BY-SA 3.0.
 - Stars and constellations (kraina-wulkanu/dane/niebo/) — d3-celestial, BSD 3-Clause, see LICENSE there.
 - Earth scene (pokazy/ziemia/dane/) — several sources, listed in LICENCJE.md there.
 

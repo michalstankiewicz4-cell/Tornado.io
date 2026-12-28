@@ -59,4 +59,4 @@ if __name__=='__main__':
     def put(k,a):
         global bl; meta[k]=[len(bl),a.size]; bl+=a.tobytes(); bl+=b'\0'*((-len(bl))%4)
     put('wind',q); put('ra',ra); put('de',de); put('mg',mg); put('bv',bv); put('gr',i16(seg)); put('br',i16(coast)); meta['names']=nm; meta['t5']=[f'{x}_{y}' for x,y in T5]
-    open('src/data.js','w').write('const DATA='+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+';\nconst BLOB="'+base64.b64encode(bl).decode()+'";\n'); print(len(bl)/1e3,'kB'); cv2.imwrite('ksiezyc.webp',cv2.imread('/home/claude/src_ziemia/moon_1024.jpg'),[cv2.IMWRITE_WEBP_QUALITY,90])
+    open('src/data.js','w').write('const DATA='+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+';\nconst BLOB="'+base64.b64encode(bl).decode()+'";\n'); print(len(bl)/1e3,'kB'); m=cv2.cvtColor(cv2.imread('/home/claude/src_ziemia/lroc_color_poles_1024.webp'),cv2.COLOR_BGR2GRAY); cv2.imwrite('ksiezyc.webp',cv2.merge([m,m,m]),[cv2.IMWRITE_WEBP_QUALITY,90])

@@ -1,7 +1,9 @@
 # Źródła danych i licencje
 
 - Mapa powierzchni: NASA Blue Marble, kafelki z pakietu `@freetiler/nasa-bluemarble` (MIT); bieguny, światła miast, chmury i rzeźba z obrazów w repozytorium [franky-adl/threejs-earth](https://github.com/franky-adl/threejs-earth).
-- Księżyc: `moon_1024.jpg`, pochodzenie pliku niezapisane (do potwierdzenia).
+- Księżyc: mapa barw `lroc_color_poles_2k.tif` z [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (2019, autor wizualizacji Ernie Wright), złożona ze zdjęć sondy
+  Lunar Reconnaissance Orbiter. Podpis: NASA's Scientific Visualization Studio. Zmniejszona do 1024 × 512 i zamieniona na odcienie szarości. Pobrana przez kopię
+  w repozytorium [RussGuo/silkify](https://github.com/RussGuo/silkify/blob/main/examples/CREDITS.md) i porównana z drugą, w c2-x/ap2-solar-system: ta sama mapa.
 - Granice: `world-atlas` (ISC), dane Natural Earth; polskie nazwy krajów: `i18n-iso-countries` (MIT).
 - Wiatr: dane NOAA z [mapbox/webgl-wind](https://github.com/mapbox/webgl-wind) (ISC, niżej).
 - Gwiazdy: [ofrohn/d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD, niżej).

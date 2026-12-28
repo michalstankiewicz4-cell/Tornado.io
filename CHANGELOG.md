@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.152.3 — 2026-12-28
+- Pokaz „Ziemia”: nowa mapa Księżyca, z NASA (CGI Moon Kit, zdjęcia sondy LRO), zamiast pliku o nieznanym pochodzeniu (prośba właściciela).
+- `LICENSE`: przy tabeli pierwiastków zapisane, że to fakty, a nie utwór.
+
 ## 0.152.2 — 2026-12-28
 - „Kreska”: w okienku zdanie o tym, że linię rysuje użytkownik, a Kreska na nią reaguje (właściciel).
 
