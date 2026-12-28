@@ -20,6 +20,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
 | [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami, i przemiana drzewa w jaszczurkę; po polsku i angielsku | samo WebGL 2 |
+| [`siedem-sposobow/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/siedem-sposobow/) | „Siedem sposobów na kształt”: bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji i dyfuzji, z reguł, z hodowli, z rysunku i ze zdjęć; po polsku | samo WebGL 2 |
 
 ## Układ folderu
 
@@ -34,6 +35,13 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   Przemiana (`mor`, `morphRows`): rdzeniem jest kręgosłup jaszczurki z tych samych wzorów, prostowany do pnia; cztery gałęzie z najbliższych kierunków to nogi,
   ich ostatnie gałązki to palce, a kora trzyma współrzędne drzewa, więc rozciąga się razem z kształtem.
   W przeglądarce zapisuje tylko wybrany język (`tornado.pokazy.swiat-z-funkcji.jezyk`).
+- `siedem-sposobow/` to jeden plik `index.html`, składany z `src/` poleceniem `python3 buduj.py` (zmieniać `src/`, nie `index.html`). Działa także wprost
+  z dysku. Każdy sposób to osobny plik (klocek), a wspólne są `silnik.js` (obraz, siatki, wątki) i `glowny.js` (panel): `sily.js` — optymalizacja
+  topologii SIMP z metodą elementów skończonych; `wzrost.js` — siatka, która dzieli komórki przy brzegu i nie przechodzi przez siebie;
+  `turing.js` — reakcja i dyfuzja Graya–Scotta na powierzchni; `uklad.js` — układanie klocków z regułami sąsiedztwa (wave function collapse);
+  `hodowla.js` — istoty z 18 genów; `rysunek.js` — wysokość z równania Poissona; `zdjecia.js` — bryła z sylwetek (visual hull).
+  Liczby w `sily.js` są umowne (E = 1), więc wynik „ile razy sztywniejszy” porównuje dwa kształty, a nie prawdziwy materiał. Rzeczywiste zdjęcia
+  wgrane przez użytkownika zostają w przeglądarce. Niczego nie zapisuje. Gdy przeglądarka blokuje wątki z pamięci, liczy na stronie, wolniej.
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
@@ -47,4 +55,4 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
-- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji) jest liczona kodem.
+- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt) jest liczona kodem.

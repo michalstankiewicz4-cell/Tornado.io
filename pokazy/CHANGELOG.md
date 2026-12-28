@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-28
+
+- „Siedem sposobów na kształt”: nowy pokaz w jednym pliku.
+
 ## 2026-12-27
 
 - „Świat z funkcji, kątów i powierzchni”: nowy pokaz w jednym pliku.

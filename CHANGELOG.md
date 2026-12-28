@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.149.0 — 2026-12-28
+- „Siedem sposobów na kształt” (`pokazy/siedem-sposobow/`, prośba właściciela): bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji
+  i dyfuzji, z reguł sąsiedztwa, z hodowli, z rysunku i ze zdjęć. Osobna scena w nowej karcie: na globie w St Andrews, w widoku „UI” i w menu,
+  także w „Nowe”. Po polsku.
+
 ## 0.148.0 — 2026-12-27
 - „Świat z funkcji, kątów i powierzchni”: drzewo zamienia się w jaszczurkę i z powrotem (prośba właściciela). Wierzchołek zwija się jak ogon, gałęzie
   chowają się poza czterema, pień przewraca się, a jego dół staje się głową. Kora i część liści zostają na jaszczurce. Przycisk w zakładce „Drzewo”.

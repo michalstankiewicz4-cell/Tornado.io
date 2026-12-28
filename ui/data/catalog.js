@@ -268,6 +268,35 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "pokazy/siedem-sposobow/index.html",
+      "blank": true,
+      "new": true,
+      "cat": "world",
+      "name": "Seven Ways to a Shape",
+      "namePl": "Siedem sposobów na kształt",
+      "doc": "pokazy/README.md",
+      "desc": "Seven ways to make 3D shapes without modelling by hand: a bridge from forces, lettuce and coral from a growing edge, patterns from two reacting substances, a castle from rules, bred creatures, a drawing inflated like a balloon and an object carved from photos. In Polish only.",
+      "descPl": "Siedem sposobów na bryły 3D bez ręcznego modelowania: most z sił, sałata i koralowiec z rosnącego brzegu, wzory z dwóch reagujących substancji, zamek z reguł, hodowane istoty, rysunek nadmuchany jak balon i przedmiot wycięty ze zdjęć.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "kształt",
+        "siły",
+        "wzrost",
+        "koralowiec",
+        "zamek",
+        "rysunek",
+        "zdjęcia"
+      ],
+      "art": {
+        "bg": [
+          "#b9d3ee",
+          "#5f86bd"
+        ],
+        "svg": "<path d=\"M0 104H200V86H0Z\" fill=\"#8fae48\"/><path d=\"M10 62H92V68Q80 70 88 88H78Q70 70 51 70Q32 70 24 88H14Q22 70 10 68Z\" fill=\"#f1ede2\"/><path d=\"M51 34V54M44 48L51 57L58 48\" stroke=\"#d4552a\" stroke-width=\"4\" fill=\"none\"/><path d=\"M108 46H124V90H108ZM140 56H176V90H140Z\" fill=\"#ece4d2\"/><path d=\"M104 46L116 20L128 46Z\" fill=\"#3f8fae\"/><path d=\"M134 58L158 38L182 58Z\" fill=\"#cf6a3c\"/><path d=\"M113 56h5v9h-5ZM147 66h6v9h-6ZM162 66h6v9h-6Z\" fill=\"#33414f\"/><path d=\"M116 20V10L125 14L116 17\" fill=\"#d4552a\"/>"
+      }
+    },
+    {
       "file": "pokazy/swiat-z-funkcji/index.html",
       "blank": true,
       "new": true,
@@ -859,5 +888,5 @@ window.GameLabCatalog =
   ],
   "tools": [
   ],
-  "phraseEn": { "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton" }
+  "phraseEn": { "koralowiec": "coral", "kształt": "shape", "siły": "forces", "zamek": "castle", "rysunek": "drawing", "zdjęcia": "photos", "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton" }
 }/*END*/;
