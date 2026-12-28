@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.152.2 — 2026-12-28
+- „Kreska”: w okienku zdanie o tym, że linię rysuje użytkownik, a Kreska na nią reaguje (właściciel).
+
 ## 0.152.1 — 2026-12-28
 - Plik `LICENSE` (prośba właściciela): MIT, a pod spodem licencje cudzych części: three.js, czcionki, mapy, dane, ruch i głosy. Prowadzi do niego
   „Licencja (MIT)” w menu Pomoc, które dotąd otwierało nieistniejącą stronę.
