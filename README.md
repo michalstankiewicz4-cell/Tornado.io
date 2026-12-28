@@ -40,3 +40,7 @@ Zwierzęta: gatunek to plik danych (`js/models/life/creatures/`), a składa go B
 Laboratoria mechaniki, chemii, filmu, mowy, biologii, genetyki roślin, zniszczeń, ulic, skał i inne skopiowane do silnika są już tylko tam:
 https://michalstankiewicz4-cell.github.io/GameLaboratory/
 Wersje: `ui/data/versions.js`, zmiany: `CHANGELOG.md`.
+
+## Licencja
+
+MIT, © 2026 Michał Stankiewicz: [`LICENSE`](LICENSE). Tam też licencje cudzych części (three.js, czcionki, mapy, dane, ruch i głosy) i uwaga o „Kresce”.

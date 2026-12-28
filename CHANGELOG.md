@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.152.1 — 2026-12-28
+- Plik `LICENSE` (prośba właściciela): MIT, a pod spodem licencje cudzych części: three.js, czcionki, mapy, dane, ruch i głosy. Prowadzi do niego
+  „Licencja (MIT)” w menu Pomoc, które dotąd otwierało nieistniejącą stronę.
+- „Kreska”: własny plik `pokazy/kreska/LICENSE` i zdanie o licencji MIT w okienku. Licencja nie obejmuje „La Linea”.
+
 ## 0.152.0 — 2026-12-28
 - „Kreska”: przy każdym otwarciu okienko o pierwowzorze („La Linea”), kolorze i prawach autorskich, po polsku i angielsku (prośba właściciela). Film rusza
   po jego zamknięciu.

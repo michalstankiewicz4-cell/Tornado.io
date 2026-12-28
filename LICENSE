@@ -1,0 +1,58 @@
+MIT License
+
+Copyright (c) 2026 Michał Stankiewicz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Kreska (pokazy/kreska/): the code and the character drawn by it are covered by the MIT
+License above. Kreska is our own character. The idea of a figure that rises from the ground
+line was inspired by "La Linea" by Osvaldo Cavandoli. We are not connected with "La Linea",
+no part of it is used here, and this licence gives no rights to it: that character stays
+protected by copyright, and its licensing is handled by the Quipos agency in Milan.
+
+---
+
+Third-party parts keep their own licences:
+
+Code
+- Three.js — MIT: vendor/three/ (LICENSE-three), pokazy/lib/three-0.180/, pokazy/lib/three-0.187/
+  and kraina-wulkanu/lib/ (LICENSE in each folder).
+
+Fonts
+- fonts/: Space Grotesk, IBM Plex Mono, Oswald — SIL Open Font License 1.1.
+
+Maps and data
+- Warsaw buildings (js/models/city/landmarks/osm-data.js) — © OpenStreetMap contributors, ODbL 1.0.
+- assets/earth/ — NASA Blue Marble and Black Marble images, Natural Earth coastlines (public domain).
+- assets/war/ — Natural Earth, NOAA ETOPO1 (public domain); elevation grid taken from
+  linad3d/contourlines (MIT).
+- Chemical elements (js/models/atoms/elements-data.js) — compiled from Periodic-Table-JSON
+  (github.com/Bowserinator/Periodic-Table-JSON), CC BY-SA 3.0; the Polish names were added here.
+- Stars and constellations (kraina-wulkanu/dane/niebo/) — d3-celestial, BSD 3-Clause, see LICENSE there.
+- Earth scene (pokazy/ziemia/dane/) — several sources, listed in LICENCJE.md there.
+
+People and voices
+- Base mesh in pokazy/czlowiek/ and pokazy/twarz/ — MakeHuman, CC0. The person is invented.
+- Motion in pokazy/czlowiek/ — the data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217. It may be used in products, but the
+  motion data itself may not be resold, even in converted form.
+- Recorded voices (pokazy/miod-i-sruby/dane/audio.mp3, kraina-wulkanu/dane/odglosy.mp3) — made with
+  the Piper synthesizer, voices "gosia" and "darkman" (CC0 datasets).
