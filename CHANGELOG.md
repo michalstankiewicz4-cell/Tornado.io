@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.150.0 — 2026-12-28
+- „Siedem sposobów na kształt”: po polsku i angielsku (prośba właściciela). Język bierze się z przeglądarki, w rogu obrazu jest przełącznik PL / EN,
+  a wybór zostaje zapamiętany.
+
 ## 0.149.0 — 2026-12-28
 - „Siedem sposobów na kształt” (`pokazy/siedem-sposobow/`, prośba właściciela): bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji
   i dyfuzji, z reguł sąsiedztwa, z hodowli, z rysunku i ze zdjęć. Osobna scena w nowej karcie: na globie w St Andrews, w widoku „UI” i w menu,

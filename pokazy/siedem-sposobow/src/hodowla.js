@@ -13,7 +13,7 @@ METHODS.push({name:'5. Hodowla',on:'#3f5a1e',bgA:[.86,.88,.78],bgB:[.58,.64,.46]
   /* krzyżówka z istotą o genach „wysoki, bez głowy, z pióropuszem” — pokazuje, że ród da się skręcić w zupełnie inną stronę */
   cross(){const S=this,P={luk:.5,fala:.1,ogon:.2,grubosc:.35,glowa:.1,brzuch:.05,nogi:.95,dlnog:.9,kat:.35,grzbiet:.1,kolce:.2,wznos:.98,szyja:.9,barwa:.28},m=S.set[4].map((v,i)=>{const q=P[S.G[i]];return q===undefined?v:Math.random()<.6?q:v});S.set[4]=m;S.line.push(m);S.brood(m);S.say()},
   pick(i){this.line.push(this.set[i]);this.brood(this.set[i]);this.say()},brood(g){for(let i=0;i<9;i++)this.put(i,i===4?g:this.child(g,this.step))},
-  say(){const n=this.line.length;this.stat.innerHTML=n?`Pokolenie <b>${n}</b>. Pokazanych istot: ${9+8*n}, Twoich decyzji: ${n}.`:'Pierwsza dziewiątka jest całkiem przypadkowa.'},
+  say(){const n=this.line.length;n?say(this.stat,`Pokolenie <b>${n}</b>. Pokazanych istot: ${9+8*n}, Twoich decyzji: ${n}.`,`Generation <b>${n}</b>. Creatures shown: ${9+8*n}, your decisions: ${n}.`):say(this.stat,'Pierwsza dziewiątka jest całkiem przypadkowa.','The first nine are completely random.')},
   put(i,g){const S=this;(S.set=S.set||[])[i]=g;S.ms[i].set(S.shape(g));S.t[i]=-(i===4?0:.03*i)},
   frame(dt){const S=this;S.ms.forEach((m,i)=>{S.t[i]+=dt;const t=clamp(S.t[i]/.55,0,1),s=calm?1:1-Math.pow(1-t,3)*Math.cos(t*6);m.place((i%3-1)*4.1,0,(Math.floor(i/3)-1)*4.1,Math.max(.001,s))})},
   shape(gs){const g={};this.G.forEach((k,i)=>{g[k]=gs[i]});const B=builder(),N=64,up=sstep(.45,.95,g.wznos),P=[];let x=0,y=0,z=0,yaw=0,pit=lerp(0,1.45,up);const arc=lerp(-2.2,2.2,g.luk),wav=1.6*g.fala**1.5,fr=lerp(3,15,g.czest),curl=g.ogon<.3?0:(g.ogon-.3)/.7*3.2,L=lerp(3.2,3.9,g.szyja);

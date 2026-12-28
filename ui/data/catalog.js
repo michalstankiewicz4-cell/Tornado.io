@@ -275,7 +275,7 @@ window.GameLabCatalog =
       "name": "Seven Ways to a Shape",
       "namePl": "Siedem sposobów na kształt",
       "doc": "pokazy/README.md",
-      "desc": "Seven ways to make 3D shapes without modelling by hand: a bridge from forces, lettuce and coral from a growing edge, patterns from two reacting substances, a castle from rules, bred creatures, a drawing inflated like a balloon and an object carved from photos. In Polish only.",
+      "desc": "Seven ways to make 3D shapes without modelling by hand: a bridge from forces, lettuce and coral from a growing edge, patterns from two reacting substances, a castle from rules, bred creatures, a drawing inflated like a balloon and an object carved from photos.",
       "descPl": "Siedem sposobów na bryły 3D bez ręcznego modelowania: most z sił, sałata i koralowiec z rosnącego brzegu, wzory z dwóch reagujących substancji, zamek z reguł, hodowane istoty, rysunek nadmuchany jak balon i przedmiot wycięty ze zdjęć.",
       "kind": "lab",
       "kit": "WebGL 2",
@@ -287,6 +287,9 @@ window.GameLabCatalog =
         "zamek",
         "rysunek",
         "zdjęcia"
+      ],
+      "saved": [
+        "tornado.pokazy.siedem-sposobow."
       ],
       "art": {
         "bg": [
