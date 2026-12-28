@@ -28,7 +28,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 - `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
   bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko
   nazwę postaci i styl kierunków (`tornado.pokazy.pikselowy-spacer.podpisy`).
-- `swiat-z-funkcji/` to jeden plik `index.html`, taki sam jak artefakt „A World of Functions, Angles and Surfaces” (inna jest nazwa zapisu, a przemianę drzewa w jaszczurkę ma na razie tylko ta kopia), i `thumb.jpg`,
+- `swiat-z-funkcji/` to jeden plik `index.html`, (powstał jako artefakt „A World of Functions, Angles and Surfaces”, usunięty 2026-12-28 — to jest jedyna wersja), i `thumb.jpg`,
   miniatura do linków. Działa także wprost z dysku. Jaszczurkę liczy procesor co klatkę (krzywa kręgosłupa i rurki), drzewo raz po zmianie suwaka;
   łuski, barwy, kora i liście to wzory w shaderach. Reguła barw łusek uproszczona według Manukyan i in., Nature 544 (2017).
   Przemiana (`mor`, `morphRows`): rdzeniem jest kręgosłup jaszczurki z tych samych wzorów, prostowany do pnia; cztery gałęzie z najbliższych kierunków to nogi,
