@@ -44,6 +44,5 @@ export const PLACES = [
   ['pokazy/golab/index.html', 41.387, 2.170, 'Barcelona, Hiszpania', 'Barcelona, Spain', 'gołębie z placu Katalońskiego', 'the pigeons of Plaça de Catalunya', A('pigeon', 1, 0.1, 'stone')],
   ['pokazy/dab/index.html', 50.988, 20.650, 'Zagnańsk', 'Zagnańsk, Poland', 'tu rośnie dąb Bartek', 'where the oak Bartek grows', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
   ['pokazy/mikroskop/index.html', 54.33, 10.14, 'Kilonia, Niemcy', 'Kiel, Germany', 'tu Flemming opisał podział komórki', 'where Flemming described cell division', { kind: 'hall', d: 95, up: 5, soil: 'grass' }],
-  ['pokazy/krew/index.html', 52.01, 4.36, 'Delft, Holandia', 'Delft, Netherlands', 'tu Leeuwenhoek oglądał krwinki przez swoje mikroskopy', 'where Leeuwenhoek studied blood cells with his microscopes', { kind: 'hall', d: 95, up: 5, soil: 'grass' }],
   ['pokazy/ziemia/index.html', 31.20, 29.92, 'Aleksandria, Egipt', 'Alexandria, Egypt', 'tu Eratostenes obliczył obwód Ziemi', 'where Eratosthenes worked out the Earth\u2019s circumference', { kind: 'town', d: 120, up: 14, soil: 'sand' }],
 ].map(([file, lat, lon, pl, en, whyPl, whyEn, sight]) => ({ file, lat, lon, pl, en, whyPl, whyEn, sight }));

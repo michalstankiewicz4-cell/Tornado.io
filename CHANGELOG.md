@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.153.1 — 2026-12-28
+- Pokaz „Krew w powiększeniu” skasowany stąd, bo jest w GameLaboratory (właściciel). Ostatni commit z nim: `9f01f45`.
+
 ## 0.153.0 — 2026-12-28
 - Nowy pokaz „Krew w powiększeniu” (`pokazy/krew/`, w nowym oknie): żyłka o średnicy 40 µm w prawdziwej skali, tysiąc krwinek czerwonych, białe i trombocyty,
   w rytmie serca. Trzy widoki (z prądem, przy ścianie, przekrój), podpisy, zwolnienie 15, 40 i 120 razy, język z przeglądarki i przełącznik PL / EN.
