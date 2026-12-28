@@ -43,4 +43,4 @@ Wersje: `ui/data/versions.js`, zmiany: `CHANGELOG.md`.
 
 ## Licencja
 
-MIT, © 2026 Michał Stankiewicz: [`LICENSE`](LICENSE). Tam też licencje cudzych części (three.js, czcionki, mapy, dane, ruch i głosy) i uwaga o „Kresce”.
+MIT, © 2026 Michał Stankiewicz: [`LICENSE`](LICENSE). Tam też licencje cudzych części (three.js, czcionki, mapy, dane, ruch i głosy).
