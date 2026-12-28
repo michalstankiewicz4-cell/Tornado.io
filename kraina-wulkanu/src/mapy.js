@@ -3,7 +3,7 @@
    ============================================================ */
 import { select, storageTexture, Fn, vec2, vec3, vec4, ivec2, uvec2, uvec3, float, int, uint, floor, max, min, mix, sign, sqrt, abs, exp, smoothstep, clamp, normalize, length, cos, sin, round, dot, If, Loop, Break, Continue, textureStore, globalId, texture, texture3D, uniform, instancedArray, instanceIndex, step, log2, screenCoordinate, atomicAdd } from 'three/tsl';
 import { THREE, M, uH, uHw, uSun, uLt, uLv, uV, uOr, uK, uD, hL, hH, hW, SIZE, WORLD, WIND } from './dane.js';
-import { lutTR, lutMS, lutIR } from './tsl/atmosfera.js'; import { kafel, kafelC, klab } from './tsl/kafelki.js'; import { ortoF } from './tsl/materialy.js'; import { bs, gorH } from './tsl/teren.js';
+import { lutTR, lutMS, lutIR } from './tsl/atmosfera.js'; import { kafel, kafelC, kgT, klab } from './tsl/kafelki.js'; import { ortoF } from './tsl/materialy.js'; import { bs, gorH } from './tsl/teren.js';
 
 let R; export const init = (r) => { R = r; };
 const w3 = [8, 8, 1], n_ = (a) => Math.ceil(a / 8);
@@ -14,6 +14,8 @@ export const obraz = (b, mip) => { const t = new THREE.Texture(b); t.flipY = fal
 const wczytaj = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ' ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); };
 
 export function atmosfera() { const T = texture(M.Tr), I = texture(M.Ir), zloz = () => licz(M.At, 256, 68, (c) => select(c.y.lessThan(66), T.load(ivec2(c.x, min(c.y, 63))), I.load(ivec2(c.x, clamp(c.y.sub(66), 0, 1))))); licz(M.Tr, 256, 64, (c, u) => lutTR(u)); zloz(); licz(M.Ms, 32, 32, (c, u) => lutMS(u)); licz(M.Ir, 256, 2, (c, u) => lutIR(u)); zloz(); }
+/* kręgi od kropel na kałużach: ósma warstwa szczegółów, liczona od nowa w każdej klatce, gdy pada */
+let pK = null; export function kregi() { pK ||= pas(M.D, 512, 512, (c, u) => kgT(u), 7); R.compute(pK, [64, 64, 1]); }
 export function szczegoly() { for (let i = 0; i < 6; i++) licz(M.D, 512, 512, (c, u) => kafel(u, float(i)), i); licz(M.D, 512, 512, (c, u) => kafelC(u), 6); R.backend.generateMipmaps(M.D); const p = Fn(() => { const c = vec3(globalId.xyz).add(.5).div(96).toVar(); textureStore(M.Nz, uvec3(globalId.xyz), klab(c.xy, c.z)); })().computeKernel([8, 8, 4]); R.compute(p, [12, 12, 24]); }
 
 /* wysokości: 16 bitów w dwóch kanałach -> r32float; poziomy uśrednione w atlasie */

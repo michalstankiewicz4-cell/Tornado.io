@@ -16,6 +16,7 @@ export const uKs = v3(0, 0, 1), uKc = v3(1, 1, 1), uMo = v3(), uMd = v3(0, 0, -1
 export const uCh = v4(0, 1, 3000, 4500), uWv = v2(), uWd = v2(), uCi = uniform(1), uOv = uniform(0), uOd = uniform(1); // chmury: pokrycie, gęstość, spód, wierzch; wiatr; pierzaste; zachmurzenie i jego jasność
 export const uMg = v4(0, 1000, 0, 0), uFr = v4(1, 0, 0, 0), uHz = v4(1, 1, 1, 0), uHh = uniform(1500); // mgła i pył przy gruncie, czoło burzy piaskowej, zamglenie
 export const uRo = v4(1, 1, 1, 0), uRp = v4(.4, 0, 0, 0), uRq = uniform(0); // bagno: nowe pędy, zieleń starych i nowych, kwitnienie; liście zimą, grzybienie, ich kwiaty, rzęsa; droga podmuchów
+export const uZs = v2(); // zaspy: jak daleko urosły (0–1), ile metrów stopniało
 export const uSg = uniform(0); // grubość świeżego śniegu na równinie [m]
 export const uKl = uniform(0); // woda stojąca w kałużach po deszczu, 0–1
 export const uNa = v4(), uNs = v2(); // zamieć: siła, -, wiatr m/s; kamera w układzie wiatru
@@ -45,7 +46,7 @@ export function mapa(w, h, { fmt = THREE.RGBAFormat, typ = THREE.UnsignedByteTyp
 const R32 = { fmt: THREE.RedFormat, typ: THREE.FloatType }, F16 = { typ: THREE.HalfFloatType };
 export const M = {
 	H: mapa(4096, 8192, R32), Ha: mapa(3072, 5120, R32), Hw: mapa(2048, 2048, R32), W: mapa(1024, 2048, R32),
-	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 5 }), D: mapa(512, 512, { mip: true, rep: true, d: 7 }),
+	N: mapa(4096, 8192, { mip: true }), Nw: mapa(2048, 2048, { mip: true }), K: mapa(2048, 4096, { mip: true }), Bi: mapa(2048, 2048, { mip: true, d: 5 }), D: mapa(512, 512, { mip: true, rep: true, d: 8 }),
 	S0: mapa(2048, 4096, R32), S1: mapa(2048, 4096, R32), Sw0: mapa(2048, 2048, R32), Sw1: mapa(2048, 2048, R32), S2: mapa(2048, 4096, R32), Sw2: mapa(2048, 2048, R32), Ln: mapa(1024, 1024, { ...F16, mip: true }),
 	Fd: mapa(256, 256, { ...F16, mip: true, rep: true, d: 3 }), Fs: mapa(256, 256, { ...F16, mip: true, rep: true, d: 3 }), Br: mapa(2048, 608, R32),
 	Tr: mapa(256, 64, F16), Ms: mapa(32, 32, F16), Ir: mapa(256, 2, F16), At: mapa(256, 68, F16),

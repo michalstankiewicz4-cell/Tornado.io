@@ -1,5 +1,5 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { struct, Fn, vec3, float, floor, fract, length, If, add, mul, cos, sin, vec2, step, mix, sub, normalize, max, cross, min, smoothstep, sqrt, clamp, dot, exp, pow, abs, vec4 } from 'three/tsl';
+import { struct, Fn, div, add, mul, length, vec2, vec3, float, floor, fract, If, cos, sin, step, mix, sub, normalize, max, cross, min, smoothstep, sqrt, clamp, dot, exp, pow, abs, vec4 } from 'three/tsl';
 import { uO, uRo, uPix, uRp, uFr, uNa, uRq, uTm, uSg, uKs } from '../dane.js';
 import { rn } from './bomby.js';
 import { H } from './kafelki.js';
@@ -14,6 +14,14 @@ export const Bg = struct( {
 	C: 'vec3',
 	T: 'vec3'
 }, 'Bg' );
+
+/* liść wygina się, ale nie wydłuża: odwrotność długości łuku o składowych (c(1+ka s), z0-kb s) */
+
+export const lukL = /*@__PURE__*/ Fn( ( [ c, z0, ka, kb ] ) => {
+
+	return div( 6., add( 1., mul( 4., length( vec2( c.mul( add( 1., mul( .5, ka ) ) ), z0.sub( mul( .5, kb ) ) ) ) ) ).add( length( vec2( c.mul( add( 1., ka ) ), z0.sub( kb ) ) ) ) );
+
+}, { c: 'float', z0: 'float', ka: 'float', kb: 'float', return: 'float' } );
 
 export const bagV = /*@__PURE__*/ Fn( ( [ aV, aK, aL, aI, uZa ] ) => {
 
@@ -109,6 +117,7 @@ export const bagV = /*@__PURE__*/ Fn( ( [ aV, aK, aL, aI, uZa ] ) => {
 
 			} );
 
+			L.mulAssign( lukL( cos( th ), sin( th ), mul( 1.1, dp ), mul( 1.6, dp ) ) );
 			const x = float( L.mul( cos( th ) ).mul( s.add( mul( .55, s ).mul( s ).mul( dp ) ) ) ).toVar(), z = float( L.mul( sin( th ).mul( s ).sub( dp.mul( s ).mul( s ).mul( .8 ) ) ) ).toVar();
 			p.addAssign( vec3( lean.mul( z0 ), z0 ).add( vec3( az2.mul( x ), z ) ) );
 			const tg = vec3( normalize( vec3( az2.mul( cos( th ) ).mul( add( 1., mul( 1.1, s ).mul( dp ) ) ), sin( th ).sub( mul( 1.6, dp ).mul( s ) ) ) ) ).toVar();
@@ -169,6 +178,7 @@ export const bagV = /*@__PURE__*/ Fn( ( [ aV, aK, aL, aI, uZa ] ) => {
 
 			const z0 = float( aK.z.mul( sk ) ).toVar(), L = float( aL.z.mul( sk ).mul( mix( .45, 1., mix( 1., uRo.x, step( .35, rl ) ) ) ) ).toVar(), dp = float( add( .55, mul( .5, rl ) ) ).toVar();
 			const zz = float( mix( uRo.y, uRo.z, step( .35, rl ) ) ).toVar(), su = float( sub( 1., zz.mul( step( .10, rl ) ) ) ).toVar();
+			L.mulAssign( lukL( cos( aL.y ), sin( aL.y ), mul( 1.2, dp ), mul( 1.9, dp ) ) );
 			const x = float( L.mul( cos( aL.y ) ).mul( s.add( mul( .6, s ).mul( s ).mul( dp ) ) ) ).toVar(), z = float( L.mul( sin( aL.y ).mul( s ).sub( dp.mul( s ).mul( s ).mul( .95 ) ) ) ).toVar();
 			p.addAssign( vec3( 0., 0., z0 ).add( vec3( dr.mul( x ), max( z, z0.negate().add( .04 ) ) ) ) );
 			const tg = vec3( normalize( vec3( dr.mul( cos( aL.y ) ).mul( add( 1., mul( 1.2, s ).mul( dp ) ) ), sin( aL.y ).sub( mul( 1.9, dp ).mul( s ) ) ) ) ).toVar();

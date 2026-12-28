@@ -1,5 +1,15 @@
 # Zmiany — Kraina wulkanu
 
+## 0.23.0 — 2026-12-28
+- Zaspy: zamieć odkłada śnieg za kamieniami, na stokach zawietrznych, w zagłębieniach i w falach na równinie. Rosną z czasem i topnieją jako ostatnie.
+- Kręgi od kropel deszczu na kałużach.
+- Pogłos w jaskiniach, echa w kanionie i w rozpadlinie, szelest trzciny na wietrze, kapanie wody w jaskiniach.
+- Gwiazdozbiory mają własny przycisk (klawisz Z). Wcześniej były połączone z „Wymiarami” i nie dawało się ich wyłączyć osobno.
+- Zaćmienia: po przestawieniu suwaka godziny albo przy płynącej dobie miejsca nie ustawiały swojej godziny. Teraz ustawiają zawsze, zegar na czas
+  dolotu staje, a kamera przestaje prowadzić tarczę, gdy ta zajdzie.
+- Kamera na stromych zboczach stoi na dokładnej wysokości nad ziemią.
+- Bagno zbadane doktorem: rośliny stoją na gruncie, liście mają właściwą długość, woda nie urywa się na brzegu.
+
 ## 0.22.0 — 2026-12-27
 - Odgłosy na głos: drugie kliknięcie przycisku „Dźwięk” zmienia go na „Głosy”. Kobieta i mężczyzna wymawiają to, co słychać w krainie, od „Szuuum!” po „Łubudu!”.
 - Czasem mówią na zmianę, czasem prawie jednocześnie, z losowymi przerwami.

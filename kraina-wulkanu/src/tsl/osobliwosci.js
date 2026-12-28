@@ -242,7 +242,7 @@ export const osH = /*@__PURE__*/ Fn( ( [ p, z ] ) => {
 
 		If( b.y.greaterThan( 0. ), () => {
 
-			h.assign( mix( z, oBZ.add( b.x ), b.y ) );
+			h.assign( mix( mix( z, max( z, oBZ.add( .07 ) ), smoothstep( 0., .05, b.y ) ), oBZ.add( b.x ), b.y ) );
 
 		} );
 

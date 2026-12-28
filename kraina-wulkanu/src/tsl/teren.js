@@ -1,11 +1,12 @@
 /* TSL: przeniesione z wersji WebGL 2 */
 import { float, Fn, vec2, clamp, ivec2, int, uv, floor, vec3, mul, sub, add, abs, smoothstep, max, min, sin, If, vec4, select, mod, length, sqrt, mix, dot, cos, sign, mat2, struct, fract, log2 } from 'three/tsl';
-import { uH_f, uCa_l, hH, hW, uBi_l, uNw_s, uN_s, uN_l, uBi_s, uK_s, uK_l, uD_l, uO, uRg, hL } from '../dane.js';
+import { uH_f, uCa_l, hH, hW, uBi_l, uNw_s, uN_s, uN_l, uBi_s, uK_s, uK_l, uD_l, uO, uRg, uZs, hL } from '../dane.js';
 import { osM, osH } from './osobliwosci.js';
 import { pgM, usQ, usI, usH, usB } from './rzezba.js';
 import { rzH } from './rozpad.js';
 import { rvH } from './rzeki.js';
 import { zbH } from './masy.js';
+import { zaL, zaR, zaG } from './zaspy.js';
 
 
 export const SZ = float( 49152. );
@@ -291,7 +292,8 @@ export const skR = /*@__PURE__*/ Fn( ( [ p, l ] ) => {
 export const Tv = struct( {
 	P: 'vec3',
 	L: 'float',
-	rel: 'vec3'
+	rel: 'vec3',
+	Z: 'vec3'
 }, 'Tv' );
 
 export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI, fa ] ) => {
@@ -339,12 +341,30 @@ export const terenV = /*@__PURE__*/ Fn( ( [ aG, aI, fa ] ) => {
 	} );
 
 	z.assign( zbH( p, z ) );
+	const zl = vec3( 0. ).toVar();
+
+	If( uZs.x.greaterThan( 0. ), () => {
+
+		const zd = float( sub( 1., smoothstep( 1100., 1700., d ) ) ).toVar();
+
+		If( zd.greaterThan( 0. ), () => {
+
+			const zm = vec2( zaL( p ).mul( zd ) ).toVar();
+			const f0 = float( zaR( p, .5 ) ).toVar(), ze = float( max( cell.mul( .5 ), .6 ) ).toVar();
+			zl.assign( vec3( zaG( zm, f0 ), vec2( zaR( p.add( vec2( ze, 0. ) ), .5 ).sub( f0 ), zaR( p.add( vec2( 0., ze ) ), .5 ).sub( f0 ) ).div( ze ).mul( uZs.x ).mul( zm.x ) ) );
+			z.addAssign( zl.x );
+
+		} );
+
+	} );
+
 	z.subAssign( fa.mul( cell.mul( 8. ).add( .4 ) ) );
 	const e = vec2( p.sub( uO.xy ) ).toVar();
 	const r_ = Tv().toVar();
 	r_.get( 'P' ).assign( vec3( p, z ) );
 	r_.get( 'L' ).assign( length( vec3( e, z.sub( uO.z ) ) ) );
 	r_.get( 'rel' ).assign( vec3( e, z.sub( dot( e, e ).div( 12742000. ) ).sub( uO.z ) ) );
+	r_.get( 'Z' ).assign( zl );
 
 	return r_;
 

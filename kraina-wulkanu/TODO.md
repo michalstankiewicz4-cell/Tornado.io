@@ -9,13 +9,21 @@ Wszystkie zlecenia z listy są zrobione.
 
 ## Do sprawdzenia
 
-- [ ] Brzmienie: Claude nie słyszy, sprawdza tylko poziomy, widmo i to, które źródło gra
+- [ ] Brzmienie, także pogłos i szelest trzciny: Claude nie słyszy, sprawdza tylko poziomy, widmo i to, które źródło gra
 - [ ] Płynność na prawdziwej karcie graficznej (Claude widzi tylko pojedyncze klatki, liczone na procesorze)
 - [ ] Przelot „Film” w wersji WebGPU
 - [ ] Wejście i wyjście z jaskiń myszą oraz dotykiem na prawdziwym sprzęcie
-- [ ] Wysokość kamery nad ziemią na stromych zboczach: procesor zna teren co 48 m, więc kamera może stać o kilka metrów za wysoko
 
 ## Gotowe
+
+### Uwagi właściciela (2026-12-28)
+- [x] Gwiazdozbiory z osobnym wyłącznikiem
+- [x] Zaspy, które rosną podczas zamieci
+- [x] Kręgi od kropel deszczu na kałużach
+- [x] Pogłos w jaskiniach i w kanionie, szelest trzciny na wietrze
+- [x] Dokładna wysokość kamery na stromych zboczach
+- [x] Bagno zbadane doktorem i poprawione
+- [x] Zaćmienia niezależne od ustawionej godziny i tempa doby
 
 ### Onomatopeje (2026-12-27)
 - [x] Odgłosy krainy wymówione głosem kobiety i mężczyzny, z napisem przy miejscu dźwięku

@@ -17,6 +17,8 @@ O={
 'ogien':['Buch!@.85','Trzask, prask!@1.05','Pyk, pyk, pyk!@1.1','Huuu!@.7@1.9'],
 'lawa':['Syk…|Syyk.@.65@1.7','Trzask!@.95','Skwierk, skwierk!@1','Psss… pyk!|Psss, pyk!@.85@1.3'],
 'jezioroLawy':['Bul, bul, bul!@.85','Blup!@.8','Glup, glup…@.8','Plask!@.9'],
+'trzcina':['Szelest, szelest!@.95','Szu, szu, szu…@.9@1.3','Szuuu, szur, szur…@.85@1.2','Szust!@.8@1.3'],
+'krople':['Kap…|Kap.@.8','Plum… kap…|Plum, kap.@.75','Kap, kap… plum!|Kap, kap, plum!@.85'],
 'wrzatek':['Bulgu, bulgu!@1.1','Pyr, pyr, pyr…@1.1','Bul, bul, bul…@1.15'],
 'gejzer':['Psssyk!@.7@1.5','Fruuu!@.75@1.8','Fiuuu… chlust!|Fiuuu, chlust!@.8@1.5','Siuuu!@.7@1.9'],
 'zbocze':['Łubudu!@.85','Łup, łup, łup!@.95','Rum, rum, rum!@.9','Turu, turu, tur!@1.05'],

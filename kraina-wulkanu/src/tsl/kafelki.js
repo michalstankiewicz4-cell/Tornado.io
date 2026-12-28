@@ -1,5 +1,6 @@
 /* TSL: przeniesione z wersji WebGL 2 */
-import { Fn, vec3, fract, dot, vec2, float, mod, cos, sin, floor, mix, Loop, int, If, sqrt, sub, abs, clamp, mul, smoothstep, add, max, min, select, Continue, length, vec4 } from 'three/tsl';
+import { Fn, vec3, fract, dot, vec2, float, mod, cos, sin, floor, mix, Loop, int, If, sqrt, sub, abs, clamp, mul, smoothstep, add, max, min, select, Continue, length, vec4, div, exp } from 'three/tsl';
+import { uTm, uOp } from '../dane.js';
 
 
 export const hs = /*@__PURE__*/ Fn( ( [ p, s ] ) => {
@@ -275,3 +276,34 @@ export const klab = /*@__PURE__*/ Fn( ( [ vUv, zn ] ) => {
 	return vec4( clamp( a.mul( .62 ).add( b.mul( .27 ) ).add( c.mul( .11 ) ), 0., 1. ), clamp( b.mul( .65 ).add( c.mul( .35 ) ), 0., 1. ), 0., 1. );
 
 }, { vUv: 'vec2', zn: 'float', return: 'vec4' } );
+
+export const kgT = /*@__PURE__*/ Fn( ( [ u ] ) => {
+
+	const p = vec2( u.mul( 2.4 ) ).toVar();
+	const g = vec2( 0. ).toVar();
+
+	Loop( 4, ( { i } ) => {
+
+		const fi = float( i ).toVar(), n = float( select( i.equal( 0 ), 12., select( i.equal( 1 ), 9., select( i.equal( 2 ), 7., 5. ) ) ) ).toVar();
+		const c = float( div( 2.4, n ) ).toVar();
+		const q = vec2( p.div( c ) ).toVar(), ic = vec2( floor( q ) ).toVar();
+		const w = float( hs( ic, add( 301., fi ) ) ).toVar(), T = float( add( .62, mul( .25, fi ) ) ).toVar();
+		const t = float( uTm.div( T ).add( w ) ).toVar(), k = float( floor( t ) ).toVar(), f = float( t.sub( k ) ).toVar();
+		const j = vec2( h22( ic, add( 310., fi.mul( 7. ) ).add( mod( k, 97. ) ) ) ).toVar();
+
+		If( fract( j.x.mul( 7.7 ).add( j.y.mul( 3.3 ) ) ).greaterThan( uOp.x.mul( 1.15 ) ), () => {
+
+			Continue();
+
+		} );
+
+		const e = vec2( fract( q ).sub( .5 ).sub( j.sub( .5 ).mul( .35 ) ).mul( c ) ).toVar();
+		const d = float( length( e ).add( 1e-4 ) ).toVar();
+		const x = float( d.sub( f.mul( c ).mul( .34 ) ).div( add( .008, mul( .006, f ) ) ) ).toVar();
+		g.addAssign( e.div( d ).mul( cos( x.mul( 1.9 ) ) ).mul( exp( x.negate().mul( x ).mul( .55 ) ) ).mul( sub( 1., f ) ).mul( sub( 1., f ) ) );
+
+	} );
+
+	return vec4( g.mul( .5 ).add( .5 ), 0., 1. );
+
+}, { u: 'vec2', return: 'vec4' } );

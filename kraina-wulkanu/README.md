@@ -32,8 +32,9 @@ np. `py -m http.server` w tym folderze.
 | `src/osobliwosci.js`, `src/osobliwosci-dane.js` | osobliwości: wysokość gruntu dla kamery, wczytywanie jaskiń, ruch pod ziemią; drugi plik jest liczony |
 | `src/rzezba-dane.js` | uskoki i pagórki: położenie i wysokości wzdłuż krawędzi, plik liczony |
 | `src/rozpad-dane.js` | rozpadlina i spękana ziemia: położenie i wymiary |
+| `src/grunt.js` | dokładna wysokość gruntu pod kamerą, liczona na karcie |
 | `src/bagno.js` | bagno: miejsca roślin, ich kształt, pory roku i trzy stopnie szczegółu |
-| `src/dzwiek.js` | dźwięk liczony w przeglądarce: woda, ogień, lawa, gejzery, wiatr, deszcz, grzmoty, wulkan |
+| `src/dzwiek.js` | dźwięk liczony w przeglądarce: woda, ogień, lawa, gejzery, wiatr, trzcina, deszcz, grzmoty, wulkan, pogłos |
 | `src/dane.js` | tekstury, jednorodne i próbkowanie wspólne dla materiałów |
 | `src/liczby.js` | liczby policzone przy wypiekaniu terenu |
 | `src/tsl/` | shadery w TSL. **Pliki generowane, nie poprawiać ręcznie** (niżej) |
@@ -51,7 +52,7 @@ np. `py -m http.server` w tym folderze.
 Źródłem jest GLSL w `narzedzia/glsl/` (pierwsza wersja, WebGL 2). `port.mjs` zamienia go na podzbiór zrozumiały dla transpilera three.js,
 `pogoda.mjs` dopisuje pogodę, pory roku i Księżyc, `osobliwosci.mjs` krater, jeziorka, błoto i jaskinie, `lod.mjs` promienie, halo, lód, ślady opadów i grad, `wiry.mjs` leje i cyklon,
 `niebo.mjs` zorzę, zaćmienia, Drogę Mleczną i meteory, `rzezba.mjs` krawędzie uskoków
-i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, `kaluze.mjs` kałuże po deszczu, `snieg.mjs` narastanie śniegu, `bagno.mjs` bagno i jego rośliny, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
+i glebę na pagórkach, `morze.mjs` wodę morską, przybój i brzeg, `rozpadlina.mjs` przepaść i spękaną ziemię, `rzeki.mjs` koryta, płynącą wodę, wodospady i deltę, `zbocza.mjs` gejzery i ruchy masowe, `przejscia.mjs` styk mapy szczegółowej z mapą świata i obrzeża krain, `chmury.mjs` rodzaje chmur, `plaskowyz.mjs` warstwy skalne płaskowyżu, `mokro.mjs` mokry i schnący piasek, `zamiec.mjs` śnieg niesiony przy ziemi, `kaluze.mjs` kałuże po deszczu, `snieg.mjs` narastanie śniegu, `bagno.mjs` bagno i jego rośliny, `zaspy.mjs` zaspy, kręgi od kropel i dokładną wysokość gruntu, a `enc.mjs` zapisuje moduły `src/tsl/*.js`:
 
 ```
 cd narzedzia
@@ -66,6 +67,8 @@ Folderu `node_modules` nie wysyłamy.
 
 - 1 jednostka = 1 metr, X na wschód, Y na północ, Z w górę; średni poziom morza to Z = 722 i od niego liczone są wysokości n.p.m.; szerokość geograficzna 34° N.
 - Mapa wysokości ma punkt co 12 m. Drobniejsza rzeźba to detal z szumu i tekstur, a nie pomiar.
+- Procesor zna teren tylko co 48 m i na stromych zboczach mylił się nawet o 20 m. Dlatego wysokość pod kamerą liczy karta tym samym wzorem co siatkę
+  (`src/grunt.js`); wynik wraca po kilku klatkach, a do tego czasu działa przybliżenie z zapasem.
 - Słońce i Księżyc mają prawdziwą średnicę na niebie, tor z deklinacji i kąta godzinnego, a Księżyc fazę z miesiąca 29,53 dnia.
 - Światło Księżyca jest silniejsze niż w naturze, żeby noc dało się oglądać.
 - Błyskawice i krople są pogrubione do szerokości ok. piksela lub kilku.
@@ -161,6 +164,19 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Rozpadlina ma 2,6 km, do kilkunastu metrów szerokości i do ok. 35 m głębokości; to pęknięcie w miękkim gruncie, a nie w skale.
 - Szczeliny spękanej ziemi nie są siatką: promień wzroku idzie w głąb powierzchni (parallax), dlatego brzegi płyt zasłaniają dno.
 
+### Bagno
+
+`python3 narzedzia/doktor-bagno.py <folder GameLaboratory> <folder na wyniki> [dzień roku ...]` bada doktorem kępki roślin: 4 gatunki, 3 stopnie szczegółu,
+po 6 kępek, w lipcu, styczniu i kwietniu. Sam mierzy też wszystkie kępki względem gruntu, głębokość wody pod nimi, wymiary i brzeg wody.
+Teren bagna bada `doktor-swiat.py`. Stan 2026-12-28: doktor nie znalazł błędów w siatkach, a pomiary znalazły:
+
+| Znalezione | Ocena |
+|---|---|
+| turzyce do 11 cm i trzciny do 7 cm nad gruntem, inne wbite do 20 cm | prawdziwe: miejsca liczył procesor z mapy co 48 m. Teraz wysokość każdej kępki podaje karta i wszystkie stoją 3 cm w gruncie |
+| wygięte liście dłuższe niż w opisie gatunku, turzycy do ok. 1,9 m zamiast 1,2 m | prawdziwe: łuk rozciągał liść. Teraz wygina się bez zmiany długości |
+| woda urwana na brzegu niecki w 17 miejscach, do 6 cm głębokości | prawdziwe: grunt obok leżał niżej niż tafla. Niecka ma teraz zamknięty brzeg |
+| grzybienie na wodzie głębokiej na 0,4–1,1 m, liście ok. 1 cm nad taflą | dobrze |
+
 ## Dźwięk
 
 - Prawdziwe dźwięki liczy `src/dzwiek.js`, bez nagrań. Włącza się przyciskiem „Dźwięk”, próbki powstają wtedy w ok. pół sekundy.
@@ -170,7 +186,11 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Płonący krater huczy i strzela, rzeka lawy trzeszczy pękającą skorupą i syczy gazem, a w jeziorach lawy pękają bąble.
   Gejzer słychać w chwili wybuchu, gorące źródła bulgoczą, a lawina i osuwisko dudnią, dopóki się poruszają.
 - Źródło słychać z tej strony, z której jest; z odległością cichnie i traci wysokie tony. Pod ziemią dźwięki z powierzchni są przytłumione.
-- Uproszczenia: z każdego rodzaju gra jedno, najgłośniejsze źródło; brak pogłosu i zasłaniania przez góry; głośności są dobrane, nie zmierzone.
+- Trzcina i pałka szeleszczą w tych samych podmuchach, które je uginają, zimą ostrzej, bo są suche.
+- Pogłos zależy od miejsca. W jaskini czas zaniku wynika ze wzoru Sabine'a, z wymiarów sali. W kanionie, przepaści i między skałami słychać echa: skrypt
+  szuka stromych ścian w 16 kierunkach, a każde echo wraca po czasie, w którym dźwięk doleci do ściany i z powrotem (343 m/s). Na otwartej równinie pogłosu nie ma.
+- W jaskini kapie woda (nie na mrozie). Bez tego pogłosu nie byłoby na czym usłyszeć.
+- Uproszczenia: z każdego rodzaju gra jedno, najgłośniejsze źródło; góry nie zasłaniają dźwięku; ściany odbijają wszystkie tak samo; głośności są dobrane, nie zmierzone.
 
 ### Odgłosy na głos
 
@@ -178,8 +198,8 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
   „Bul, bul, bul!”. Głos dochodzi z miejsca źródła, a napis pokazuje się przy nim.
 - Kobieta i mężczyzna współpracują, a nie mówią na zmianę według planu: ok. 1/3 odgłosów robią prawie razem, ok. 40% to odpowiedź,
   czasem wchodząca w słowo, reszta to jeden głos. Przerwy są losowe (`duet()` w `src/dzwiek.js`).
-- 60 odgłosów po dwa nagrania zrobił `narzedzia/odglosy.py` syntezatorem Piper (głosy „gosia” i „darkman”, zbiory CC0, te same co w filmie
-  „Miód i Śruby”). Strona wczytuje gotowy plik `dane/odglosy.mp3` (ok. 1 MB) dopiero po włączeniu tego trybu.
+- 67 odgłosów po dwa nagrania zrobił `narzedzia/odglosy.py` syntezatorem Piper (głosy „gosia” i „darkman”, zbiory CC0, te same co w filmie
+  „Miód i Śruby”). Strona wczytuje gotowy plik `dane/odglosy.mp3` (ok. 1,2 MB) dopiero po włączeniu tego trybu.
 - Nagrania są po polsku, dlatego napisy odgłosów w wersji angielskiej też zostają polskie.
 
 ## Deszcz i podłoże
@@ -189,6 +209,7 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Miejsce kałuży wynika z terenu (`narzedzia/kaluze.mjs`): z nachylenia, z powierzchni, z której woda w to miejsce spływa (mapa `splyw`;
   razem to wskaźnik wilgotności topograficznej, Beven i Kirkby 1979), i z drobnych zagłębień. Dna dolin zalewa, na stokach i grzbietach woda nie stoi.
 - Na wydmach kałuż nie ma, bo piasek przepuszcza wodę. Po deszczu ziemia schnie pierwsza, kałuże kurczą się wolniej i mają wilgotny brzeg.
+- Gdy pada, na kałużach rozchodzą się kręgi: każda kropla robi jeden pierścień. Wzór powtarza się co 2,4 m, a z daleka znika.
 - Uproszczenie: zagłębienia węższe niż 24 m nie pochodzą z mapy, tylko z szumu, i są za płytkie (kilka cm), żeby widać je było bez wody.
 
 ## Narastanie śniegu
@@ -201,7 +222,7 @@ Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
 - Topnienie zależy od temperatury i pogody: słońce i deszcz je przyspieszają, mróz zatrzymuje. Woda z roztopów najpierw moczy ziemię, potem
   stoi w kałużach, a na końcu wszystko wysycha: szybciej w cieple, słońcu i na wietrze, wolniej pod chmurami. Na mrozie kałuże zamarzają od brzegu.
   Śnieg leżący zimą bez śnieżycy też topnieje w odwilży i wraca po mrozie. Tempo jest przyspieszone, a współczynniki dobrane, nie zmierzone.
-- Uproszczenie: teren zostaje na swojej wysokości, to kamienie zapadają się o grubość śniegu.
+- Uproszczenie: pod równą warstwą teren zostaje na swojej wysokości, to kamienie zapadają się o grubość śniegu. Wysokość zmieniają dopiero zaspy.
 
 ## Bagno
 
@@ -231,7 +252,16 @@ w szuwarach. Wymiary pochodzą z bazy flory Pladias i opisów zbiorowisk Vegetac
 - Trzy części w `narzedzia/zamiec.mjs`: smugi pełzające po ziemi, warstwa zawiesiny leżąca na terenie (gęstość spada z wysokością: skale 1,1 m,
   7 m i 36 m) i ziarna lecące obok kamery. Szczyty wystają ponad warstwę, bo jej wysokość liczy się od terenu, nie od poziomu morza.
 - Przy pełnej sile na wysokości oczu widać na ok. 330 m; odległość podaje okienko informacji. Rozkład gęstości jest dobrany do tej widzialności.
-- Uproszczenie: wiatr nie przenosi śniegu, więc zaspy nie rosną.
+
+### Zaspy
+
+- Zamieć odkłada śnieg tam, gdzie wiatr słabnie: za kamieniami, na stokach zawietrznych, w zagłębieniach, a na równinie w falach co ok. 17 m,
+  łagodnych od strony wiatru i stromych po zawietrznej (`narzedzia/zaspy.mjs`). Na stokach nawietrznych i bardzo stromych prawie nic nie zostaje.
+- Rosną, dopóki trwa zamieć, do pełnej wysokości w ok. 2 minuty: fale do ok. 0,8 m, odkład za przełamaniem terenu do ok. 1 m, ogon za kamieniem do 1,3 m.
+  W naturze trwa to godziny.
+- To prawdziwa zmiana kształtu terenu, więc kamera staje na zaspie. W odwilży zaspy topnieją jako ostatnie i zostają białe płaty.
+- Uproszczenia: miejsca zasp są stałe, bo wiatr w krainie wieje zawsze z tego samego kierunku; dalej niż 1,7 km od kamery zasp nie rysujemy;
+  wymiary są przyjęte według zwykłych zasp, nie wyliczone z ilości niesionego śniegu.
 
 ## Morze
 
