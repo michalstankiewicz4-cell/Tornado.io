@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.152.4 — 2026-12-28
+- „Kreska”: z okienka usunięte zdanie o licencji MIT (właściciel). Pliki `LICENSE` bez zmian.
+
 ## 0.152.3 — 2026-12-28
 - Pokaz „Ziemia”: nowa mapa Księżyca, z NASA (CGI Moon Kit, zdjęcia sondy LRO), zamiast pliku o nieznanym pochodzeniu (prośba właściciela).
 - `LICENSE`: przy tabeli pierwiastków zapisane, że to fakty, a nie utwór.
