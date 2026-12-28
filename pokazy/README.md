@@ -47,6 +47,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 - `kreska/` to jeden plik `index.html`. Działa także wprost z dysku. Podłoże, postać i kwiat to jedno pole odległości (`kaps`, `wielo`), a `linia()` wyciąga z niego
   brzeg i łączy oczka (np. między nogami) w jeden ciąg od lewej do prawej krawędzi ekranu. Pozy to liczby w `POZY`, ruch robią sprężyny; film to generator `film()`,
   więc nową scenę dopisuje się jak scenariusz. Postać jest nasza, pomysł na linię z podłoża znany z „La Linea” Osvalda Cavandolego.
+  Przy każdym otwarciu pokazuje okienko o pierwowzorze i prawach autorskich (`INFO`, bez linków — tak chciał właściciel).
   Po zmianie sprawdzić, czy linia w każdej klatce sięga od brzegu do brzegu. Zapisuje tylko język (`tornado.pokazy.kreska.jezyk`).
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.

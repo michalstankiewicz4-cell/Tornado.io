@@ -17,11 +17,19 @@ button:hover{background:#0002}button[aria-pressed=true]{background:var(--ink);co
 #gora>div,#dol>*{pointer-events:auto;display:flex;flex-wrap:wrap;gap:2px}
 #dol>*{justify-content:center;background:var(--bg);border-radius:22px}#rada{margin:0 20%;padding:2px 14px;text-align:center;pointer-events:none;font-weight:500}#rada:empty{display:none}#dol:has(#gesty[hidden]){justify-content:flex-start}
 [hidden]{display:none!important}
+#info{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:28px 32px 30px;border:0;border-radius:26px;background:var(--ink);color:#2b1d17;font-weight:500}
+#info::backdrop{background:#0006}
+#info h1{margin:0 0 18px;font-size:28px;line-height:1.15;font-weight:800;text-wrap:balance}
+#info h2{margin:16px 0 2px;font-size:17px;font-weight:800}
+#info p{margin:0;line-height:1.45}
+#info button{display:block;margin-block-start:24px;padding:0 26px;background:var(--bg);color:var(--ink)}
+#info button:hover{filter:brightness(.88)}#info :focus-visible{outline-color:#2b1d17}
 </style>
 </head>
 <body>
 <canvas id="c" role="img"></canvas>
 <div id="gora"><div id="tryb"><button type="button" id="film"></button><button type="button" id="zabawa"></button></div><div id="jez"><button type="button" id="lpl" lang="pl">PL</button><button type="button" id="len" lang="en">EN</button></div></div>
+<dialog id="info" aria-labelledby="infoT"><h1 id="infoT"></h1><div id="infoP"></div><form method="dialog"><button id="infoOk" autofocus></button></form></dialog>
 <div id="dol"><p id="rada"></p><div id="gesty" hidden></div><div><button type="button" id="stop"></button><button type="button" id="dowod"></button></div></div>
 <script>
 'use strict';
@@ -190,8 +198,14 @@ function rysuj(){const[vw,vh,d]=wid,{g}=licz(),sx=(x)=>(x-kam+vw/2)*skala*d,gy=v
 /* ===== strona ===== */
 const TX={film:['Film','Film'],zabawa:['Zabawa','Play'],stop:['Zatrzymaj','Pause'],graj:['Wznów','Resume'],dowod:['Pokaż, że to jedna linia','Show that it is one line'],macha:['Pomachaj','Wave'],skok:['Skocz','Jump'],tanczy:['Zatańcz','Dance'],zla:['Złość się','Get angry'],znika:['Zniknij w linii','Melt into the line'],rowno:['Wyrównaj linię','Flatten the line'],
   rada:['Kliknij, dokąd ma iść. Przeciągnij, żeby narysować jej drogę.','Click where she should go. Drag to draw her path.'],opis:['Kreska: postać narysowana jedną ciągłą linią, która wyrasta z podłoża i w nie wraca.','Kreska: a character drawn with one unbroken line that rises from the ground and returns to it.'],tytul:['Kreska: ludzik z jednej linii','Kreska: a one-line character']};
+/* okienko przy każdym otwarciu: skąd pomysł i czyje są prawa */
+const INFO={t:['Skąd ta kreska?','Where does this line come from?'],ok:['Zaczynamy','Start'],p:[
+  [['Pierwowzór','Postać z jednej linii wymyślił Osvaldo Cavandoli w 1969 roku do włoskiej reklamy garnków Lagostina. Tak zaczął się serial „La Linea”.'],['The original','Osvaldo Cavandoli invented a one-line character in 1969 for an Italian commercial for Lagostina cookware. That is how the series La Linea began.']],
+  [['Kolor','Tło było tam jednobarwne, a jego kolor zmieniał się z nastrojem bohatera.'],['Colour','The background there was a single colour, and it changed with the character’s mood.']],
+  [['Prawa autorskie','Tamta postać jest chroniona: w Europie do końca 2077 roku. Jej licencjami zajmuje się agencja Quipos.'],['Copyright','That character is protected, in Europe until the end of 2077. The Quipos agency handles its licensing.']],
+  [['Nasza Kreska','Rysowanie jedną linią to technika, z której może korzystać każdy. Kreska jest naszą własną postacią i nie jest związana z „La Linea”.'],['Our Kreska','Drawing with one line is a technique anyone can use. Kreska is our own character and has no connection with La Linea.']]]};
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('tornado.pokazy.kreska.jezyk')}catch{}return l==='pl'||l==='en'?l:/^pl/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'pl':'en'})(),stoi=false;const T=(k)=>TX[k][LANG==='en'?1:0];
-const napisy=()=>{document.documentElement.lang=LANG;document.title=T('tytul');cv.setAttribute('aria-label',T('opis'));$('film').textContent=T('film');$('zabawa').textContent=T('zabawa');$('stop').textContent=T(stoi?'graj':'stop');$('dowod').textContent=T('dowod');$('rada').textContent=tryb==='zabawa'?T('rada'):'';for(const b of $('gesty').children)b.textContent=T(b.k);$('lpl').setAttribute('aria-pressed',LANG==='pl');$('len').setAttribute('aria-pressed',LANG==='en');$('film').setAttribute('aria-pressed',tryb==='film');$('zabawa').setAttribute('aria-pressed',tryb==='zabawa')};
+const napisy=()=>{const L=LANG==='en'?1:0;$('infoT').textContent=INFO.t[L];$('infoOk').textContent=INFO.ok[L];$('infoP').replaceChildren(...INFO.p.flatMap((q)=>q[L].map((s,i)=>Object.assign(document.createElement(i?'p':'h2'),{textContent:s}))));document.documentElement.lang=LANG;document.title=T('tytul');cv.setAttribute('aria-label',T('opis'));$('film').textContent=T('film');$('zabawa').textContent=T('zabawa');$('stop').textContent=T(stoi?'graj':'stop');$('dowod').textContent=T('dowod');$('rada').textContent=tryb==='zabawa'?T('rada'):'';for(const b of $('gesty').children)b.textContent=T(b.k);$('lpl').setAttribute('aria-pressed',LANG==='pl');$('len').setAttribute('aria-pressed',LANG==='en');$('film').setAttribute('aria-pressed',tryb==='film');$('zabawa').setAttribute('aria-pressed',tryb==='zabawa')};
 for(const k of['macha','skok','tanczy','zla','znika','rowno']){const b=document.createElement('button');b.type='button';b.k=k;b.onclick=()=>{if(k==='rowno'){rown=1;return}if(zlec.length<3)zlec.push(k)};$('gesty').append(b)}let rown=0;
 function wlacz(t){tryb=t;$('gesty').hidden=t!=='zabawa';zlec.length=0;stoi=false;if(t==='film')skr=film();else{cechy=[];kwiat=null;struna=null;kamC=null;const z=S.wstaje;nowa(0);rys.fill(0);kam=60;skr=zabawa();barwaC=(barwaC+1)%5}skr.next();napisy()}
 $('film').onclick=()=>wlacz('film');$('zabawa').onclick=()=>wlacz('zabawa');$('stop').onclick=()=>{stoi=!stoi;napisy()};$('dowod').onclick=()=>{dow=0};
@@ -206,7 +220,8 @@ addEventListener('resize',rozmiar);rozmiar();nowa(0);
 const swiatKrok=(dt)=>{const n=Math.max(1,Math.round(dt*120));for(let i=0;i<n;i++)krok(dt/n);if(rown>0){rown=Math.max(0,rown-dt*1.2);for(let i=0;i<rys.length;i++)rys[i]*=1-Math.min(1,dt*5);if(!rown)rys.fill(0)}};
 window.kreska={S,krok:swiatKrok,rysuj,licz,wlacz,get ost(){return ost},rys,zlec,get czas(){return czas},get skr(){return skr}};
 wlacz('film');if(calm){for(let i=0;i<560;i++)krok(1/120);stoi=true;napisy()}
-let pop=0;requestAnimationFrame(function petla(n){requestAnimationFrame(petla);const dt=Math.min(.05,(n-pop)/1000);pop=n;if(window.__stop)return;if(!stoi)swiatKrok(dt);if(dow>=0){dow+=dt/4.5;if(dow>1.12)dow=-1}rysuj()});
+$('info').showModal();$('info').scrollTop=0;
+let pop=0;requestAnimationFrame(function petla(n){requestAnimationFrame(petla);const dt=Math.min(.05,(n-pop)/1000);pop=n;if(window.__stop)return;if(!stoi&&!$('info').open)swiatKrok(dt);if(dow>=0){dow+=dt/4.5;if(dow>1.12)dow=-1}rysuj()});
 </script>
 </body>
 </html>

@@ -5,6 +5,7 @@
 - „Siedem sposobów na kształt”: nowy pokaz w jednym pliku.
 - „Siedem sposobów na kształt”: wersja angielska, język z przeglądarki i przełącznik PL / EN.
 - „Kreska: ludzik z jednej linii”: nowy pokaz w jednym pliku.
+- „Kreska”: okienko o pierwowzorze i prawach autorskich przy każdym otwarciu.
 
 ## 2026-12-27
 
