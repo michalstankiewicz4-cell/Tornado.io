@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.151.0 — 2026-12-28
+- „Kreska: ludzik z jednej linii” (`pokazy/kreska/`, prośba właściciela): postać z jednej linii, która wyrasta z podłoża i w nie wraca. Minutowy film
+  w pętli i zabawa z rysowaniem drogi, po polsku i angielsku. Osobna scena w nowej karcie: na globie w Nazca, w widoku „UI” i w menu, także w „Nowe”.
+
 ## 0.150.0 — 2026-12-28
 - „Siedem sposobów na kształt”: po polsku i angielsku (prośba właściciela). Język bierze się z przeglądarki, w rogu obrazu jest przełącznik PL / EN,
   a wybór zostaje zapamiętany.

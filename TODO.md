@@ -50,8 +50,6 @@ Zrobione: sześć krajów, wojna toczy się sama. Dalej, według prośby właśc
 - **Renowacja zardzewiałego narzędzia** (właściciel, 2026-12-21).
 - **Odlewanie metalu** (właściciel, 2026-12-21).
 - **Drukarka 3D** (właściciel, 2026-12-21).
-- **Animacja z jednej linii** (właściciel, 2026-12-28, zrzut w stylu „La Linea” Osvalda Cavandolego): na jednolitym tle biegnie jedna gruba, jasna
-  kreska — podłoże wygina się w postać i wraca w podłoże, bez przerwania linii. Postać ma być nasza, nie kopia tamtej.
 
 ## Genetyka zwierząt (właściciel, 2026-12-22; wpis na blogu GameLaboratory „Dziesięć zwierząt i jedno pytanie o DNA”)
 

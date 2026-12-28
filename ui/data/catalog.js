@@ -268,6 +268,36 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "pokazy/kreska/index.html",
+      "blank": true,
+      "new": true,
+      "cat": "film",
+      "name": "Kreska: A One-Line Character",
+      "namePl": "Kreska: ludzik z jednej linii",
+      "doc": "pokazy/README.md",
+      "desc": "An animated character drawn with one unbroken line that rises from the ground and returns to it. A one-minute looping film: stairs, a pit that turns into a trampoline, a flower and a wave. In play mode you draw her path and tell her what to do.",
+      "descPl": "Animowana postać z jednej nieprzerwanej linii, która wyrasta z podłoża i w nie wraca. Minutowy film w pętli: schody, dziura zamieniona w trampolinę, kwiatek i fala. W zabawie rysujesz jej drogę i mówisz, co ma robić.",
+      "kind": "lab",
+      "kit": "Canvas 2D",
+      "phrases": [
+        "animacja",
+        "film",
+        "linia",
+        "rysunek",
+        "ruch"
+      ],
+      "saved": [
+        "tornado.pokazy.kreska."
+      ],
+      "art": {
+        "bg": [
+          "#d85a40",
+          "#b8402a"
+        ],
+        "svg": "<path d=\"M0 90H84Q88 90 88 84L90 68H78L88 44L70 54L64 50M88 44Q78 34 82 24Q70 34 62 30Q66 18 82 18Q94 8 106 18L112 14L110 24Q118 28 110 32Q106 40 100 42L122 34L126 26M122 34L130 32M122 34L128 40M104 46L112 68H102L104 84H112Q116 90 122 90H150V80H166V70H200\" fill=\"none\" stroke=\"#fff6e6\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      }
+    },
+    {
       "file": "pokazy/siedem-sposobow/index.html",
       "blank": true,
       "new": true,
@@ -891,5 +921,5 @@ window.GameLabCatalog =
   ],
   "tools": [
   ],
-  "phraseEn": { "koralowiec": "coral", "kształt": "shape", "siły": "forces", "zamek": "castle", "rysunek": "drawing", "zdjęcia": "photos", "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton" }
+  "phraseEn": { "linia": "line", "koralowiec": "coral", "kształt": "shape", "siły": "forces", "zamek": "castle", "rysunek": "drawing", "zdjęcia": "photos", "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton" }
 }/*END*/;

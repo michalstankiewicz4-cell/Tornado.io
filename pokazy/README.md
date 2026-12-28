@@ -21,6 +21,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
 | [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami, i przemiana drzewa w jaszczurkę; po polsku i angielsku | samo WebGL 2 |
 | [`siedem-sposobow/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/siedem-sposobow/) | „Siedem sposobów na kształt”: bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji i dyfuzji, z reguł, z hodowli, z rysunku i ze zdjęć; po polsku i angielsku | samo WebGL 2 |
+| [`kreska/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/kreska/) | „Kreska”: ludzik z jednej linii wyrastającej z podłoża; film w pętli i zabawa z rysowaniem drogi; po polsku i angielsku | Canvas 2D |
 
 ## Układ folderu
 
@@ -43,10 +44,14 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   Liczby w `sily.js` są umowne (E = 1), więc wynik „ile razy sztywniejszy” porównuje dwa kształty, a nie prawdziwy materiał. Rzeczywiste zdjęcia
   wgrane przez użytkownika zostają w przeglądarce. Język bierze z przeglądarki (polski albo angielski), przełącznik PL / EN jest w rogu obrazu; tłumaczenia
   są w `jezyk.js`, a zapisuje tylko wybrany język (`tornado.pokazy.siedem-sposobow.jezyk`). Gdy przeglądarka blokuje wątki z pamięci, liczy na stronie, wolniej.
+- `kreska/` to jeden plik `index.html`. Działa także wprost z dysku. Podłoże, postać i kwiat to jedno pole odległości (`kaps`, `wielo`), a `linia()` wyciąga z niego
+  brzeg i łączy oczka (np. między nogami) w jeden ciąg od lewej do prawej krawędzi ekranu. Pozy to liczby w `POZY`, ruch robią sprężyny; film to generator `film()`,
+  więc nową scenę dopisuje się jak scenariusz. Postać jest nasza, pomysł na linię z podłoża znany z „La Linea” Osvalda Cavandolego.
+  Po zmianie sprawdzić, czy linia w każdej klatce sięga od brzegu do brzegu. Zapisuje tylko język (`tornado.pokazy.kreska.jezyk`).
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
-- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), w „Pikselowym spacerze” `.podpisy`, a w „Świecie z funkcji” i „Siedmiu sposobach” `.jezyk`.
+- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), w „Pikselowym spacerze” `.podpisy`, a w „Świecie z funkcji” i „Siedmiu sposobach” i „Kresce” `.jezyk`.
 - Funkcje `set…` na końcu części plików (np. `setHistOK`): zmienną modułu może zmienić tylko jej plik, a inne robią to przez taką funkcję.
 - W filmie „Miód i Śruby” monitor w studiu pokazuje prawdziwy kod filmu — strona pobiera w tym celu własne pliki `src/`.
 
@@ -56,4 +61,4 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
-- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt) jest liczona kodem.
+- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.
