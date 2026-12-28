@@ -860,6 +860,37 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "pokazy/krew/index.html",
+      "blank": true,
+      "new": true,
+      "cat": "life",
+      "name": "Blood, magnified",
+      "namePl": "Krew w powiększeniu",
+      "doc": "pokazy/README.md",
+      "desc": "Inside a tiny vein: red cells, white cells and platelets at true scale, flowing to the heartbeat.",
+      "descPl": "Wnętrze małej żyłki: krwinki czerwone, białe i trombocyty w prawdziwej skali, płynące w rytmie serca.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "krew",
+        "krwinki",
+        "serce",
+        "komórki",
+        "mikroskop",
+        "biologia"
+      ],
+      "saved": [
+        "tornado.pokazy.krew."
+      ],
+      "art": {
+        "bg": [
+          "#a8443a",
+          "#4a1210"
+        ],
+        "svg": "<g transform=\"rotate(-18 48 34)\"><ellipse cx=\"48\" cy=\"34\" rx=\"25\" ry=\"20.0\" fill=\"#d8322a\"/><ellipse cx=\"48\" cy=\"34\" rx=\"12.5\" ry=\"10.0\" fill=\"#b3201c\"/></g><g transform=\"rotate(14 154 78)\"><ellipse cx=\"154\" cy=\"78\" rx=\"26\" ry=\"21.3\" fill=\"#d8322a\"/><ellipse cx=\"154\" cy=\"78\" rx=\"13.0\" ry=\"10.7\" fill=\"#b3201c\"/></g><g transform=\"rotate(24 60 88)\"><ellipse cx=\"60\" cy=\"88\" rx=\"22\" ry=\"13.2\" fill=\"#d8322a\"/><ellipse cx=\"60\" cy=\"88\" rx=\"11.0\" ry=\"6.6\" fill=\"#b3201c\"/></g><g transform=\"rotate(10 112 24)\"><ellipse cx=\"112\" cy=\"24\" rx=\"18\" ry=\"9.9\" fill=\"#d8322a\"/><ellipse cx=\"112\" cy=\"24\" rx=\"9.0\" ry=\"5.0\" fill=\"#b3201c\"/></g><circle cx=\"104\" cy=\"62\" r=\"23\" fill=\"#f3e8df\"/><path d=\"M92 58q6-9 13-2t12-1q5 8-3 13t-14 5-8-15Z\" fill=\"#b79ac0\"/><circle cx=\"150\" cy=\"40\" r=\"5\" fill=\"#f3e8df\"/><circle cx=\"28\" cy=\"66\" r=\"5\" fill=\"#f3e8df\"/>"
+      }
+    },
+    {
       "file": "labs/forge.html",
       "cat": "matter",
       "name": "Forge",
@@ -921,5 +952,5 @@ window.GameLabCatalog =
   ],
   "tools": [
   ],
-  "phraseEn": { "linia": "line", "koralowiec": "coral", "kształt": "shape", "siły": "forces", "zamek": "castle", "rysunek": "drawing", "zdjęcia": "photos", "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton" }
+  "phraseEn": { "linia": "line", "koralowiec": "coral", "kształt": "shape", "siły": "forces", "zamek": "castle", "rysunek": "drawing", "zdjęcia": "photos", "piksele": "pixels", "bohater": "hero", "miecz": "sword", "arkusz": "sheet", "animacje": "animations", "film": "film", "napisy": "titles", "biologia": "biology", "drzewo": "tree", "wzrost": "growth", "dąb": "oak", "las": "forest", "liście": "leaves", "kora": "bark", "genetyka": "genetics", "DNA": "DNA", "geny": "genes", "mieszańce": "hybrids", "wulkan": "volcano", "krajobraz": "landscape", "góry": "mountains", "lodowiec": "glacier", "kanion": "canyon", "jaskinie": "caves", "pogoda": "weather", "WebGPU": "WebGPU", "spacer": "walk", "łąka": "meadow", "domek": "cabin", "bodycam": "bodycam", "pszczoła": "bee", "owad": "insect", "człowiek": "human", "szkielet": "skeleton", "ruch": "motion", "animacja": "animation", "tkanina": "cloth", "twarz": "face", "mimika": "expressions", "oczy": "eyes", "pelikan": "pelican", "żołądź": "acorn", "pory roku": "seasons", "komórki": "cells", "mikroskop": "microscope", "podział komórki": "cell division", "tkanki": "tissues", "planeta": "planet", "chmury": "clouds", "Księżyc": "Moon", "robot": "robot", "kreskówka": "cartoon", "matematyka": "mathematics", "wzory": "formulas", "jaszczurka": "lizard", "złoty kąt": "golden angle", "automat komórkowy": "cellular automaton", "krew": "blood", "serce": "heart", "krwinki": "blood cells" }
 }/*END*/;

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Krew w powiększeniu</title>
+<meta name="description" content="Przepływ krwi w żyłce o średnicy 40 µm: krwinki czerwone, białe i trombocyty w prawdziwej skali, w rytmie serca.">
+<link rel="stylesheet" href="css/styl.css"></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="Przepływ krwi w małej żyłce / Blood flowing through a small venule"></canvas>
+<div id="podp" aria-hidden="true"></div>
+<header id="gora" class="hud"><h1 id="tyt"></h1><p id="opis"></p></header>
+<div id="skala" class="hud"><div id="sb"></div><b id="sbt"></b><p id="pow"></p><p id="wol"></p></div>
+<p id="hin" class="hud"></p>
+<nav id="ui" class="hud"><div id="wid" role="group"></div>
+<div><button id="ryt"><svg id="ser" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21C5 15.5 2 12 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 4-3 7.500-10 13z" fill="currentColor"/></svg><span></span></button><button id="pod"><span></span></button><button id="pau"><span></span></button><select id="tem"></select><select id="jak"></select><button id="jez"></button></div></nav>
+<div id="lad"><p></p></div>
+<script type="module" src="src/app.js"></script>
+</body></html>

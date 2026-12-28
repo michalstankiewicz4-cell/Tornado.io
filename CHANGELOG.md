@@ -1,5 +1,9 @@
 # Zmiany
 
+## 0.153.0 — 2026-12-28
+- Nowy pokaz „Krew w powiększeniu” (`pokazy/krew/`, w nowym oknie): żyłka o średnicy 40 µm w prawdziwej skali, tysiąc krwinek czerwonych, białe i trombocyty,
+  w rytmie serca. Trzy widoki (z prądem, przy ścianie, przekrój), podpisy, zwolnienie 15, 40 i 120 razy, język z przeglądarki i przełącznik PL / EN.
+
 ## 0.152.6 — 2026-12-28
 - „Kreska”: usunięty osobny plik `pokazy/kreska/LICENSE` i wzmianki o licencji w opisie i w kodzie (właściciel). Główny `LICENSE` bez zmian.
 

@@ -1,6 +1,6 @@
 # Pokazy
 
-Dwanaście osobnych scen w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
+Piętnaście osobnych scen w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
 z plików poligonu i poligon nie korzysta z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; poligon ma r186).
@@ -16,6 +16,7 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 | [`golab/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/golab/) | Gołąb miejski ze stadkiem | three.js |
 | [`dab/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek | samo WebGL 2 |
+| [`krew/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/krew/) | Przepływ krwi w powiększeniu: krwinki czerwone, białe i trombocyty, w rytmie serca; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/Tornado.io/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
@@ -50,10 +51,19 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   Przy każdym otwarciu pokazuje okienko o pierwowzorze i prawach autorskich (`INFO`, bez linków — tak chciał właściciel).
   Po zmianie sprawdzić, czy linia w każdej klatce sięga od brzegu do brzegu. Zapisuje tylko język (`tornado.pokazy.kreska.jezyk`).
   Prawa do „La Linea” ma kto inny.
+- `krew/`: przepływ krwi w żyłce o średnicy 40 µm, w prawdziwej skali (1 jednostka = 1 µm, odcinek 240 µm zapętlony). `ruch.js` liczy ruch bez obrazu, w wątku
+  `watek.js`: każda krwinka czerwona to 7 kul niesionych przez prąd, z odpychaniem i powrotem do kształtu dysku (wymiary Evansa i Funga: 7,82 µm, 94 µm³);
+  profil prędkości, 1500 µm/s w osi. Czerwone odsuwają się od ściany i wypychają trombocyty na brzeg — to wynik zderzeń, a nie ustawienie. `obraz.js` rysuje:
+  krwinka to jedna siatka wyginana wielomianem z `ruch.js`, światło gaśnie według gęstości krwi. `app.js` — kamery, podpisy, rytm.
+  1000 krwinek czerwonych i 50 trombocytów to prawdziwa proporcja (20 : 1); neutrofil toczy się po ścianie 36 µm/s. Uproszczenia, świadome:
+  krwinek białych jest więcej niż średnio we krwi (tam ok. 1 na 700 czerwonych), bo w żyłkach zbierają się przy ścianie; jądra są lekko podbarwione;
+  serce bije w zwykłym tempie (70 na minutę), choć ruch komórek jest zwolniony, a w prawdziwej żyłce puls jest już prawie wygładzony; przed kamerą
+  krwinki robią wolne miejsce (`kam`), a „Przekrój” chowa te przed płaszczyzną cięcia. Język z przeglądarki (polski albo angielski), przełącznik PL / EN
+  na dole; teksty w `jezyk.js`. Zapisuje `tornado.pokazy.krew.jezyk` i `.jakosc`.
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
-- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), w „Pikselowym spacerze” `.podpisy`, a w „Świecie z funkcji” i „Siedmiu sposobach” i „Kresce” `.jezyk`.
+- Zapis w przeglądarce: tylko `tornado.pokazy.<nazwa>.jakosc` (wybrana jakość), w „Pikselowym spacerze” `.podpisy`, a w „Świecie z funkcji” i „Siedmiu sposobach” i „Kresce” `.jezyk`, w „Krwi” oba.
 - Funkcje `set…` na końcu części plików (np. `setHistOK`): zmienną modułu może zmienić tylko jej plik, a inne robią to przez taką funkcję.
 - W filmie „Miód i Śruby” monitor w studiu pokazuje prawdziwy kod filmu — strona pobiera w tym celu własne pliki `src/`.
 
@@ -63,4 +73,4 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
-- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.
+- Reszta (pszczoła, pelikan, gołąb, dąb, komórki, krew, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.
