@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.23 — 2026-12-29
+- Planeta: pszczoła na kwiecie, z pokazu.
+
 ## 0.155.22 — 2026-12-29
 - Planeta: gołąb miejski z pokazu, gruchający.
 

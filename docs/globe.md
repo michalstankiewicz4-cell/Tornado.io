@@ -54,6 +54,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Genetyka zwierząt | `animal-genetics.bin` — zwierzę z DNA „GGKWWWWKW”: gołąb z nogami kury, głową, ogonem i futrem wiewiórki |
 | Pelikan różowy | `pelikan.bin` — pelikan z pokazu; położenia piór wygina shader, więc zdejmuje je z karty `tools/globe/tf.js` |
 | Gołąb miejski | `golab-pokaz.bin` — gołąb z pokazu, grucha z nastroszoną szyją |
+| Lot pszczoły | `pszczola.bin` — pszczoła na jeżówce z pokazu |
 
 ## Dwa widoki: „Glob” i „UI”
 
