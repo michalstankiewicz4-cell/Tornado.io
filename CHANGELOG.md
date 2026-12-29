@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.8 — 2026-12-29
+- Planeta: wiewiórka, z modelu z laboratorium.
+
 ## 0.155.7 — 2026-12-29
 - Planeta: chomik, z modelu z laboratorium.
 

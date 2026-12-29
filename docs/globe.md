@@ -40,6 +40,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Żaba trawna | `common-frog.bin` — HerpKit, siedzi |
 | Rzekotka | `tree-frog.bin` — HerpKit, siedzi |
 | Chomik | `hamster.bin` — MammalKit, stoi; sierść zastępuje pogrubiona skóra z jej barwami |
+| Wiewiórka | `squirrel.bin` — MammalKit, siedzi; sierść jak u chomika |
 
 ## Dwa widoki: „Glob” i „UI”
 
