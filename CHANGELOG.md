@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.28 — 2026-12-30
+- Planeta: Pola i Trybik z „Miodu i Śrub”.
+
 ## 0.155.27 — 2026-12-30
 - Planeta: jaszczurka ze świata z funkcji.
 
