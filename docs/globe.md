@@ -36,6 +36,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Kura | `hen.bin` — kura z BirdKit, stojąca na trawie |
 | Kaczka | `mallard.bin` — kaczor z BirdKit, płynie |
 | Gołąb miejski z danych | `pigeon-peck.bin` — ten sam gołąb, dziobie |
+| Nasz gołąb z upiększeniami | `pigeon-fly.bin` — ten sam gołąb w locie |
 
 ## Dwa widoki: „Glob” i „UI”
 

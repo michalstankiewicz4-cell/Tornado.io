@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.4 — 2026-12-29
+- Planeta: nasz gołąb z upiększeniami, w locie.
+
 ## 0.155.3 — 2026-12-29
 - Planeta: gołąb miejski z danych, dziobiący.
 
