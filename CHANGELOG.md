@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.33 — 2026-12-30
+- Planeta: blackjack — wachlarz kart i żetony.
+
 ## 0.155.32 — 2026-12-30
 - Planeta: laboratorium losowości — kostki i wykałaczki.
 

@@ -64,6 +64,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Dąb z symulacji | `oak.bin` — GrowKit, 69 lat, jesienią; losowe 10 tys. liści powiększone |
 | Nasz dąb z upiększeniami | `oak-beauty.bin` — GrowKit, inne ziarno, latem na łące |
 | Laboratorium losowości | `dice.js` — trzy kostki i wykałaczki wprost z modeli laboratorium, na zamszu |
+| Blackjack | `cards.js` + `karty.webp` — wachlarz kart i żetony na zielonym stole; rysunek kart z laboratorium |
 
 ## Dwa widoki: „Glob” i „UI”
 
