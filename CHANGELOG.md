@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.27 — 2026-12-30
+- Planeta: jaszczurka ze świata z funkcji.
+
 ## 0.155.26 — 2026-12-30
 - Planeta: siedem sposobów na kształt — zamek ułożony z reguł.
 

@@ -58,6 +58,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Człowiek | `czlowiek.bin` — postać z pokazu w marszu; ściany pod ubraniem usunięte, włosy jako barwa |
 | Twarz | `twarz.bin` — popiersie z pokazu, uśmiech; włosy i brwi jako barwa |
 | Siedem sposobów na kształt | `siedem-sposobow.bin` — zamek z „Układanki z reguł”; strona bez three.js, obraz z jej własnego rysowania (`tools/globe/tf.js`) |
+| Świat z funkcji | `swiat-z-funkcji.bin` — jaszczurka z wzorów, z barwami łusek |
 
 ## Dwa widoki: „Glob” i „UI”
 
