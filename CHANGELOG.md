@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.20 — 2026-12-29
+- Planeta: genetyka zwierząt — gołąb z nogami kury, głową, ogonem i futrem wiewiórki.
+
 ## 0.155.19 — 2026-12-29
 - Planeta: rakieta orbitalna z masztem obsługowym.
 

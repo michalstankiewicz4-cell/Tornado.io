@@ -51,6 +51,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Rakieta modelarska | `rocket.bin` — domyślna rakieta na wyrzutni |
 | Rakieta sondażowa | `sounding-rocket.bin` — rakieta przy pochylonej szynie |
 | Rakieta orbitalna | `orbital-rocket.bin` — rakieta na stole startowym z masztem |
+| Genetyka zwierząt | `animal-genetics.bin` — zwierzę z DNA „GGKWWWWKW”: gołąb z nogami kury, głową, ogonem i futrem wiewiórki |
 
 ## Dwa widoki: „Glob” i „UI”
 
