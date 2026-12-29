@@ -39,6 +39,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Nasz gołąb z upiększeniami | `pigeon-fly.bin` — ten sam gołąb w locie |
 | Żaba trawna | `common-frog.bin` — HerpKit, siedzi |
 | Rzekotka | `tree-frog.bin` — HerpKit, siedzi |
+| Chomik | `hamster.bin` — MammalKit, stoi; sierść zastępuje pogrubiona skóra z jej barwami |
 
 ## Dwa widoki: „Glob” i „UI”
 
