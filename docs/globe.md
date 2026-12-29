@@ -49,6 +49,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Fajerwerki | `fireworks.js` + `fireworks.bin` — barka z laboratorium na morzu, nad nią wybuchające kule w barwach z `catalog.js` |
 | Silnik spalinowy | `engine.bin` — złożony silnik z laboratorium, bez części schowanych w środku |
 | Rakieta modelarska | `rocket.bin` — domyślna rakieta na wyrzutni |
+| Rakieta sondażowa | `sounding-rocket.bin` — rakieta przy pochylonej szynie |
 
 ## Dwa widoki: „Glob” i „UI”
 

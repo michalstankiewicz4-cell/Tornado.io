@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.18 — 2026-12-29
+- Planeta: rakieta sondażowa na wyrzutni.
+
 ## 0.155.17 — 2026-12-29
 - Planeta: rakieta modelarska na wyrzutni.
 
