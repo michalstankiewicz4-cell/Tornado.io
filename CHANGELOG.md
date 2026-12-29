@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.29 — 2026-12-30
+- Planeta: dąb z pokazu, latem.
+
 ## 0.155.28 — 2026-12-30
 - Planeta: Pola i Trybik z „Miodu i Śrub”.
 

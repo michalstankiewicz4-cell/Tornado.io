@@ -15,7 +15,8 @@ MECH = dict(tri=14000, edge=.12, h=1.5, r=.75, cull=True, crease=.6)
 ST = "import('/pokazy/lib/three-0.180/three.module.min.js')"
 SUROWE = dict(raw=True, zero=True, opts='{ px: 1000, tol: 0.012 }')
 POKAZ = dict(gpu=True, zero=True, opts='{ gpu: true }')
-OPCJE = {'pelikan': {**POKAZ, 'page': 'pokazy/pelikan/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 16000, 'edge': .05,
+DRZEWO = dict(tri=11000, edge=.12, h=1.45, r=.92, leaves=10000, leaf=3.0, thick=.0007)
+OPCJE = {'oak': {**DRZEWO, 'leafcol': ((138, 78, 30), (205, 140, 52))}, 'oak-beauty': {**DRZEWO, 'leafcol': ((58, 98, 32), (122, 160, 62))}, 'pelikan': {**POKAZ, 'page': 'pokazy/pelikan/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 16000, 'edge': .05,
     'get': "async () => { const THREE = await " + ST + ", m = await import('/pokazy/pelikan/src/pelican.js'), p = window.__p; p.choose('stoi'); for (let i = 0; i < 240; i++) p.update(1 / 60); if (document.getElementById('pau').textContent === 'Pauza') document.getElementById('pau').click(); return { THREE, renderer: p.renderer, root: m.pel, gpu: true, far: 6, at: m.pel.position }; }"},
     'golab-pokaz': {**POKAZ, 'page': 'pokazy/golab/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 20000, 'edge': .05,
     'get': "async () => { const THREE = await " + ST + ", p = window.__p; p.choose('grucha'); for (let i = 0; i < 345; i++) p.update(1 / 60); if (document.getElementById('pau').textContent === 'Pauza') document.getElementById('pau').click(); const r = p.hero.pel || p.hero.g || Object.values(p.hero).find((o) => o && o.isGroup); return { THREE, renderer: p.renderer, root: r, gpu: true, far: 6, at: r.position }; }"},
@@ -31,10 +32,10 @@ OPCJE = {'pelikan': {**POKAZ, 'page': 'pokazy/pelikan/index.html', 'wait': "docu
     'get': "async () => { const THREE = await " + ST + "; const c = document.getElementById('c') || document.querySelector('canvas'); c.style.cssText = 'position:fixed;left:0;top:0;width:1000px;height:1000px;max-width:none;max-height:none'; for (let i = 0; i < 90; i++) window.__raf(performance.now() + 4000 + i * 40); let t = performance.now() + 9000; return { THREE, renderer: new THREE.WebGLRenderer(), canvas: c, tick: () => window.__raf(t), far: 30, at: [0, 0, 0] }; }"},
     'miod-i-sruby': {**POKAZ, 'page': 'pokazy/miod-i-sruby/index.html', 'wait': "window.__f && document.body.classList.contains('on')", 'tri': 18000, 'edge': .05, 'h': 1.35, 'r': .92, 'cull': True,
     'get': "async () => { const THREE = await " + ST + ", p = window.__f; const G = new THREE.Group(); p.P.root.updateWorldMatrix(true, true); p.scene.add(G); G.add(p.P.root, p.T.root); return { THREE, renderer: p.renderer, root: G, gpu: true, only: (o) => !(o.isInstancedMesh && o.count > 700), far: 6, at: { x: 0, y: 2, z: 0 } }; }"},
-    'dab': {**POKAZ, 'page': 'pokazy/dab/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 16000, 'edge': .06, 'h': 1.45, 'r': .9, 'leaves': 9000,
-    'get': "async () => { const THREE = await " + ST + ", m = await import('/pokazy/dab/src/oak.js'); window.INFO = { ex: Object.keys(m), w: Object.keys(window).filter((k) => k.startsWith('__')) }; throw new Error(JSON.stringify(window.INFO)); }"},
+    'dab': {**POKAZ, 'page': 'pokazy/dab/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 11000, 'edge': .1, 'h': 1.45, 'r': .9, 'leaves': 9000, 'thick': .0007, 'leafcol': ((70, 112, 38), (142, 176, 74)),
+    'get': "async () => { const THREE = await " + ST + ", m = await import('/pokazy/dab/src/oak.js'), p = window.__d, L = m.oak.leafS.parent.children; p.st.film = false; p.st.paused = true; p.st.age = 140.52; p.st.sd = .52; for (let i = 0; i < 4; i++) p.update(1 / 60); p.updateCam(0, true); p.draw(false); const G = new THREE.Group(), S = m.oak.leafS.parent, k = L.indexOf(m.oak.leafS); S.add(G); G.add(L[k - 1], m.oak.leafS, m.oak.leafB); m.bench.visible = true; G.add(m.bench); return { THREE, renderer: p.renderer, root: G, gpu: true, far: 75, at: { x: 0, y: 30, z: 0 } }; }"},
     'forge': {**MECH, 'tri': 9000}, 'engine': {**MECH, 'tri': 20000}, 'rocket': {**MECH, 'r': .8, 'edge': .03}, 'sounding-rocket': {**MECH, 'h': 1.9, 'r': .9}, 'orbital-rocket': MECH, 'fireworks': {**MECH, 'r': .9, 'tri': 14000}, 'terrarium': {**MECH, 'tri': 9000, 'edge': .12, 'crease': 0, 'fine': 'fern|fittonia|Mesh', 'keep': .5}, 'animal-genetics': {**SSAK, 'fine': PTAK['fine'] + '|' + SSAK['fine']}, **{k: PTAK for k in ['pigeon', 'pigeon-peck', 'pigeon-fly', 'hen', 'mallard']}, **{k: SSAK for k in ['hamster', 'squirrel']}, **{k: {**GAD, 'r': .9} for k in ['sand-lizard', 'slow-worm']}, **{k: GAD for k in ['common-frog', 'tree-frog']}, 'chameleon': {**GAD, 'fine': 'iris|pupil|leaf', 'h': 1.2, 'r': .8}}
-DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0, cull=False, crease=0, gpu=False, zero=False, top=0, small=6500, raw=False, leaves=0, leaf=1.)
+DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0, cull=False, crease=0, gpu=False, zero=False, top=0, small=6500, raw=False, leaves=0, leaf=1., thick=0, leafcol=None)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 def weld(P, eps):
@@ -65,8 +66,12 @@ def bake(p, name):
         k = 0; rest, lg = [], []; R = np.random.default_rng(3)
         for a, b, *n in s['log']:
             T = P[k:k + int(b) * 3]; k += int(b) * 3; n = int(n[0]) if n else 1
-            if n < 400 or int(b) % n: rest.append(T); lg.append([a, b, n]); continue
-            L = T.reshape(n, -1, 3); L = L[np.ptp(L, axis=1).max(1) > 1e-6]; m = min(len(L), o['leaves']); sc = min(5, (len(L) / m) ** .5) * o['leaf']; L = L[R.choice(len(L), m, replace=False)]; c = L.mean(1); D = L - c[:, None]; i = np.linalg.norm(D, axis=2).argmax(1); u = D[np.arange(m), i]; e = u / np.linalg.norm(u, axis=1)[:, None]; W = D - (D * e[:, None]).sum(2, keepdims=True) * e[:, None]; w = W[np.arange(m), np.linalg.norm(W, axis=2).argmax(1)]
+            if n < 400 or int(b) % n:
+                if o['thick']: t3 = T.reshape(-1, 3, 3); T = t3[np.min([np.linalg.norm(t3[:, i] - t3[:, i - 1], axis=1) for i in range(3)], 0) > o['thick'] * np.ptp(P, axis=0).max()].reshape(-1, 3); b = len(T) // 3   # cienkie gałązki odpadają, zasłaniają je liście
+                rest.append(T); lg.append([a, b, n]); continue
+            L = T.reshape(n, -1, 3); L = L[np.ptp(L, axis=1).max(1) > 1e-6]
+            if not len(L): print('  bez liści', a, n); continue
+            m = min(len(L), o['leaves']); sc = min(5, (len(L) / m) ** .5) * o['leaf']; L = L[R.choice(len(L), m, replace=False)]; c = L.mean(1); D = L - c[:, None]; i = np.linalg.norm(D, axis=2).argmax(1); u = D[np.arange(m), i]; e = u / np.linalg.norm(u, axis=1)[:, None]; W = D - (D * e[:, None]).sum(2, keepdims=True) * e[:, None]; w = W[np.arange(m), np.linalg.norm(W, axis=2).argmax(1)]
             LV.append((np.stack([c + u * sc, c + w * sc, c - u * sc, c - w * sc], 1), np.stack([c + u * .3, c + w * .3, c - u * .3, c - w * .3], 1))); print('  liście', a, n, '→', m, 'razy', round(sc, 2))
         P = np.concatenate(rest); s['log'] = lg
     if o['gpu'] or o['raw']: q = np.linalg.norm(P - np.median(P, 0), axis=1); lim = np.percentile(q, 97) * 2.5; ok = (q.reshape(-1, 3) < lim).all(1).repeat(3); print('  daleko:', int((~ok).sum() // 3)); part = np.repeat(np.array([b < o['small'] for a, b, *_ in s['log']]), [int(b) * 3 for a, b, *_ in s['log']]); P = P[ok]; part = part[ok]
@@ -87,6 +92,7 @@ def bake(p, name):
     N = normals(V, F)
     c = p.evaluate('([a, b]) => Bake.paint(B.THREE, B.renderer, B.root, a, b, { skip: B.skip, shoot: B.shoot, ...' + o['opts'] + ' })', [e(S), e(N)]); C = np.frombuffer(base64.b64decode(c['data']), np.uint8).reshape(-1, 4).copy()
     if os.environ.get('PODGLAD'): open(f'{os.environ["PODGLAD"]}/{name}.png', 'wb').write(base64.b64decode(c['pic']))
+    if LV and o['leafcol']: m = sum(len(x[0]) for x in LV); u = np.random.default_rng(5).random((m, 1)); C[-m * 4:, :3] = (np.array(o['leafcol'][0]) * (1 - u) + np.array(o['leafcol'][1]) * u).repeat(4, 0); C[-m * 4:, 3] = 255   # barwy liści z gatunku (species.js → look)
     # niewidoczne wierzchołki biorą barwę od sąsiadów
     for _ in range(12):
         bad = C[:, 3] == 0

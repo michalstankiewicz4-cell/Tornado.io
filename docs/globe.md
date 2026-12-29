@@ -60,6 +60,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Siedem sposobów na kształt | `siedem-sposobow.bin` — zamek z „Układanki z reguł”; strona bez three.js, obraz z jej własnego rysowania (`tools/globe/tf.js`) |
 | Świat z funkcji | `swiat-z-funkcji.bin` — jaszczurka z wzorów, z barwami łusek |
 | Miód i Śruby | `miod-i-sruby.bin` — Pola i Trybik z filmu; włoski futra tylko jako barwa |
+| Dąb | `dab.bin` — dąb z pokazu, 140 lat, latem, z ławką; z 56 tys. liści zostaje 9 tys. większych |
 
 ## Dwa widoki: „Glob” i „UI”
 
