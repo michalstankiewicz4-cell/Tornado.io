@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.22 — 2026-12-29
+- Planeta: gołąb miejski z pokazu, gruchający.
+
 ## 0.155.21 — 2026-12-29
 - Planeta: pelikan z pokazu.
 
