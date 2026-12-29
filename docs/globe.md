@@ -62,6 +62,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Miód i Śruby | `miod-i-sruby.bin` — Pola i Trybik z filmu; włoski futra tylko jako barwa |
 | Dąb | `dab.bin` — dąb z pokazu, 140 lat, latem, z ławką; z 56 tys. liści zostaje 9 tys. większych |
 | Dąb z symulacji | `oak.bin` — GrowKit, 69 lat, jesienią; losowe 10 tys. liści powiększone |
+| Nasz dąb z upiększeniami | `oak-beauty.bin` — GrowKit, inne ziarno, latem na łące |
 
 ## Dwa widoki: „Glob” i „UI”
 

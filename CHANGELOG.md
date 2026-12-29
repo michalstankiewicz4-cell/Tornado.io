@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.31 — 2026-12-30
+- Planeta: nasz dąb z upiększeniami, latem.
+
 ## 0.155.30 — 2026-12-30
 - Planeta: dąb z symulacji, jesienią.
 
