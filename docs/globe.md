@@ -42,6 +42,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Chomik | `hamster.bin` — MammalKit, stoi; sierść zastępuje pogrubiona skóra z jej barwami |
 | Wiewiórka | `squirrel.bin` — MammalKit, siedzi; sierść jak u chomika |
 | Kameleon | `chameleon.bin` — HerpKit, na gałęzi |
+| Jaszczurka zwinka | `sand-lizard.bin` — HerpKit, na piasku |
 
 ## Dwa widoki: „Glob” i „UI”
 
