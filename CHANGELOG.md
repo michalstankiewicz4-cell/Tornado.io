@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.30 — 2026-12-30
+- Planeta: dąb z symulacji, jesienią.
+
 ## 0.155.29 — 2026-12-30
 - Planeta: dąb z pokazu, latem.
 

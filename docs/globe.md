@@ -61,6 +61,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Świat z funkcji | `swiat-z-funkcji.bin` — jaszczurka z wzorów, z barwami łusek |
 | Miód i Śruby | `miod-i-sruby.bin` — Pola i Trybik z filmu; włoski futra tylko jako barwa |
 | Dąb | `dab.bin` — dąb z pokazu, 140 lat, latem, z ławką; z 56 tys. liści zostaje 9 tys. większych |
+| Dąb z symulacji | `oak.bin` — GrowKit, 69 lat, jesienią; losowe 10 tys. liści powiększone |
 
 ## Dwa widoki: „Glob” i „UI”
 
