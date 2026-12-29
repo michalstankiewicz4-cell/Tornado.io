@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.26 — 2026-12-30
+- Planeta: siedem sposobów na kształt — zamek ułożony z reguł.
+
 ## 0.155.25 — 2026-12-30
 - Planeta: twarz z pokazu.
 

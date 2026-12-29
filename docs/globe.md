@@ -57,6 +57,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Lot pszczoły | `pszczola.bin` — pszczoła na jeżówce z pokazu |
 | Człowiek | `czlowiek.bin` — postać z pokazu w marszu; ściany pod ubraniem usunięte, włosy jako barwa |
 | Twarz | `twarz.bin` — popiersie z pokazu, uśmiech; włosy i brwi jako barwa |
+| Siedem sposobów na kształt | `siedem-sposobow.bin` — zamek z „Układanki z reguł”; strona bez three.js, obraz z jej własnego rysowania (`tools/globe/tf.js`) |
 
 ## Dwa widoki: „Glob” i „UI”
 
