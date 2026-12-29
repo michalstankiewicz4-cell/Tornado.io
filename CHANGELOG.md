@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.11 — 2026-12-29
+- Planeta: padalec, z modelu z laboratorium.
+
 ## 0.155.10 — 2026-12-29
 - Planeta: jaszczurka zwinka, z modelu z laboratorium.
 

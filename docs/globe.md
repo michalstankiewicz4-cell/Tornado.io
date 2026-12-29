@@ -43,6 +43,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Wiewiórka | `squirrel.bin` — MammalKit, siedzi; sierść jak u chomika |
 | Kameleon | `chameleon.bin` — HerpKit, na gałęzi |
 | Jaszczurka zwinka | `sand-lizard.bin` — HerpKit, na piasku |
+| Padalec | `slow-worm.bin` — HerpKit, pełznie |
 
 ## Dwa widoki: „Glob” i „UI”
 
