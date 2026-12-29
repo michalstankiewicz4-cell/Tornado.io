@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.5 — 2026-12-29
+- Planeta: żaba trawna, z modelu z laboratorium.
+
 ## 0.155.4 — 2026-12-29
 - Planeta: nasz gołąb z upiększeniami, w locie.
 
