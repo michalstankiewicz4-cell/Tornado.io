@@ -35,6 +35,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Gołąb | `pigeon.bin` — gołąb z BirdKit z laboratorium, stojący; pióra okrywowe zastępuje pogrubiona skóra z ich barwami |
 | Kura | `hen.bin` — kura z BirdKit, stojąca na trawie |
 | Kaczka | `mallard.bin` — kaczor z BirdKit, płynie |
+| Gołąb miejski z danych | `pigeon-peck.bin` — ten sam gołąb, dziobie |
 
 ## Dwa widoki: „Glob” i „UI”
 

@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.3 — 2026-12-29
+- Planeta: gołąb miejski z danych, dziobiący.
+
 ## 0.155.2 — 2026-12-29
 - Planeta: kaczka, płynąca.
 
