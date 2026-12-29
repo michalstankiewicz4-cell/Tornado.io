@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.13 — 2026-12-29
+- Planeta: kuźnia — kowadło, młotek i rozżarzony kęs.
+
 ## 0.155.12 — 2026-12-29
 - Planeta: sceny z jednej grupy stoją bliżej siebie, w nierównych odstępach, a grupy dalej od siebie (właściciel). Wysokie modele kamera pokazuje w całości.
 

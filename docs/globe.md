@@ -44,6 +44,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Kameleon | `chameleon.bin` — HerpKit, na gałęzi |
 | Jaszczurka zwinka | `sand-lizard.bin` — HerpKit, na piasku |
 | Padalec | `slow-worm.bin` — HerpKit, pełznie |
+| Kuźnia | `forge.js` + `forge.bin` — kowadło i młotek z laboratorium, pień skrócony, rozżarzony kęs dołożony |
 
 ## Dwa widoki: „Glob” i „UI”
 
