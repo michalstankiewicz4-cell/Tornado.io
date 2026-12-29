@@ -50,6 +50,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Silnik spalinowy | `engine.bin` — złożony silnik z laboratorium, bez części schowanych w środku |
 | Rakieta modelarska | `rocket.bin` — domyślna rakieta na wyrzutni |
 | Rakieta sondażowa | `sounding-rocket.bin` — rakieta przy pochylonej szynie |
+| Rakieta orbitalna | `orbital-rocket.bin` — rakieta na stole startowym z masztem |
 
 ## Dwa widoki: „Glob” i „UI”
 

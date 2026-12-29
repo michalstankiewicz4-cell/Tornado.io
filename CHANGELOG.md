@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.19 — 2026-12-29
+- Planeta: rakieta orbitalna z masztem obsługowym.
+
 ## 0.155.18 — 2026-12-29
 - Planeta: rakieta sondażowa na wyrzutni.
 
