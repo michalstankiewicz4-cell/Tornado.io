@@ -56,6 +56,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Gołąb miejski | `golab-pokaz.bin` — gołąb z pokazu, grucha z nastroszoną szyją |
 | Lot pszczoły | `pszczola.bin` — pszczoła na jeżówce z pokazu |
 | Człowiek | `czlowiek.bin` — postać z pokazu w marszu; ściany pod ubraniem usunięte, włosy jako barwa |
+| Twarz | `twarz.bin` — popiersie z pokazu, uśmiech; włosy i brwi jako barwa |
 
 ## Dwa widoki: „Glob” i „UI”
 

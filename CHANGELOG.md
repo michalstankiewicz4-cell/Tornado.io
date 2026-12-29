@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.25 — 2026-12-30
+- Planeta: twarz z pokazu.
+
 ## 0.155.24 — 2026-12-30
 - Planeta: człowiek z pokazu, w marszu.
 
