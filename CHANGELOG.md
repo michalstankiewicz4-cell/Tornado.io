@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.0 — 2026-12-29
+- Planeta: gołąb zrobiony z modelu z laboratorium. Wulkan o połowę mniejszy (właściciel). Nowe narzędzie `tools/globe/bake.py` robi lekkie modele z prawdziwych scen.
+
 ## 0.154.0 — 2026-12-29
 - Strona startowa: planeta zamiast prawdziwej Ziemi (właściciel). Gładka, niebieska kula bez kontynentów i chmur, światło bez zmian. Sceny leżą w ośmiu grupach
   tematycznych, w równych odstępach, a delikatne linie łączą sceny z jednej grupy.

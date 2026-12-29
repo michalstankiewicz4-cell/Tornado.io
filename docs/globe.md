@@ -20,11 +20,19 @@ to samo światło. Osobna, niewidoczna kula zasłania modele z drugiej strony i 
 
 ## Modele
 
-Powstają po kolei; scena bez modelu ma na razie samą kropkę z nazwą.
+Powstają po kolei; scena bez modelu ma na razie samą kropkę z nazwą. Podstawa modelu ma promień ok. 500 km (właściciel, 2026-12-29: wulkan o połowę
+mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
+
+- **Wypieczone ze sceny** (`baked.js`): `python3 tools/globe/bake.py pigeon` składa prawdziwy model sceny w przeglądarce bez okna (`tools/globe/recipes.js`),
+  upraszcza siatkę i zdejmuje barwy wierzchołków z obrazu w białym świetle z 26 stron, więc działają też barwy liczone w shaderach. Wynik:
+  `assets/globe/<nazwa>.bin`. Ustawienia modelu (liczba trójkątów, obrót, dokładniejsze części) — `OPCJE` w `bake.py`. Potrzebne pakiety Pythona
+  są w nagłówku pliku.
+- **Składane na stronie:** osobny plik w `js/globe/models/`. Grunt pod modelem: `ground.js`.
 
 | Scena | Model |
 |---|---|
 | Kraina wulkanu | `volcano.js` — stożek, żleby, krater i obie rzeki lawy z prawdziwej mapy tej krainy (`tools/globe/volcano.py` → `assets/globe/volcano.bin`, 98 kB); słup popiołu wymyślony. Środek powiększony, wysokość przewyższona ok. 2 razy |
+| Gołąb | `pigeon.bin` — gołąb z BirdKit z laboratorium, stojący; pióra okrywowe zastępuje pogrubiona skóra z ich barwami |
 
 ## Dwa widoki: „Glob” i „UI”
 
@@ -38,7 +46,7 @@ Zapisy przeglądarki: CLAUDE.md → „Wygląd” (tylko `tornado.*`).
 
 ## Wczytywanie
 
-1. **Planeta:** kula, linie i lekkie modele (najwyżej ok. 100 kB na model). Żadne laboratorium się nie wczytuje.
+1. **Planeta:** kula, linie i lekkie modele (od kilkudziesięciu do ok. 400 kB na model). Żadne laboratorium się nie wczytuje.
 2. **Wejście:** laboratorium w ramce na całą stronę. Po powrocie ramka znika razem z pamięcią, a planeta pod otwartą sceną nie rysuje.
 
 Ruchome modele odświeżają się do 30 razy na sekundę i tylko te, które widać; przy ograniczonym ruchu w systemie stoją.

@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Modele na planetę z prawdziwych scen: przeglądarka składa model (recipes.js albo strona sceny), siatka jest upraszczana,
+a barwy wierzchołków zdjęte z gotowego obrazu (bake.js). Wynik: assets/globe/<nazwa>.bin, czyta go js/globe/models/baked.js.
+Użycie (w katalogu repozytorium): python3 tools/globe/bake.py pigeon [hen …]
+Potrzebne: pip install playwright numpy fast-simplification scipy trimesh"""
+import base64, functools, http.server, os, re, struct, sys, threading, time
+import fast_simplification, numpy as np, trimesh
+from playwright.sync_api import sync_playwright
+PORT = 8147
+# trójkąty po uproszczeniu, sklejanie wierzchołków (ułamek wielkości), obrót wokół pionu (stopnie), fit: promień podstawy i wysokość w jednostkach planety
+PTAK = dict(fine='iris|pupil|eyering|bill|cere|claws|toes', keep=.3, tri=13000, edge=.045)
+OPCJE = {'pigeon': PTAK}
+DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0)
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+def weld(P, eps):
+    q = np.round(P / eps).astype(np.int64); _, i, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); F = inv.reshape(-1, 3); ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); return P[i], F[ok]
+def simplify(V, F, n): V, F = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), target_count=n, agg=5); return np.asarray(V, np.float64), F
+def normals(V, F):
+    n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = np.zeros_like(V); [np.add.at(N, F[:, c], n) for c in range(3)]; return N / (np.linalg.norm(N, axis=1)[:, None] + 1e-12)
+def bake(p, name):
+    o = {**DOM, **OPCJE.get(name, {})}
+    if o['patch']:
+        url, rep = o['patch']
+        def fix(route):
+            r = route.fetch(); s = r.text()
+            for a, b in rep: assert a in s, ('brak miejsca do podmiany', url, a[:60]); s = s.replace(a, b, 1)
+            route.fulfill(response=r, body=s)
+        p.route(url, fix)
+    p.goto(f'http://localhost:{PORT}/{o["page"]}', wait_until='commit')
+    if o['wait']: p.wait_for_function(o['wait'], timeout=240000)
+    p.wait_for_timeout(500); p.add_script_tag(path='tools/globe/bake.js')
+    if o['get']: p.evaluate('async () => { window.B = await (' + o['get'] + ')(); }')
+    else: p.evaluate("async (n) => { const m = await import('/tools/globe/recipes.js'), b = await m.R[n](); window.B = { ...b, THREE: m.THREE, renderer: new m.THREE.WebGLRenderer({ antialias: false }), root: b.root }; }", name)
+    s = p.evaluate('() => Bake.soup(B.THREE, B.root, { skip: B.skip, only: B.only, puff: B.puff })'); P = np.frombuffer(base64.b64decode(s['data']), '<f4').reshape(-1, 3).astype(np.float64)
+    print(name, 'części', [(a, int(b)) for a, b in s['log']][:60], 'razem', len(P) // 3); size = np.ptp(P, axis=0).max()
+    # drobne, ważne części (oko, dziób) upraszczane osobno i mniej
+    fine = np.concatenate([np.full(int(b), bool(o['fine']) and re.match(o['fine'], a) is not None) for a, b in s['log']] or [np.zeros(0, bool)]).repeat(3)[:len(P)]; V, F = weld(P[~fine], size * o['weld']); full = len(F)
+    if len(F) > o['tri']: V, F = simplify(V, F, o['tri'])
+    if fine.any(): V2, F2 = weld(P[fine], size * o['weld'] / 4); full += len(F2); V2, F2 = simplify(V2, F2, int(len(F2) * o['keep'])) if o['keep'] < 1 else (V2, F2); F = np.concatenate([F, F2 + len(V)]); V = np.concatenate([V, V2])
+    if o['edge']: V, F = trimesh.remesh.subdivide_to_size(V, F, size * o['edge'], max_iter=12); V, F = weld(V[F].reshape(-1, 3), size * 1e-5)   # długie trójkąty dzielone, żeby zmieścił się wzór barw
+    used = np.unique(F); m = np.zeros(len(V), int); m[used] = np.arange(len(used)); V, F = V[used], m[F]; N = normals(V, F); e = lambda a: base64.b64encode(a.astype('<f4').tobytes()).decode()
+    c = p.evaluate('([a, b]) => Bake.paint(B.THREE, B.renderer, B.root, a, b, { skip: B.skip, ...' + o['opts'] + ' })', [e(V), e(N)]); C = np.frombuffer(base64.b64decode(c['data']), np.uint8).reshape(-1, 4).copy()
+    if os.environ.get('PODGLAD'): open(f'{os.environ["PODGLAD"]}/{name}.png', 'wb').write(base64.b64decode(c['pic']))
+    # niewidoczne wierzchołki biorą barwę od sąsiadów
+    for _ in range(12):
+        bad = C[:, 3] == 0
+        if not bad.any(): break
+        S = np.zeros((len(V), 4)); [np.add.at(S, F[:, i], np.c_[C[F[:, j], :3], np.ones(len(F))] * (C[F[:, j], 3:] > 0)) for i in range(3) for j in range(3) if i != j]; ok = bad & (S[:, 3] > 0); C[ok, :3] = S[ok, :3] / S[ok, 3:]; C[ok, 3] = 255
+    a = np.radians(o['turn']); X = V @ np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]); mid = (X.min(0) + X.max(0)) / 2; X[:, 0] -= mid[0]; X[:, 2] -= mid[2]; k = min(o['r'] / np.linalg.norm(X[:, [0, 2]], axis=1).max(), o['h'] / X[:, 1].max()); X *= k
+    lo, hi = X.min(0), X.max(0); q = np.round((X - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'); big = len(V) > 65535; ix = F.astype('<u4' if big else '<u2')
+    b = struct.pack('<II6f', len(V), len(F), *lo, *hi) + q.tobytes() + (b'\0\0' if len(q) % 2 else b'') + ix.tobytes(); b += b'\0' * (-len(b) % 4) + C[:, :3].tobytes(); open(f'assets/globe/{name}.bin', 'wb').write(b)
+    print(f'  {full} → {len(F)} trójkątów, {len(V)} wierzchołków, bez barwy {c["miss"]}, {len(b) // 1024} kB, wysokość {hi[1]:.2f}, od {lo[1]:.3f}')
+if __name__ == '__main__':
+    srv = http.server.ThreadingHTTPServer(('localhost', PORT), functools.partial(H, directory='.')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        for n in sys.argv[1:]:
+            t = time.time(); p = br.new_context(viewport={'width': 800, 'height': 600}, locale='pl-PL', bypass_csp=True).new_page(); p.set_default_timeout(300000); p.on('pageerror', lambda e: print('  błąd strony:', str(e)[:300])); p.on('console', lambda m: print('  konsola:', m.text[:300]) if m.type == 'error' else None); bake(p, n); p.context.close(); print(f'  {time.time() - t:.0f} s')
