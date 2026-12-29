@@ -65,6 +65,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Nasz dąb z upiększeniami | `oak-beauty.bin` — GrowKit, inne ziarno, latem na łące |
 | Laboratorium losowości | `dice.js` — trzy kostki i wykałaczki wprost z modeli laboratorium, na zamszu |
 | Blackjack | `cards.js` + `karty.webp` — wachlarz kart i żetony na zielonym stole; rysunek kart z laboratorium |
+| Ziemia | `earth.js` + `ziemia.webp` — obracający się globus ze zdjęć NASA |
 
 ## Dwa widoki: „Glob” i „UI”
 

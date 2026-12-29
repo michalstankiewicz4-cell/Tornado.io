@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.34 — 2026-12-30
+- Planeta: Ziemia — obracający się globus.
+
 ## 0.155.33 — 2026-12-30
 - Planeta: blackjack — wachlarz kart i żetony.
 
