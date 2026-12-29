@@ -41,6 +41,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Rzekotka | `tree-frog.bin` — HerpKit, siedzi |
 | Chomik | `hamster.bin` — MammalKit, stoi; sierść zastępuje pogrubiona skóra z jej barwami |
 | Wiewiórka | `squirrel.bin` — MammalKit, siedzi; sierść jak u chomika |
+| Kameleon | `chameleon.bin` — HerpKit, na gałęzi |
 
 ## Dwa widoki: „Glob” i „UI”
 
