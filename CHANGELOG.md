@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.14 — 2026-12-29
+- Planeta: terrarium w słoiku, z przezroczystym szkłem.
+
 ## 0.155.13 — 2026-12-29
 - Planeta: kuźnia — kowadło, młotek i rozżarzony kęs.
 

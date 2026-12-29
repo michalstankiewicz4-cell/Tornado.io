@@ -45,6 +45,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Jaszczurka zwinka | `sand-lizard.bin` — HerpKit, na piasku |
 | Padalec | `slow-worm.bin` — HerpKit, pełznie |
 | Kuźnia | `forge.js` + `forge.bin` — kowadło i młotek z laboratorium, pień skrócony, rozżarzony kęs dołożony |
+| Terrarium w słoiku | `terrarium.js` + `terrarium.bin` — słoik 3 l z laboratorium: warstwy, mech, paprocie, fitonie; szkło osobno, przezroczyste |
 
 ## Dwa widoki: „Glob” i „UI”
 
