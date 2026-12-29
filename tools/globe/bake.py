@@ -9,7 +9,9 @@ from playwright.sync_api import sync_playwright
 PORT = 8147
 # trójkąty po uproszczeniu, sklejanie wierzchołków (ułamek wielkości), obrót wokół pionu (stopnie), fit: promień podstawy i wysokość w jednostkach planety
 PTAK = dict(fine='iris|pupil|eyering|bill|cere|claws|toes', keep=.3, tri=13000, edge=.045)
-OPCJE = {'pigeon': PTAK}
+SSAK = dict(fine='iris|pupil|eye|cornea|nose|claws', keep=.4, tri=13000, edge=.05)
+GAD = dict(tri=14000, edge=.04, fine='iris|pupil|eye|cornea', keep=.5)
+OPCJE = {**{k: PTAK for k in ['pigeon', 'pigeon-peck', 'pigeon-fly', 'hen', 'mallard']}, **{k: SSAK for k in ['hamster', 'squirrel']}, **{k: GAD for k in ['sand-lizard', 'slow-worm', 'common-frog', 'tree-frog', 'chameleon']}}
 DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

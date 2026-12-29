@@ -33,6 +33,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 |---|---|
 | Kraina wulkanu | `volcano.js` — stożek, żleby, krater i obie rzeki lawy z prawdziwej mapy tej krainy (`tools/globe/volcano.py` → `assets/globe/volcano.bin`, 98 kB); słup popiołu wymyślony. Środek powiększony, wysokość przewyższona ok. 2 razy |
 | Gołąb | `pigeon.bin` — gołąb z BirdKit z laboratorium, stojący; pióra okrywowe zastępuje pogrubiona skóra z ich barwami |
+| Kura | `hen.bin` — kura z BirdKit, stojąca na trawie |
 
 ## Dwa widoki: „Glob” i „UI”
 

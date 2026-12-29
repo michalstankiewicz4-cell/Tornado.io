@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.1 — 2026-12-29
+- Planeta: kura, z modelu z laboratorium.
+
 ## 0.155.0 — 2026-12-29
 - Planeta: gołąb zrobiony z modelu z laboratorium. Wulkan o połowę mniejszy (właściciel). Nowe narzędzie `tools/globe/bake.py` robi lekkie modele z prawdziwych scen.
 
