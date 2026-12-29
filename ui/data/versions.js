@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const V = {
-    app: "0.155.34",
+    app: "0.155.35",
     labs: {
       "labs/oak.html": "0.1.1",
       "labs/oak-beauty.html": "0.1.3",

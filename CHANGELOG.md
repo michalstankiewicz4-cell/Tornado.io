@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.35 — 2026-12-30
+- Planeta: Kreska, z jednej linii.
+
 ## 0.155.34 — 2026-12-30
 - Planeta: Ziemia — obracający się globus.
 

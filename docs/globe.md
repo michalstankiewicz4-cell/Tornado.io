@@ -66,6 +66,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Laboratorium losowości | `dice.js` — trzy kostki i wykałaczki wprost z modeli laboratorium, na zamszu |
 | Blackjack | `cards.js` + `karty.webp` — wachlarz kart i żetony na zielonym stole; rysunek kart z laboratorium |
 | Ziemia | `earth.js` + `ziemia.webp` — obracający się globus ze zdjęć NASA |
+| Kreska | `kreska.js` — prawdziwa klatka pokazu jako rurka z jednej linii |
 
 ## Dwa widoki: „Glob” i „UI”
 

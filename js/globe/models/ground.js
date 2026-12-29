@@ -1,7 +1,7 @@
 /* Planeta — kawałek gruntu pod modelem (js/globe/models/ground.js): niska wysepka z nierównym brzegiem, na środku płaska na wysokości TOP. */
 import * as THREE from '../../../vendor/three/three.module.js';
 export const TOP = 0.045;
-const SOIL = { grass: ['#6f8a3a', '#4f6d2c', '#8a7a4c'], meadow: ['#7d9a3f', '#5c7d30', '#8a7a4c'], sand: ['#d9bf86', '#c4a568', '#b8965c'], stone: ['#a19c92', '#837e75', '#6f6a62'], litter: ['#7a5a36', '#5c4630', '#6b553a'], dark: ['#5b5d60', '#45474a', '#3b3d40'], wood: ['#9a6f43', '#7f5833', '#5f4126'], water: ['#1f6fa8', '#1a5f96', '#174f80'] };
+const SOIL = { grass: ['#6f8a3a', '#4f6d2c', '#8a7a4c'], meadow: ['#7d9a3f', '#5c7d30', '#8a7a4c'], sand: ['#d9bf86', '#c4a568', '#b8965c'], stone: ['#a19c92', '#837e75', '#6f6a62'], litter: ['#7a5a36', '#5c4630', '#6b553a'], dark: ['#5b5d60', '#45474a', '#3b3d40'], wood: ['#9a6f43', '#7f5833', '#5f4126'], water: ['#1f6fa8', '#1a5f96', '#174f80'], kreska: ['#0f7b76', '#0c6c68', '#0a5b57'] };
 const h2 = (x, y, s) => { const q = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return q - Math.floor(q); }, sm = (t) => t * t * (3 - 2 * t);
 const noise = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j); return (h2(i, j, s) * (1 - u) + h2(i + 1, j, s) * u) * (1 - v) + (h2(i, j + 1, s) * (1 - u) + h2(i + 1, j + 1, s) * u) * v; };
 export function ground(soil, R, { r = 0.95, seed = 1, round = false, tufts = soil === 'grass' || soil === 'meadow' } = {}) {
