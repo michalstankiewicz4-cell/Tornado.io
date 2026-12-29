@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.24 — 2026-12-30
+- Planeta: człowiek z pokazu, w marszu.
+
 ## 0.155.23 — 2026-12-29
 - Planeta: pszczoła na kwiecie, z pokazu.
 

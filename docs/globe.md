@@ -55,6 +55,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Pelikan różowy | `pelikan.bin` — pelikan z pokazu; położenia piór wygina shader, więc zdejmuje je z karty `tools/globe/tf.js` |
 | Gołąb miejski | `golab-pokaz.bin` — gołąb z pokazu, grucha z nastroszoną szyją |
 | Lot pszczoły | `pszczola.bin` — pszczoła na jeżówce z pokazu |
+| Człowiek | `czlowiek.bin` — postać z pokazu w marszu; ściany pod ubraniem usunięte, włosy jako barwa |
 
 ## Dwa widoki: „Glob” i „UI”
 
