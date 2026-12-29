@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.2 — 2026-12-29
+- Planeta: kaczka, płynąca.
+
 ## 0.155.1 — 2026-12-29
 - Planeta: kura, z modelu z laboratorium.
 
