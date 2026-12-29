@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.15 — 2026-12-29
+- Planeta: fajerwerki — barka na morzu i wybuchające kule.
+
 ## 0.155.14 — 2026-12-29
 - Planeta: terrarium w słoiku, z przezroczystym szkłem.
 
