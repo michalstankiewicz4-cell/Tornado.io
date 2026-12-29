@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.12 — 2026-12-29
+- Planeta: sceny z jednej grupy stoją bliżej siebie, w nierównych odstępach, a grupy dalej od siebie (właściciel). Wysokie modele kamera pokazuje w całości.
+
 ## 0.155.11 — 2026-12-29
 - Planeta: padalec, z modelu z laboratorium.
 

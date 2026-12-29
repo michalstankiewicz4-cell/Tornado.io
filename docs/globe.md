@@ -12,7 +12,7 @@ ze zdjęć (2026-12-23), a sceny stały w prawdziwych miejscach. Ostatni commit 
 | `js/globe/start.js`, `drawer.js` | przełącznik widoków, wysuwana kolumna na telefonie |
 | `js/globe/ui-view.js` | widok „UI”: kafelki |
 | `js/globe/globe.js` | planeta, linie, przeloty, nazwy, karta, scena w ramce, `GlobeApi` |
-| `tools/globe/layout.py` | rozmieszczenie: równe odstępy (ok. 31°), grupy obok siebie, linie bez skrzyżowań |
+| `tools/globe/layout.py` | rozmieszczenie: sceny z jednej grupy blisko siebie, w nierównych odstępach (15–31°), grupy dalej, linie bez skrzyżowań; `--zapisz` wpisuje liczby do `places.js` |
 | `ui/pages/start.css`, `globe.css` | wygląd strony startowej GameLaboratory i dopisek dla planety |
 
 Kula i powietrze to ten sam shader co przy dużych rakietach (`js/render/launch/earth-sky.js`), z opcją `plain`: jedna barwa, bez zdjęć, chmur i świateł miast,

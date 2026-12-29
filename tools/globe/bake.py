@@ -11,8 +11,9 @@ PORT = 8147
 PTAK = dict(fine='iris|pupil|eyering|bill|cere|claws|toes', keep=.3, tri=13000, edge=.045)
 SSAK = dict(fine='iris|pupil|eye|cornea|nose|claws|ear|tuft', keep=.4, tri=13000, edge=.05, opts='{ tol: 0.035 }')
 GAD = dict(tri=14000, edge=.04, fine='iris|pupil|eye|cornea', keep=.5)
-OPCJE = {**{k: PTAK for k in ['pigeon', 'pigeon-peck', 'pigeon-fly', 'hen', 'mallard']}, **{k: SSAK for k in ['hamster', 'squirrel']}, **{k: {**GAD, 'r': .9} for k in ['sand-lizard', 'slow-worm']}, **{k: GAD for k in ['common-frog', 'tree-frog']}, 'chameleon': {**GAD, 'fine': 'iris|pupil|leaf', 'h': 1.2, 'r': .8}}
-DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0)
+MECH = dict(tri=14000, edge=.12, h=1.5, r=.75, cull=True, crease=.6)
+OPCJE = {'forge': {**MECH, 'tri': 9000}, 'engine': {**MECH, 'tri': 20000}, 'rocket': {**MECH, 'r': .8, 'edge': .03}, 'sounding-rocket': {**MECH, 'h': 1.9, 'r': .9}, 'orbital-rocket': MECH, 'fireworks': {**MECH, 'r': .9, 'tri': 14000}, 'terrarium': {**MECH, 'tri': 9000, 'edge': .12, 'crease': 0, 'fine': 'fern|fittonia|Mesh', 'keep': .5}, 'animal-genetics': {**SSAK, 'fine': PTAK['fine'] + '|' + SSAK['fine']}, **{k: PTAK for k in ['pigeon', 'pigeon-peck', 'pigeon-fly', 'hen', 'mallard']}, **{k: SSAK for k in ['hamster', 'squirrel']}, **{k: {**GAD, 'r': .9} for k in ['sand-lizard', 'slow-worm']}, **{k: GAD for k in ['common-frog', 'tree-frog']}, 'chameleon': {**GAD, 'fine': 'iris|pupil|leaf', 'h': 1.2, 'r': .8}}
+DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0, cull=False, crease=0)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 def weld(P, eps):
@@ -35,14 +36,20 @@ def bake(p, name):
     if o['get']: p.evaluate('async () => { window.B = await (' + o['get'] + ')(); }')
     else: p.evaluate("async (n) => { const m = await import('/tools/globe/recipes.js'), b = await m.R[n](); window.B = { ...b, THREE: m.THREE, renderer: new m.THREE.WebGLRenderer({ antialias: false }), root: b.root }; }", name)
     s = p.evaluate('() => Bake.soup(B.THREE, B.root, { skip: B.skip, only: B.only, puff: B.puff })'); P = np.frombuffer(base64.b64decode(s['data']), '<f4').reshape(-1, 3).astype(np.float64)
-    print(name, 'części', [(a, int(b)) for a, b in s['log']][:60], 'razem', len(P) // 3); size = np.ptp(P, axis=0).max()
+    print(name, 'części', [(a, int(b)) for a, b in s['log']][:60], 'razem', len(P) // 3); e = lambda a: base64.b64encode(a.astype('<f4').tobytes()).decode(); size = np.ptp(P, axis=0).max()
     # drobne, ważne części (oko, dziób) upraszczane osobno i mniej
-    fine = np.concatenate([np.full(int(b), bool(o['fine']) and re.match(o['fine'], a) is not None) for a, b in s['log']] or [np.zeros(0, bool)]).repeat(3)[:len(P)]; V, F = weld(P[~fine], size * o['weld']); full = len(F)
+    keep = np.ones(len(P), bool)
+    if o['cull']:   # ściany, których z żadnej strony nie widać, odpadają
+        n = np.cross(P[1::3] - P[::3], P[2::3] - P[::3]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; mid = P.reshape(-1, 3, 3).mean(1); Q = np.concatenate([mid, *(mid * .15 + P[i::3] * .85 for i in range(3))]); c = p.evaluate('([a, b]) => Bake.paint(B.THREE, B.renderer, B.root, a, b, { skip: B.skip, ...' + o['opts'] + ' }).data', [e(Q), e(np.tile(n, (4, 1)))]); keep = (np.frombuffer(base64.b64decode(c), np.uint8).reshape(-1, 4)[:, 3].reshape(4, -1) == 255).any(0).repeat(3); print('  widać', int(keep.sum() // 3), 'trójkątów')
+    fine = np.concatenate([np.full(int(b), bool(o['fine']) and re.match(o['fine'], a) is not None) for a, b in s['log']] or [np.zeros(0, bool)]).repeat(3)[:len(P)][keep]; P = P[keep]; V, F = weld(P[~fine], size * o['weld']); full = len(F)
     if len(F) > o['tri']: V, F = simplify(V, F, o['tri'])
     if fine.any(): V2, F2 = weld(P[fine], size * o['weld'] / 4); full += len(F2); V2, F2 = simplify(V2, F2, int(len(F2) * o['keep'])) if o['keep'] < 1 else (V2, F2); F = np.concatenate([F, F2 + len(V)]); V = np.concatenate([V, V2])
     if o['edge']: V, F = trimesh.remesh.subdivide_to_size(V, F, size * o['edge'], max_iter=12); V, F = weld(V[F].reshape(-1, 3), size * 1e-5)   # długie trójkąty dzielone, żeby zmieścił się wzór barw
-    used = np.unique(F); m = np.zeros(len(V), int); m[used] = np.arange(len(used)); V, F = V[used], m[F]; N = normals(V, F); e = lambda a: base64.b64encode(a.astype('<f4').tobytes()).decode()
-    c = p.evaluate('([a, b]) => Bake.paint(B.THREE, B.renderer, B.root, a, b, { skip: B.skip, ...' + o['opts'] + ' })', [e(V), e(N)]); C = np.frombuffer(base64.b64decode(c['data']), np.uint8).reshape(-1, 4).copy()
+    used = np.unique(F); m = np.zeros(len(V), int); m[used] = np.arange(len(used)); V, F = V[used], m[F]; S = V
+    if o['crease']:   # ostre krawędzie: osobne wierzchołki, a barwa zdjęta trochę w głąb ściany
+        q = trimesh.graph.smooth_shade(trimesh.Trimesh(V, F, process=False), angle=o['crease'], facet_minarea=None); V, F = np.asarray(q.vertices, float), np.asarray(q.faces); mid = V[F].mean(1); S = np.zeros_like(V); w = np.zeros(len(V)); [(np.add.at(S, F[:, i], mid), np.add.at(w, F[:, i], 1)) for i in range(3)]; S = V * .85 + S / w[:, None] * .15
+    N = normals(V, F)
+    c = p.evaluate('([a, b]) => Bake.paint(B.THREE, B.renderer, B.root, a, b, { skip: B.skip, ...' + o['opts'] + ' })', [e(S), e(N)]); C = np.frombuffer(base64.b64decode(c['data']), np.uint8).reshape(-1, 4).copy()
     if os.environ.get('PODGLAD'): open(f'{os.environ["PODGLAD"]}/{name}.png', 'wb').write(base64.b64decode(c['pic']))
     # niewidoczne wierzchołki biorą barwę od sąsiadów
     for _ in range(12):
@@ -50,6 +57,7 @@ def bake(p, name):
         if not bad.any(): break
         S = np.zeros((len(V), 4)); [np.add.at(S, F[:, i], np.c_[C[F[:, j], :3], np.ones(len(F))] * (C[F[:, j], 3:] > 0)) for i in range(3) for j in range(3) if i != j]; ok = bad & (S[:, 3] > 0); C[ok, :3] = S[ok, :3] / S[ok, 3:]; C[ok, 3] = 255
     a = np.radians(o['turn']); X = V @ np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]); mid = (X.min(0) + X.max(0)) / 2; X[:, 0] -= mid[0]; X[:, 2] -= mid[2]; k = min(o['r'] / np.linalg.norm(X[:, [0, 2]], axis=1).max(), o['h'] / X[:, 1].max()); X *= k
+    print('  skala', round(k, 5), 'przesunięcie', mid[[0, 2]].round(4).tolist(), 'dane sceny', str(p.evaluate('() => window.INFO || null'))[:3000])
     lo, hi = X.min(0), X.max(0); q = np.round((X - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'); big = len(V) > 65535; ix = F.astype('<u4' if big else '<u2')
     b = struct.pack('<II6f', len(V), len(F), *lo, *hi) + q.tobytes() + (b'\0\0' if len(q) % 2 else b'') + ix.tobytes(); b += b'\0' * (-len(b) % 4) + C[:, :3].tobytes(); open(f'assets/globe/{name}.bin', 'wb').write(b)
     print(f'  {full} → {len(F)} trójkątów, {len(V)} wierzchołków, bez barwy {c["miss"]}, {len(b) // 1024} kB, wysokość {hi[1]:.2f}, od {lo[1]:.3f}')
