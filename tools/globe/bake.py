@@ -12,8 +12,16 @@ PTAK = dict(fine='iris|pupil|eyering|bill|cere|claws|toes', keep=.3, tri=13000, 
 SSAK = dict(fine='iris|pupil|eye|cornea|nose|claws|ear|tuft', keep=.4, tri=13000, edge=.05, opts='{ tol: 0.035 }')
 GAD = dict(tri=14000, edge=.04, fine='iris|pupil|eye|cornea', keep=.5)
 MECH = dict(tri=14000, edge=.12, h=1.5, r=.75, cull=True, crease=.6)
-OPCJE = {'forge': {**MECH, 'tri': 9000}, 'engine': {**MECH, 'tri': 20000}, 'rocket': {**MECH, 'r': .8, 'edge': .03}, 'sounding-rocket': {**MECH, 'h': 1.9, 'r': .9}, 'orbital-rocket': MECH, 'fireworks': {**MECH, 'r': .9, 'tri': 14000}, 'terrarium': {**MECH, 'tri': 9000, 'edge': .12, 'crease': 0, 'fine': 'fern|fittonia|Mesh', 'keep': .5}, 'animal-genetics': {**SSAK, 'fine': PTAK['fine'] + '|' + SSAK['fine']}, **{k: PTAK for k in ['pigeon', 'pigeon-peck', 'pigeon-fly', 'hen', 'mallard']}, **{k: SSAK for k in ['hamster', 'squirrel']}, **{k: {**GAD, 'r': .9} for k in ['sand-lizard', 'slow-worm']}, **{k: GAD for k in ['common-frog', 'tree-frog']}, 'chameleon': {**GAD, 'fine': 'iris|pupil|leaf', 'h': 1.2, 'r': .8}}
-DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0, cull=False, crease=0)
+ST = "import('/pokazy/lib/three-0.180/three.module.min.js')"
+POKAZ = dict(gpu=True, zero=True, opts='{ gpu: true }')
+OPCJE = {'pelikan': {**POKAZ, 'page': 'pokazy/pelikan/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 16000, 'edge': .05,
+    'get': "async () => { const THREE = await " + ST + ", m = await import('/pokazy/pelikan/src/pelican.js'), p = window.__p; p.choose('stoi'); for (let i = 0; i < 240; i++) p.update(1 / 60); if (document.getElementById('pau').textContent === 'Pauza') document.getElementById('pau').click(); return { THREE, renderer: p.renderer, root: m.pel, gpu: true, far: 6, at: m.pel.position }; }"},
+    'golab-pokaz': {**POKAZ, 'page': 'pokazy/golab/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 20000, 'edge': .05,
+    'get': "async () => { const THREE = await " + ST + ", p = window.__p; p.choose('grucha'); for (let i = 0; i < 345; i++) p.update(1 / 60); if (document.getElementById('pau').textContent === 'Pauza') document.getElementById('pau').click(); const r = p.hero.pel || p.hero.g || Object.values(p.hero).find((o) => o && o.isGroup); return { THREE, renderer: p.renderer, root: r, gpu: true, far: 6, at: r.position }; }"},
+    'pszczola': {**POKAZ, 'page': 'pokazy/pszczola/index.html', 'wait': "document.body.classList.contains('on')", 'tri': 26000, 'edge': .06, 'top': .95, 'r': .95,
+    'get': "async () => { const THREE = await " + ST + ", m = await import('/pokazy/pszczola/src/meadow.js'), p = window.__bee; p.seek(3); if (document.getElementById('play')) p.st.play = false; const h = p.scene.children.find((o) => o.isGroup && o.position.distanceTo(m.HERO.clone().add({ x: 0, y: -.26, z: 0 })) < .02), G = new THREE.Group(); p.scene.add(G); G.add(h, p.bee); return { THREE, renderer: p.renderer, root: G, gpu: true, far: 4, at: m.HERO }; }"},
+    'forge': {**MECH, 'tri': 9000}, 'engine': {**MECH, 'tri': 20000}, 'rocket': {**MECH, 'r': .8, 'edge': .03}, 'sounding-rocket': {**MECH, 'h': 1.9, 'r': .9}, 'orbital-rocket': MECH, 'fireworks': {**MECH, 'r': .9, 'tri': 14000}, 'terrarium': {**MECH, 'tri': 9000, 'edge': .12, 'crease': 0, 'fine': 'fern|fittonia|Mesh', 'keep': .5}, 'animal-genetics': {**SSAK, 'fine': PTAK['fine'] + '|' + SSAK['fine']}, **{k: PTAK for k in ['pigeon', 'pigeon-peck', 'pigeon-fly', 'hen', 'mallard']}, **{k: SSAK for k in ['hamster', 'squirrel']}, **{k: {**GAD, 'r': .9} for k in ['sand-lizard', 'slow-worm']}, **{k: GAD for k in ['common-frog', 'tree-frog']}, 'chameleon': {**GAD, 'fine': 'iris|pupil|leaf', 'h': 1.2, 'r': .8}}
+DOM = dict(tri=12000, weld=2e-4, turn=0, r=.72, h=1.35, page='tools/globe/blank.html', patch=None, get=None, wait=None, opts='{}', fine=None, keep=.4, edge=0, cull=False, crease=0, gpu=False, zero=False, top=0, small=6500)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 def weld(P, eps):
@@ -30,18 +38,21 @@ def bake(p, name):
             for a, b in rep: assert a in s, ('brak miejsca do podmiany', url, a[:60]); s = s.replace(a, b, 1)
             route.fulfill(response=r, body=s)
         p.route(url, fix)
+    if o['gpu']: p.add_init_script(path='tools/globe/tf.js')
     p.goto(f'http://localhost:{PORT}/{o["page"]}', wait_until='commit')
     if o['wait']: p.wait_for_function(o['wait'], timeout=240000)
     p.wait_for_timeout(500); p.add_script_tag(path='tools/globe/bake.js')
     if o['get']: p.evaluate('async () => { window.B = await (' + o['get'] + ')(); }')
     else: p.evaluate("async (n) => { const m = await import('/tools/globe/recipes.js'), b = await m.R[n](); window.B = { ...b, THREE: m.THREE, renderer: new m.THREE.WebGLRenderer({ antialias: false }), root: b.root }; }", name)
-    s = p.evaluate('() => Bake.soup(B.THREE, B.root, { skip: B.skip, only: B.only, puff: B.puff })'); P = np.frombuffer(base64.b64decode(s['data']), '<f4').reshape(-1, 3).astype(np.float64)
+    s = p.evaluate('() => B.gpu ? Bake.soupGPU(B.THREE, B.renderer, B.root, { skip: B.skip, only: B.only, far: B.far, at: B.at }) : Bake.soup(B.THREE, B.root, { skip: B.skip, only: B.only, puff: B.puff })'); P = np.frombuffer(base64.b64decode(s['data']), '<f4').reshape(-1, 3).astype(np.float64)
+    if o['gpu']: q = np.linalg.norm(P - np.median(P, 0), axis=1); lim = np.percentile(q, 97) * 2.5; ok = (q.reshape(-1, 3) < lim).all(1).repeat(3); print('  daleko:', int((~ok).sum() // 3)); part = np.repeat(np.array([b < o['small'] for a, b in s['log']]), [int(b) * 3 for a, b in s['log']]); P = P[ok]; part = part[ok]
+    if o['top']: ok = (P[:, 1].reshape(-1, 3) > P[:, 1].max() - o['top']).any(1).repeat(3); P = P[ok]; part = part[ok]; P[:, 1] = np.maximum(P[:, 1], P[:, 1].max() - o['top'])   # tylko góra modelu
     print(name, 'części', [(a, int(b)) for a, b in s['log']][:60], 'razem', len(P) // 3); e = lambda a: base64.b64encode(a.astype('<f4').tobytes()).decode(); size = np.ptp(P, axis=0).max()
     # drobne, ważne części (oko, dziób) upraszczane osobno i mniej
     keep = np.ones(len(P), bool)
     if o['cull']:   # ściany, których z żadnej strony nie widać, odpadają
         n = np.cross(P[1::3] - P[::3], P[2::3] - P[::3]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; mid = P.reshape(-1, 3, 3).mean(1); Q = np.concatenate([mid, *(mid * .15 + P[i::3] * .85 for i in range(3))]); c = p.evaluate('([a, b]) => Bake.paint(B.THREE, B.renderer, B.root, a, b, { skip: B.skip, ...' + o['opts'] + ' }).data', [e(Q), e(np.tile(n, (4, 1)))]); keep = (np.frombuffer(base64.b64decode(c), np.uint8).reshape(-1, 4)[:, 3].reshape(4, -1) == 255).any(0).repeat(3); print('  widać', int(keep.sum() // 3), 'trójkątów')
-    fine = np.concatenate([np.full(int(b), bool(o['fine']) and re.match(o['fine'], a) is not None) for a, b in s['log']] or [np.zeros(0, bool)]).repeat(3)[:len(P)][keep]; P = P[keep]; V, F = weld(P[~fine], size * o['weld']); full = len(F)
+    fine = np.concatenate([np.full(int(b), bool(o['fine']) and re.match(o['fine'], a) is not None) for a, b in s['log']] or [np.zeros(0, bool)]).repeat(3)[:len(P)] if not o['gpu'] else part; fine = fine[keep]; P = P[keep]; V, F = weld(P[~fine], size * o['weld']); full = len(F)
     if len(F) > o['tri']: V, F = simplify(V, F, o['tri'])
     if fine.any(): V2, F2 = weld(P[fine], size * o['weld'] / 4); full += len(F2); V2, F2 = simplify(V2, F2, int(len(F2) * o['keep'])) if o['keep'] < 1 else (V2, F2); F = np.concatenate([F, F2 + len(V)]); V = np.concatenate([V, V2])
     if o['edge']: V, F = trimesh.remesh.subdivide_to_size(V, F, size * o['edge'], max_iter=12); V, F = weld(V[F].reshape(-1, 3), size * 1e-5)   # długie trójkąty dzielone, żeby zmieścił się wzór barw
@@ -56,7 +67,7 @@ def bake(p, name):
         bad = C[:, 3] == 0
         if not bad.any(): break
         S = np.zeros((len(V), 4)); [np.add.at(S, F[:, i], np.c_[C[F[:, j], :3], np.ones(len(F))] * (C[F[:, j], 3:] > 0)) for i in range(3) for j in range(3) if i != j]; ok = bad & (S[:, 3] > 0); C[ok, :3] = S[ok, :3] / S[ok, 3:]; C[ok, 3] = 255
-    a = np.radians(o['turn']); X = V @ np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]); mid = (X.min(0) + X.max(0)) / 2; X[:, 0] -= mid[0]; X[:, 2] -= mid[2]; k = min(o['r'] / np.linalg.norm(X[:, [0, 2]], axis=1).max(), o['h'] / X[:, 1].max()); X *= k
+    a = np.radians(o['turn']); X = V @ np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]); mid = (X.min(0) + X.max(0)) / 2; X[:, 0] -= mid[0]; X[:, 2] -= mid[2]; X[:, 1] -= X[:, 1].min() * o['zero']; k = min(o['r'] / np.linalg.norm(X[:, [0, 2]], axis=1).max(), o['h'] / X[:, 1].max()); X *= k
     print('  skala', round(k, 5), 'przesunięcie', mid[[0, 2]].round(4).tolist(), 'dane sceny', str(p.evaluate('() => window.INFO || null'))[:3000])
     lo, hi = X.min(0), X.max(0); q = np.round((X - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'); big = len(V) > 65535; ix = F.astype('<u4' if big else '<u2')
     b = struct.pack('<II6f', len(V), len(F), *lo, *hi) + q.tobytes() + (b'\0\0' if len(q) % 2 else b'') + ix.tobytes(); b += b'\0' * (-len(b) % 4) + C[:, :3].tobytes(); open(f'assets/globe/{name}.bin', 'wb').write(b)

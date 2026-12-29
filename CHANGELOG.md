@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.21 — 2026-12-29
+- Planeta: pelikan z pokazu.
+
 ## 0.155.20 — 2026-12-29
 - Planeta: genetyka zwierząt — gołąb z nogami kury, głową, ogonem i futrem wiewiórki.
 

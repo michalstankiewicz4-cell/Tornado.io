@@ -52,6 +52,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Rakieta sondażowa | `sounding-rocket.bin` — rakieta przy pochylonej szynie |
 | Rakieta orbitalna | `orbital-rocket.bin` — rakieta na stole startowym z masztem |
 | Genetyka zwierząt | `animal-genetics.bin` — zwierzę z DNA „GGKWWWWKW”: gołąb z nogami kury, głową, ogonem i futrem wiewiórki |
+| Pelikan różowy | `pelikan.bin` — pelikan z pokazu; położenia piór wygina shader, więc zdejmuje je z karty `tools/globe/tf.js` |
 
 ## Dwa widoki: „Glob” i „UI”
 
