@@ -47,6 +47,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Kuźnia | `forge.js` + `forge.bin` — kowadło i młotek z laboratorium, pień skrócony, rozżarzony kęs dołożony |
 | Terrarium w słoiku | `terrarium.js` + `terrarium.bin` — słoik 3 l z laboratorium: warstwy, mech, paprocie, fitonie; szkło osobno, przezroczyste |
 | Fajerwerki | `fireworks.js` + `fireworks.bin` — barka z laboratorium na morzu, nad nią wybuchające kule w barwach z `catalog.js` |
+| Silnik spalinowy | `engine.bin` — złożony silnik z laboratorium, bez części schowanych w środku |
 
 ## Dwa widoki: „Glob” i „UI”
 

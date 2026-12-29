@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.16 — 2026-12-29
+- Planeta: silnik spalinowy, z modelu z laboratorium.
+
 ## 0.155.15 — 2026-12-29
 - Planeta: fajerwerki — barka na morzu i wybuchające kule.
 
