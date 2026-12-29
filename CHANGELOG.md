@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.32 — 2026-12-30
+- Planeta: laboratorium losowości — kostki i wykałaczki.
+
 ## 0.155.31 — 2026-12-30
 - Planeta: nasz dąb z upiększeniami, latem.
 
