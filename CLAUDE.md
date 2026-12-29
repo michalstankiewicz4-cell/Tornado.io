@@ -114,9 +114,9 @@ pękają tak, jak są zbudowane (szyby, mury, dachówki, stropy). Kod gry (`js/g
   tylko, gdy coś świeci (`shadowMap.needsUpdate`), niebo tylko po ruchu kamery. Doktor `fireworks/`.
   Kreator (2026-12-23): projekt i magnes `js/behaviors/fireworks/design.js` (kula o promieniu 1 = kształt na niebie; nowy efekt = wpis w `FX`),
   pracownia `js/labs/fireworks/creator.js`. To układanka z barw i kształtów: bez prawdziwej budowy ładunku, zapalania i mieszanin.
-- Glob, strona startowa (2026-12-23, test): `index.html` (`js/globe/globe.js`, opis `docs/globe.md`) — wszystkie sceny w miejscach na prawdziwej Ziemi.
-  **Nowe laboratorium = wpis także w `js/globe/places.js`** (miejsce, powód, co tam stoi — `sights.js`). Laboratorium wczytuje się dopiero po wejściu,
-  w ramce; przełącznik „Glob” / „UI” (kafelki z GameLaboratory) `js/globe/start.js`; powrót przez `window.parent.GlobeHome` (`ui/shell/menubar.js`, `nav.js`). Na orbicie nie wczytywać niczego poza globem.
+- Planeta, strona startowa (2026-12-29): `index.html` (`js/globe/globe.js`, opis `docs/globe.md`) — gładka niebieska kula, a na niej sceny jako modele 3D.
+  **Nowe laboratorium = wpis także w `js/globe/places.js`** (miejsce na kuli, model z `js/globe/models/`; najlepiej zrobiony z danych tej sceny). Laboratorium wczytuje się dopiero po wejściu,
+  w ramce; przełącznik „Glob” / „UI” (kafelki z GameLaboratory) `js/globe/start.js`; powrót przez `window.parent.GlobeHome` (`ui/shell/menubar.js`, `nav.js`). Na planecie wczytywać tylko lekkie modele, żadnych scen.
 - Gra strategiczna (2026-12-23): `labs/war.html` (`js/labs/war/war.js`, opis i źródła `docs/labs/war.md`) — przebieg `js/behaviors/war/` (bez
   Three.js, w wątku `worker.js`; w node: `createWar(map)`, `step(maxStep())`), liczby tylko w `rules.js`, dane mapy `assets/war/` robi `tools/war/`.
   Wzory terenu, lasu i domów są w `map.js` **i** w shaderze `js/render/war/ground.js` — zmieniać oba naraz. Bez udawanej skali: z daleka znaki i punkty,

@@ -33,6 +33,12 @@ float sph(float R, float b) { float c = (RE + uH - R) * (RE + uH + R), D = b * b
 // chmury: układy pogodowe (setki km) i kłęby (kilometry); wynik — grubość 0…1
 float cloudA(vec3 e, float px) { vec3 p = e * RE + vec3(uT * 0.006, 0.0, 0.0); vec2 w = ns(p, 620.0, px); vec3 q = p + (vec3(w, w.x - w.y) - 0.35) * 260.0; float big = ns(q * vec3(1.0, 1.0, 1.6), 1500.0, px).r, mid = ns(q, 130.0, px).g, sm = px < 40.0 ? ns(p, 22.0, px).r : 0.5, ti = px < 8.0 ? ns(p, 4.3, px).g : 0.5, mi = px < 2.0 ? ns(p, 0.9, px).r : 0.5; float v = big * 0.55 + mid * 0.27 + sm * 0.16 + ti * 0.10 + mi * 0.05 - 0.565; return smoothstep(0.0, mix(0.075, 0.16, smoothstep(0.5, 20.0, px)), v + (uCover - 0.5) * 0.55); }
 float cloudB(vec3 e, float px) { vec3 p = e * RE; vec2 w = ns(p, 300.0, px); vec3 q = p * vec3(1.0, 1.0, 3.0) + (vec3(w, w.y) - 0.5) * 420.0; return smoothstep(0.52, 0.95, ns(q, 210.0, px).r * 0.6 + ns(q, 48.0, px).g * 0.45) * uCirrus; }
+#ifdef PLAIN
+uniform vec3 uSea;
+vec3 ground(vec3 P, vec3 d, float t, out float water) {   // gładka kula w jednej barwie (planeta na stronie startowej): to samo światło co na Ziemi
+  water = 1.0; vec3 n = normalize(P); float mu = dot(n, uSun); vec3 T = sunT(RE + 0.01, mu) * uE0(), amb = vec3(0.30, 0.44, 0.70) * smoothstep(-0.12, 0.30, mu) * 0.24 * E0G + vec3(0.5, 0.6, 1.0) * 0.02; return uSea * (T * max(0.0, mu) + amb) / 3.14159;
+}
+#else
 vec3 ground(vec3 P, vec3 d, float t, out float water) {   // P — punkt na kuli (km od środka, układ lokalny)
   vec3 n = normalize(P), e = uE * n; float px = t * uPx / sqrt(max(0.004, -dot(d, n))); vec4 D = tex(uData, e, px); vec3 c = tex(uMap, e, px).rgb; c = pow(c, vec3(2.2));
   float sd = (D.g * 255.0 - 128.0) / 127.0 * 117.0; vec2 q = vec2(P.x, P.z); float lw = 0.0; if (P.y > 0.0) { lw = smoothstep(390.0, 330.0, max(abs(q.x), abs(q.y))) * uLocal; if (lw > 0.0) { float s2 = (textureLod(uCoast, vec2(q.x, -q.y) / 800.0 + 0.5, max(0.0, log2(px / 0.78))).r * 255.0 - 128.0) / 127.0 * 7.8; sd = mix(sd, s2, lw); } }
@@ -54,15 +60,20 @@ vec3 ground(vec3 P, vec3 d, float t, out float water) {   // P — punkt na kuli
   float night = smoothstep(0.02, -0.14, mu); if (night > 0.0) { float li = D.b; li *= li; li *= 0.35 + 1.3 * smoothstep(0.35, 0.8, n1.r * 0.5 + n2.g * 0.5); li *= mix(0.25 + 3.0 * smoothstep(0.5, 0.8, n2.r) * (0.4 + 1.2 * n2.g), 1.0, smoothstep(0.8, 9.0, px)); col += vec3(1.0, 0.62, 0.27) * li * night * 5.0 * (1.0 - water * 0.9); }
   return col;
 }
+#endif
 vec3 stars(vec3 e) { vec3 c = vec3(0.0); for (int k = 0; k < 2; k++) { float S = k == 0 ? 90.0 : 210.0; vec3 p = e * S, i = floor(p); float h = h31(i + 500.0); if (h > (k == 0 ? 0.985 : 0.975)) { vec3 o = i + 0.25 + 0.5 * vec3(fract(h * 731.0), fract(h * 1711.0), fract(h * 3571.0)); float r = length(cross(e, normalize(o))) , s = max(uPx * 0.85, 0.0006), m = pow(fract(h * 9173.0), 7.0); c += mix(vec3(1.0, 0.78, 0.55), vec3(0.65, 0.80, 1.0), fract(h * 5231.0)) * exp(-r * r / s / s) * (0.05 + 1.6 * m) * (k == 0 ? 1.0 : 0.35); } } float b = dot(e, normalize(vec3(-0.868, -0.198, 0.456))); vec3 q = e * 5.0; c += vec3(0.55, 0.62, 0.80) * 0.010 * exp(-b * b * 26.0) * (0.4 + 1.2 * textureLod(uN, q * 0.21, 0.0).r); return c; }
 void main() {
   vec3 d = normalize(vD); float r0 = RE + uH, b = dot(uC, d), mu0 = b / r0; float tG = uH < 0.0 ? -1.0 : sph(RE, b), tTop = sph(RE + ATM, b), t0 = 0.0, t1; bool hit = tG > 0.0;
   if (uH > ATM) { if (tTop < 0.0) { t0 = t1 = 0.0; } else { t0 = tTop; t1 = hit ? tG : -b * 2.0 - tTop; } } else t1 = hit ? tG : tTop;
   vec3 surf = vec3(0.0); float wat; if (hit) surf = ground(uC + d * tG, d, tG, wat);
   // chmury kłębiaste (2,2 km) i pierzaste (9 km)
+#ifdef PLAIN
+  float tA = -1.0, tB = -1.0, aA = 0.0, aB = 0.0; vec3 cA, cB;
+#else
   float tA = sph(RE + 2.2, b), tB = sph(RE + 9.0, b), aA = 0.0, aB = 0.0; vec3 cA, cB; if (hit && tA > tG) tA = -1.0; if (hit && tB > tG) tB = -1.0;
   if (tA > 0.0) { vec3 P = uC + d * tA, n = normalize(P), e = uE * n; float sl = max(0.05, abs(dot(d, n))), px = tA * uPx / sqrt(sl), k = cloudA(e, px); float ld = smoothstep(420.0, 160.0, tA) ; if (uH > 2.2) ld = 1.0; aA = k * (1.0 - exp(-k * 7.0 / max(0.25, sl))) * ld; if (aA > 0.001) { float mu = dot(n, uSun), k2 = cloudA(normalize(e + uE * (uSun - n * mu) * (px * 1.5 + 1.1) / RE), px); vec3 T = sunT(RE + 2.6, mu) * uE0(), am = vec3(0.42, 0.55, 0.78) * smoothstep(-0.12, 0.35, mu) * E0G * 0.13; float up = uH > 2.2 ? 1.0 : 0.0, sh = exp(-1.6 * max(0.0, k2 - k * 0.35)); cA = up > 0.5 ? vec3(0.80) * (T * (0.25 + 0.75 * smoothstep(-0.02, 0.5, mu)) * sh + am * 1.4) / 3.14159 : (T * mix(0.62, 0.16, k) * smoothstep(-0.05, 0.4, mu) * (1.0 + 2.2 * pow(max(0.0, dot(d, uSun)), 12.0) * (1.0 - k)) + am * 1.6) / 3.14159; } }
   if (tB > 0.0 && uCirrus > 0.0) { vec3 P = uC + d * tB, n = normalize(P); float sl = max(0.05, abs(dot(d, n))), px = tB * uPx / sqrt(sl); aB = cloudB(uE * n, px) * 0.55 * (uH > 9.0 ? 1.0 : smoothstep(700.0, 250.0, tB)); float mu = dot(n, uSun); cB = vec3(0.75) * sunT(RE + 9.0, mu) * uE0() * (0.35 + 0.5 * max(0.0, mu) + 1.3 * pow(max(0.0, dot(d, uSun)), 9.0)) / 3.14159; }
+#endif
   // powietrze: rozproszone światło wzdłuż promienia
   vec3 L = vec3(0.0), T = vec3(1.0), LA = vec3(0.0), TA = vec3(1.0), LB = vec3(0.0), TB = vec3(1.0); float nu = dot(d, uSun), pR = 0.0596831 * (1.0 + nu * nu), g = 0.78, pM = 0.1193662 * (1.0 - g * g) * (1.0 + nu * nu) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * nu, 1.5));
   if (t1 > t0) { const int N = 18; float hi = smoothstep(35.0, 95.0, uH), ta = t0; for (int i = 0; i < N; i++) { float s = float(i + 1) / float(N), w = mix(s * s, hit ? 1.0 - (1.0 - s) * (1.0 - s) : s, hi), tb = mix(t0, t1, w), dt = tb - ta, tm = ta + dt * 0.5; vec3 P = uC + d * tm; float r = sqrt(max(RE * RE, r0 * r0 + 2.0 * b * tm + tm * tm)), h = r - RE, mu = dot(P, uSun) / r, dR = exp(-h / HR), dM = exp(-h / HM) * uHaze, dO = max(0.0, 1.0 - abs(h - 25.0) / 15.0); vec3 sR = BR * dR, ex = sR + BM * 1.11 * dM + BO * dO, sT = sunT(r, mu) * uE0(), S = sT * (sR * pR + BM * dM * pM) + (sR * vec3(0.9, 1.0, 1.1) + BM * dM) * smoothstep(-0.16, 0.25, mu) * E0G * 0.0085, st = exp(-ex * dt), Q = S * (1.0 - st) / max(ex, vec3(1e-7));
@@ -73,17 +84,19 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-export function createEarthSky(renderer, base) {
+/** o.plain — barwa gładkiej kuli bez lądów, chmur i świateł miast; zdjęcia Ziemi się wtedy nie wczytują */
+export function createEarthSky(renderer, base, o = {}) {
   const px1 = (c) => { const t = new THREE.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; return t; }, U = { uC: { value: new THREE.Vector3(0, RE, 0) }, uSun: { value: new THREE.Vector3(0.4, 0.7, 0.3).normalize() }, uE: { value: new THREE.Matrix3() }, uCam: { value: new THREE.Vector2() }, uShore: { value: new THREE.Vector4() }, uH: { value: 0.002 }, uT: { value: 0 }, uCover: { value: 0.45 }, uCirrus: { value: 0.6 }, uHaze: { value: 1 }, uPx: { value: 0.001 }, uEnv: { value: 0 }, uLocal: { value: 0 }, uStars: { value: 1 }, uSnow: { value: 0 }, uMap: { value: px1([30, 50, 70, 255]) }, uData: { value: px1([0, 200, 0, 255]) }, uCoast: { value: px1([200, 200, 200, 255]) }, uN: { value: noise3() } };
   const frag = FRAG.replace('void main() {', 'void main() {').replace(AIR, `#define E0G ${E0.toFixed(1)}\nvec3 uE0() { return vec3(1.0, 0.98, 0.95) * E0G; }\n` + AIR);
-  const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }', fragmentShader: frag, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: true, fog: false });
+  if (o.plain) { U.uSea = { value: new THREE.Color(o.plain) }; U.uCover.value = U.uCirrus.value = 0; }
+  const m = new THREE.ShaderMaterial({ uniforms: U, defines: o.plain ? { PLAIN: 1 } : {}, vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }', fragmentShader: frag, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: true, fog: false });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), m); mesh.frustumCulled = false; mesh.renderOrder = -1000; mesh.name = 'earth-sky';
   const L = new THREE.TextureLoader(), tex = (f, srgb) => new Promise((ok) => L.load(base + f, (t) => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; void srgb; ok(t); }, undefined, () => ok(null))), coast = new Map();
-  Promise.all([tex('earth.jpg'), tex('earth-data.jpg')]).then(([a, b]) => { if (a) U.uMap.value = a; if (b) U.uData.value = b; api.ready = true; if (api.onload) api.onload(a && a.image, b && b.image); });
+  if (!o.plain) Promise.all([tex('earth.jpg'), tex('earth-data.jpg')]).then(([a, b]) => { if (a) U.uMap.value = a; if (b) U.uData.value = b; api.ready = true; if (api.onload) api.onload(a && a.image, b && b.image); });
   // światło słońca na wysokości h (km) przy kosinusie kąta zenitalnego — te same wzory co w shaderze
   const chap = (r, mu, H) => { const X = r / H, h = (r - RE) / H, c = Math.sqrt(1.5708 * X); if (mu >= 0) return H * Math.exp(-h) * c / ((c - 1) * mu + 1); const s = Math.sqrt(1 - mu * mu), x0 = s * X; return H * (2 * Math.sqrt(1.5708 * x0) * Math.exp(Math.min(30, X - x0 - h)) - Math.exp(-h) * c / ((c - 1) * -mu + 1)); }, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const cube = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false }), cc = new THREE.CubeCamera(0.1, 10, cube), pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); let envT = null;
-  const api = { mesh, U, ready: false, E0,
+  const api = { mesh, U, ready: !!o.plain, E0,
     load(site) { if (!coast.has(site)) coast.set(site, tex(`coast-${site}.png`)); return coast.get(site).then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; U.uCoast.value = t; U.uLocal.value = 1; } }); },
     sunAt(h, mu) { const r = RE + Math.max(0.01, h), b = mu < 0 ? r * Math.sqrt(1 - mu * mu) - RE : 9, a = chap(r, mu, 8), k = chap(r, mu, 1.2) * U.uHaze.value * 3.996e-3 * 1.11, v = ss(-6, 3, b); return [5.802e-3, 13.558e-3, 33.1e-3].map((q, i) => Math.exp(-(q * a + k + [0.65e-3, 1.881e-3, 0.085e-3][i] * 15 / Math.max(0.15, Math.abs(mu)) * ss(40, 10, h))) * v * E0); },
     /** odbicia i światło otoczenia z tego samego nieba */

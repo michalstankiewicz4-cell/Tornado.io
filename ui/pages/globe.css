@@ -18,6 +18,10 @@ body[data-view="globe"] .onUi, body[data-view="ui"] :is(.onGlobe, #globe, .gCard
 .gMark.noName span { display: none; }
 .gMark:hover { z-index: 3; }
 .gMark:hover span { display: inline; }
+.gMark.model { translate: -50% 0; margin-inline-start: 0; }   /* pod modelem: sama nazwa, na środku */
+.gMark.model i { display: none; }
+.gMark.model.noName span { display: inline; }
+#globe canvas.onModel { cursor: pointer; }
 /* lista scen w bocznej kolumnie */
 .sideList { display: flex; flex-direction: column; gap: 1px; }
 .sideList button { display: grid; grid-template-columns: 7px 1fr; column-gap: 9px; align-items: center; padding: 5px 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 500 13px/1.25 var(--font); text-align: start; cursor: pointer; }

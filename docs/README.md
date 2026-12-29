@@ -5,7 +5,7 @@ Układ folderów jest taki jak w kodzie.
 
 | Dokument | O czym |
 |---|---|
-| [globe.md](globe.md) | strona startowa: glob, widok „UI”, miejsca scen |
+| [globe.md](globe.md) | strona startowa: planeta z modelami, widok „UI”, miejsca scen |
 | [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) | Kraina wulkanu: osobny projekt (krajobraz 1:1, WebGPU), poza poligonem |
 | [../pokazy/README.md](../pokazy/README.md) | Pokazy: czternaście osobnych scen (pszczoła, film, człowiek, twarz, pelikan, gołąb, dąb, mikroskop, Ziemia, skraj lasu, pikselowy spacer, świat z funkcji, siedem sposobów na kształt, Kreska), poza poligonem |
 | [game.md](game.md) | gra: trąba powietrzna |

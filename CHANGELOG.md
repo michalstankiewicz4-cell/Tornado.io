@@ -1,5 +1,10 @@
 # Zmiany
 
+## 0.154.0 — 2026-12-29
+- Strona startowa: planeta zamiast prawdziwej Ziemi (właściciel). Gładka, niebieska kula bez kontynentów i chmur, światło bez zmian. Sceny leżą w ośmiu grupach
+  tematycznych, w równych odstępach, a delikatne linie łączą sceny z jednej grupy.
+- Pierwszy model na planecie: wulkan, zrobiony z prawdziwej mapy Krainy wulkanu, z lawą i słupem popiołu. Pozostałe sceny mają na razie kropki.
+
 ## 0.153.1 — 2026-12-28
 - Pokaz „Krew w powiększeniu” skasowany stąd, bo jest w GameLaboratory (właściciel). Ostatni commit z nim: `9f01f45`.
 

@@ -1,48 +1,15 @@
-/* Glob — miejsca scen (js/globe/places.js). Każda scena ma jedno miejsce na prawdziwej Ziemi: szerokość i długość (stopnie), nazwę i powód.
-   Nowa scena = wpis tutaj (oraz jak dotąd w ui/data/catalog.js). Pola: [plik, lat, lon, miejsce PL, EN, dlaczego PL, EN, widok].
-   Widok — co stoi na globie z bliska (js/globe/sights.js): { kind, … }; d — odległość kamery (m), up — wysokość celu, night — noc na miejscu. */
-const H = (l, h, w, trees = 'broad', soil = 'grass') => ({ kind: 'house', l, h, w, trees, soil, d: 34, up: 3.2 }), A = (id, size, up, soil = 'grass', o = {}) => ({ kind: 'animal', id, size, up: (up || 0.1) * size + (o.branch || 0), d: 0.9 * size, soil, ...o });
-export const PLACES = [
-  ['game.html', 35.22, -97.44, 'Oklahoma, USA', 'Oklahoma, USA', 'Aleja Tornad', 'Tornado Alley', { kind: 'village', d: 95, up: 5, soil: 'grass' }],
-  ['labs/war.html', 50.08, 14.43, 'Europa Środkowa', 'Central Europe', 'pole gry: sześć krajów od Francji po Węgry', 'the theatre: six countries from France to Hungary', { kind: 'camp', d: 210, up: 8, soil: 'asphalt' }],
-  ['labs/fireworks.html', 54.58, 16.86, 'Ustka', 'Ustka, Poland', 'pokaz nad Bałtykiem', 'the show over the Baltic', { kind: 'barge', d: 105, up: 24, soil: 'water', night: true }],
-  ['labs/sounding-rocket.html', 69.294, 16.02, 'Andøya, Norwegia', 'Andøya, Norway', 'poligon rakiet sondażowych', 'a sounding-rocket range', { kind: 'launch', of: 'sounding', d: 22, up: 4, soil: 'stone' }],
-  ['labs/orbital-rocket.html', -39.262, 177.864, 'Māhia, Nowa Zelandia', 'Māhia, New Zealand', 'stąd startuje Electron', 'where Electron lifts off', { kind: 'launch', of: 'orbital', d: 48, up: 9, soil: 'grass' }],
-  ['labs/rocket.html', 50.35, 19.52, 'Pustynia Błędowska', 'Błędów Desert, Poland', 'dużo miejsca na lądowanie', 'plenty of room to land', H(12, 5, 8, 'conifer', 'sand')],
-  ['labs/randomness.html', 47.62, 4.34, 'Montbard, Francja', 'Montbard, France', 'miasto Buffona, autora zadania z igłą', 'home of Buffon and his needle problem', H(13, 8, 9)],
-  ['labs/blackjack.html', 36.11, -115.17, 'Las Vegas, USA', 'Las Vegas, USA', 'wiadomo', 'obviously', { kind: 'town', d: 120, up: 14, soil: 'sand' }],
-  ['labs/engine.html', 50.94, 6.97, 'Kolonia, Niemcy', 'Cologne, Germany', 'miasto silnika Otto', 'the city of the Otto engine', { kind: 'hall', d: 95, up: 5, soil: 'asphalt' }],
-  ['labs/forge.html', 39.86, -4.02, 'Toledo, Hiszpania', 'Toledo, Spain', 'słynne z mieczy', 'famous for its swords', H(12, 6, 9, 'broad', 'stone')],
-  ['labs/oak.html', 52.234, 16.936, 'Rogalin', 'Rogalin, Poland', 'dęby rogalińskie na nadwarciańskich łąkach', 'the Rogalin oaks on the meadows by the Warta', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
-  ['labs/oak-beauty.html', 50.988, 20.650, 'Zagnańsk', 'Zagnańsk, Poland', 'tu rośnie dąb Bartek', 'home of the Bartek oak', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
-  ['labs/animal-genetics.html', 55.86, -3.20, 'Roslin, Szkocja', 'Roslin, Scotland', 'tu powstała owca Dolly', 'where Dolly the sheep was made', { kind: 'hall', d: 95, up: 5, soil: 'grass' }],
-  ['labs/terrarium.html', 51.51, -0.06, 'Londyn, Anglia', 'London, England', 'tu Ward zamknął pierwszą roślinę w szkle', 'where Ward first sealed a plant under glass', H(9, 8, 8)],
-  ['labs/hamster.html', 36.20, 37.10, 'Aleppo, Syria', 'Aleppo, Syria', 'ojczyzna chomika syryjskiego', 'home of the Syrian hamster', A('hamster', 0.55, 0.06, 'sand')],
-  ['labs/pigeon.html', 45.434, 12.338, 'Wenecja, Włochy', 'Venice, Italy', 'gołębie z placu św. Marka', 'the pigeons of St Mark\u2019s Square', A('pigeon', 1, 0.1, 'stone')],
-  ['labs/city-pigeon.html', 50.062, 19.937, 'Kraków', 'Kraków, Poland', 'gołębie z Rynku Głównego', 'the pigeons of the Main Square', A('pigeon', 1, 0.1, 'stone')],
-  ['labs/pigeon-beauty.html', 51.508, -0.128, 'Londyn, Anglia', 'London, England', 'plac Trafalgar słynął z gołębi', 'Trafalgar Square was famous for its pigeons', A('pigeon', 1, 0.1, 'stone')],
-  ['labs/hen.html', 49.55, 22.20, 'Podkarpacie', 'Subcarpathia, Poland', 'zielononóżka, stara polska rasa', 'the greenleg, an old Polish breed', A('hen', 1.75, 0.115)],
-  ['labs/mallard.html', 53.87, 21.70, 'Mazury', 'Masuria, Poland', 'kraina jezior', 'the lake district', A('mallard', 1.45, 0.1)],
-  ['labs/squirrel.html', 50.78, 15.60, 'Karkonosze', 'Giant Mountains, Poland', 'świerkowe lasy', 'spruce forests', A('squirrel', 0.9, 0.075)],
-  ['labs/sand-lizard.html', 54.75, 17.43, 'Słowiński Park Narodowy', 'Słowiński National Park, Poland', 'ciepłe wydmy', 'warm dunes', A('sand-lizard', 0.42, 0.03, 'sand')],
-  ['labs/slow-worm.html', 49.10, 22.60, 'Bieszczady', 'Bieszczady, Poland', 'wilgotne łąki', 'damp meadows', A('slow-worm', 0.75, 0.02)],
-  ['labs/common-frog.html', 52.00, -9.50, 'Killarney, Irlandia', 'Killarney, Ireland', 'jedyna rodzima żaba wyspy', 'the island\u2019s only native frog', A('common-frog', 0.22, 0.08)],
-  ['labs/tree-frog.html', 51.55, 17.35, 'Dolina Baryczy', 'Barycz Valley, Poland', 'stawy pełne rzekotek', 'ponds full of tree frogs', A('tree-frog', 0.125, 0.08)],
-  ['labs/chameleon.html', -13.32, 48.27, 'Nosy Be, Madagaskar', 'Nosy Be, Madagascar', 'wyspa kameleonów lamparcich', 'the island of panther chameleons', A('chameleon', 0.95, 0.045, 'grass', { branch: 0.55 })],
-  // osobne projekty (kraina-wulkanu/, pokazy/): mają w katalogu pole blank, więc otwierają się w nowej karcie (właściciel, 2026-12-25)
-  ['kraina-wulkanu/index.html', 63.63, -19.62, 'Eyjafjallajökull, Islandia', 'Eyjafjallajökull, Iceland', 'wulkan pod lodowcem', 'a volcano under a glacier', H(12, 5, 8, null, 'stone')],
-  ['pokazy/skraj-lasu/index.html', 50.60, 23.02, 'Roztocze', 'Roztocze, Poland', 'leśne ścieżki i drewniane domy', 'forest paths and wooden houses', H(8, 4, 7, 'mixed')],
-  ['pokazy/pikselowy-spacer/index.html', 34.97, 135.76, 'Kioto, Japonia', 'Kyoto, Japan', 'siedziba Nintendo, dom wielu pikselowych bohaterów', 'the seat of Nintendo, home of many pixel heroes', { kind: 'town', d: 120, up: 10, soil: 'asphalt' }],
-  ['pokazy/swiat-z-funkcji/index.html', 37.176, -3.588, 'Grenada, Hiszpania', 'Granada, Spain', 'geometryczne mozaiki Alhambry, a w okolicy żyje jaszczurka perłowa', 'the geometric mosaics of the Alhambra, in ocellated lizard country', H(11, 6, 9, 'broad', 'sand')],
-  ['pokazy/siedem-sposobow/index.html', 56.340, -2.797, 'St Andrews, Szkocja', 'St Andrews, Scotland', 'tu uczył D\u2019Arcy Thompson, autor książki „O wzroście i kształcie”', 'where D\u2019Arcy Thompson, author of On Growth and Form, taught', H(11, 6, 8, null, 'stone')],
-  ['pokazy/kreska/index.html', -14.739, -75.130, 'Nazca, Peru', 'Nazca, Peru', 'wielkie rysunki na pustyni, wiele z nich z jednej linii', 'giant desert drawings, many of them made with a single line', H(9, 4, 6, null, 'sand')],
-  ['pokazy/pszczola/index.html', 47.774, 13.376, 'Brunnwinkl, Austria', 'Brunnwinkl, Austria', 'tu Karl von Frisch odczytał taniec pszczół', 'where Karl von Frisch decoded the dance of the bees', H(12, 6, 9)],
-  ['pokazy/miod-i-sruby/index.html', 37.628, -122.426, 'San Bruno, USA', 'San Bruno, USA', 'siedziba YouTube\u2019a', 'the home of YouTube', { kind: 'town', d: 120, up: 10, soil: 'asphalt' }],
-  ['pokazy/czlowiek/index.html', -2.99, 35.35, 'Wąwóz Olduvai, Tanzania', 'Olduvai Gorge, Tanzania', 'ślady pierwszych ludzi', 'traces of the first humans', H(9, 4, 6, 'broad', 'sand')],
-  ['pokazy/twarz/index.html', -6.53, 145.62, 'Okapa, Papua-Nowa Gwinea', 'Okapa, Papua New Guinea', 'tu Ekman badał, czy mimika jest wspólna wszystkim ludziom', 'where Ekman studied whether facial expressions are universal', H(8, 4, 6)],
-  ['pokazy/pelikan/index.html', 45.08, 29.50, 'Delta Dunaju, Rumunia', 'Danube Delta, Romania', 'ostoja pelikanów różowych', 'a refuge of great white pelicans', H(9, 4, 6, 'broad', 'sand')],
-  ['pokazy/golab/index.html', 41.387, 2.170, 'Barcelona, Hiszpania', 'Barcelona, Spain', 'gołębie z placu Katalońskiego', 'the pigeons of Plaça de Catalunya', A('pigeon', 1, 0.1, 'stone')],
-  ['pokazy/dab/index.html', 50.988, 20.650, 'Zagnańsk', 'Zagnańsk, Poland', 'tu rośnie dąb Bartek', 'where the oak Bartek grows', { kind: 'forest', d: 60, up: 9, soil: 'grass' }],
-  ['pokazy/mikroskop/index.html', 54.33, 10.14, 'Kilonia, Niemcy', 'Kiel, Germany', 'tu Flemming opisał podział komórki', 'where Flemming described cell division', { kind: 'hall', d: 95, up: 5, soil: 'grass' }],
-  ['pokazy/ziemia/index.html', 31.20, 29.92, 'Aleksandria, Egipt', 'Alexandria, Egypt', 'tu Eratostenes obliczył obwód Ziemi', 'where Eratosthenes worked out the Earth\u2019s circumference', { kind: 'town', d: 120, up: 14, soil: 'sand' }],
-].map(([file, lat, lon, pl, en, whyPl, whyEn, sight]) => ({ file, lat, lon, pl, en, whyPl, whyEn, sight }));
+/* Planeta — miejsca scen (js/globe/places.js). Kula nie jest prawdziwą Ziemią: szerokość i długość (stopnie) to tylko miejsce na niej.
+   Grupy leżą obok siebie, a delikatna linia łączy sceny grupy w kolejności z listy. Odstępy i kolejność liczy tools/globe/layout.py.
+   Nowa scena = wpis tutaj i w ui/data/catalog.js. Pola: [plik, szerokość, długość, model]; model — plik z js/globe/models/ (bez modelu stoi sam znacznik),
+   size — promień podstawy modelu (km). */
+const G = [
+  [['game.html', 34.9, -19.4], ['labs/war.html', 38.4, 26.6], ['kraina-wulkanu/index.html', 12, 6, { model: 'volcano', size: 1150 }], ['pokazy/pikselowy-spacer/index.html', -5.3, -21.6], ['pokazy/skraj-lasu/index.html', 14.5, -47.5]],   // krajobrazy
+  [['pokazy/dab/index.html', 33.7, -110.7], ['labs/oak.html', 1.8, -115.2], ['labs/oak-beauty.html', -23.5, -94.8], ['pokazy/mikroskop/index.html', 9.8, -81.9]],   // rośliny i komórki
+  [['pokazy/golab/index.html', -13.8, 124.3], ['labs/pigeon.html', -29.5, 93.5], ['labs/city-pigeon.html', -60.2, 79.6], ['labs/pigeon-beauty.html', -28.9, 51.3], ['labs/hen.html', 4.9, 39.7], ['labs/mallard.html', 28, 68.1], ['pokazy/pelikan/index.html', -3.8, 72.6], ['pokazy/pszczola/index.html', 10, 102]],   // skrzydlate
+  [['labs/terrarium.html', -16.1, -57.3], ['labs/tree-frog.html', -47.3, -67.4], ['labs/common-frog.html', -37.4, -23.5], ['labs/slow-worm.html', -19.4, 13.2], ['labs/sand-lizard.html', -51.2, 20.1], ['labs/chameleon.html', -74.9, -31.8]],   // gady, płazy, terrarium
+  [['labs/hamster.html', 66.9, -14.7], ['labs/squirrel.html', 42.5, -65.9], ['labs/animal-genetics.html', 65.8, -106.5], ['pokazy/czlowiek/index.html', 74.9, 148.2], ['pokazy/twarz/index.html', 60.2, 64.7]],   // ssaki i człowiek
+  [['pokazy/kreska/index.html', -24.4, -135], ['pokazy/miod-i-sruby/index.html', -10.6, -166], ['pokazy/siedem-sposobow/index.html', 14.6, -145.4], ['pokazy/swiat-z-funkcji/index.html', 45.3, -156.4]],   // film i kształty
+  [['labs/forge.html', -44.3, 136.1], ['labs/engine.html', -73.1, 168], ['labs/randomness.html', -42, -174], ['labs/blackjack.html', -54.6, -120.7]],   // warsztat i gry losowe
+  [['labs/rocket.html', 41.2, 110.2], ['labs/sounding-rocket.html', 43.6, 156], ['labs/orbital-rocket.html', 16.5, 176.6], ['pokazy/ziemia/index.html', -14.8, 159.4], ['labs/fireworks.html', 14.7, 139.3]],   // niebo
+];
+export const PLACES = G.flatMap((g, group) => g.map(([file, lat, lon, o]) => ({ file, lat, lon, group, size: 1000, ...o })));

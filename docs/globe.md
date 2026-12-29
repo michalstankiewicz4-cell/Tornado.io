@@ -1,17 +1,30 @@
-# Glob — strona startowa (test)
+# Planeta — strona startowa
 
-`index.html` — prawdziwa Ziemia zamiast kafelków, a na niej wszystkie sceny. Właściciel, 2026-12-23: „mamy jeden glob prawdziwy, a na nim osadzone
-wszystkie nasze sceny, przecież nie muszą się wszystkie wczytywać naraz”, „zróbmy to testowo u nas”, „UI zaciągnij z GL, najlepiej 1:1”,
-„ziemia zamiast kafelków na stronie startowej”. Gra „trąba powietrzna” przeniosła się z `index.html` do `game.html`.
+`index.html` — planeta, a na niej wszystkie sceny jako modele 3D. Właściciel, 2026-12-29: „niech będzie kulą, niebieska jak morze, ale bez tekstury,
+oświetlenie jest ok, zostaje, na powierzchni zrobimy modele 3D, nie będzie kontynentów i chmur, każde labo lub pokaz to jakiś model 3D, najlepiej z danego
+labo, a jak się nie da, to wymyślony”, „mogą być połączone jakimiś delikatnymi liniami, aby tylko nie było plątaniny”. Do 0.153 była to prawdziwa Ziemia
+ze zdjęć (2026-12-23), a sceny stały w prawdziwych miejscach. Ostatni commit z nią: `d729dc9`.
 
 | Plik | Co robi |
 |---|---|
-| `js/globe/places.js` | miejsca: scena → szerokość, długość, nazwa, powód, co tam stoi. **Nowa scena = wpis tutaj** i w `ui/data/catalog.js` |
-| `js/globe/sights.js` | to, co widać na miejscu: zwierzęta i rakiety to modele z laboratoriów; pozostałe sceny mają budynek |
+| `js/globe/places.js` | miejsca scen na kuli, w grupach. **Nowa scena = wpis tutaj** i w `ui/data/catalog.js` |
+| `js/globe/models/` | modele: `build({ R })` → `{ group, height, step? }`; podstawa ma promień 1, góra to +y, `R` — promień planety w tych jednostkach |
 | `js/globe/start.js`, `drawer.js` | przełącznik widoków, wysuwana kolumna na telefonie |
 | `js/globe/ui-view.js` | widok „UI”: kafelki |
-| `js/globe/globe.js` | glob, przeloty, znaczniki, karta, scena w ramce, `GlobeApi` |
-| `ui/pages/start.css`, `globe.css` | wygląd strony startowej GameLaboratory i dopisek dla globu |
+| `js/globe/globe.js` | planeta, linie, przeloty, nazwy, karta, scena w ramce, `GlobeApi` |
+| `tools/globe/layout.py` | rozmieszczenie: równe odstępy (ok. 31°), grupy obok siebie, linie bez skrzyżowań |
+| `ui/pages/start.css`, `globe.css` | wygląd strony startowej GameLaboratory i dopisek dla planety |
+
+Kula i powietrze to ten sam shader co przy dużych rakietach (`js/render/launch/earth-sky.js`), z opcją `plain`: jedna barwa, bez zdjęć, chmur i świateł miast,
+to samo światło. Osobna, niewidoczna kula zasłania modele z drugiej strony i łapie ich cienie.
+
+## Modele
+
+Powstają po kolei; scena bez modelu ma na razie samą kropkę z nazwą.
+
+| Scena | Model |
+|---|---|
+| Kraina wulkanu | `volcano.js` — stożek, żleby, krater i obie rzeki lawy z prawdziwej mapy tej krainy (`tools/globe/volcano.py` → `assets/globe/volcano.bin`, 98 kB); słup popiołu wymyślony. Środek powiększony, wysokość przewyższona ok. 2 razy |
 
 ## Dwa widoki: „Glob” i „UI”
 
@@ -23,11 +36,12 @@ i w swojej zwykłej kategorii. Kafelek otwiera laboratorium jako zwykłą stron�
 
 Zapisy przeglądarki: CLAUDE.md → „Wygląd” (tylko `tornado.*`).
 
-## Trzy stopnie wczytywania
+## Wczytywanie
 
-1. **Orbita:** sam glob i znaczniki (obrazy Ziemi ok. 2 MB). Żadne laboratorium się nie wczytuje.
-2. **Podejście:** model tego jednego miejsca; poprzedni jest zwalniany.
-3. **Wejście:** laboratorium w ramce na całą stronę. Po powrocie ramka znika razem z pamięcią, a glob pod otwartą sceną nie rysuje.
+1. **Planeta:** kula, linie i lekkie modele (najwyżej ok. 100 kB na model). Żadne laboratorium się nie wczytuje.
+2. **Wejście:** laboratorium w ramce na całą stronę. Po powrocie ramka znika razem z pamięcią, a planeta pod otwartą sceną nie rysuje.
+
+Ruchome modele odświeżają się do 30 razy na sekundę i tylko te, które widać; przy ograniczonym ruchu w systemie stoją.
 
 Z laboratorium wraca domek, logo albo „wstecz” przeglądarki. Adres `index.html#labs/forge.html` prowadzi na miejsce, `…/open` od razu do sceny.
 
@@ -35,21 +49,15 @@ Z laboratorium wraca domek, logo albo „wstecz” przeglądarki. Adres `index.h
 
 Kraina wulkanu (`kraina-wulkanu/`) i pokazy (`pokazy/`) mają własny wygląd i nie używają naszych plików, także menu z domkiem. Dlatego z globu,
 z kafelków i z listy laboratoriów otwierają się w nowej karcie (właściciel, 2026-12-25): pole `blank` w `ui/data/catalog.js`. Samo przybliżanie
-kółkiem ich nie otwiera, bo przeglądarka blokuje karty bez kliknięcia. Na miejscu stoją zwykłe budynki, drzewa albo gołąb z naszego laboratorium,
-bo modele tych projektów działają na innych wersjach three.js.
+kółkiem ich nie otwiera, bo przeglądarka blokuje karty bez kliknięcia.
 
 ## Obsługa
 
-Przeciąganie — obrót globu, blisko miejsca rozglądanie się. Kółko albo dwa palce — zbliżenie; blisko znacznika samo prowadzi na miejsce, a na
-miejscu jeszcze bliżej otwiera scenę. Enter — wejście, Esc — orbita. Szukanie obejmuje nazwy scen i miejsc.
-`GlobeApi`: `places()`, `visit('forge')`, `enter()`, `leave()`, `orbit()`, `state()`.
+Przeciąganie — obrót planety, przy modelu rozglądanie się. Kółko albo dwa palce — zbliżenie; blisko nazwy samo podlatuje do sceny, a przy modelu
+jeszcze bliżej otwiera scenę. Kliknięcie modelu albo nazwy — podlot, Enter — wejście, Esc — orbita.
+`GlobeApi`: `places()`, `visit('forge')`, `enter()`, `leave()`, `orbit()`, `state()`, `freeze(true)`, `frame(sekundy)`.
 
-## Ograniczenia testu
-
-- Laboratoria są **otwierane na miejscu**, a nie przebudowane tak, żeby działały wprost na terenie globu.
-- Grunt przy miejscu to krążek na kuli ze zdjęcia satelitarnego (piksel ok. 10 km); prawdziwej rzeźby z bliska nie ma.
-- Słońce zawsze oświetla stronę, na którą patrzysz (poza nocnym pokazem fajerwerków), nie pokazuje prawdziwej pory dnia.
-- Miejsca wybrano z powodu (np. rakieta orbitalna na Māhii, skąd startuje Electron), ale część to po prostu pasująca okolica, np. rakieta modelarska.
+Słońce zawsze oświetla stronę, na którą patrzysz.
 
 ## Wspólne UI
 

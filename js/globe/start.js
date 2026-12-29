@@ -7,8 +7,8 @@ if (!PL) document.querySelectorAll('[data-en]').forEach((e) => { e.textContent =
 const saved = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
 export async function setView(v, keep = true) {
   document.body.dataset.view = v; for (const b of $('viewSeg').children) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', String(b.dataset.v === v)); }
-  const s = $('fSearch'); s.placeholder = v === 'ui' ? t('Szukaj laboratoriów i narzędzi…', 'Search labs and tools…') : t('Szukaj scen i miejsc…', 'Search scenes and places…'); s.setAttribute('aria-label', t('Szukaj', 'Search'));
-  document.title = v === 'ui' ? t('Tornado.io — laboratoria', 'Tornado.io — laboratories') : t('Tornado.io — laboratoria na prawdziwym globie', 'Tornado.io — laboratories on a real globe');
+  const s = $('fSearch'); s.placeholder = v === 'ui' ? t('Szukaj laboratoriów i narzędzi…', 'Search labs and tools…') : t('Szukaj scen…', 'Search scenes…'); s.setAttribute('aria-label', t('Szukaj', 'Search'));
+  document.title = v === 'ui' ? t('Tornado.io — laboratoria', 'Tornado.io — laboratories') : t('Tornado.io — planeta laboratoriów', 'Tornado.io — the planet of laboratories');
   if (keep) { try { sessionStorage.setItem(KEY, v); } catch { /* prywatny tryb */ } if (v === 'ui' && location.hash) history.replaceState(null, '', location.pathname + location.search); }
   const first = !loaded[v]; loaded[v] ||= import(v === 'ui' ? './ui-view.js' : './globe.js'); const m = await loaded[v]; if (document.body.dataset.view !== v) return; if (!first || v === 'ui') m.show(); if (window.GlobeApi) window.GlobeApi.freeze(v !== 'globe');
 }
