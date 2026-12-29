@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.17 — 2026-12-29
+- Planeta: rakieta modelarska na wyrzutni.
+
 ## 0.155.16 — 2026-12-29
 - Planeta: silnik spalinowy, z modelu z laboratorium.
 

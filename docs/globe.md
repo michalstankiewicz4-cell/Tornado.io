@@ -48,6 +48,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Terrarium w słoiku | `terrarium.js` + `terrarium.bin` — słoik 3 l z laboratorium: warstwy, mech, paprocie, fitonie; szkło osobno, przezroczyste |
 | Fajerwerki | `fireworks.js` + `fireworks.bin` — barka z laboratorium na morzu, nad nią wybuchające kule w barwach z `catalog.js` |
 | Silnik spalinowy | `engine.bin` — złożony silnik z laboratorium, bez części schowanych w środku |
+| Rakieta modelarska | `rocket.bin` — domyślna rakieta na wyrzutni |
 
 ## Dwa widoki: „Glob” i „UI”
 
