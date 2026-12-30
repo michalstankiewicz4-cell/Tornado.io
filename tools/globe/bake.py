@@ -6,6 +6,7 @@ Potrzebne: pip install playwright numpy fast-simplification scipy trimesh"""
 import base64, functools, http.server, os, re, struct, sys, threading, time
 import fast_simplification, numpy as np, trimesh
 from playwright.sync_api import sync_playwright
+from pack import pack
 PORT = 8147
 # trójkąty po uproszczeniu, sklejanie wierzchołków (ułamek wielkości), obrót wokół pionu (stopnie), fit: promień podstawy i wysokość w jednostkach planety
 PTAK = dict(fine='iris|pupil|eyering|bill|cere|claws|toes', keep=.3, tri=13000, edge=.045)
@@ -100,8 +101,7 @@ def bake(p, name):
         S = np.zeros((len(V), 4)); [np.add.at(S, F[:, i], np.c_[C[F[:, j], :3], np.ones(len(F))] * (C[F[:, j], 3:] > 0)) for i in range(3) for j in range(3) if i != j]; ok = bad & (S[:, 3] > 0); C[ok, :3] = S[ok, :3] / S[ok, 3:]; C[ok, 3] = 255
     a = np.radians(o['turn']); X = V @ np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]); mid = (X.min(0) + X.max(0)) / 2; X[:, 0] -= mid[0]; X[:, 2] -= mid[2]; X[:, 1] -= X[:, 1].min() * o['zero']; k = min(o['r'] / np.linalg.norm(X[:, [0, 2]], axis=1).max(), o['h'] / X[:, 1].max()); X *= k
     print('  skala', round(k, 5), 'przesunięcie', mid[[0, 2]].round(4).tolist(), 'dane sceny', str(p.evaluate('() => window.INFO || null'))[:3000])
-    lo, hi = X.min(0), X.max(0); q = np.round((X - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'); big = len(V) > 65535; ix = F.astype('<u4' if big else '<u2')
-    b = struct.pack('<II6f', len(V), len(F), *lo, *hi) + q.tobytes() + (b'\0\0' if len(q) % 2 else b'') + ix.tobytes(); b += b'\0' * (-len(b) % 4) + C[:, :3].tobytes(); open(f'assets/globe/{name}.bin', 'wb').write(b)
+    lo, hi = X.min(0), X.max(0); b = pack(X, F, C); open(f'assets/globe/{name}.bin', 'wb').write(b)
     print(f'  {full} → {len(F)} trójkątów, {len(V)} wierzchołków, bez barwy {c["miss"]}, {len(b) // 1024} kB, wysokość {hi[1]:.2f}, od {lo[1]:.3f}')
 if __name__ == '__main__':
     srv = http.server.ThreadingHTTPServer(('localhost', PORT), functools.partial(H, directory='.')); threading.Thread(target=srv.serve_forever, daemon=True).start()

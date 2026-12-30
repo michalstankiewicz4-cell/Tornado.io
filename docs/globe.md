@@ -20,14 +20,15 @@ to samo światło. Osobna, niewidoczna kula zasłania modele z drugiej strony i 
 
 ## Modele
 
-Powstają po kolei; scena bez modelu ma na razie samą kropkę z nazwą. Podstawa modelu ma promień ok. 500 km (właściciel, 2026-12-29: wulkan o połowę
+Każda scena ma model; nowa scena bez modelu stoi jako kropka z nazwą. Podstawa modelu ma promień ok. 500 km (właściciel, 2026-12-29: wulkan o połowę
 mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 
 - **Wypieczone ze sceny** (`baked.js`): `python3 tools/globe/bake.py pigeon` składa prawdziwy model sceny w przeglądarce bez okna (`tools/globe/recipes.js`),
   upraszcza siatkę i zdejmuje barwy wierzchołków z obrazu w białym świetle z 26 stron, więc działają też barwy liczone w shaderach. Wynik:
-  `assets/globe/<nazwa>.bin`. Ustawienia modelu (liczba trójkątów, obrót, dokładniejsze części) — `OPCJE` w `bake.py`. Potrzebne pakiety Pythona
+  `assets/globe/<nazwa>.bin` (zapis: `tools/globe/pack.py`, połowa zwykłej wielkości). Gdy kształt powstaje dopiero w shaderze (pokazy), położenia
+  wierzchołków oddaje karta — `tools/globe/tf.js`; tak samo dla stron bez three.js. Drzewa: `leaves` — co któryś liść, powiększony. Ustawienia modelu (liczba trójkątów, obrót, dokładniejsze części) — `OPCJE` w `bake.py`. Potrzebne pakiety Pythona
   są w nagłówku pliku.
-- **Składane na stronie:** osobny plik w `js/globe/models/`. Grunt pod modelem: `ground.js`.
+- **Składane na stronie:** osobny plik w `js/globe/models/`. Grunt pod modelem: `ground.js`, klocki brył: `parts.js`.
 
 | Scena | Model |
 |---|---|
@@ -85,10 +86,10 @@ Zapisy przeglądarki: CLAUDE.md → „Wygląd” (tylko `tornado.*`).
 
 ## Wczytywanie
 
-1. **Planeta:** kula, linie i lekkie modele (od kilkudziesięciu do ok. 400 kB na model). Żadne laboratorium się nie wczytuje.
+1. **Planeta:** kula, linie i lekkie modele (zwykle 40–350 kB na model, razem ok. 6 MB; po cztery naraz, najpierw te, na które patrzy kamera). Żadne laboratorium się nie wczytuje.
 2. **Wejście:** laboratorium w ramce na całą stronę. Po powrocie ramka znika razem z pamięcią, a planeta pod otwartą sceną nie rysuje.
 
-Ruchome modele odświeżają się do 30 razy na sekundę i tylko te, które widać; przy ograniczonym ruchu w systemie stoją.
+Ruchome modele odświeżają się do 30 razy na sekundę i tylko te, które widać (modele za horyzontem w ogóle się nie rysują); przy ograniczonym ruchu w systemie stoją.
 
 Z laboratorium wraca domek, logo albo „wstecz” przeglądarki. Adres `index.html#labs/forge.html` prowadzi na miejsce, `…/open` od razu do sceny.
 

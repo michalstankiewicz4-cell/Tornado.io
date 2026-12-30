@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.41 — 2026-12-30
+- Strona startowa: każda z 41 scen ma już model na planecie. Modele zajmują połowę mniej (ok. 6 MB), wczytują się od tych, na które patrzysz, a za horyzontem nie są rysowane. Nowy obrazek planety w widoku „UI”.
+
 ## 0.155.40 — 2026-12-30
 - Planeta: pod mikroskopem — zarodek po pierwszym podziale.
 
