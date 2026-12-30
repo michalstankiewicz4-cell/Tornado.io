@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.36 — 2026-12-30
+- Planeta: trąba powietrzna z gry — wiruje i niesie szczątki.
+
 ## 0.155.35 — 2026-12-30
 - Planeta: Kreska, z jednej linii.
 

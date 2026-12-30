@@ -67,6 +67,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Blackjack | `cards.js` + `karty.webp` — wachlarz kart i żetony na zielonym stole; rysunek kart z laboratorium |
 | Ziemia | `earth.js` + `ziemia.webp` — obracający się globus ze zdjęć NASA |
 | Kreska | `kreska.js` — prawdziwa klatka pokazu jako rurka z jednej linii |
+| Gra: trąba powietrzna | `tornado.js` — wirujący lejek z pyłem i szczątkami, domek z wyrwą w dachu; wymyślony |
 
 ## Dwa widoki: „Glob” i „UI”
 
