@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.37 — 2026-12-30
+- Planeta: gra strategiczna — kolumna ciężarówek, koszary i las.
+
 ## 0.155.36 — 2026-12-30
 - Planeta: trąba powietrzna z gry — wiruje i niesie szczątki.
 
