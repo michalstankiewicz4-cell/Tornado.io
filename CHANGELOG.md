@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.40 — 2026-12-30
+- Planeta: pod mikroskopem — zarodek po pierwszym podziale.
+
 ## 0.155.39 — 2026-12-30
 - Planeta: skraj lasu — drewniany domek i świerki.
 
