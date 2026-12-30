@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.39 — 2026-12-30
+- Planeta: skraj lasu — drewniany domek i świerki.
+
 ## 0.155.38 — 2026-12-30
 - Planeta: pikselowy spacer — bohater ułożony z kostek.
 
