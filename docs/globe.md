@@ -69,6 +69,7 @@ mniejszy, bo kiedyś przeniesiemy to na GameLaboratory).
 | Kreska | `kreska.js` — prawdziwa klatka pokazu jako rurka z jednej linii |
 | Gra: trąba powietrzna | `tornado.js` — wirujący lejek z pyłem i szczątkami, domek z wyrwą w dachu; wymyślony |
 | Gra strategiczna | `war.js` — ciężarówki, żołnierze, koszary i drzewa z modeli gry; barwa i flaga umowne |
+| Pikselowy spacer | `hero.js` — bohater z kostek, wymyślony na wzór postaci z pokazu (jej obraz liczy shader) |
 
 ## Dwa widoki: „Glob” i „UI”
 

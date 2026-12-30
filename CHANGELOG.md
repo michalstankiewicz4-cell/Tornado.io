@@ -1,5 +1,8 @@
 # Zmiany
 
+## 0.155.38 — 2026-12-30
+- Planeta: pikselowy spacer — bohater ułożony z kostek.
+
 ## 0.155.37 — 2026-12-30
 - Planeta: gra strategiczna — kolumna ciężarówek, koszary i las.
 
